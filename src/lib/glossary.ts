@@ -43,8 +43,8 @@ export const outside: Record<string, Entry> = {
     de: { title: "Poorup Quellcode", text: "Der Quellcode von Poorup, dem Echtzeit-Multiplayer-Brettspiel.", image: "/previews/terms/repo-poorup.png" },
   },
   "https://github.com/jeremy341/MIRA-AI": {
-    en: { title: "MIRA source", text: "The source code for MIRA, the waste-sorting computer vision project.", image: "/previews/terms/repo-mira.png" },
-    de: { title: "MIRA Quellcode", text: "Der Quellcode von MIRA, dem Computer-Vision-Projekt zur Abfallsortierung.", image: "/previews/terms/repo-mira.png" },
+    en: { title: "MIRA source", text: "The source code for MIRA, a camera-based detector for five waste classes.", image: "/previews/terms/repo-mira.png" },
+    de: { title: "MIRA Quellcode", text: "Der Quellcode von MIRA, einem kamerabasierten Modell für fünf Abfallklassen.", image: "/previews/terms/repo-mira.png" },
   },
   "https://huggingface.co/Jeremy341/MIRA-AI": {
     en: { title: "MIRA model files", text: "The MIRA models on Hugging Face. The download counter counts fetches, not people.", image: "/previews/terms/mira-hf.png" },
@@ -94,7 +94,7 @@ export const outside: Record<string, Entry> = {
     en: { title: "GitHub profile", text: "Jeremy's GitHub profile." },
     de: { title: "GitHub-Profil", text: "Jeremys GitHub-Profil." },
   },
-  "https://de.linkedin.com/in/jeremy-darko-a0a850413": {
+  "https://www.linkedin.com/in/jeremy-darko/": {
     en: { title: "LinkedIn profile", text: "Jeremy's LinkedIn profile." },
     de: { title: "LinkedIn-Profil", text: "Jeremys LinkedIn-Profil." },
   },

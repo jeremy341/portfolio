@@ -58,7 +58,7 @@ Jan 2026 - Feb 2026 · Mülheim an der Ruhr
 
 2026 · Experiment · [Live](https://mira-vision.vercel.app/) · [Case study](/work/mira/) · [Code](https://github.com/jeremy341/MIRA-AI)
 
-- Detects glass, metal, paper, plastic and trash in images (YOLO11n); 90.6% mAP50 on the 415-image clean validation split
+- Detects glass, metal, paper, plastic and trash in images (YOLO11n); 90.6% mAP50 on the 415-image clean validation split. A physical sorter is future work.
 - Built my own dataset of 6,898 images; model compressed to 3.02 MB
 - More than 9,100 model downloads on Hugging Face (file requests)
 - Published as the Python package mira-ai on PyPI
@@ -86,12 +86,12 @@ In development · [Code](https://github.com/jeremy341/egg)
 - Connects GitHub repos to Nest containers: push, build, go live, with logs and rollbacks
 - Branch and pull-request previews, uptime checks and analytics; REST API, SDK and CLI
 
-### ESP32 Alarm Clock (Funkuhr)
+### ESP32 Alarm Clock
 
 2026 · [Code](https://github.com/jeremy341/esp32-alarm-clock)
 
-- Alarm clock with TFT display, WiFi NTP sync and buzzer
-- Firmware in C++ (PlatformIO); configuration via a web app over USB
+- TFT clock with a visual alarm and button-set schedules
+- C++ firmware (PlatformIO); display presets sent from the web app over USB
 
 ## Certificates
 
