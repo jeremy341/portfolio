@@ -1,43 +1,34 @@
-# portfolio
+# Jeremy Darko's portfolio
 
-My personal site: projects, articles, certificates, a CV, about and contact. It's built with [Astro](https://astro.build), and the text lives in Markdown files, so most changes happen in `content/`.
+The source for [jeremydarko.me](https://jeremydarko.me/), my personal site for projects, articles, certificates and my CV. It's a static Astro site with English and German pages. I keep the write-ups in Markdown, including what worked, what didn't and what is still in progress.
 
-Live at https://jeremydarko.me.
+## Run it locally
 
-## Getting started
+Use Node.js 22.23.4 or newer, as specified in [package.json](package.json).
 
-You need Node.js. Then:
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-While you're developing, the site runs at http://localhost:5173. The dev server also serves a local writing page at `/write/`, which is not included in the build.
+Open [localhost:5173](http://localhost:5173/). The dev server also has a [writing desk](http://localhost:5173/write/) for drafting and exporting Markdown. Drafts stay in the browser until exported, and the route is never included in the production build.
 
-## Commands
+## Edit the site
 
-- `npm run dev`: starts the dev server
-- `npm run build`: builds the site into `dist/`
-- `npm test`: builds the site, then checks pages, links, crawler rules, contrast and the Markdown
-- `npm run check`: runs the type and template checks
+| What | Where |
+| --- | --- |
+| Project write-ups | [content/projects/](content/projects/) |
+| Blog posts | [content/posts/](content/posts/) |
+| German content | [content/de/](content/de/) |
+| Pages, layouts and frontend code | [src/](src/) |
+| Static images and downloads | [public/](public/) |
 
-## Where things are
+For a new article, start with an existing post. Keep the `title`, `description`, `slug` and `publishedAt` front matter; set `draft: true` to keep it out of the published site. Keep the English and German slugs aligned when translating. In project write-ups, keep measured results beside their limitations. The public CV omits my phone number, home address and grades.
 
-- `content/`: everything you read on the site, in English, plus German versions in `content/de/`
-- `content/projects/`: one file per project
-- `content/posts/`: articles, with `title`, `description`, `slug` and `publishedAt` at the top. Set `draft: true` to hide one.
-- `src/`: pages, layouts, styles and the scripts behind them
-- `public/`: files that are copied as they are, like the hover-preview images
+## Build and check
 
-## Domain and feeds
+- `npm run check` checks Astro templates and types.
+- `npm test` builds the site and checks routes, links, Markdown, crawler output and accessibility.
+- `npm run build` writes the static site to `dist/`; `npm run preview` serves that build locally.
 
-The site is set to jeremydarko.me in `astro.config.mjs`. Set `PUBLIC_SITE_URL` to build for another address. The build also writes the sitemap, the RSS feeds and `llms.txt` / `llms-full.txt`. Page-specific Open Graph cards are regenerated from the built HTML on every build. The generated images in `dist/og/` take precedence over committed preview copies in `public/og/`; differences are reported as warnings rather than deployment failures.
-
-If you want search console verification, set `PUBLIC_GOOGLE_SITE_VERIFICATION` or `PUBLIC_BING_SITE_VERIFICATION` to the token the console gives you.
-
-## Notes on what goes on the site
-
-- Unfinished work is marked as unfinished, and measured results keep their limits next to them.
-- The only public email is the one on the contact page.
-- The CV leaves out my phone number, home address and grades.
+The default origin is `https://jeremydarko.me`. Set `PUBLIC_SITE_URL` to change it for a deployment; canonical URLs, sitemap entries and RSS links use that value. The build also generates `llms.txt`, `llms-full.txt` and page share cards. Generated cards in `dist/og/` take precedence over preview images in `public/og/`, and differences are reported as warnings. Search Console verification is optional via `PUBLIC_GOOGLE_SITE_VERIFICATION` or `PUBLIC_BING_SITE_VERIFICATION`.
