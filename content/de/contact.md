@@ -11,7 +11,7 @@ Ich wohne in NRW und suche gerade ein Praktikum für die Osterferien 2027, am li
 
 ## Öffentliche Profile
 
-- [LinkedIn](https://de.linkedin.com/in/jeremy-darko-a0a850413)
+- [LinkedIn](https://www.linkedin.com/in/jeremy-darko/)
 - [GitHub](https://github.com/jeremy341)
 - [Hugging Face](https://huggingface.co/Jeremy341)
 

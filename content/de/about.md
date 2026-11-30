@@ -8,7 +8,7 @@ Ich bin Jeremy, Schüler aus NRW, und baue Projekte rund um Computer Engineering
 
 ## Biografie
 
-Zu meinen Projekten gehören [MIRA](/work/mira/), eine Kamera, die Müll erkennt, [TorchVK](/work/torchvk/), meine Forschung zum Training auf einer älteren AMD-GPU, und [Poorup](/work/poorup/), ein Browserspiel. 2026 war ich vier Wochen an der Universität Duisburg-Essen und habe Steuerungssoftware für mikrofluidische Systeme entwickelt, daraus entstand auch [FluidicStudio](/work/fluidicstudio/). Ich programmiere in Python, C++, TypeScript und PyTorch und arbeite mit ESP32-Boards und GPU-Rechnen mit Vulkan. Ich suche ein Praktikum in den Osterferien 2027, und ich möchte Machine-Learning-Systeme bauen, die auf echter Hardware laufen und nicht nur im Notebook. Was ich gerade mache, halte ich auf [meiner Aktuell-Seite](/de/now/) fest.
+Zu meinen Projekten gehören [MIRA](/work/mira/), ein kamerabasiertes Modell, das Glas, Metall, Papier, Plastik und Restmüll erkennt; [TorchVK](/work/torchvk/), meine Forschung zum Training auf einer älteren AMD-GPU; und [Poorup](/work/poorup/), ein Browserspiel. Eine physische Sortieranlage für MIRA ist noch nicht umgesetzt. 2026 war ich vier Wochen an der Universität Duisburg-Essen und habe Steuerungssoftware für mikrofluidische Systeme entwickelt, daraus entstand auch [FluidicStudio](/work/fluidicstudio/). Ich programmiere in Python, C++, TypeScript und PyTorch und arbeite mit ESP32-Boards und GPU-Rechnen mit Vulkan. Ich suche ein Praktikum in den Osterferien 2027, und ich möchte Machine-Learning-Systeme bauen, die auf echter Hardware laufen und nicht nur im Notebook. Was ich gerade mache, halte ich auf [meiner Aktuell-Seite](/de/now/) fest.
 
 ## Was ich weiter erkunde
 

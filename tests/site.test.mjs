@@ -68,6 +68,11 @@ test("About and Contact are their own pages with the approved email and profiles
   const about = page("about/index.html");
   assert.match(about, /<h1[^>]*>About<\/h1>/);
   assert.ok(about.includes("University of Duisburg-Essen"));
+  assert.ok(about.includes("glass, metal, paper, plastic and trash"));
+  assert.ok(about.includes("A physical sorter for MIRA is future work."));
+  const aboutDe = page("de/about/index.html");
+  assert.ok(aboutDe.includes("Glas, Metall, Papier, Plastik und Restmüll"));
+  assert.ok(aboutDe.includes("Eine physische Sortieranlage für MIRA ist noch nicht umgesetzt."));
   assert.ok(about.includes("Easter holidays of 2027"));
   assert.ok(about.includes('href="/work/torchvk/"'));
   assert.ok(about.includes('href="/now/"'));
@@ -80,7 +85,7 @@ test("About and Contact are their own pages with the approved email and profiles
   const contact = page("contact/index.html");
   assert.match(contact, /<h1[^>]*>Contact<\/h1>/);
   for (const url of [
-    "https://de.linkedin.com/in/jeremy-darko-a0a850413",
+    "https://www.linkedin.com/in/jeremy-darko/",
     "https://github.com/jeremy341",
     "https://huggingface.co/Jeremy341",
   ]) {
@@ -100,6 +105,8 @@ test("the CV page exists in English and German and keeps the phone number, home 
   assert.match(de, /<html lang="de">/);
   assert.ok(/<h1[^>]*>Lebenslauf<[/]h1>/.test(de), "the German CV has its title");
   assert.ok(de.includes("Siemens Energy"));
+  assert.ok(en.includes("TFT clock with a visual alarm") && en.includes("display presets sent from the web app over USB"));
+  assert.ok(de.includes("TFT-Wecker mit optischem Alarm") && de.includes("Display-Voreinstellungen per Web-App über USB"));
   for (const html of htmlFiles(dist).map((file) => readFileSync(file, "utf8"))) {
     assert.doesNotMatch(
       html,
@@ -454,7 +461,7 @@ test("structured data parses on every page, and the person is described once, wi
   assert.equal(people.length, 1);
   assert.deepEqual(
     people[0].sameAs,
-    ["https://de.linkedin.com/in/jeremy-darko-a0a850413", "https://github.com/jeremy341", "https://huggingface.co/Jeremy341"],
+    ["https://www.linkedin.com/in/jeremy-darko/", "https://github.com/jeremy341", "https://huggingface.co/Jeremy341"],
     "sameAs lists the approved profiles and nothing else",
   );
   assert.equal(people[0].name, "Jeremy Darko");
@@ -559,7 +566,7 @@ test("llms.txt and llms-full.txt say who the person is, list every page, and kee
   for (const slug of posts) assert.ok(index.includes(`/blog/${slug}/`), `llms.txt lacks ${slug}`);
   const pages = index.match(/^## Pages\n([\s\S]*?)(?=\n## )/m)?.[1] ?? "";
   assert.match(pages, /^- \[Now\]\([^)]*\/now\/\): /m);
-  for (const href of ["https://github.com/jeremy341", "https://huggingface.co/Jeremy341", "https://de.linkedin.com/in/jeremy-darko-a0a850413"]) {
+  for (const href of ["https://github.com/jeremy341", "https://huggingface.co/Jeremy341", "https://www.linkedin.com/in/jeremy-darko/"]) {
     assert.ok(index.includes(href), `llms.txt lacks ${href}`);
   }
   assert.ok(index.includes("9.1K+ lifetime model downloads"), "llms.txt states the MIRA download count with its caveat");
