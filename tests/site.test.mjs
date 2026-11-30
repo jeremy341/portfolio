@@ -321,20 +321,37 @@ test("About shows the 88x31 buttons in both languages and ships its own", () => 
 test("only approved pages carry graphics and the Less Serious teaser carries only its title", () => {
   for (const file of htmlFiles(dist)) {
     const html = readFileSync(file, "utf8");
+    const rel = file.slice(dist.length + 1).split("\\").join("/");
+    const isTeaser = /^(de[/])?less-serious[/]index[.]html$/.test(rel);
     // The lost page has one intentional graphic: the interactive koi pond canvas.
-    const withoutLocalGraphics = html
+    let withoutLocalGraphics = html
       .replace(/<svg class="theme-icon"[^>]*>[\s\S]*?<\/svg>/g, "")
       .replace(/<canvas class="koi-pond"[^>]*><\/canvas>/g, "");
+    if (isTeaser) {
+      // This zero-size SVG defines the title's ink filter; it draws no image of its own.
+      const filters = withoutLocalGraphics.match(/<svg class="teaser-ink"[^>]*>[\s\S]*?<\/svg>/g) ?? [];
+      assert.equal(filters.length, 1, `${rel} must define one title filter`);
+      const svg = new JSDOM(filters[0]).window.document.querySelector("svg");
+      assert.deepEqual(
+        ["width", "height", "aria-hidden", "focusable"].map((name) => svg.getAttribute(name)),
+        ["0", "0", "true", "false"],
+      );
+      assert.deepEqual(
+        [...svg.querySelectorAll("*")].map((node) => node.localName),
+        ["defs", "filter", "feFlood", "feComposite"],
+      );
+      assert.ok(svg.querySelector(":scope > defs > filter#teaser-title-ink"), `${rel} must define the title's ink filter`);
+      withoutLocalGraphics = withoutLocalGraphics.replace(filters[0], "");
+    }
     assert.doesNotMatch(withoutLocalGraphics, /<svg|<canvas|<picture/, `${file} contains unexpected graphics`);
     if (file.endsWith("404.html")) assert.match(html, /<canvas class="koi-pond"/, "the 404 has its koi pond");
-    const rel = file.slice(dist.length + 1).split("\\").join("/");
     const images = [...html.matchAll(/<img [^>]*\bsrc="([^"]+)"/g)].map(([, src]) => src);
     if (/^(de[/])?index[.]html$/.test(rel)) {
       assert.deepEqual(images, ["/less-serious/wordmark.png"]);
       assert.match(html, /data-pipe-entry/);
       continue;
     }
-    if (/^(de[/])?less-serious[/]index[.]html$/.test(rel)) {
+    if (isTeaser) {
       const lang = rel.startsWith("de/") ? "de" : "en";
       assert.deepEqual(images, ["/less-serious/work-in-progress-" + lang + ".png"]);
       assert.match(html, /data-receive/);
