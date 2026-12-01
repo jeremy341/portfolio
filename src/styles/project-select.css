@@ -1,0 +1,224 @@
+/* The Work page, in the same scene as the title screen: sky, drifting clouds, hills, a pipe, Yoshi
+   and the brick ground. One wooden panel holds the level menu and the selected project's details. */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/jerrys-world/press-start-2p.woff2") format("woff2");
+  font-display: swap;
+}
+
+body.side-page.level-select {
+  --brick: #9c4a00;
+  --peach: #ffcec5;
+  --gold: #fcd34d;
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: #5d93fd;
+  font-family: var(--pixel);
+}
+body.level-select > main {
+  position: relative;
+  display: grid;
+  align-items: start;
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  filter: none;
+  overflow: hidden;
+}
+
+body.level-select::after {
+  content: "";
+  order: 2;
+  height: calc(var(--u) * 32);
+  background: #9c4a00 url("/jerrys-world/levels/ground.png") 0 0 / calc(var(--u) * 16) calc(var(--u) * 16) repeat;
+  image-rendering: pixelated;
+}
+
+/* --- The scenery, standing on the ground behind the menu --- */
+.select-scene { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.sp {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background: var(--img) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.sp.hill-big { --w: 82; --h: 36; --img: url("/jerrys-world/scene/hill-big.png"); left: 1%; }
+.sp.hill-small { --w: 50; --h: 22; --img: url("/jerrys-world/scene/hill-small.png"); right: 0; }
+.sp.bush-big { --w: 50; --h: 18; --img: url("/jerrys-world/scene/bush-big.png"); left: 38%; }
+.sp.bush-small { --w: 34; --h: 16; --img: url("/jerrys-world/scene/bush-small.png"); right: 29%; }
+.sp.pipe { --w: 32; --h: 32; --img: url("/jerrys-world/scene/pipe.png"); right: 2%; z-index: 1; }
+.sp.yoshi {
+  --img: url("/jerrys-world/yoshi-sheet.png");
+  width: calc(50 * var(--yu));
+  height: calc(54 * var(--yu));
+  left: 21%;
+  z-index: 2;
+  background-size: 400% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sp.yoshi { animation: var(--yoshi-idle); }
+}
+/* --- The page itself --- */
+.select {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: clamp(14px, 2vh, 22px);
+  width: min(calc(100% - 40px), 72rem);
+  margin: 0 auto;
+  padding: clamp(14px, 2vh, 24px) 0 clamp(100px, 16vh, 160px);
+}
+.select h1 {
+  padding: 16px 24px 20px;
+  border: 2px solid #4f270a;
+  background: var(--brick);
+  box-shadow: inset 2px 2px #da9656, inset -2px -2px #653109, 4px 4px #492a15;
+}
+.select h1 img { display: block; width: auto; height: 80px; image-rendering: pixelated; filter: drop-shadow(2px 2px #4f270a); }
+.select-body {
+  display: grid;
+  --pin: linear-gradient(#ffe0af, #ffe0af);
+  grid-template-columns: minmax(17rem, 0.9fr) minmax(0, 1.4fr);
+  gap: clamp(22px, 3vw, 36px);
+  align-items: start;
+  width: 100%;
+  padding: clamp(22px, 3vw, 36px);
+  border: 4px solid #000;
+  color: #fff3d2;
+  background:
+    var(--pin) left 8px top 8px / 3px 3px no-repeat,
+    var(--pin) right 8px top 8px / 3px 3px no-repeat,
+    var(--pin) left 8px bottom 8px / 3px 3px no-repeat,
+    var(--pin) right 8px bottom 8px / 3px 3px no-repeat,
+    var(--brick);
+  box-shadow: inset 3px 3px #da9656, inset -3px -3px #653109, 6px 6px 0 #1a2e66;
+}
+
+/* A steady cursor and inset row keep the choice visible without blinking the project name. */
+.project-stages { display: grid; gap: 6px; min-width: 0; }
+.level-select .project-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 8px 10px 8px 40px;
+  border: 2px solid transparent;
+  color: #fff;
+  font: clamp(12px, 1.2vw, 16px)/1.65 "Press Start 2P", monospace;
+  font-synthesis: none;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000, 2px 2px #000, -2px -2px #000, 2px -2px #000, -2px 2px #000;
+}
+.level-select .project-stage[data-selected] { border-color: #da9656; background: #653109; color: #fff3d2; box-shadow: inset 2px 2px #4f270a; }
+.level-select .project-stage:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.stage-no { flex: none; color: var(--gold); white-space: nowrap; }
+.level-select .project-stage::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  width: 18px;
+  height: 27px;
+  background: url("/jerrys-world/scene/cursor.png") 0 0 / 100% 100% no-repeat !important;
+  image-rendering: pixelated;
+  visibility: hidden;
+  transition: none;
+}
+.level-select .project-stage[data-selected]::before { visibility: visible; }
+/* The detail is part of the same plank, divided from the menu by a wood seam. */
+.select-sign {
+  position: relative;
+  min-width: 0;
+  min-height: 342px;
+  padding: 0 0 0 clamp(22px, 3vw, 36px);
+  border-left: 2px solid #653109;
+  box-shadow: -2px 0 #da9656;
+}
+.select-sign section { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
+.select-sign section[hidden] { display: none; }
+.sign-icon {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border: 3px solid #000;
+  background: #fff3d2;
+  box-shadow: inset 3px 3px #fff, inset -3px -3px #d9c28f, 4px 4px 0 #4f270a;
+}
+.sign-icon img { display: block; width: 72px; height: 72px; image-rendering: pixelated; }
+/* An official logo is drawn as it is, not as a blocky pixel picture. */
+.sign-icon img[data-logo] { image-rendering: auto; border-radius: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .sign-icon[data-pop] { animation: icon-pop 240ms step-end; }
+}
+@keyframes icon-pop {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(-10px); }
+  60% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+.sign-world { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 0; color: var(--gold); font: 14px/1.4 var(--pixel); }
+.sign-world span { padding: 1px 8px 3px; border: 2px solid #000; color: #3b2000; background: var(--gold); box-shadow: 2px 2px 0 #4f270a; font-size: 13px; }
+.select-sign h2 { margin: 8px 0 10px; color: var(--peach); font: 28px/1.15 var(--pixel); text-shadow: 3px 3px 0 #4f270a; }
+.sign-summary { margin: 0; font: 17px/1.55 system-ui, sans-serif; }
+.sign-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.sign-tags li { padding: 2px 8px 3px; border: 2px solid #000; color: #3b2000; background: #fff3d2; box-shadow: 2px 2px 0 #4f270a; font: 13px/1.3 var(--pixel); }
+.sign-tags .tag-category { background: #ffd9a8; }
+.level-select .sign-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  margin-top: 22px;
+  padding: 6px 16px;
+  border: 3px solid #000;
+  color: #fff;
+  background: linear-gradient(90deg, #55aa08 0 8px, #096b13 8px calc(100% - 8px), #07520d calc(100% - 8px));
+  box-shadow: 3px 3px #4f270a;
+  font: 20px/1.2 var(--pixel);
+  text-decoration: none;
+  text-shadow: 2px 2px #043f00;
+}
+.level-select .sign-open:hover { background-color: #07520d; text-decoration: underline; }
+.level-select .sign-open:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.sign-hint { margin: 14px 0 0; padding-top: 10px; border-top: 2px dashed #b8692a; color: #ffe0af; font: 14px/1.4 var(--pixel); }
+.hint-touch { display: none; }
+@media (hover: none) { .hint-key { display: none; } .hint-touch { display: inline; } }
+
+/* Phones: the menu above the sign, shorter menu lines, and a smaller sprite scene. */
+@media (max-width: 800px) {
+  .select-body { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 22px 18px; }
+  .project-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+  .level-select .project-stage { gap: 10px; font-size: 11px; }
+  .select h1 { padding: 12px 18px 16px; }
+  .select h1 img { height: 40px; }
+  .select-sign { min-height: 0; padding: 22px 0 0; border-left: 0; border-top: 2px solid #653109; box-shadow: 0 -2px #da9656; }
+  .select-sign section { gap: 16px; }
+  .sign-icon { width: 80px; height: 80px; }
+  .sign-icon img { width: 64px; height: 64px; }
+  .select-sign h2 { font-size: 22px; }
+  .sp.hill-small, .sp.bush-small { display: none; }
+  .sp.bush-big { left: auto; right: 24%; }
+  .sp.pipe { right: 5%; }
+  .sp.yoshi { left: 9%; }
+  .select { padding-bottom: 130px; }
+}
+@media (max-width: 520px) {
+  .select { width: calc(100% - 28px); }
+  .project-stages { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .level-select .project-stage { min-height: 46px; font-size: 12px; }
+  .select-sign section { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .sign-summary { font-size: 16px; }
+}
+@media (forced-colors: active) {
+  .select h1, .select-body, .select-sign, .sign-icon, .level-select .project-stage[data-selected] { border-color: CanvasText; }
+}

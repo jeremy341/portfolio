@@ -16,6 +16,17 @@ const strings = {
 ---
 
 <Base title={en.notFoundTitle} description={en.notFoundDescription} noindex lang="en">
+  <section class="world-404" aria-labelledby="world-404-title">
+    <div class="world-404-cloud world-404-cloud-one" aria-hidden="true"></div>
+    <div class="world-404-cloud world-404-cloud-two" aria-hidden="true"></div>
+    <div class="world-404-card">
+      <p class="world-404-number" aria-hidden="true">404</p>
+      <h2 id="world-404-title">This page wandered off.</h2>
+      <p id="world-404-copy">Looks like this path doesn't lead anywhere.</p>
+      <a class="world-404-back" id="world-404-back" href="/jerrys-world/">Back to Jerry's World</a>
+    </div>
+    <div class="world-404-ground" aria-hidden="true"></div>
+  </section>
   <section class="notfound-pond" aria-labelledby="nf-title">
     <canvas class="koi-pond" aria-hidden="true"></canvas>
     <div class="notfound-inner">
@@ -36,6 +47,19 @@ const strings = {
     (function () {
       try {
         var german = /^\/de(?:\/|$)/.test(location.pathname);
+        var world = /^\/(?:de\/)?jerrys-world(?:\/|$)/.test(location.pathname);
+        if (world) {
+          document.documentElement.classList.add("world-404-open");
+          // On these addresses the game card is the page, so its title is the page heading.
+          document.getElementById("world-404-title").setAttribute("aria-level", "1");
+          if (german) {
+            document.getElementById("world-404-title").textContent = "Diese Seite ist abgehauen.";
+            document.getElementById("world-404-copy").textContent = "Dieser Weg führt wohl nirgendwohin.";
+            var worldBack = document.getElementById("world-404-back");
+            worldBack.textContent = "Zurück zu Jerrys Welt";
+            worldBack.href = "/de/jerrys-world/";
+          }
+        }
         var t = JSON.parse(document.getElementById("nf-strings").textContent)[german ? "de" : "en"];
         document.documentElement.lang = german ? "de" : "en";
         document.title = t.title + " | Jeremy Darko";
@@ -87,11 +111,18 @@ const strings = {
   </script>
 
   <script>
+    import "../scripts/yoshi-404";
+  </script>
+
+  <script>
     // A small koi pond for the lost page. Loaded only here; the rest of the site never pays for it.
     const pondSection = document.querySelector<HTMLElement>(".notfound-pond");
     const pondCanvas = document.querySelector<HTMLCanvasElement>(".koi-pond");
 
-    if (pondSection && pondCanvas) {
+    // On a Jerry's World address the lost page is a little game instead (see yoshi-404.ts), so the pond stays off.
+    const inWorld = /^\/(?:de\/)?jerrys-world(?:\/|$)/.test(location.pathname);
+
+    if (pondSection && pondCanvas && !inWorld) {
       void import("../scripts/vendor/ascii-koi.js").then(() => {
         const createPond = (window as unknown as { AsciiKoi?: { createPond: Function } }).AsciiKoi?.createPond;
         if (!createPond) return;

@@ -1,0 +1,297 @@
+html:root:has(body[data-less-serious]) {
+  --bg: #5d93fd;
+  --fg: #182340;
+  --muted: #222f52;
+  --line: #364d81;
+  --accent: #15264c;
+  --panel: #f5f5ff;
+  --hover: #dbe4fa;
+  --search: #294890;
+  color-scheme: light;
+}
+
+@font-face {
+  font-family: "Less Serious Pixel";
+  src: url("/jerrys-world/less-serious-pixel.ttf") format("truetype");
+  font-display: swap;
+}
+
+body[data-less-serious] { padding: 0; }
+body[data-less-serious] .skip-link { z-index: 5; }
+body[data-less-serious] .vim-status { display: none; }
+body[data-less-serious] main.frame {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  min-height: 100svh;
+  padding: 0;
+  overflow-x: clip;
+  font-family: "Less Serious Pixel", monospace;
+}
+/* The ground: two rows of 16 x 16 brick tiles, as tall as two blocks. */
+body[data-less-serious] main.frame::after {
+  content: "";
+  height: calc(var(--u) * 32);
+  background: #9c4a00 url("/jerrys-world/levels/ground.png") 0 0 / calc(var(--u) * 16) calc(var(--u) * 16) repeat;
+  image-rendering: pixelated;
+}
+
+.pixel-home {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(20px, 4svh, 40px);
+  padding: 32px 16px 12px;
+  text-align: center;
+}
+
+/* The menu: white capitals in an 8 x 8 console face, a pixel arrow beside the chosen item. */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/jerrys-world/press-start-2p.woff2") format("woff2");
+  font-display: swap;
+}
+.cartridge-menu { display: grid; gap: 4px; text-align: start; }
+.cartridge-menu a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 8px 6px 44px;
+  color: #fff;
+  font: 16px/1.5 "Press Start 2P", monospace;
+  font-synthesis: none;
+  text-transform: uppercase;
+  text-decoration: none;
+  /* A solid black edge, like the text on the old title screens. */
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000, 2px 2px #000, -2px -2px #000, 2px -2px #000, -2px 2px #000;
+}
+.cartridge-menu a:focus-visible { outline: none; }
+.cartridge-menu a::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  width: 18px;
+  height: 27px;
+  background: url("/jerrys-world/scene/cursor.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  visibility: hidden;
+  transition: none;
+}
+.cartridge-menu a[data-selected]::before { visibility: visible; }
+/* A focus rule from the classic site paints a block behind the arrow; the sprite needs none. */
+.cartridge-menu a::before, .cartridge-menu a:is(:hover, :focus, :focus-visible, [data-selected])::before { background-color: transparent !important; }
+/* Without the script the first item still carries the cursor. */
+.cartridge-menu:not(:has([data-selected])) a:first-child::before { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The chosen word blinks: it disappears and comes back, starting visible whenever the
+     cursor moves to a new item. The arrow itself stays solid. */
+  .cartridge-menu a[data-selected] { animation: text-blink 1.6s steps(1, end) infinite; }
+  /* Opening flashes the word white and gold, four times. */
+  .cartridge-menu a[data-confirm] { animation: confirm-flash 90ms steps(1, end) 4; }
+}
+@keyframes text-blink {
+  0%, 80% { color: #fff; }
+  80.01%, 100% { color: transparent; text-shadow: none; }
+}
+@keyframes confirm-flash { 0% { color: #fff; } 50% { color: #fcd34d; } }
+@media (max-height: 600px) {
+  .pixel-home { gap: 10px; padding-block: 12px; }
+}
+
+.cartridge-plaque {
+  --pin: linear-gradient(#ffe0af, #ffe0af);
+  margin: 0;
+  padding: 16px 18px 20px;
+  border: 2px solid #4f270a;
+  background:
+    var(--pin) left 5px top 5px / 2px 2px no-repeat,
+    var(--pin) right 5px top 5px / 2px 2px no-repeat,
+    var(--pin) left 5px bottom 5px / 2px 2px no-repeat,
+    var(--pin) right 5px bottom 5px / 2px 2px no-repeat,
+    #8a450c;
+  box-shadow: inset 2px 2px #da9656, inset -2px -2px #653109, 4px 4px #492a15;
+}
+
+.cartridge-plaque img {
+  display: block;
+  image-rendering: pixelated;
+  width: auto;
+  height: 80px;
+  filter: drop-shadow(2px 2px #4f270a);
+}
+
+@media (min-width: 640px) and (min-height: 520px) {
+  .cartridge-plaque { padding: 24px 32px 28px; }
+  .cartridge-plaque img { height: 200px; filter: drop-shadow(3px 3px #4f270a); }
+}
+
+/* Roomy screens: the sign is drawn at six pixels per art pixel instead of five. */
+@media (min-width: 1100px) and (min-height: 760px) {
+  .cartridge-plaque { padding: 28px 40px 32px; }
+  .cartridge-plaque img { height: 240px; filter: drop-shadow(4px 4px #4f270a); }
+}
+
+@media (min-width: 400px) and (max-width: 639px) and (min-height: 520px) {
+  .cartridge-plaque img { height: 120px; }
+}
+
+@media (max-width: 359px) {
+  .cartridge-plaque { padding-inline: 10px; }
+}
+
+@media (max-width: 319px), (max-height: 399px) {
+  .cartridge-plaque img { height: 40px; filter: drop-shadow(1px 1px #4f270a); }
+}
+
+@media (forced-colors: active) {
+  .cartridge-plaque { border-color: CanvasText; }
+  .cartridge-plaque img { display: none; }
+  .cartridge-plaque .sr-only {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
+/* --- The scene: scenery stands on the ground, behind the title and the menu. --- */
+.pixel-home { position: relative; z-index: 1; }
+.pixel-scene {
+  position: absolute;
+  inset: 0 0 calc(var(--u) * 32);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.pixel-scene .px {
+  position: absolute;
+  display: block;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background: var(--img) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.pixel-scene .px:not(.block-question, .block-brick) { bottom: 0; }
+
+.hill-big { --w: 82; --h: 36; --img: url("/jerrys-world/scene/hill-big.png"); }
+.hill-small { --w: 50; --h: 22; --img: url("/jerrys-world/scene/hill-small.png"); }
+.bush-big { --w: 50; --h: 18; --img: url("/jerrys-world/scene/bush-big.png"); }
+.bush-small { --w: 34; --h: 16; --img: url("/jerrys-world/scene/bush-small.png"); }
+.pipe { --w: 32; --h: 32; --img: url("/jerrys-world/scene/pipe.png"); }
+.block-question { --w: 16; --h: 16; --img: url("/jerrys-world/scene/block-question.png"); }
+.block-brick { --w: 16; --h: 16; --img: url("/jerrys-world/scene/block-brick.png"); }
+.hill-big { left: 1%; }
+.hill-small { right: 0; }
+.bush-big { left: 38%; }
+.bush-small { right: 29%; }
+.pipe { right: 12%; z-index: 1; }
+.blocks {
+  position: absolute;
+  right: 8%;
+  bottom: calc(var(--u) * 48);
+  display: flex;
+}
+
+@media (max-width: 720px) {
+  .hill-small, .bush-small { display: none; }
+  .bush-big { left: auto; right: 24%; }
+  .pixel-actors .home-yoshi { left: 9%; }
+  .pipe { right: 5%; }
+  .blocks { right: 4%; }
+}
+
+/* --- Yoshi stands still on the ground. --- */
+.pixel-actors {
+  position: absolute;
+  inset: 0 0 calc(var(--u) * 32);
+  pointer-events: none;
+  z-index: 2;
+}
+/* Use the first frame of the sprite sheet without animation. */
+.home-yoshi {
+  position: absolute;
+  left: 21%;
+  bottom: 0;
+  width: calc(50 * var(--yu));
+  height: calc(54 * var(--yu));
+  pointer-events: none;
+  /* Four frames side by side: eyes open, lid a third down, most of the way, shut. */
+  background: url("/jerrys-world/yoshi-sheet.png") 0 0 / 400% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* --- The question blocks: poke one and it bumps, a coin jumps out, and a chirp plays. --- */
+.blocks > * {
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  padding: 0;
+  border: 0;
+  background: var(--img) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.blocks > button { cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.blocks > button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.coin-pop {
+  position: absolute;
+  left: calc(3 * var(--u));
+  bottom: 100%;
+  width: calc(10 * var(--u));
+  height: calc(16 * var(--u));
+  background: url("/jerrys-world/scene/coin.png") 0 0 / 400% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  animation: coin-pop 560ms step-end forwards, coin-spin 280ms step-end infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blocks > button[data-hit] { animation: block-bump 200ms step-end; }
+}
+@keyframes block-bump {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(calc(var(--u) * -3)); }
+  65% { transform: translateY(calc(var(--u) * -1)); }
+  100% { transform: translateY(0); }
+}
+@keyframes coin-pop {
+  0% { transform: translateY(0); opacity: 1; }
+  20% { transform: translateY(calc(var(--u) * -10)); }
+  40% { transform: translateY(calc(var(--u) * -18)); }
+  60% { transform: translateY(calc(var(--u) * -22)); }
+  80% { transform: translateY(calc(var(--u) * -14)); }
+  100% { transform: translateY(calc(var(--u) * -8)); opacity: 0; }
+}
+
+/* A block that was hit is empty for good: the site's own empty block, or the real one below. */
+.blocks > button[data-used] { --img: url("/jerrys-world/game/block-used.png"); pointer-events: none; }
+
+/* The real Super Mario World pictures, when they are there (pixel-smw.ts sets data-smw on the page). The lucky block
+   flashes through its four frames, 160 ms each; the coin that jumps out is the real one. */
+html[data-smw] .blocks > button.block-question { background: var(--smw-qblock-art) 0 0 / 100% 400% no-repeat; }
+html[data-smw] .blocks > button[data-used] { background: var(--smw-emptyblock-art) 0 0 / 100% 100% no-repeat; animation: none; }
+html[data-smw] .coin-pop { background: var(--smw-popcoin-art) 0 0 / 100% 400% no-repeat; }
+@keyframes smw-popcoin {
+  0% { background-position: 0 0; }
+  25% { background-position: 0 33.333%; }
+  50% { background-position: 0 66.667%; }
+  75% { background-position: 0 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-smw] .blocks > button.block-question:not([data-used], [data-hit]) { animation: smw-qblock 640ms step-end infinite; }
+  html[data-smw] .coin-pop { animation: coin-pop 560ms step-end forwards, smw-popcoin 320ms step-end infinite; }
+}
+
+/* The coin that pops out of a block spins through its frames. */
+@keyframes coin-spin {
+  0% { background-position: 0 0; }
+  25% { background-position: 33.333% 0; }
+  50% { background-position: 66.667% 0; }
+  75% { background-position: 100% 0; }
+}

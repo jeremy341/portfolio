@@ -1,0 +1,113 @@
+/* The bar across the top of every Less Serious screen: the way back to the main portfolio, my name
+   (which leads to the title screen), and the controls. No background, so the sky shows through;
+   the text and the icons carry a black edge instead. */
+.pixel-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem clamp(16px, 3vw, 48px);
+  background: none;
+  border: 0;
+  color: #fff;
+  font: 16px/1.3 "Less Serious Pixel", monospace;
+  font-synthesis: none;
+  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000, 2px 2px #000, -2px -2px #000, 2px -2px #000, -2px 2px #000;
+}
+.pixel-bar--over { position: absolute; inset: 0 0 auto; }
+.pixel-bar a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-decoration: none; }
+.pixel-bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pixel-bar a:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
+.pixel-bar .side-left { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.pixel-bar .pixel-name { font: 400 22px/1.2 "Less Serious Pixel", monospace; font-synthesis: none; }
+.pixel-bar nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; }
+.pixel-bar .pixel-lang { display: flex; align-items: center; gap: 0 0.6rem; }
+.pixel-bar .pixel-lang a[aria-current] { color: #fcd34d; }
+.pixel-bar .pixel-icon { filter: drop-shadow(1px 0 #000) drop-shadow(-1px 0 #000) drop-shadow(0 1px #000) drop-shadow(0 -1px #000); }
+@media (max-width: 40rem) {
+  .pixel-bar .pixel-name { font-size: 18px; }
+  /* On a phone the way back is an arrow and the editor's cursor block; the words stay for screen readers. */
+  .pixel-bar a.classic-link { justify-content: center; gap: 4px; width: 52px; padding: 0; }
+  .pixel-bar .mp-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pixel-bar a.classic-link > span:first-child { font-size: 22px; line-height: 1; }
+  .pixel-bar a.classic-link::after { content: ""; width: 7px; height: 16px; background: #7aa2f7; }
+  .pixel-bar a.classic-link:is(:hover, :focus-visible)::after { background: #1a1b26; }
+}
+
+/* --- The section links: inline on a wide screen, one menu block on a narrow one --- */
+.pixel-bar .pixel-sections { margin-inline: clamp(8px, 2vw, 28px) auto; }
+.pixel-bar .pixel-sections > .ps-inline { display: flex; align-items: center; gap: 0 clamp(12px, 1.6vw, 22px); margin: 0; padding: 0; list-style: none; }
+.pixel-bar .pixel-sections a[aria-current] { color: #fcd34d; }
+.pixel-bar summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; list-style: none; }
+.pixel-bar summary::-webkit-details-marker { display: none; }
+.pixel-bar summary:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
+.pixel-bar .ps-drop { position: relative; }
+.pixel-bar .ps-drop summary::after {
+  content: "";
+  width: 10px;
+  height: 6px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.pixel-bar .ps-drop[open] summary::after { transform: scaleY(-1); }
+
+/* The drop-down: a wooden plank under the bar. */
+.pixel-bar .pixel-sections details > ul {
+  list-style: none;
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  display: grid;
+  gap: 0;
+  min-width: 11rem;
+  padding: 6px 0;
+  border: 3px solid #000;
+  background: #9c4a00;
+  box-shadow: inset 3px 3px #da9656, inset -3px -3px #653109, 4px 4px 0 #2e1706;
+  text-shadow: 2px 2px 0 #4f270a;
+}
+.pixel-bar details > ul a { display: flex; min-height: 40px; padding: 0 18px; color: #ffcec5; }
+.pixel-bar details > ul a:is(:hover, :focus-visible) { color: #3b2000; background: #fcd34d; text-decoration: none; text-shadow: none; outline: 0; }
+.pixel-bar details > ul a[aria-current] { color: #ffd23c; }
+.pixel-bar details > ul a[aria-current]:is(:hover, :focus-visible) { color: #3b2000; }
+
+.pixel-bar .ps-menu { display: none; position: static; }
+.pixel-bar .ps-menu summary { justify-content: center; width: 44px; }
+.pixel-bar .ps-menu i {
+  width: 32px;
+  height: 32px;
+  background: url("/jerrys-world/scene/block-question.png") 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 2px 0 #000);
+}
+@media (max-width: 60rem) {
+  .pixel-bar .pixel-sections > .ps-inline { display: none; }
+  .pixel-bar .ps-menu { display: block; }
+  .pixel-bar .pixel-sections { margin-inline: auto 0; }
+  .pixel-bar .ps-menu > ul { left: clamp(16px, 3vw, 48px); right: clamp(16px, 3vw, 48px); min-width: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-bar .ps-menu[open] i { animation: ps-bump 220ms steps(2, end); }
+}
+@keyframes ps-bump { 50% { transform: translateY(-3px); } }
+/* The language links sit in the phone menu; they only show there. */
+.pixel-bar .ps-menu .ps-lang { display: flex; gap: 0 16px; padding: 0 18px; }
+.pixel-bar .ps-menu .ps-lang a { padding: 0; background: none; }
+.pixel-bar .ps-menu .ps-lang a[aria-current] { color: #ffd23c; }
+.pixel-bar .ps-menu .ps-lang a:is(:hover, :focus-visible) { color: #fff; background: none; text-decoration: underline; }
+@media (max-width: 40rem) {
+  .pixel-bar--sections nav > .pixel-lang { display: none; }
+}
+
+/* Above the page, so an open menu drops over it (the page sets its own header layer to 1). */
+body .pixel-bar.side-header { z-index: 10; }
+@media (max-width: 24rem) {
+  .pixel-bar { gap: 4px 6px; padding-inline: 12px; }
+  .pixel-bar .side-left { gap: 4px 10px; flex-wrap: nowrap; }
+  .pixel-bar nav { gap: 0; }
+  .pixel-bar .pixel-sections { margin-inline: auto 0; }
+}

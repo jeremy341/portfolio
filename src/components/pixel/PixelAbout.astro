@@ -1,0 +1,66 @@
+---
+import { ui, type Lang } from "../../lib/i18n";
+import { pixelUrl } from "../../lib/pixel-portfolio";
+import "../../styles/pixel-buttons.css";
+import "../../styles/pixel-about.css";
+import PixelThing from "./PixelThing.astro";
+
+interface Props {
+  lang: Lang;
+  /** The story, already rendered to HTML. */
+  story: string;
+  /** Things I love, one per line of the Markdown list. */
+  things: { icon: string; label: string }[];
+}
+const { lang, story, things } = Astro.props;
+const t = ui[lang];
+const de = lang === "de";
+
+const text = {
+  explore: de ? "Was ich liebe" : "Things I love",
+  mine: de ? "Nimm meinen Button" : "Take my button",
+};
+
+// My own buttons, and the buttons of the cool people. 88 x 31, drawn at twice the size.
+const mine = [
+  { name: "Jerry", href: "/buttons/yoshi-jerry.gif", src: "/buttons/yoshi-jerry.gif" },
+];
+const friends = [
+  { name: "stelle.codes", href: "https://stelle.codes/", src: "https://stelle.codes/button.png" },
+  { name: "3kh0.net", href: "https://3kh0.net/", src: "https://3kh0.net/button.png" },
+];
+---
+<div class="about-fun">
+  <section class="about-hero" aria-label={t.aboutTitle}>
+    <aside class="about-side">
+      <span class="about-yoshi" aria-hidden="true"></span>
+      <section class="about-block about-love" aria-labelledby="explore-title">
+        <h2 id="explore-title">{text.explore}</h2>
+        <ul class="about-chips">
+          {things.map((thing) => <li tabindex="0"><PixelThing name={thing.icon} /><span class="tip">{thing.label}</span></li>)}
+        </ul>
+      </section>
+    </aside>
+    <div class="about-main">
+      <div class="about-bubble">
+        <Fragment set:html={story} />
+      </div>
+    </div>
+  </section>
+
+  <div class="about-lower">
+    <section class="about-block" aria-labelledby="buttons-title">
+      <h2 id="buttons-title"><a href={mine[0].href} download>{text.mine}</a></h2>
+      <ul class="about-wall">
+        {mine.map(({ name, href, src }) => <li><a {href}><img {src} alt={name} width="88" height="31" /></a></li>)}
+      </ul>
+    </section>
+
+    <section class="about-block" aria-labelledby="friends-title">
+      <h2 id="friends-title">{t.coolPeopleTitle}</h2>
+      <ul class="about-wall">
+        {friends.map(({ name, href, src }) => <li><a {href}><img {src} alt={name} width="88" height="31" /></a></li>)}
+      </ul>
+    </section>
+  </div>
+</div>

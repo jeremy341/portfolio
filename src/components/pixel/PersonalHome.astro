@@ -1,0 +1,178 @@
+---
+import { Image } from "astro:assets";
+import poorup from "../../assets/work/poorup/social-card.png";
+import clock from "../../assets/less-serious/esp32-clock.png";
+import { getContent } from "../../lib/content";
+import { url, type Lang } from "../../lib/i18n";
+
+interface Props { lang: Lang }
+
+const { lang } = Astro.props;
+const { contact } = getContent(lang);
+const email = contact.direct.find(({ href }) => href.startsWith("mailto:"));
+const github = contact.profiles.find(({ host }) => host === "github.com");
+const clockLink = "https://github.com/jeremy341/esp32-alarm-clock";
+const hackClubPost = url(lang, "/blog/first-blog/");
+const poorupPage = url(lang, "/work/poorup/");
+const copy = lang === "de" ? {
+  title: "Hey, ich bin Jeremy.",
+  intro: "Ich baue Spiele für den Browser und bastle an Hardware. Manchmal kommt dabei ein Spiel über Miete raus, manchmal einfach ein Wecker.",
+  community: "Wie ich zu Hack Club kam",
+  projects: "Zwei Sachen von mir",
+  poorup: "Poorup habe ich bei Stardance angefangen. Man kauft Grundstücke, kassiert Miete und versucht, die anderen in den Ruin zu treiben.",
+  poorupAlt: "Poorup-Schriftzug und das Spielfeld des Browser-Spiels",
+  clockTitle: "Ein Wecker für meine Schwester",
+  clockText: "Weil ich sie morgens sowieso immer geweckt habe, habe ich ihr zum Geburtstag einen Wecker mit einem ESP32 gebaut.",
+  clockAlt: "Fusion-360-Entwurf der Vorderseite des Weckers mit Displayausschnitt und drei Tasten",
+  clockCaption: "Der Gehäuseentwurf in Fusion 360.",
+  button: "Mein 88×31-Button",
+} : {
+  title: "Hey, I'm Jeremy.",
+  intro: "I make browser games and tinker with hardware. So far that’s meant a game about charging rent and an alarm clock.",
+  community: "How I got into Hack Club",
+  projects: "Two things I made",
+  poorup: "I started Poorup at Stardance. You buy property, collect rent, and try to bankrupt your friends.",
+  poorupAlt: "Poorup title artwork alongside the browser game’s property board",
+  clockTitle: "An alarm clock for my sister",
+  clockText: "I was the one waking her up every morning, so I built her an ESP32 alarm clock for her birthday.",
+  clockAlt: "Front of the alarm clock case in Fusion 360, with a display cutout and three buttons",
+  clockCaption: "The case in Fusion 360.",
+  button: "My 88×31 button",
+};
+---
+
+<section class="side-intro" aria-labelledby="side-title">
+  <div>
+    <h1 id="side-title">{copy.title}</h1>
+    <p>{copy.intro}</p>
+    <a href={hackClubPost}>{copy.community}</a>
+  </div>
+  <div class="side-pet" aria-hidden="true">
+    <img class="side-yoshi" src="/jerrys-world/yoshi.png" width="150" height="162" alt="" />
+    <img class="side-apple" src="/jerrys-world/apple.png" width="21" height="24" alt="" />
+  </div>
+</section>
+
+<section class="side-projects" aria-labelledby="side-projects-title">
+  <h2 id="side-projects-title">{copy.projects}</h2>
+  <article class="side-project">
+    <div>
+      <h3><a href={poorupPage}>Poorup</a></h3>
+      <p>{copy.poorup}</p>
+    </div>
+    <figure class="poorup-picture">
+      <Image src={poorup} alt={copy.poorupAlt} widths={[360, 720]} sizes="(max-width: 620px) calc(100vw - 42px), 330px" loading="lazy" />
+    </figure>
+  </article>
+  <article class="side-project side-project-clock">
+    <div>
+      <h3><a href={clockLink}>{copy.clockTitle}</a></h3>
+      <p>{copy.clockText}</p>
+    </div>
+    <figure class="clock-picture">
+      <Image src={clock} alt={copy.clockAlt} widths={[320, 640]} sizes="(max-width: 620px) calc(100vw - 42px), 295px" loading="lazy" />
+      <figcaption>{copy.clockCaption}</figcaption>
+    </figure>
+  </article>
+</section>
+
+<footer class="side-footer">
+  <div class="side-button">
+    <a href="/buttons/yoshi-jeremy.gif" aria-label={copy.button}>
+      <picture class="side-badge-preview">
+        <source media="(prefers-reduced-motion: reduce)" srcset="/jerrys-world/badge-still.png" />
+        <img src="/buttons/yoshi-jeremy.gif" width="88" height="31" alt="" />
+      </picture>
+    </a>
+    <span>{copy.button}</span>
+  </div>
+  <ul>
+    {github && <li><a href={github.href}>{github.label}</a></li>}
+    {email && <li><a href={email.href}>{email.label}</a></li>}
+  </ul>
+</footer>
+
+<style is:global>
+.side-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  gap: 2rem;
+  align-items: end;
+  margin: 3.1rem 0 3.2rem;
+}
+
+.side-intro h1, .side-projects h2 {
+  color: var(--green);
+  font: 400 3rem / 1.25 var(--pixel);
+  text-wrap: balance;
+}
+
+.side-intro p { max-width: 29em; margin: 0.2rem 0 0.8rem; }
+.side-intro a { text-decoration-style: wavy; }
+.side-intro a:hover { background: var(--sky); }
+
+.side-pet {
+  position: relative;
+  isolation: isolate;
+  justify-self: end;
+  display: flex;
+  align-items: end;
+  width: max-content;
+  padding: 0 0.15rem 10px;
+}
+
+.side-pet::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 3px;
+  height: 10px;
+  border-top: 3px solid var(--green);
+  background: repeating-linear-gradient(90deg, var(--leaf) 0 8px, #8db46d 8px 16px);
+  z-index: -1;
+}
+
+.side-projects {
+  padding: 1.2rem 0 1.65rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.side-projects h2 { font-size: 1.65rem; }
+
+.side-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20.6rem);
+  align-items: start;
+  gap: 0.8rem 2rem;
+  margin-top: 1.25rem;
+}
+
+.side-project + .side-project { margin-top: 1.75rem; }
+.side-project h3 { font-size: 1.23rem; line-height: 1.25; }
+.side-project p { max-width: 26em; margin-top: 0.35rem; }
+
+.side-project img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.poorup-picture { border: 1px solid var(--green); }
+.clock-picture { width: 90%; justify-self: end; }
+.clock-picture img { border: 1px solid var(--rule); }
+.clock-picture figcaption { margin-top: 0.35rem; color: var(--muted); font: 0.79rem / 1.4 var(--mono); }
+
+.side-pet img { display: block; image-rendering: pixelated; }
+
+@media (max-width: 620px) {
+  .side-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 1.7rem 0 1.6rem;
+  }
+  .side-intro h1 { font-size: 2rem; text-wrap: initial; }
+  .side-yoshi { width: 100px; height: 108px; }
+  .side-apple { width: 14px; height: 16px; }
+  .side-project { grid-template-columns: minmax(0, 1fr); }
+  .clock-picture { width: 90%; justify-self: start; }
+}
+</style>

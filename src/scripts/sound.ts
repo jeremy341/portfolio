@@ -115,7 +115,7 @@ const last = new Map<Sound, number>();
 
 /** Creates (or wakes) the audio context. Browsers only allow this inside a user gesture. */
 function unlock() {
-  if (!on) return;
+  if (document.body.hasAttribute("data-less-serious") || !on) return;
   if (!ctx) {
     const Context = window.AudioContext ?? (window as WebkitWindow).webkitAudioContext;
     if (!Context) return;

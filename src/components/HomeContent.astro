@@ -1,0 +1,48 @@
+---
+import { homeDetail, homeKeys } from "../lib/home";
+import { ui, type Lang } from "../lib/i18n";
+import { navFor, site } from "../lib/site";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const detail = homeDetail(lang);
+const keys = homeKeys(lang);
+const chars = [...site.name];
+---
+
+<div class="dash">
+  <div class="dash-hero">
+    <h1 class="dash-name">
+      <span class="sr-only">{site.name}</span>
+      <span class="dash-cells" aria-hidden="true">{chars.map((ch, i) => (
+        <span
+          class:list={["c", "w", { first: i === 0, cur: i === chars.length - 1 }]}
+          data-l={ch === " " ? undefined : ""}
+          data-col={i + 1}
+        >{ch}</span>
+      ))}<span class="c end"> </span></span>
+    </h1>
+    <div class="dash-intro">
+      <p class="dash-focus"><span class="dash-focus-line">{t.homeFocus[0]}</span><span class="dash-focus-separator">, </span><span class="dash-focus-line">{t.homeFocus[1]}</span></p>
+    </div>
+  </div>
+
+  <nav class="dash-rows" aria-label={t.sections}>
+    <ol>
+      {navFor(lang).map((item, i) => (
+        <li>
+          <a href={item.href}>
+            <span class="dash-n">{String(i + 1).padStart(2, "0")}</span>
+            <span class="dash-t"><span class="dash-l">{item.label[0]}</span>{item.label.slice(1)}</span>
+            <span class="dash-d">{detail[i]}</span>
+            <span class="dash-k">{keys[i]}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+</div>

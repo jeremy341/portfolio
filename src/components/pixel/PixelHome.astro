@@ -1,0 +1,60 @@
+---
+import "../../styles/pixel-sky.css";
+import "../../styles/less-serious.css";
+import "../../styles/pixel-yoshi.css";
+import "../../styles/pixel-cursor.css";
+import PixelBar from "./PixelBar.astro";
+import { langs, ui, url, type Lang } from "../../lib/i18n";
+import { pixelUrl } from "../../lib/pixel-portfolio";
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = ui[lang];
+const sections = [
+  ["/work/", t.nav.work], ["/blog/", t.nav.writing],
+  ["/about/", t.nav.about], ["/contact/", t.nav.contact],
+];
+---
+
+<div class="pixel-scene" aria-hidden="true">
+  <i class="cloud cloud-big c1"></i>
+  <i class="cloud cloud-small c2"></i>
+  <i class="cloud cloud-wide c3"></i>
+  <i class="cloud cloud-tiny c4"></i>
+  <i class="cloud cloud-huge c5"></i>
+  <i class="cloud cloud-small c6"></i>
+  <i class="cloud cloud-tiny c7"></i>
+  <i class="cloud cloud-big c8"></i>
+  <i class="cloud cloud-wide c9"></i>
+  <i class="cloud cloud-small c10"></i>
+  <i class="px hill-big"></i>
+  <i class="px hill-small"></i>
+  <i class="px bush-big"></i>
+  <i class="px bush-small"></i>
+  <i class="px pipe"></i>
+</div>
+
+<div class="pixel-actors">
+  <span class="blocks">
+    <button type="button" class="block-question" data-block aria-label={lang === "de" ? "Fragezeichenblock treffen" : "Hit the question block"}></button><i class="block-brick"></i><button type="button" class="block-question" data-block aria-label={lang === "de" ? "Fragezeichenblock treffen" : "Hit the question block"}></button><i class="block-brick"></i><button type="button" class="block-question" data-block aria-label={lang === "de" ? "Fragezeichenblock treffen" : "Hit the question block"}></button>
+  </span>
+  <span class="home-yoshi" aria-hidden="true"></span>
+</div>
+
+<div class="pixel-home">
+  <h1 class="cartridge-plaque">
+    <span class="sr-only">Jerry</span>
+    <img src="/jerrys-world/cartridge-jerry.png" alt="" width="78" height="40" draggable="false" fetchpriority="high" />
+  </h1>
+  <nav class="cartridge-menu" aria-label={t.mainNav}>
+    {sections.map(([path, label]) => <a href={pixelUrl(lang, path)}>{label}</a>)}
+  </nav>
+</div>
+<PixelBar {lang} path="/" over />
+<script>
+  import "../../scripts/pixel-sound";
+  import "../../scripts/pixel-music";
+  import "../../scripts/pixel-menu";
+  import "../../scripts/pixel-smw";
+  import "../../scripts/pixel-cursor";
+</script>

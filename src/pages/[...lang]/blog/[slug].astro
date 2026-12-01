@@ -58,6 +58,7 @@ const schema = [
 >
   <article class="blog-article">
     <header>
+      <a class="back-link" href={url(lang, "/blog/")}><span aria-hidden="true">←</span> {t.backTo(t.writingTitle)}</a>
       <h1 class="page-title">{post.title}</h1>
       <p class="page-lead">{post.description}</p>
       <p class="article-meta">
@@ -75,6 +76,7 @@ const schema = [
         {older && <a href={url(lang, `/blog/${older.slug}/`)}>{t.older} {older.title}</a>}
         {newer && <a href={url(lang, `/blog/${newer.slug}/`)}>{t.newer} {newer.title}</a>}
       </nav>
+      <p class="back-foot"><a class="back-link" href={url(lang, "/blog/")}><span aria-hidden="true">←</span> {t.backTo(t.writingTitle)}</a></p>
     </footer>
   </article>
 </Base>

@@ -1,0 +1,6 @@
+---
+// The one way back on every Jerry's World page: a pixel arrow on a small wooden plank.
+interface Props { href: string; label: string; class?: string }
+const { href, label, class: extra } = Astro.props;
+---
+<a class:list={["px-back", extra]} href={href} aria-label={label} title={label}><svg class="pixel-icon" viewBox="0 0 9 9" width="27" height="27" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 0h1v1h-1zM3 1h2v1h-2zM2 2h3v1h-3zM1 3h8v1h-8zM0 4h9v1h-9zM1 5h8v1h-8zM2 6h3v1h-3zM3 7h2v1h-2zM4 8h1v1h-1z"/></svg></a>

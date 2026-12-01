@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { jerrysWorldCard } from "./jerrys-world-card.mjs";
 
 // Page-specific social cards, rendered as SVG and rasterised by sharp at build time. The look
 // follows public/og-card.png: editor path, large title, a short description, a rules line and a
@@ -107,6 +108,17 @@ export function shareCards() {
 
           const name = cardName(route, lang);
           const flat = name.replace(/\//g, "-");
+
+          // Jerry's World pages get the Yoshi card instead of the editor-style one.
+          if (/^\/(?:de\/)?jerrys-world\//.test(route)) {
+            const world = lang === "de" ? "Jerrys Welt" : "Jerry's World";
+            const [first] = title.split(" | ");
+            const png = await jerrysWorldCard(sharp, name === "jerrys-world" ? { title: world, tag: "Jeremy Darko" } : { title: first, tag: world });
+            mkdirSync(new URL(`og/${lang}/`, dir), { recursive: true });
+            writeFileSync(fileURLToPath(new URL(`og/${lang}/${flat}.png`, dir)), png);
+            count++;
+            continue;
+          }
           const pseudo = `~/jeremy-darko/${lang === "de" ? "de/" : ""}${name}.md`;
           const output = new URL(`og/${lang}/${flat}.png`, dir);
           mkdirSync(new URL("og/", dir), { recursive: true });

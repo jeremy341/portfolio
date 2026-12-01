@@ -122,5 +122,3 @@ And for an engineering project, knowing exactly which question you've answered i
 ## Links
 
 - [Source repository: Mobilenet-fpga](https://github.com/jeremy341/Mobilenet-fpga)
-- [Recorded comparison and evaluation](https://github.com/jeremy341/Mobilenet-fpga/blob/main/results/comparison.md)
-- [Bit-width analysis](https://github.com/jeremy341/Mobilenet-fpga/blob/main/results/bit_width_analysis.md)

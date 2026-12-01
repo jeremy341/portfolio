@@ -33,6 +33,7 @@ const schema = [
 ---
 
 <Base title={t.certificatesTitle} description={t.certificatesDescription(site.name)} schema={schema} lang={lang}>
+  <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
   <h1 class="page-title">{t.certificatesTitle}</h1>
   <p class="page-lead">{certificatesIntro || t.certificatesLead(certificates.length)}</p>
 

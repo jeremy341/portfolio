@@ -336,10 +336,23 @@ function loadAbout(lang: Lang) {
   };
 }
 
-/** The longer story, kept as a draft page (not linked, not in the sitemap). */
-export function aboutStory(lang: Lang): string {
-  const text = file(lang, "about-story.md");
-  return text.replace(/^# .+\r?\n/, "").trim();
+/** The Less Serious edition's own, more personal text for About and Contact (content/less-serious). */
+export function lessSeriousAbout(lang: Lang) {
+  const map = sections(file(lang, "less-serious/about.md"));
+  const names = lang === "de" ? { hello: "Hallo", story: "Geschichte", things: "Was ich liebe" } : { hello: "Hello", story: "Story", things: "Things I love" };
+  return {
+    hello: section(map, names.hello),
+    story: section(map, names.story),
+    // Each line is "icon: Label"; the icon names a drawing in PixelAbout.
+    things: section(map, names.things).split("\n").filter((line) => /^[-*] /.test(line)).map((line) => {
+      const [, icon, label] = line.replace(/^[-*] /, "").match(/^(?:(\w+):\s*)?(.+)$/) ?? [];
+      return { icon: icon ?? "block", label: (label ?? "").trim() };
+    }),
+  };
+}
+
+export function lessSeriousContact(lang: Lang): string {
+  return section(sections(file(lang, "less-serious/contact.md")), lang === "de" ? "Hallo" : "Hello");
 }
 
 function loadContact(lang: Lang) {

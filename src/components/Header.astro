@@ -1,31 +1,40 @@
 ---
 import { langs, otherPath, ui, url, type Lang } from "../lib/i18n";
+import { pixelLink } from "../lib/pixel-portfolio";
 import { navFor, site } from "../lib/site";
+import PixelSoundToggle from "./PixelSoundToggle.astro";
 import LessSeriousEntry from "./LessSeriousEntry.astro";
 
 interface Props {
   home?: boolean;
-  teaser?: boolean;
+  lessSerious?: boolean;
   lang: Lang;
 }
 
-const { home = false, teaser = false, lang } = Astro.props;
+const { home = false, lessSerious = false, lang } = Astro.props;
 const t = ui[lang];
+const navigation = navFor(lang).map((item) => lessSerious ? { ...item, href: pixelLink(lang, item.href) } : item);
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path.startsWith(href);
+// The door to Jerry's World opens on the same page over there when there is one, else on its title screen.
+const there = pixelLink(lang, path);
+const worldHref = there === path ? url(lang, "/jerrys-world/") : there;
 const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") : otherPath(path, code);
 ---
 
-<header class:list={["site-header", "frame", { "site-header--with-entry": home }]}>
-  {home ? <LessSeriousEntry lang={lang} classic={teaser} /> : <a class="brand" href={url(lang, "/")} aria-label={site.name}>
-    <span class="brand-full">{site.name}</span>
-    <span class="brand-mobile" aria-hidden="true">Jeremy.</span>
-  </a>}
+<header class="site-header site-header--with-entry frame">
+  <div class="header-left">
+    <LessSeriousEntry lang={lang} classic={lessSerious} href={lessSerious ? undefined : worldHref} />
+    <a class="brand" href={url(lang, "/")} aria-label={site.name} aria-current={home ? "page" : undefined}>
+      <span class="brand-full">Jeremy</span>
+      <span class="brand-mobile" aria-hidden="true">Jeremy.</span>
+    </a>
+  </div>
 
   <!-- Desktop retains the original editor-like navigation. -->
   <nav class="site-nav" aria-label={t.mainNav}>
     <span class="nav-cur" aria-hidden="true"></span>
-    {navFor(lang).map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
+    {navigation.map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
     <button type="button" class="find-btn" data-find>{t.search} <kbd>/</kbd></button>
     <div class="lang" role="group" aria-label={t.language} data-on={lang}>
       <span class="lang-cur" aria-hidden="true"></span>
@@ -33,6 +42,7 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
         <a href={switchUrl(code)} lang={code} hreflang={code} title={ui[code].languageName[code]} aria-current={code === lang ? "page" : undefined}>{code.toUpperCase()}</a>
       ))}
     </div>
+    {lessSerious && <PixelSoundToggle lang={lang} />}
     <button type="button" class="theme-btn" data-theme-switch aria-label={t.themeLight}>
       <span data-theme-label>{t.themeLight}</span>
       <svg class="theme-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -52,7 +62,7 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
         <span class="menu-glyph" aria-hidden="true"></span>
       </summary>
       <nav class="mobile-panel" aria-label={t.mainNav}>
-        {navFor(lang).map((item, index) => (
+        {navigation.map((item, index) => (
           <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
             <span>{item.label}</span><span class="mobile-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
           </a>
@@ -64,6 +74,7 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
               <a href={switchUrl(code)} lang={code} hreflang={code} title={ui[code].languageName[code]} aria-current={code === lang ? "page" : undefined}>{code.toUpperCase()}</a>
             ))}
           </div>
+          {lessSerious && <PixelSoundToggle lang={lang} />}
           <button type="button" class="theme-btn" data-theme-switch>{t.themeLight}</button>
         </div>
       </nav>

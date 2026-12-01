@@ -1,0 +1,147 @@
+---
+import { Image } from "astro:assets";
+import nowEn from "../../../content/now.md?raw";
+import nowDe from "../../../content/de/now.md?raw";
+import { getContent, lessSeriousAbout, lessSeriousContact, renderInline, renderMarkdown } from "../../lib/content";
+import { lessSeriousName, ui, url, type Lang } from "../../lib/i18n";
+import { pixelHtml, pixelLink, pixelProjectLogo, pixelUrl } from "../../lib/pixel-portfolio";
+import { formatDate, isoDate, site } from "../../lib/site";
+import PixelPortfolio from "../../layouts/PixelPortfolio.astro";
+import MiraDownloads from "../MiraDownloads.astro";
+import ProjectSelect from "./ProjectSelect.astro";
+import PixelProject from "./PixelProject.astro";
+import PixelAbout from "./PixelAbout.astro";
+import PixelBack from "./PixelBack.astro";
+import PixelContactIcon from "./PixelContactIcon.astro";
+import "../../styles/pixel-interior.css";
+import "../../styles/pixel-buttons.css";
+import "../../styles/pixel-reading.css";
+
+interface Props { lang: Lang; path: string; }
+const { lang, path } = Astro.props;
+const t = ui[lang];
+const { projects, posts, about, contact, certificates, certificatesIntro, cv } = getContent(lang);
+const [section, slug] = path.split("/").filter(Boolean);
+// The Less Serious edition says things its own way: a more personal About and a friendlier Contact.
+const me = lessSeriousAbout(lang);
+const project = section === "work" && slug ? projects.find((p) => p.slug === slug) : undefined;
+const post = section === "blog" && slug ? posts.find((p) => p.slug === slug) : undefined;
+const groups = {
+  work: [t.workTitle, t.workDescription(site.name), "projects-workbench.svg", 108, 72],
+  blog: [t.writingTitle, t.writingDescription(site.name), "egg.png", 36, 36],
+  about: [t.aboutTitle, t.aboutDescription(site.name), "yoshi.png", 50, 54],
+  contact: [t.contactTitle, t.contactDescription(site.name), "heart-red.png", 30, 30],
+  certificates: [t.certificatesTitle, t.certificatesDescription(site.name), "star.png", 27, 30],
+  cv: [cv.title, t.cvDescription(site.name), "star.png", 27, 30],
+  now: [t.notes.now.title, t.notes.now.description, "star.png", 27, 30],
+} as const;
+const [groupTitle, description, icon, width, height] = groups[section as keyof typeof groups];
+const title = project?.name ?? post?.title ?? groupTitle;
+const intro = project?.summary ?? post?.description ?? (section === "about" && !slug ? me.hello : section === "certificates" ? certificatesIntro : section === "cv" ? cv.tagline : undefined);
+const body = (markdown: string) => pixelHtml(lang, renderMarkdown(markdown, lang));
+// The projects on either side of this one, in order, wrapping round.
+const at = project ? projects.findIndex((p) => p.slug === project.slug) : -1;
+const previous = at >= 0 ? projects[(at + projects.length - 1) % projects.length] : undefined;
+const following = at >= 0 ? projects[(at + 1) % projects.length] : undefined;
+// Posts are listed newest first, so the next post in time is one position earlier.
+const postIndex = post ? posts.findIndex((p) => p.slug === post.slug) : -1;
+const nextPost = postIndex > 0 ? posts[postIndex - 1] : undefined;
+const link = (p: string) => pixelUrl(lang, p);
+function contactIcon(href: string): "email" | "linkedin" | "github" | "huggingface" | "slack" | undefined {
+  if (href.startsWith("mailto:")) return "email";
+  if (href.includes("linkedin.com")) return "linkedin";
+  if (href.includes("github.com")) return "github";
+  if (href.includes("huggingface.co")) return "huggingface";
+  if (href.startsWith("https://hackclub.enterprise.slack.com/team/")) return "slack";
+}
+const contactLinks = [
+  ...[...contact.direct, ...contact.profiles].filter(({ href }) => href !== url(lang, "/cv/")),
+  { href: "https://hackclub.enterprise.slack.com/team/U0ASP2H0ZDX", label: "Slack (Hack Club)", host: "hackclub.enterprise.slack.com" },
+];
+// The page one level up: the section from a project or a post, else the title screen.
+const parent = project || post ? { href: link("/" + section + "/"), name: groupTitle } : { href: link("/"), name: lessSeriousName(lang) };
+const badges = [
+  { name: "stelle.codes", href: "https://stelle.codes/", src: "https://stelle.codes/button.png" },
+  { name: "3kh0.net", href: "https://3kh0.net/", src: "https://3kh0.net/button.png" },
+];
+---
+<PixelPortfolio {lang} {path} pageTitle={title} description={section === "about" ? description : intro ?? description}>
+  {path === "/work/" ? <ProjectSelect {projects} {lang} /> : <div class="side-interior" data-section={section}>
+    <header class:list={["side-mast", { "side-post-mast": post }]}>
+      <div class:list={{ "mast-stack": title.length > 22, "mast-stack-phone": title.length > 8 }}>
+        {parent && <PixelBack href={parent.href} label={t.backTo(parent.name)} />}
+        <h1>{title}</h1>
+        {intro && section !== "about" && <p>{intro}{project?.slug === "mira" && <MiraDownloads {lang} />}</p>}
+        {post && <p class="side-meta">
+          <time datetime={isoDate(post.publishedAt)}>{formatDate(post.publishedAt, lang)}</time>
+          {post.updatedAt && <span> · {t.updated} <time datetime={isoDate(post.updatedAt)}>{formatDate(post.updatedAt, lang)}</time></span>}
+          <span> · {t.minRead(post.minutes)}</span>
+        </p>}
+      </div>
+      {project && pixelProjectLogo(project.slug)
+        ? <img class="project-mast-logo" src={pixelProjectLogo(project.slug)} width="72" height="72" alt="" />
+        : <img src={"/jerrys-world/" + icon} {width} {height} alt="" />}
+    </header>
+
+    {project && <PixelProject {project} {lang} />}
+    {project && previous && following && <nav class="px-pager" aria-label={t.moreProjects}>
+      <a class="px-button" rel="prev" href={link("/work/" + previous.slug + "/")}>
+        <span class="pk">← {lang === "de" ? "Zurück" : "Previous"}</span><span class="pn">{previous.name}</span><span class="ps">{previous.status}</span>
+      </a>
+      <a class="px-button" rel="next" href={link("/work/" + following.slug + "/")}>
+        <span class="pk">{lang === "de" ? "Weiter" : "Next"} →</span><span class="pn">{following.name}</span><span class="ps">{following.status}</span>
+      </a>
+      <a class="px-button px-all" href={link("/work/")}>{lang === "de" ? "Alle Projekte" : "All projects"}</a>
+    </nav>}
+    {section === "blog" && !post && <ol class="side-list side-blog-list">
+      {posts.map((p) => <li><a href={link("/blog/" + p.slug + "/")}>
+        <strong>{p.title}</strong>
+        <span class="side-meta"><time datetime={isoDate(p.publishedAt)}>{formatDate(p.publishedAt, lang)}</time> · {t.minRead(p.minutes)}</span>
+        <p>{p.description}</p>
+      </a></li>)}
+    </ol>}
+    {post && <article class="side-prose side-post">
+      <Fragment set:html={pixelHtml(lang, post.html)} />
+      {post.tags.length > 0 && <footer><p class="side-post-tags">{post.tags.join(", ")}</p></footer>}
+    </article>}
+    {post && <nav class="px-pager px-post-pager" aria-label={lang === "de" ? "Nach dem Artikel" : "After this post"}>
+      <a class="px-button" href={link("/blog/")}>← {lang === "de" ? "Zum Blog" : "Back to blog"}</a>
+      {nextPost ? <a class="px-button" rel="next" href={link("/blog/" + nextPost.slug + "/")}>
+        <span class="pk">{lang === "de" ? "Nächster Beitrag" : "Next post"} →</span><span class="pn">{nextPost.title}</span>
+      </a> : posts.length > 1 && <a class="px-button" href={link("/blog/" + posts[posts.length - 1].slug + "/")}>
+        <span class="pk">{lang === "de" ? "Erster Beitrag" : "First post"} →</span><span class="pn">{posts[posts.length - 1].title}</span>
+      </a>}
+    </nav>}
+    {section === "about" && <PixelAbout {lang} story={body([me.hello, me.story].join("\n\n"))} things={me.things} />}
+    {section === "contact" && <div class="side-prose">
+      <Fragment set:html={body(lessSeriousContact(lang))} />
+      <ul class="contact-links" role="list" data-no-link-preview>{contactLinks.map(({href, label}) => {
+        const kind = contactIcon(href);
+        return <li><a class="px-button px-contact-link" href={pixelLink(lang, href)} aria-label={label} title={label}>
+          {kind ? <PixelContactIcon {kind} /> : label}
+        </a></li>;
+      })}</ul>
+    </div>}
+    {section === "certificates" && <div class="side-prose">
+      {certificates.map((cert) => <section class="side-certificate" id={cert.id}>
+        <h2>{cert.title}</h2>
+        <p class="side-meta"><span set:html={pixelHtml(lang, renderInline(cert.issuer, lang))} /> · {cert.kind} · {cert.date}</p>
+        <Fragment set:html={body(cert.text)} />
+        {cert.reference && <p>{t.certFacts.reference}: {cert.reference}</p>}
+        {cert.verify && <p><a href={cert.verify.href}>{cert.verify.label}</a></p>}
+        {cert.image && <details class="side-contents"><summary>{t.inspectCertificate}</summary>
+          <figure class="side-figure"><a href={cert.image.src.src} data-figure aria-label={`${t.figureOpen}: ${cert.image.alt}`}><Image src={cert.image.src} alt={cert.image.alt} widths={[500, 900, 1920]} sizes="90vw" loading="lazy" /></a></figure>
+        </details>}
+      </section>)}
+    </div>}
+    {section === "cv" && <article class="side-prose">
+      <p><a href={lang === "de" ? "/lebenslauf-jeremy-darko.pdf" : "/cv-jeremy-darko.pdf"} download>{t.cvPdf}</a></p>
+      <Fragment set:html={body(cv.body)} />
+    </article>}
+    {section === "now" && <article class="side-prose" set:html={body((lang === "de" ? nowDe : nowEn).replace(/^# .+\r?\n/, ""))} />}
+  </div>}
+</PixelPortfolio>
+
+<script>
+  import "../../scripts/pixel-code";
+</script>

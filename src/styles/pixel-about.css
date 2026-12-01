@@ -1,0 +1,150 @@
+/* The About page: a player-profile screen. Yoshi in the middle, the story in a speech bubble, the
+   interests as power-ups, the buttons, and a row of big buttons to the rest of the site. */
+[data-section="about"] .side-mast { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+[data-section="about"] .side-mast > img { display: none; }
+[data-section="about"] .side-mast p { margin-inline: auto; }
+/* The way back sits at the left edge of the plank, level with the title, which stays in the middle. On a phone there is
+   no room for both, so it stays beside the title there. */
+@media (min-width: 40.01rem) {
+  [data-section="about"] .side-mast { position: relative; }
+  [data-section="about"] .side-mast .px-back { position: absolute; left: clamp(14px, 2vw, 26px); top: clamp(20px, 3.5vw, 32px); }
+}
+
+/* A wider box for this page: there is more to read than on a project page. */
+body.side-page.side-inner > main:has([data-section="about"]) { width: min(100% - 2.5rem, 70rem); }
+
+.about-fun { display: grid; gap: 48px; padding-bottom: 6px; }
+
+/* --- Yoshi and the bubble --- */
+/* Two columns: Yoshi and the things I love on the left, the story in a bubble on the right. */
+.about-hero { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); align-items: start; gap: 40px; width: 100%; }
+.about-side { display: grid; justify-items: center; gap: 28px; }
+.about-yoshi {
+  width: calc(50 * var(--yu));
+  height: calc(54 * var(--yu));
+  padding: 0;
+  border: 0;
+  background: url("/jerrys-world/yoshi-sheet.png") 0 0 / 400% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.about-bubble {
+  position: relative;
+  padding: 28px 34px;
+  border: 3px solid #000;
+  background: #fff;
+  box-shadow: 5px 5px 0 #9c4a00;
+  text-align: left;
+  font: 1.2rem/1.7 Georgia, serif;
+}
+.about-bubble::before {
+  content: "";
+  position: absolute;
+  top: 96px;
+  left: -12px;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border-top: 3px solid #000;
+  border-left: 3px solid #000;
+  transform: rotate(-45deg);
+}
+.about-bubble p { margin: 0; }
+.about-bubble p + p { margin-top: 0.9em; }
+
+/* --- The blocks of the page --- */
+.about-block { display: grid; justify-items: start; align-content: start; gap: 18px; width: 100%; }
+.about-main { display: grid; gap: 22px; justify-items: start; }
+/* The same two columns as above, so the buttons line up with Yoshi and the bubble. */
+.about-lower { display: grid; grid-template-columns: minmax(200px, 270px) minmax(0, 1fr); gap: 32px 40px; align-items: start; }
+.about-love { justify-items: center; }
+.side-interior .about-block h2 {
+  display: inline-block;
+  margin: 0;
+  padding: 6px 14px 8px;
+  border: 3px solid #000;
+  color: #ffcec5;
+  background: #9c4a00;
+  box-shadow: inset 2px 2px #da9656, inset -2px -2px #653109, 4px 4px 0 #4f270a;
+  text-shadow: 2px 2px 0 #4f270a;
+  font-size: clamp(18px, 2.4vw, 22px);
+}
+
+/* The interests, as power-ups. */
+.about-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: 270px; margin: 0; padding: 0; list-style: none; }
+.about-chips li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 3px solid #000;
+  background: #fff3d2;
+  box-shadow: 3px 3px 0 #9c4a00;
+  cursor: default;
+}
+.about-chips li svg.pixel-icon { width: 48px; height: 48px; filter: none; image-rendering: pixelated; }
+.about-chips li:focus-visible { outline: 3px solid #1b1f2e; outline-offset: 3px; }
+/* The name shows on hover or focus, on a small plank above the tile; screen readers always have it. */
+.about-chips .tip {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  padding: 4px 10px 6px;
+  border: 3px solid #000;
+  color: #ffe0af;
+  background: #9c4a00;
+  box-shadow: inset 2px 2px #da9656, inset -2px -2px #653109, 3px 3px 0 #2e1706;
+  font: 14px/1.2 var(--pixel);
+  text-shadow: 2px 2px 0 #4f270a;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.about-chips li:is(:hover, :focus) .tip { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .about-chips li:is(:hover, :focus) { transform: translateY(-4px); }
+}
+
+/* The 88 x 31 buttons, drawn at twice their size so the pixels show. */
+.about-wall { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.about-wall li { margin: 0; }
+.about-wall a { display: block; padding: 6px; border: 3px solid #000; background: #fff; box-shadow: 3px 3px 0 #9c4a00; }
+.about-wall a:is(:hover, :focus-visible) { background: #fcd34d; }
+.about-wall img { display: block; width: 176px; height: 62px; image-rendering: pixelated; }
+
+
+@media (max-width: 56rem) {
+  /* Narrow screens: Yoshi, then the bubble pointing up at him, then the list, then the second row stacked. */
+  .about-hero { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .about-side { display: contents; }
+  .about-yoshi { order: 1; justify-self: center; }
+  .about-main { order: 2; }
+  .about-love { order: 3; justify-items: center; }
+  .about-chips { max-width: 340px; }
+  .about-lower { grid-template-columns: minmax(0, 1fr); }
+  .about-bubble::before { top: -12px; left: 50%; margin-left: -9px; transform: rotate(45deg); }
+}
+@media (max-width: 40rem) {
+  .about-fun { gap: 36px; }
+  .about-bubble { padding: 20px 18px; font-size: 1.1rem; }
+  .about-wall img { width: 132px; height: 46px; }
+}
+@media (forced-colors: active) {
+  .about-bubble, .about-chips li, .about-wall a, .side-interior .about-block h2 { border-color: CanvasText; }
+}
+
+/* Yoshi is already in the page, so the one in the footer scene stands down. */
+body:has([data-section="about"]) .hz-yoshi { display: none; }
+
+/* "Take my button" is a link that downloads the button, so its plank reacts like the other buttons. */
+.side-interior .about-block h2 a { color: inherit; text-decoration: none; }
+.side-interior .about-block h2:has(> a) { cursor: pointer; }
+.side-interior .about-block h2:has(> a:is(:hover, :focus-visible)) {
+  color: #3b2000;
+  background: #fcd34d;
+  box-shadow: inset 2px 2px #fff3d2, inset -2px -2px #c58a00, 4px 4px 0 #4f270a;
+  text-shadow: none;
+}
+.side-interior .about-block h2:has(> a:is(:hover, :focus-visible)) a { color: #3b2000; }
+.side-interior .about-block h2 a:focus-visible { outline: 3px solid #1b1f2e; outline-offset: 6px; }

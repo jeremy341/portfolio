@@ -1,0 +1,50 @@
+---
+import type { Project } from "../../lib/content";
+import { renderInline, renderMarkdown } from "../../lib/content";
+import { ui, type Lang } from "../../lib/i18n";
+import { pixelLink, pixelHtml } from "../../lib/pixel-portfolio";
+import PixelStoryParts from "./PixelStoryParts.astro";
+interface Props { project: Project; lang: Lang; }
+const { project, lang } = Astro.props;
+const t = ui[lang];
+const chapters = project.story?.sections;
+const facts = project.facts;
+const fallback = [
+  { id: "why", title: t.why, body: project.context },
+  { id: "how", title: t.how, body: project.inside },
+  { id: "where", title: t.where, body: project.standing },
+];
+const outline = [
+  ...(chapters ?? fallback),
+  ...(facts.length > 0 ? [{ id: "numbers", title: t.numbers }] : []),
+];
+---
+<div class="side-entry-details">
+  <span>{project.status}</span><span>{project.categoryLabel}</span>
+  {project.tech.map((tech) => <span>{tech}</span>)}
+</div>
+{project.links.length > 0 && <ul class="side-linkbar" aria-label={t.linksAria}>
+  {project.links.map(({ label, href }) => <li><a href={pixelLink(lang, href)}>{label}</a></li>)}
+</ul>}
+{outline.length > 1 && <details class="side-contents side-project-contents">
+  <summary>{t.onThisPage}</summary>
+  <nav aria-label={t.onThisPage}>
+    <ol>{outline.map(({ id, title }) => <li><a href={"#" + id}>{title}</a></li>)}</ol>
+  </nav>
+</details>}
+<article class="side-prose">
+  {project.story ? <>
+    <PixelStoryParts parts={project.story.intro} {project} {lang} />
+    {project.story.sections.map(({id, title, parts}) => (
+      <section id={id}><h2>{title}</h2><PixelStoryParts {parts} {project} {lang} /></section>
+    ))}
+  </> : <>
+    {project.figures.length > 0 && <PixelStoryParts parts={[{ kind: "figure", index: 0 }]} {project} {lang} />}
+    {fallback.map(({ id, title, body }) => <section id={id}><h2>{title}</h2><Fragment set:html={pixelHtml(lang, renderMarkdown(body, lang))} /></section>)}
+    {project.figures.length > 1 && <PixelStoryParts parts={project.figures.slice(1).map((_, index) => ({ kind: "figure", index: index + 1 }))} {project} {lang} />}
+  </>}
+  {facts.length > 0 && <section id="numbers"><h2>{t.numbers}</h2>
+    <dl class="side-facts">{facts.map(({ label, value }) => <div><dt>{label}</dt><dd set:html={pixelHtml(lang, renderInline(value, lang))} /></div>)}</dl>
+  </section>}
+  {project.note && <p>{project.note}</p>}
+</article>

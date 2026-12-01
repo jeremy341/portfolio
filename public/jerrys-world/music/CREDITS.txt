@@ -1,0 +1,12 @@
+Music on the Less Serious pages
+===============================
+
+By default the pages play a small original chiptune loop, composed and synthesized in
+src/scripts/pixel-chiptune.ts. It has no audio file.
+
+The five recorded tracks in this folder are kept for an alternative: "Retro Game Music Pack" by
+Juhani Junkala (title screen, level 1, level 2, level 3, ending), released under CC0 (public
+domain): https://opengameart.org/content/5-chiptunes-action
+No credit is required; it is given here because the tunes are lovely. The original WAV files were
+encoded to 112 kbps MP3 for the web. To play them, set PLAY_FILES to true in
+src/scripts/pixel-music.ts.

@@ -1,0 +1,11 @@
+---
+import PixelHome from "../../../components/pixel/PixelHome.astro";
+import Base from "../../../layouts/Base.astro";
+import { langOf, langParams, lessSeriousName, ui } from "../../../lib/i18n";
+
+export const getStaticPaths = langParams;
+const lang = langOf(Astro.params.lang);
+---
+<Base title={lessSeriousName(lang)} description={ui[lang].lessSeriousDescription} lang={lang} home lessSerious>
+  <PixelHome lang={lang} />
+</Base>

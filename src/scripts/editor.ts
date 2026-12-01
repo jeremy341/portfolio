@@ -272,7 +272,7 @@ input.addEventListener("blur", closeCommand);
 
 const handlers: KeyHandler[] = [];
 const sections: Record<string, string> = Object.fromEntries(
-  t.homeKeys.map((key, i) => [key, url(lang, sectionList[i].path)]),
+  t.homeKeys.map((key, i) => [key, routes.find(({ name }) => name === sectionList[i].path.slice(1, -1))?.href ?? url(lang, sectionList[i].path)]),
 );
 let pendingG = false;
 
@@ -282,7 +282,7 @@ function nudge(by: number) {
 }
 
 addEventListener("keydown", (event) => {
-  if (cmdOpen || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (document.documentElement.classList.contains("world-404-open") || cmdOpen || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
   const target = event.target as HTMLElement;
   if (/^(INPUT|SELECT|TEXTAREA)$/.test(target.tagName) || target.isContentEditable) return;
   if (event.key === "Escape") {

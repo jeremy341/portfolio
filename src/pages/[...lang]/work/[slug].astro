@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import Figure from "../../../components/Figure.astro";
+import MiraDownloads from "../../../components/MiraDownloads.astro";
 import { getContent, renderInline, renderMarkdown, type Project } from "../../../lib/content";
 import { langOf, langs, ui, url, type Lang } from "../../../lib/i18n";
 import { breadcrumbs, personRef } from "../../../lib/seo";
@@ -89,13 +90,10 @@ const schema = [
 <Base title={project.name} description={t.projectDescription(project.name, project.summary, project.status)} schema={schema} lang={lang}>
   <div class="project">
     <h1 class="page-title">{project.name}</h1>
-    <p class="page-lead">{project.summary}{project.slug === "mira" && (
-      <span class="summary-stat">
-        <span data-live-downloads="Jeremy341/MIRA-AI" data-lang={lang}>{lang === "de" ? "Heruntergeladen über 9.100 Mal auf Hugging Face" : "Downloaded 9.1K+ times on Hugging Face"}</span>
-      </span>
-)}</p>
+    <p class="page-lead">{project.summary}{project.slug === "mira" && <MiraDownloads {lang} />}</p>
 
     <aside class="rail" aria-label={t.projectRecord}>
+      <a class="back-link" href={url(lang, "/work/")}><span aria-hidden="true">←</span> {t.backTo(t.workTitle)}</a>
       <p class="rail-n">{String(number).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
       <dl class="record">
         <div>
@@ -265,11 +263,11 @@ const schema = [
           <span class="pager-s">{next.status}</span>
         </a>
       </nav>
+      <p class="back-foot"><a class="back-link" href={url(lang, "/work/")}><span aria-hidden="true">←</span> {t.backTo(t.workTitle)}</a></p>
     </div>
   </div>
 </Base>
 
 <script>
   import "../../../scripts/project";
-  import "../../../scripts/downloads";
 </script>

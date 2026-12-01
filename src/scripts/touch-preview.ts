@@ -71,7 +71,7 @@ function sync() {
     return;
   }
   if (!dialog.isConnected) document.body.append(dialog);
-  const links = document.querySelectorAll<HTMLAnchorElement>("main .prose a[href], main .story-copy a[href], main .work-story-intro a[href], main .block a[href]");
+  const links = document.querySelectorAll<HTMLAnchorElement>("main .prose a[href], main .story-copy a[href], main .work-story-intro a[href], main .block a[href], main .side-prose a[href], main .about-bubble a[href]");
   for (const anchor of links) {
     const preview = previewFor(anchor);
     if (!preview || anchor.nextElementSibling?.classList.contains("preview-trigger")) continue;

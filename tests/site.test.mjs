@@ -76,11 +76,6 @@ test("About and Contact are their own pages with the approved email and profiles
   assert.ok(about.includes("Easter holidays of 2027"));
   assert.ok(about.includes('href="/work/torchvk/"'));
   assert.ok(about.includes('href="/now/"'));
-  const story = page("about/story/index.html");
-  assert.ok(story.includes("The pieces are just more expensive now."));
-  assert.ok(story.includes("spring 2027"));
-  assert.ok(story.includes('href="/contact/"'));
-  assert.match(story, /<p>Occasionally\.<\/p>/);
   assert.ok(!about.includes("Fun facts"));
   const contact = page("contact/index.html");
   assert.match(contact, /<h1[^>]*>Contact<\/h1>/);
@@ -221,6 +216,31 @@ test("the 404 instructions stay hidden until the pond is running", () => {
   }
 });
 
+test("the public Jerry's World 404 works without developer-only art", () => {
+  const html = page("404.html");
+  assert.match(html, /id="world-404-title"/);
+  assert.match(html, /id="world-404-back" href="\/jerrys-world\//);
+  assert.ok(!html.includes("<canvas class=\"yg-canvas\""));
+  assert.ok(!existsSync(join(dist, "jerrys-world", "smw")), "do not ship optional game art");
+  for (const file of readdirSync(join(dist, "_astro")).filter((name) => /\.(js|css)$/.test(name))) {
+    assert.ok(!readFileSync(join(dist, "_astro", file), "utf8").includes("/jerrys-world/smw/"), file);
+  }
+  const sheet = readFileSync(join(dist, "jerrys-world", "yoshi-sheet.png"));
+  assert.deepEqual([sheet.readUInt32BE(16), sheet.readUInt32BE(20)], [200, 54], "the original site's sprite sheet ships");
+});
+
+test("old teaser and About story routes still lead somewhere useful", () => {
+  for (const locale of ["", "de/"]) {
+    for (const [source, target] of [["less-serious", "jerrys-world"], ["about/story", "about"]]) {
+      const dom = new JSDOM(page(locale + source + "/index.html"));
+      const refresh = dom.window.document.querySelector('meta[http-equiv="refresh"]')?.content;
+      const destination = "/" + locale + target + "/";
+      assert.ok(refresh?.includes(destination), source);
+      dom.window.close();
+    }
+  }
+});
+
 test("each project with measurements has an In numbers section, and no page makes up what is missing", () => {
   for (const slug of Object.keys(projects)) {
     assert.ok(page(`work/${slug}/index.html`).includes('id="numbers"'), `${slug} lacks In numbers`);
@@ -239,7 +259,7 @@ test("all translated pages link to their twin", () => {
     const rel = file.slice(dist.length).split("\\").join("/").replace(/index\.html$/, "");
     const german = rel.startsWith("/de/");
     const twin = german ? rel.slice("/de".length) || "/" : `/de${rel}`;
-    const group = html.match(/<div class="lang"[\s\S]*?<\/div>/)?.[0] ?? "";
+    const group = html.match(/<div class="(?:lang|pixel-lang)"[\s\S]*?<\/div>/)?.[0] ?? "";
     assert.ok(group.includes(`href="${twin}"`), `${rel} does not link to ${twin}`);
     assert.ok(existsSync(join(dist, twin, "index.html")), `${twin} does not exist`);
     assert.match(group, new RegExp(`<a [^>]*href="${rel}"[^>]*aria-current="page"`), `${rel} does not mark its own language`);
@@ -254,13 +274,10 @@ test("the German pages carry German text and link only to German pages", () => {
   assert.ok(about.includes("Universität Duisburg-Essen") && about.includes("Osterferien 2027"));
   assert.ok(about.includes('href="/de/work/torchvk/"'));
   assert.ok(about.includes('href="/de/now/"'));
-  const storyDe = page("de/about/story/index.html");
-  assert.ok(storyDe.includes('href="/de/contact/"'));
-  assert.match(storyDe, /<p>Gelegentlich\.<\/p>/);
   assert.equal(jsonLd(page("de/blog/index.html"))[0]["@graph"].find((node) => node["@type"] === "Blog").blogPost.length, posts.length);
   for (const file of htmlFiles(join(dist, "de"))) {
     // The switch itself points at the English twin, so it is left out.
-    const html = readFileSync(file, "utf8").replace(/<div class="lang"[\s\S]*?<\/div>/g, "");
+    const html = readFileSync(file, "utf8").replace(/<div class="(?:lang|pixel-lang)"[\s\S]*?<\/div>/g, "").replace(/<li class="ps-lang"[\s\S]*?<\/li>/g, "");
     const internal =[...html.matchAll(/ href="(\/[^"#?]*)"/g)].map((m) => m[1]);
     for (const href of internal) {
       if (/\.\w+$/.test(href)) continue; // files such as the favicon and the PDF are shared
@@ -309,8 +326,8 @@ test("About shows the 88x31 buttons in both languages and ships its own", () => 
     const html = page(prefix + "about/index.html");
     for (const href of ["https://stelle.codes/", "https://3kh0.net/"]) assert.ok(html.includes(`href="${href}"`), href);
     assert.ok(html.includes('src="/buttons/yoshi-jeremy.gif"'), "the jeremy button is shown");
-    assert.ok(!html.includes("yoshi-jerry"), "the jerry button is hosted but not shown");
-    for (const name of ["jeremy", "jerry"]) {
+    assert.ok(!html.includes("yoshi-jerry"), "the jerry button is gone");
+    for (const name of ["jeremy"]) {
       // GIF header: width and height are little-endian 16-bit numbers right after the signature.
       const gif = readFileSync(`${dist}/buttons/yoshi-${name}.gif`);
       assert.deepEqual([gif.readUInt16LE(6), gif.readUInt16LE(8)], [88, 31]);
@@ -318,49 +335,32 @@ test("About shows the 88x31 buttons in both languages and ships its own", () => 
   }
 });
 
-test("only approved pages carry graphics and the Less Serious teaser carries only its title", () => {
+test("graphics are limited to the theme icon, koi pond, portfolio images, pixel icons and pixel entry artwork", () => {
   for (const file of htmlFiles(dist)) {
     const html = readFileSync(file, "utf8");
     const rel = file.slice(dist.length + 1).split("\\").join("/");
-    const isTeaser = /^(de[/])?less-serious[/]index[.]html$/.test(rel);
-    // The lost page has one intentional graphic: the interactive koi pond canvas.
-    let withoutLocalGraphics = html
+    const route = rel.replace(/^de\//, "");
+    const withoutLocalGraphics = html
       .replace(/<svg class="theme-icon"[^>]*>[\s\S]*?<\/svg>/g, "")
+      .replace(/<svg class="pixel-icon"[^>]*>[\s\S]*?<\/svg>/g, "")
       .replace(/<canvas class="koi-pond"[^>]*><\/canvas>/g, "");
-    if (isTeaser) {
-      // This zero-size SVG defines the title's ink filter; it draws no image of its own.
-      const filters = withoutLocalGraphics.match(/<svg class="teaser-ink"[^>]*>[\s\S]*?<\/svg>/g) ?? [];
-      assert.equal(filters.length, 1, `${rel} must define one title filter`);
-      const svg = new JSDOM(filters[0]).window.document.querySelector("svg");
-      assert.deepEqual(
-        ["width", "height", "aria-hidden", "focusable"].map((name) => svg.getAttribute(name)),
-        ["0", "0", "true", "false"],
-      );
-      assert.deepEqual(
-        [...svg.querySelectorAll("*")].map((node) => node.localName),
-        ["defs", "filter", "feFlood", "feComposite"],
-      );
-      assert.ok(svg.querySelector(":scope > defs > filter#teaser-title-ink"), `${rel} must define the title's ink filter`);
-      withoutLocalGraphics = withoutLocalGraphics.replace(filters[0], "");
-    }
-    assert.doesNotMatch(withoutLocalGraphics, /<svg|<canvas|<picture/, `${file} contains unexpected graphics`);
+    const graphics = route === "jerrys-world/index.html"
+      ? withoutLocalGraphics.replace(/<picture class="side-badge-preview"[^>]*>[\s\S]*?<\/picture>/, "")
+      : withoutLocalGraphics;
+    assert.doesNotMatch(graphics, /<svg|<canvas|<picture/, `${file} contains unexpected graphics`);
     if (file.endsWith("404.html")) assert.match(html, /<canvas class="koi-pond"/, "the 404 has its koi pond");
     const images = [...html.matchAll(/<img [^>]*\bsrc="([^"]+)"/g)].map(([, src]) => src);
-    if (/^(de[/])?index[.]html$/.test(rel)) {
-      assert.deepEqual(images, ["/less-serious/wordmark.png"]);
-      assert.match(html, /data-pipe-entry/);
-      continue;
-    }
-    if (isTeaser) {
-      const lang = rel.startsWith("de/") ? "de" : "en";
-      assert.deepEqual(images, ["/less-serious/work-in-progress-" + lang + ".png"]);
-      assert.match(html, /data-receive/);
-      assert.match(html, /content="noindex/);
-      assert.match(html, lang === "de" ? /In Arbeit/ : /Work in Progress/);
-      continue;
-    }
-    if (images.length) {
-      assert.match(rel, /^(de\/)?(work\/[\w-]+|certificates|about)\/index\.html$/, `${rel} should not carry pictures`);
+    if (route === "index.html") {
+      const prefix = rel.startsWith("de/") ? "/de" : "";
+      assert.deepEqual(images, [], `${rel} should carry no pictures: the entry icon is drawn in CSS`);
+      assert.match(html, new RegExp(`<a class="less-serious-entry" href="${prefix}/jerrys-world/"`));
+    } else if (route === "jerrys-world/index.html") {
+      assert.deepEqual(images, ["/jerrys-world/cartridge-jerry.png"]);
+      assert.equal(images.filter((src) => src.startsWith("/_astro/")).length, 0, `${rel} should not show project images`);
+    } else if (route.startsWith("jerrys-world/")) {
+      assert.ok(images.some((src) => src.startsWith("/jerrys-world/")), "the themed page carries a local sprite");
+    } else if (images.length) {
+      assert.match(route, /^(work\/[\w-]+|certificates|about)\/index\.html$/, `${rel} should not carry pictures`);
     }
   }
 });
@@ -570,8 +570,7 @@ test("every page is reachable from the home page by links", () => {
     }
   }
   for (const file of pages.keys()) {
-    // The draft story page is deliberately unlinked.
-    if (file.endsWith("404.html") || /about[\\/]story[\\/]/.test(file) || isRedirect(pages.get(file))) continue;
+    if (file.endsWith("404.html") || isRedirect(pages.get(file))) continue;
     assert.ok(reached.has(file), `${file.slice(dist.length)} cannot be reached from the home page`);
   }
 });

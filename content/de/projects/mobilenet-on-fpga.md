@@ -122,5 +122,3 @@ Und zu wissen, welche Frage ein Experiment tatsächlich beantwortet hat, ist bei
 ## Links
 
 - [Quellcode-Repository: Mobilenet-fpga](https://github.com/jeremy341/Mobilenet-fpga)
-- [Dokumentierter Vergleich und Auswertung](https://github.com/jeremy341/Mobilenet-fpga/blob/main/results/comparison.md)
-- [Bitbreitenanalyse](https://github.com/jeremy341/Mobilenet-fpga/blob/main/results/bit_width_analysis.md)

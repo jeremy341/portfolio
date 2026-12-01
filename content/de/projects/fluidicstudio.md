@@ -130,6 +130,3 @@ Einen Disconnect-Button zu zeichnen ist einfach. Dafür zu sorgen, dass man ihm 
 ## Links
 
 - [Quellcode-Repository: microdroplets-ui](https://github.com/jeremy341/microdroplets-ui)
-- [Notizen zur Board-Kommunikation](https://github.com/jeremy341/microdroplets-ui/blob/main/docs/BOARD_COMMUNICATION.md)
-- [Untersuchung zur Pumpensteuerung](https://github.com/jeremy341/microdroplets-ui/blob/main/docs/BARTELS_PUMP_CONTROL_RESEARCH.md)
-- [Softwarehandbuch von Bartels](https://bartels-mikrotechnik.de/wp-content/uploads/2025/03/software-manual.pdf)

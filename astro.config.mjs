@@ -21,8 +21,54 @@ function writingDesk() {
   };
 }
 
+/** In `astro dev` the catch-all [...lang] route hides src/pages/404.astro, so a missing address got Astro's plain page.
+ *  This serves the real 404 page instead, the way the built site does. */
+function notFoundMiddleware(req, res, next) {
+  if (req.method !== "GET" || req.headers["x-dev-404"] || !String(req.headers.accept ?? "").includes("text/html")) return next();
+  const writeHead = res.writeHead.bind(res);
+  res.writeHead = (status, ...args) => {
+    const headers = args.find((a) => a && typeof a === "object" && !Array.isArray(a)) ?? {};
+    const type = String(headers["content-type"] ?? headers["Content-Type"] ?? res.getHeader("content-type") ?? "");
+    if (status !== 404 || !type.includes("text/html")) return writeHead(status, ...args);
+    // Swallow Astro's own page and send the real one.
+    const end = res.end.bind(res);
+    res.write = () => true;
+    res.end = () => res;
+    fetch(`http://${req.headers.host}/404/`, { headers: { "x-dev-404": "1", accept: "text/html" } })
+      .then((page) => page.text())
+      .then((html) => { writeHead(404, { "content-type": "text/html; charset=utf-8" }); end(html); })
+      .catch(() => { writeHead(404, { "content-type": "text/plain" }); end("Not found"); });
+    return res;
+  };
+  next();
+}
+
+function devNotFound() {
+  return {
+    name: "dev-not-found",
+    hooks: {
+      "astro:config:setup": ({ command, updateConfig }) => {
+        if (command !== "dev") return;
+        updateConfig({ vite: { plugins: [{ name: "dev-not-found-middleware", configureServer(server) {
+          // Runs after Vite and Astro have installed their own handlers, then moves this one to the front: Astro's
+          // trailing-slash check answers a bare /nope before anything else sees it.
+          return () => {
+            server.middlewares.use(notFoundMiddleware);
+            const stack = server.middlewares.stack;
+            stack.unshift(stack.pop());
+          };
+        } }] } });
+      },
+    },
+  };
+}
+
 // /start/ was the comparison home; it is now the home page, so old links move there.
 const redirects = {
+  "/less-serious/": "/jerrys-world/",
+  "/de/less-serious/": "/de/jerrys-world/",
+  "/about/story/": "/about/",
+  "/de/about/story/": "/de/about/",
   "/start/": "/",
   "/de/start/": "/de/",
   "/blog/am-i-a-vibe-coder/": "/blog/the-vibe-coding-dilemma/",
@@ -39,7 +85,9 @@ function sitemap() {
       "astro:build:done": ({ dir, pages }) => {
         if (!site) return;
         const paths = new Set(
-          pages.map((page) => `/${page.pathname}`.replace(/\/+$/, "/")).filter((path) => path !== "/404/" && !(path in redirects) && !path.includes("/about/story/")),
+          pages.map((page) => `/${page.pathname}`.replace(/\/+$/, "/")).filter((path) =>
+            path !== "/404/" && !(path in redirects) && !/^\/(?:de\/)?jerrys-world\/.+/.test(path),
+          ),
         );
         const english = (path) => path.replace(/^\/de(?=\/)/, "") || "/";
         const twins = (path) => [
@@ -73,5 +121,5 @@ export default defineConfig({
   compressHTML: true,
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   devToolbar: { enabled: false },
-  integrations: [writingDesk(), sitemap(), shareCards()],
+  integrations: [writingDesk(), devNotFound(), sitemap(), shareCards()],
 });

@@ -1,0 +1,42 @@
+/* The way back to the main portfolio, dressed in the main portfolio's own look: the dark editor
+   panel, the monospace face, a one-pixel rule, and the accent block it fills with on hover. */
+a.classic-link,
+.cartridge-options a.classic-link,
+.side-inner .side-header a.classic-link,
+body.level-select .side-header a.classic-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7ch;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #2f334d;
+  color: #c0caf5;
+  background: #1a1b26;
+  font: 400 14px/1 "Geist Mono Variable", "Geist Mono Fallback", ui-monospace, monospace;
+  letter-spacing: 0;
+  text-decoration: none;
+  text-shadow: none;
+  white-space: nowrap;
+}
+a.classic-link > span { color: #7aa2f7; }
+a.classic-link:is(:hover, :focus-visible),
+.cartridge-options a.classic-link:is(:hover, :focus-visible),
+.side-inner .side-header a.classic-link:is(:hover, :focus-visible),
+body.level-select .side-header a.classic-link:is(:hover, :focus-visible) {
+  border-color: #7aa2f7;
+  color: #1a1b26;
+  background: #7aa2f7;
+  text-decoration: none;
+}
+a.classic-link:is(:hover, :focus-visible) > span { color: #1a1b26; }
+a.classic-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  a.classic-link { transition: background-color 120ms steps(2, end), color 120ms steps(2, end); }
+}
+@media (forced-colors: active) {
+  a.classic-link { forced-color-adjust: none; }
+}
+
+/* The icons carry the same black edge as the text beside them. */
+.pixel-icon { filter: drop-shadow(1px 0 #000) drop-shadow(-1px 0 #000) drop-shadow(0 1px #000) drop-shadow(0 -1px #000); }

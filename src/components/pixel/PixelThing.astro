@@ -1,0 +1,133 @@
+---
+// A 16 x 16 pixel drawing for the "Things I love" list. Each row is one line of pixels; a letter is
+// a colour from the palette below, a dot is empty.
+interface Props { name: string }
+const { name } = Astro.props;
+
+const palette: Record<string, string> = {
+  K: "#17131a", R: "#db382e", r: "#a62227", Y: "#ffd65a", y: "#eaa536",
+  W: "#fff9e9", G: "#54b832", g: "#287b29", B: "#a85a25", b: "#db9651",
+  S: "#bac4cf", s: "#728191", k: "#414b58",
+};
+// Each character is one square pixel. All six sprites share a 16 × 16 canvas and a top-left light.
+const art: Record<string, string[]> = {
+  pizza: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    ".KbbbbbbbbbbbbK.",
+    ".KBbbbbbbbbbbBK.",
+    "..KYYYYYYYYYYK..",
+    "..KYRRYYYYRYYK..",
+    "...KYRRYYYYYK...",
+    "...KYYYYRRYYK...",
+    "....KYYYYRYK....",
+    "....KYRRYYYK....",
+    ".....KYYYYK.....",
+    ".....KYYRyK.....",
+    "......KYYK......",
+    "......KyK.......",
+    ".......K........",
+    "................",
+  ],
+  mic: [
+    "................",
+    ".....KKKKKK.....",
+    "....KSSSSSSK....",
+    "...KSWSSSSSSK...",
+    "...KSSkSkSkSK...",
+    "...KSkSkSkSkK...",
+    "...KSSkSkSkSK...",
+    "...KSkSkSkSkK...",
+    "....KSSSSSSK....",
+    ".....KKKKKK.....",
+    "......KssK......",
+    "......KkkK......",
+    "......KssK......",
+    "......KkkK......",
+    ".......KK.......",
+    "................",
+  ],
+  block: [
+    "................",
+    "..KKKKKKKKKKKK..",
+    "..KGWGGGGGGGGK..",
+    "..KGGGgGGgGGGK..",
+    "..KgGGGGGGGgGK..",
+    "..KGGgGGgGGGGK..",
+    "..KggGggGggGgK..",
+    "..KBBgBBBBgBBK..",
+    "..KBbBBBBBBBBK..",
+    "..KBBBBbBBBBBK..",
+    "..KBBBBBBbBBBK..",
+    "..KBbBBBBBBBBK..",
+    "..KBBBBbBBBBBK..",
+    "..KBBBBBBBBBBK..",
+    "..KKKKKKKKKKKK..",
+    "................",
+  ],
+  shoe: [
+    "................",
+    "........KKKK....",
+    ".......KRRRRK...",
+    ".......KRWWRK...",
+    "......KRRRRrK...",
+    ".....KRRWRRrK...",
+    "....KRRWRRRrK...",
+    "...KKRRRRRRrK...",
+    "..KRRRRRRRRrK...",
+    ".KRRRRRRRRRrrK..",
+    ".KRRRWWRRRRrrK..",
+    ".KWWWWWWWWWWWK..",
+    ".KSSSSSSSSSSSK..",
+    "..KKKKKKKKKKK...",
+    "................",
+    "................",
+  ],
+  gear: [
+    "................",
+    "......KKKK......",
+    "......KSSK......",
+    "..KKK.KSSK.KKK..",
+    "..KSSKKSSKKSSK..",
+    "...KSSSSSSSSK...",
+    ".KKKSSKKKKSSKKK.",
+    ".KSSSKkkkkKSSSK.",
+    ".KSSSKkWWkKSSSK.",
+    ".KKKSSKKKKSSKKK.",
+    "...KSSSSSSSSK...",
+    "..KssKKssKKssK..",
+    "..KKK.KssK.KKK..",
+    "......KssK......",
+    "......KKKK......",
+    "................",
+  ],
+  moon: [
+    "................",
+    "......KKKKK.....",
+    "....KKYYYYK.....",
+    "...KYYYYYK......",
+    "..KYYYYYK.......",
+    "..KYYYYK....Y...",
+    ".KYYYYYK...YYY..",
+    ".KYYYYYK....Y...",
+    ".KYYYYYYK.......",
+    ".KYYYYYYYKK.....",
+    "..KYYYYYYYYKKK..",
+    "..KyYYYYYYYYYK..",
+    "...KyyyYYYYYK...",
+    "....KKyyyyKK....",
+    "......KKKK......",
+    "................",
+  ],
+};
+const rows = art[name] ?? art.block;
+// One path per colour, one unit square per pixel.
+const paths = Object.entries(palette).map(([letter, fill]) => {
+  let d = "";
+  rows.forEach((row, y) => [...row].forEach((char, x) => { if (char === letter) d += `M${x} ${y}h1v1h-1z`; }));
+  return d ? { fill, d } : undefined;
+}).filter(Boolean) as { fill: string; d: string }[];
+---
+<svg class="pixel-icon" viewBox="0 0 16 16" width="48" height="48" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  {paths.map(({ fill, d }) => <path {fill} {d} />)}
+</svg>

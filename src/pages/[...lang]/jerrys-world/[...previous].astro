@@ -1,0 +1,10 @@
+---
+import PixelInterior from "../../../components/pixel/PixelInterior.astro";
+import { pixelPaths } from "../../../lib/pixel-portfolio";
+import type { Lang } from "../../../lib/i18n";
+
+export const getStaticPaths = pixelPaths;
+interface Props { lang: Lang; path: string; }
+const { lang, path } = Astro.props;
+---
+<PixelInterior {lang} {path} />
