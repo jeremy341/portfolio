@@ -1,0 +1,77 @@
+---
+import "../styles/pixel-sky.css";
+import "../styles/pixel-portfolio.css";
+import "../styles/pixel-lightbox.css";
+import "../styles/pixel-cursor.css";
+import "../styles/pixel-yoshi.css";
+import PixelBar from "../components/pixel/PixelBar.astro";
+import PipeWipe from "../components/PipeWipe.astro";
+import { langs, lessSeriousName, ui, url, type Lang } from "../lib/i18n";
+import { pixelUrl } from "../lib/pixel-portfolio";
+import { linkPreviews } from "../lib/link-previews";
+import { canonical, site } from "../lib/site";
+
+interface Props {
+  lang: Lang;
+  description: string;
+  path?: string;
+  pageTitle?: string;
+}
+
+const { lang, description, path = "/", pageTitle } = Astro.props;
+const levelSelect = path === "/work/";
+const inner = path !== "/";
+const t = ui[lang];
+const title = [pageTitle, lessSeriousName(lang), site.name].filter(Boolean).join(" | ");
+const canonicalHref = canonical(inner ? url(lang, path) : pixelUrl(lang));
+const shareImage = canonical("/og/" + lang + "/" + (inner ? "jerrys-world-" + path.slice(1, -1).replaceAll("/", "-") : "jerrys-world") + ".png");
+const mainSite = lang === "de" ? "Zum Portfolio" : "Main portfolio";
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {inner && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content={levelSelect ? "#5d93fd" : "#fffdf7"} />
+    {canonicalHref && <link rel="canonical" href={canonicalHref} />}
+    {canonicalHref && langs.map((code) => <link rel="alternate" hreflang={code} href={canonical(pixelUrl(code, path))} />)}
+    {canonicalHref && <link rel="alternate" hreflang="x-default" href={canonical(pixelUrl("en", path))} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={t.ogLocale} />
+    {shareImage && <meta property="og:image" content={shareImage} />}
+    {shareImage && <meta property="og:image:alt" content={title} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="application/json" id="link-previews" set:html={JSON.stringify(linkPreviews(lang)).replace(/</g, "\\u003c")} />
+  </head>
+  <body class:list={["side-page", { "side-inner": inner, "level-select": levelSelect }]}>
+    <PipeWipe arrival />
+    <div class="pixel-sky" aria-hidden="true">
+      <i class="cloud cloud-big c1"></i><i class="cloud cloud-small c2"></i><i class="cloud cloud-wide c3"></i><i class="cloud cloud-tiny c4"></i>
+      <i class="cloud cloud-huge c5"></i><i class="cloud cloud-small c6"></i><i class="cloud cloud-tiny c7"></i><i class="cloud cloud-big c8"></i>
+      <i class="cloud cloud-wide c9"></i><i class="cloud cloud-small c10"></i>
+    </div>
+    <a class="skip-link" href="#main">{t.skip}</a>
+    <PixelBar {lang} {path} sections={inner} />
+    <main id="main" tabindex="-1"><slot /></main>
+    {inner && !levelSelect && <div class="side-horizon" aria-hidden="true">
+      <i class="hz hz-hill"></i><i class="hz hz-yoshi"></i><i class="hz hz-bush"></i><i class="hz hz-pipe"></i>
+    </div>}
+    {inner && !levelSelect && <div class="side-ground" aria-hidden="true"></div>}
+    <script>
+      import "../scripts/door";
+      import "../scripts/pixel-sound";
+      import "../scripts/pixel-music";
+      import "../scripts/figure-lightbox";
+      import "../scripts/pixel-nav";
+      import "../scripts/pixel-cursor";
+      import "../scripts/link-preview";
+      import "../scripts/touch-preview";
+      import "../scripts/pixel-smw";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,123 @@
+---
+import type { Project } from "../../lib/content";
+import { lessSeriousName, ui, type Lang } from "../../lib/i18n";
+import { pixelProjectLogo, pixelUrl } from "../../lib/pixel-portfolio";
+import PixelBack from "./PixelBack.astro";
+import "../../styles/project-select.css";
+
+interface Props { projects: Project[]; lang: Lang }
+const { projects, lang } = Astro.props;
+const de = lang === "de";
+const t = ui[lang];
+const heading = de ? "Levelwahl" : "Level select";
+
+---
+<div class="select-scene" aria-hidden="true">
+  <i class="sp hill-big"></i>
+  <i class="sp hill-small"></i>
+  <i class="sp bush-big"></i>
+  <i class="sp bush-small"></i>
+  <i class="sp pipe"></i>
+  <i class="sp yoshi"></i>
+</div>
+
+<section class="select" aria-labelledby="select-title">
+  <PixelBack class="select-back" href={pixelUrl(lang, "/")} label={t.backTo(lessSeriousName(lang))} />
+  <h1 id="select-title">
+    <img src={`/jerrys-world/levels/select-${lang}.png`} width={de ? 150 : 184} height="40" alt={heading} />
+  </h1>
+
+  <div class="select-body" data-no-link-preview>
+    <nav class="project-stages" aria-label={de ? "Projekte" : "Projects"}>
+      {projects.map((p, i) =>
+        <a class="project-stage" href={pixelUrl(lang, "/work/" + p.slug + "/")} data-selected={i === 0 ? "" : undefined}>
+          <span class="stage-no" aria-hidden="true">1-{i + 1}</span>{p.name}
+        </a>
+      )}
+    </nav>
+
+    <div class="select-sign">
+      {projects.map((p, i) =>
+        <section hidden={i !== 0}>
+          <span class="sign-icon"><img src={pixelProjectLogo(p.slug) ?? `/jerrys-world/levels/${p.slug}.png`} alt="" width="96" height="96" data-logo={pixelProjectLogo(p.slug) ? "" : undefined} /></span>
+          <div class="sign-text">
+            <p class="sign-world">{de ? "Welt" : "World"} 1-{i + 1}<span>{p.status}</span></p>
+            <h2>{p.name}</h2>
+            <p class="sign-summary">{p.summary}</p>
+            <ul class="sign-tags" aria-label={de ? "Kategorie und Werkzeuge" : "Category and tools"}>
+              <li class="tag-category">{p.categoryLabel}</li>
+              {p.tech.map((tech) => <li>{tech}</li>)}
+            </ul>
+            <a class="sign-open" href={pixelUrl(lang, "/work/" + p.slug + "/")} aria-label={`${de ? "Projekt öffnen" : "Open project"}: ${p.name}`}>
+              {de ? "Projekt öffnen" : "Open project"}<span aria-hidden="true"> →</span>
+            </a>
+          </div>
+        </section>
+      )}
+      <p class="sign-hint">
+        <span class="hint-key">{de ? "Pfeiltasten wählen · Enter spielt" : "Arrow keys choose · Enter plays"}</span>
+        <span class="hint-touch">{de ? "Level antippen, dann nochmal zum Spielen" : "Tap a level, then tap it again to play"}</span>
+      </p>
+    </div>
+  </div>
+</section>
+<script>
+  const stages = Array.from(document.querySelectorAll<HTMLAnchorElement>(".project-stage"));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>(".select-sign section"));
+  const KEY = "jd:select";
+  let index = 0;
+  let touchChoice: number | null = null;
+
+  let first = true;
+  function select(next: number, focus = false) {
+    if (!stages.length) return;
+    const before = index;
+    index = ((next % stages.length) + stages.length) % stages.length;
+    stages.forEach((stage, i) => stage.toggleAttribute("data-selected", i === index));
+    sections.forEach((section, i) => { section.hidden = i !== index; });
+    try { sessionStorage.setItem(KEY, String(index)); } catch { /* ignore */ }
+    if (focus) stages[index].focus({ preventScroll: true });
+    if (!first && index !== before) {
+      // The level's picture hops when the choice changes (the CSS skips it for reduced motion).
+      const icon = sections[index].querySelector<HTMLElement>(".sign-icon");
+      icon?.removeAttribute("data-pop");
+      void icon?.offsetWidth;
+      icon?.setAttribute("data-pop", "");
+    }
+    first = false;
+  }
+
+  if (stages.length) {
+    let saved = 0;
+    try { saved = Number(sessionStorage.getItem(KEY) ?? 0) || 0; } catch { /* first level */ }
+    select(Math.min(Math.max(saved, 0), stages.length - 1));
+
+    stages.forEach((stage, i) => {
+      stage.addEventListener("pointerdown", (event) => {
+        // Remember the choice before touch focus changes it.
+        touchChoice = event.pointerType === "touch" && i !== index ? i : null;
+      });
+      stage.addEventListener("pointerenter", (event) => { if (event.pointerType !== "touch") select(i); });
+      stage.addEventListener("focus", () => { if (i !== index) select(i); });
+      stage.addEventListener("click", (event) => {
+        // On a touch screen the first tap chooses the level and the second one plays it.
+        if (touchChoice === i) { event.preventDefault(); select(i); }
+        touchChoice = null;
+      });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if ((event.target as HTMLElement).closest("input, textarea, select, dialog, [contenteditable], summary")) return;
+      const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;
+      if (step) { event.preventDefault(); select(index + step, true); return; }
+      if (event.key === "Home") { event.preventDefault(); select(0, true); return; }
+      if (event.key === "End") { event.preventDefault(); select(stages.length - 1, true); return; }
+      // Enter on the page itself plays the chosen level; on a link it is that link's own click.
+      if ((event.key === "Enter" || event.key === " ") && !(event.target as HTMLElement).closest("a, button")) {
+        event.preventDefault();
+        stages[index].click();
+      }
+    });
+  }
+</script>

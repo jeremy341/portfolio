@@ -1,0 +1,67 @@
+/* The sky of the Less Serious edition: one pixel unit and the drifting clouds, shared by the title
+   screen and every inner page. Sprites are drawn in tools/make-less-serious-scene.py. */
+
+/* A ground tile is 16 native pixels, drawn at --u each. Yoshi is the finer drawing, at --yu. */
+:is(body[data-less-serious], body.side-page) { --u: 4px; --yu: 3px; --cu: 6px; }
+@media (max-width: 720px) { :is(body[data-less-serious], body.side-page) { --u: 3px; --yu: 2px; --cu: 4px; } }
+@media (max-width: 420px), (max-height: 600px) { :is(body[data-less-serious], body.side-page) { --u: 2px; --cu: 3px; } }
+
+.pixel-sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cloud {
+  position: absolute;
+  display: block;
+  left: var(--x);
+  top: var(--top);
+  width: calc(var(--w) * var(--cu));
+  height: calc(var(--h) * var(--cu));
+  background: var(--img) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Five sizes, in native pixels, drawn a little larger than the ground (--cu). */
+.cloud-tiny { --w: 15; --h: 7; --img: url("/jerrys-world/scene/cloud-tiny.png"); }
+.cloud-small { --w: 20; --h: 10; --img: url("/jerrys-world/scene/cloud-small.png"); }
+.cloud-big { --w: 37; --h: 13; --img: url("/jerrys-world/scene/cloud-big.png"); }
+.cloud-wide { --w: 40; --h: 11; --img: url("/jerrys-world/scene/cloud-wide.png"); }
+.cloud-huge { --w: 52; --h: 16; --img: url("/jerrys-world/scene/cloud-huge.png"); }
+
+/* Two lanes, so the sky never empties. Every cloud in a lane has the same speed and its delay is a
+   fixed share of the trip, so the clouds in a lane stay evenly spaced all the way across. The slow
+   lane is odd-numbered, the fast one even-numbered, five clouds each. Reduced motion keeps each at its --x. */
+.c1 { --x: 3%;  --top: 6%;  --dur: 180s; --delay: 0s; }
+.c3 { --x: 27%; --top: 15%; --dur: 180s; --delay: -36s; }
+.c5 { --x: 51%; --top: 3%;  --dur: 180s; --delay: -72s; }
+.c7 { --x: 75%; --top: 23%; --dur: 180s; --delay: -108s; }
+.c9 { --x: 94%; --top: 20%; --dur: 180s; --delay: -144s; }
+.c2 { --x: 15%; --top: 28%; --dur: 110s; --delay: 0s; }
+.c4 { --x: 39%; --top: 19%; --dur: 110s; --delay: -22s; }
+.c6 { --x: 63%; --top: 34%; --dur: 110s; --delay: -44s; }
+.c8 { --x: 87%; --top: 10%; --dur: 110s; --delay: -66s; }
+.c10 { --x: 33%; --top: 36%; --dur: 110s; --delay: -88s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cloud {
+    left: 0;
+    animation: pixel-drift var(--dur) linear var(--delay) infinite;
+  }
+}
+
+@keyframes pixel-drift {
+  from { transform: translateX(calc(var(--cu) * -56)); }
+  to { transform: translateX(100vw); }
+}
+
+/* Shared four-frame Super Mario World lucky-block sheet used on the home and project pages. */
+@keyframes smw-qblock {
+  0% { background-position: 0 0; }
+  25% { background-position: 0 33.333%; }
+  50% { background-position: 0 66.667%; }
+  75% { background-position: 0 100%; }
+}

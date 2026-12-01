@@ -16,8 +16,7 @@ const coolPeople = [
   { name: "stelle.codes", href: "https://stelle.codes/", image: "https://stelle.codes/button.png" },
   { name: "3kh0.net", href: "https://3kh0.net/", image: "https://3kh0.net/button.png" },
 ];
-// My button. public/buttons/yoshi-jerry.gif is the same one saying "jerry": it is hosted too, just not
-// shown. Change the file name here to switch.
+// My button.
 const mine = "/buttons/yoshi-jeremy.gif";
 
 const schema = [
@@ -27,6 +26,7 @@ const schema = [
 ---
 
 <Base title={t.aboutTitle} description={t.aboutDescription(site.name)} schema={schema} lang={lang}>
+  <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
   <h1 class="page-title">{t.aboutTitle}</h1>
   <p class="page-lead">{about.profile}</p>
 
@@ -34,7 +34,6 @@ const schema = [
     <div class="prose wide">
       <Fragment set:html={renderMarkdown(about.biography, lang)} />
     </div>
-    <p class="about-story-link"><a href={url(lang, "/about/story/")}>{t.aboutStoryLink}</a></p>
   </section>
 
   <section class="index" aria-labelledby="buttons-title">

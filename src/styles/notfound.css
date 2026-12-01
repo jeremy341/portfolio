@@ -123,3 +123,64 @@ body:has(.notfound-pond) .skip-link {
   line-height: 1.6;
   text-align: center;
 }
+
+@font-face {
+  font-family: "Less Serious Pixel";
+  src: url("/jerrys-world/less-serious-pixel.ttf") format("truetype");
+  font-display: swap;
+}
+
+.world-404 { display: none; }
+html.world-404-open .site-header,
+html.world-404-open .vim-status,
+html.world-404-open .vim-row,
+html.world-404-open .notfound-pond { display: none; }
+html.world-404-open .world-404 {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 32px 20px 96px;
+  background: #5c94fc;
+  color: #fff3d2;
+  font-family: "Less Serious Pixel", monospace;
+  text-align: center;
+}
+.world-404-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 570px);
+  padding: 30px 24px 34px;
+  border: 3px solid #000;
+  background: #111c4c;
+  box-shadow: inset 3px 3px #27346e, inset -3px -3px #080e34, 5px 5px #000;
+}
+.world-404-number { margin: 0 0 10px; color: #ffcec5; font-size: clamp(48px, 12vw, 76px); line-height: 1; text-shadow: 3px 3px #9c4a00; }
+.world-404-card h2 { margin: 0; font-size: clamp(22px, 5vw, 30px); line-height: 1.2; }
+.world-404-card p:not(.world-404-number) { margin: 16px auto 24px; font-size: 18px; line-height: 1.4; }
+.world-404-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 3px solid #000;
+  color: #ffcec5;
+  background: #9c4a00;
+  box-shadow: inset 3px 3px #da9656, inset -3px -3px #653109, 4px 4px #2e1706;
+  text-decoration: none;
+  text-shadow: 2px 2px #4f270a;
+  font-size: 18px;
+}
+.world-404-back:is(:hover, :focus-visible) { color: #3b2000; background: #fcd34d; text-shadow: none; }
+.world-404-back:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.world-404-cloud { position: absolute; width: 180px; height: 72px; background: url("/jerrys-world/scene/cloud-big.png") center / contain no-repeat; image-rendering: pixelated; }
+.world-404-cloud-one { top: 10%; left: 8%; }
+.world-404-cloud-two { top: 22%; right: 8%; }
+.world-404-ground { position: absolute; bottom: 0; left: 0; width: 100%; height: 64px; background: url("/jerrys-world/levels/ground.png") left bottom / auto 64px repeat-x; image-rendering: pixelated; }
+@media (max-width: 40rem) {
+  .world-404-card { padding: 26px 16px 30px; }
+  .world-404-cloud { width: 110px; height: 44px; }
+}

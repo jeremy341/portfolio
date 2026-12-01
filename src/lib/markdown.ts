@@ -111,11 +111,14 @@ md.renderer.rules.fence = (tokens, idx, _options, env) => {
   }
 
   const entry = languages[key] ?? { grammar: null, label: "Code", extension: "txt" };
+  const label = german && entry.label === "Output" ? "Ausgabe" : entry.label;
   const filename = safeTitle || "snippet." + entry.extension;
   const numberOfLines = source ? source.split("\n").length : 0;
-  return '<div class="code-panel" role="group" aria-label="' + esc(entry.label) + ' source example">' +
+  const lineLabel = german ? (numberOfLines === 1 ? "Zeile" : "Zeilen") : (numberOfLines === 1 ? "line" : "lines");
+  const exampleLabel = german ? `Quelltextbeispiel (${label})` : `${label} source example`;
+  return '<div class="code-panel" role="group" aria-label="' + esc(exampleLabel) + '">' +
     '<div class="code-panel-title"><span class="code-file">' + esc(filename) + "</span>" +
-    '<span class="code-meta">' + esc(entry.label) + " / " + numberOfLines + (numberOfLines === 1 ? " line" : " lines") +
+    '<span class="code-meta">' + esc(label) + " / " + numberOfLines + " " + lineLabel +
     "</span></div>" + editorCode(source, entry.grammar, key) + "</div>\n";
 };
 

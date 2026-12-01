@@ -3,6 +3,7 @@
 // through the matches, Enter opens one and Escape closes it. The index is /search.json, read
 // the first time the finder opens, so no page carries it. Without this file the site works
 // the same, you just browse it instead.
+import { followWithEditionCue } from "./pixel-sound";
 import { editor } from "./editor";
 import { sound } from "./sound";
 import { remember } from "./journey";
@@ -191,7 +192,7 @@ function go(hit: Hit | undefined) {
   sound.play("confirm");
   remember(list.children[hits.indexOf(hit)] ?? null);
   dialog.close();
-  location.assign(hit.item.h);
+  if (!followWithEditionCue(hit.item.h)) location.assign(hit.item.h);
 }
 
 function build() {
@@ -277,7 +278,9 @@ async function load() {
   try {
     const response = await fetch(`${prefix(lang)}/search.json`);
     if (!response.ok) throw new Error(String(response.status));
-    items = (await response.json()) as Item[];
+    const edition = document.getElementById("edition-paths");
+    const paths: Record<string, string> = edition ? JSON.parse(edition.textContent ?? "{}") : {};
+    items = ((await response.json()) as Item[]).map((item) => ({ ...item, h: paths[item.h] ?? item.h }));
   } catch {
     failed = true;
   }

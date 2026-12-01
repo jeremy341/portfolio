@@ -1,0 +1,73 @@
+---
+import { langs, ui, url, type Lang } from "../../lib/i18n";
+import { pixelUrl } from "../../lib/pixel-portfolio";
+import PixelSoundToggle from "../PixelSoundToggle.astro";
+import PixelMusicToggle from "../PixelMusicToggle.astro";
+import "@fontsource-variable/geist-mono";
+import "../../styles/pixel-classic-link.css";
+import "../../styles/pixel-bar.css";
+
+interface Props {
+  lang: Lang;
+  /** The path of this page on the main site ("/" for the title screen), used for the way back and the language links. */
+  path?: string;
+  /** Lay the bar over the top of the page instead of above it (the title screen). */
+  over?: boolean;
+  /** Show the section links (every page but the title screen, which has its own menu). */
+  sections?: boolean;
+}
+const { lang, path = "/", over = false, sections = false } = Astro.props;
+const t = ui[lang];
+// On this side of the site he is Jerry; the main portfolio keeps the full name.
+const name = "Jerry";
+// The way back is the counterpart of the Jerry's World button on the main site.
+const mainSite = lang === "de" ? "Jeremys Werk" : "Jeremy's Work";
+const main = [
+  { href: "/work/", label: t.nav.work },
+  { href: "/blog/", label: t.nav.writing },
+  { href: "/about/", label: t.nav.about },
+  { href: "/contact/", label: t.nav.contact },
+];
+const more = [
+  { href: "/now/", label: t.notes.now.title },
+  { href: "/certificates/", label: t.nav.certificates },
+  { href: "/cv/", label: t.cvTitle },
+];
+const here = (href: string) => path === href || path.startsWith(href) ? "page" : undefined;
+const moreLabel = lang === "de" ? "Mehr" : "More";
+const menuLabel = lang === "de" ? "Menü" : "Menu";
+const mainSiteHint = lang === "de" ? "Zum Hauptportfolio" : "Back to the main portfolio";
+---
+<header class:list={["pixel-bar", "side-header", { "pixel-bar--over": over, "pixel-bar--sections": sections }]}>
+  <div class="side-left">
+    <a class="side-main-link cartridge-return classic-link" href={url(lang, path)} title={mainSiteHint}><span aria-hidden="true">←</span> <span class="mp-label">{mainSite}</span></a>
+    <a class="side-brand pixel-name" href={pixelUrl(lang)} aria-label={name}>{name}</a>
+  </div>
+  {sections && <nav class="pixel-sections" aria-label={t.sections}>
+    <ul class="ps-inline">
+      {main.map((item) => <li><a href={pixelUrl(lang, item.href)} aria-current={here(item.href)}>{item.label}</a></li>)}
+      <li>
+        <details class="ps-drop">
+          <summary>{moreLabel}</summary>
+          <ul>{more.map((item) => <li><a href={pixelUrl(lang, item.href)} aria-current={here(item.href)}>{item.label}</a></li>)}</ul>
+        </details>
+      </li>
+    </ul>
+    <details class="ps-menu">
+      <summary aria-label={menuLabel} title={menuLabel}><i aria-hidden="true"></i></summary>
+      <ul>{[...main, ...more].map((item) => <li><a href={pixelUrl(lang, item.href)} aria-current={here(item.href)}>{item.label}</a></li>)}
+        <li class="ps-lang" role="group" aria-label={t.language}>
+          {langs.map((code) => <a href={pixelUrl(code, path)} lang={code} hreflang={code} aria-label={ui[code].languageName[code]} aria-current={lang === code ? "page" : undefined}>{code.toUpperCase()}</a>)}
+        </li></ul>
+    </details>
+  </nav>}
+  <nav aria-label={t.mainNav}>
+    <div class="pixel-lang" role="group" aria-label={t.language}>
+      {langs.map((code) => (
+        <a href={pixelUrl(code, path)} lang={code} hreflang={code} aria-label={ui[code].languageName[code]} aria-current={lang === code ? "page" : undefined}>{code.toUpperCase()}</a>
+      ))}
+    </div>
+    <PixelSoundToggle lang={lang} />
+    <PixelMusicToggle lang={lang} />
+  </nav>
+</header>

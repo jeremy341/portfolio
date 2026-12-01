@@ -6,6 +6,7 @@ const data = document.getElementById("link-previews");
 const previews: Record<string, Preview> = data ? JSON.parse(data.textContent ?? "{}") : {};
 
 export function previewFor(anchor: HTMLAnchorElement): Preview | undefined {
+  if (anchor.closest("[data-no-link-preview]")) return;
   const target = new URL(anchor.href, location.href);
   const key = target.origin === location.origin ? target.pathname : `${target.origin}${target.pathname}`;
   return previews[key];

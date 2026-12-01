@@ -1,0 +1,101 @@
+/* The big pixel buttons of the Less Serious edition: a wooden plank with a hard shadow that turns gold
+   under the pointer and presses down when clicked. Used for the next and previous project and for
+   the "Where to next?" row on the About page. */
+.px-button {
+  display: inline-grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 52px;
+  padding: 10px 22px;
+  border: 3px solid #000;
+  color: #ffcec5;
+  background: #9c4a00;
+  box-shadow: inset 3px 3px #da9656, inset -3px -3px #653109, 4px 4px 0 #4f270a;
+  font: 18px/1.15 var(--pixel);
+  font-synthesis: none;
+  text-align: center;
+  text-decoration: none;
+  text-shadow: 2px 2px 0 #4f270a;
+  cursor: pointer;
+}
+.side-page .px-button { color: #ffcec5; text-decoration: none; }
+.px-button:is(:hover, :focus-visible) {
+  color: #3b2000;
+  background: #fcd34d;
+  box-shadow: inset 3px 3px #fff3d2, inset -3px -3px #c58a00, 4px 4px 0 #4f270a;
+  text-shadow: none;
+}
+.side-page .px-button:is(:hover, :focus-visible) { color: #3b2000; }
+.px-button:focus-visible { outline: 3px solid #1b1f2e; outline-offset: 3px; }
+.px-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: inset 3px 3px #fff3d2, inset -3px -3px #c58a00, 2px 2px 0 #4f270a;
+}
+.px-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 18px; }
+
+/* Previous and next project: two equal buttons, as wide as the text above them. */
+.px-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 720px;
+  margin: 48px 0 8px;
+}
+.px-pager .px-button { display: grid; padding: 14px 18px; }
+.px-pager .pk, .px-pager .ps { font-size: 13px; color: #ffe0af; text-shadow: none; }
+.px-pager .pn { font-size: 22px; }
+.px-pager .px-all { grid-column: 1 / -1; justify-self: center; min-width: min(100%, 260px); padding: 10px 22px; }
+.px-pager .px-button:is(:hover, :focus-visible) :is(.pk, .ps) { color: #6b4300; }
+.px-post-pager { max-width: none; }
+.px-post-pager .pn { font-size: 18px; line-height: 1.25; }
+@media (max-width: 40rem) {
+  .px-pager { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .px-button { transition: background-color 120ms steps(2, end); }
+}
+@media (forced-colors: active) {
+  .px-button { forced-color-adjust: none; }
+}
+
+/* The way back: one icon plank, the same on every page. It sits above the title in a banner, in the
+   middle at the foot of a long page, and beside the heading on the level select. */
+.px-back {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 3px solid #000;
+  color: #ffe0af;
+  background: #4f270a;
+  box-shadow: inset 2px 2px #7a3a00, inset -2px -2px #2e1706, 3px 3px 0 #2e1706;
+  text-decoration: none;
+  cursor: pointer;
+}
+.px-back svg.pixel-icon { filter: drop-shadow(2px 2px 0 #2e1706); }
+.px-back:is(:hover, :focus-visible) {
+  color: #3b2000;
+  background: #fcd34d;
+  box-shadow: inset 2px 2px #fff3d2, inset -2px -2px #c58a00, 3px 3px 0 #2e1706;
+}
+.px-back:is(:hover, :focus-visible) svg.pixel-icon { filter: none; }
+.px-back:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.px-back:active { transform: translate(2px, 2px); }
+.px-foot { display: flex; justify-content: center; margin-top: 44px; }
+/* In a banner the way back sits to the left of the title, on the same line; the intro and the date
+   run on underneath. About centres the pair. */
+.side-mast > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.side-mast > div > .px-back { flex: none; }
+.side-mast > div > h1 { flex: 1 1 0; min-width: 0; margin: 0; }
+.side-mast > div > :not(.px-back, h1) { flex: 0 0 100%; margin-top: 6px; }
+[data-section="about"] .side-mast > div { justify-content: center; }
+[data-section="about"] .side-mast > div > h1 { flex: 0 1 auto; }
+.select .select-back { position: absolute; left: 12px; top: calc(clamp(14px, 3vh, 32px) + 24px); }
+.side-page a.px-back, .select a.px-back { color: #ffe0af; }
+.side-page a.px-back:is(:hover, :focus-visible), .select a.px-back:is(:hover, :focus-visible) { color: #3b2000; }
+/* A long title does not fit beside the button, so the button goes above it; a medium one only on a phone. */
+.side-mast > div.mast-stack > h1 { flex: 0 0 100%; }
+@media (max-width: 40rem) {
+  .side-mast > div.mast-stack-phone > h1 { flex: 0 0 100%; }
+}

@@ -69,8 +69,8 @@ if (links.length > 0 && typeof dialog.showModal === "function") {
     stage.scrollTop = 0;
     if (on) {
       requestAnimationFrame(() => {
-        stage.scrollLeft = Math.max(0, (image.offsetWidth - stage.clientWidth) / 2);
-        stage.scrollTop = Math.max(0, (image.offsetHeight - stage.clientHeight) / 2);
+        stage.scrollLeft = Math.max(0, (stage.scrollWidth - stage.clientWidth) / 2);
+        stage.scrollTop = Math.max(0, (stage.scrollHeight - stage.clientHeight) / 2);
       });
     }
   }

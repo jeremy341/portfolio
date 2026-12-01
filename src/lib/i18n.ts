@@ -18,6 +18,10 @@ export function otherPath(pathname: string, to: Lang): string {
 
 export const langOf = (value: string | undefined | null): Lang => (value === "de" ? "de" : "en");
 
+/** The name of the playful side of the site. */
+export const lessSeriousNames = { en: "Jerry's World", de: "Jerrys Welt" } as const;
+export const lessSeriousName = (lang: Lang) => lessSeriousNames[lang];
+
 /** The sections of the site, in the order of the top bar, the home index and the home keys. */
 export const sections = [
   { id: "work", path: "/work/" },
@@ -39,6 +43,7 @@ const en = {
   ogLocale: "en_GB",
   description: "Jeremy Darko (Jeremy Yeboah Darko), a student in Germany building projects in computer engineering, ML, GPU computing and hardware.",
   homeTitle: "Computer Engineering & ML",
+  lessSeriousDescription: "Jerry’s World, the playful side of Jeremy Darko’s portfolio: Yoshi, a pixel title screen and the projects as levels.",
   homeFocus: ["Student: computer engineering, machine learning", "GPU computing and hardware"],
   jobTitle: "Student builder",
   personDescription: (name: string) => `${name} is ${summary.en}`,
@@ -126,7 +131,6 @@ const en = {
   hideCertificate: "Hide the certificate",
 
   aboutTitle: "About",
-  aboutStoryLink: "Read the longer story →",
   coolPeopleTitle: "Cool people I don't know (yet)",
   addMine: "If you want to add mine, here it is below:",
   aboutDescription: (name: string) => `About ${name}: ${summary.en}`,
@@ -146,6 +150,7 @@ const en = {
   notFoundDescription: "This page does not exist.",
   notFoundText: "The link may be old, or the page has moved.",
   notFoundBack: "Back to the work",
+  backTo: (name: string) => `Back to ${name}`,
   notFoundHint: "Click the water to feed the koi",
   notFoundQuest: "catch the koi to find your way back",
   notFoundFound: "found them. the link above leads to the work",
@@ -196,6 +201,7 @@ const en = {
 type Strings = typeof en;
 
 const de: Strings = {
+  lessSeriousDescription: "Jerrys Welt, die verspielte Seite von Jeremy Darkos Portfolio: Yoshi, ein Pixel-Titelbild und die Projekte als Level.",
   htmlLang: "de",
   dateLocale: "de-DE",
   ogLocale: "de_DE",
@@ -287,7 +293,6 @@ const de: Strings = {
   hideCertificate: "Zertifikat ausblenden",
 
   aboutTitle: "Über mich",
-  aboutStoryLink: "Die ganze Geschichte lesen →",
   coolPeopleTitle: "Coole Leute, die ich (noch) nicht kenne",
   addMine: "Wenn du meinen Button einbinden willst, hier ist er:",
   aboutDescription: (name) => `Über ${name}: ${summary.de}`,
@@ -307,6 +312,7 @@ const de: Strings = {
   notFoundDescription: "Diese Seite gibt es nicht.",
   notFoundText: "Vielleicht ist der Link veraltet oder die Seite ist umgezogen.",
   notFoundBack: "Zurück zu den Projekten",
+  backTo: (name: string) => `Zurück zu ${name}`,
   notFoundHint: "Klicke ins Wasser, um die Koi zu füttern",
   notFoundQuest: "fange die Koi, um den Weg zurück zu finden",
   notFoundFound: "gefunden. der Link oben führt zu den Projekten",

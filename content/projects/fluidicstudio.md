@@ -130,6 +130,3 @@ A Disconnect button is easy to draw. Making it mean something trustworthy is the
 ## Links
 
 - [Source repository: microdroplets-ui](https://github.com/jeremy341/microdroplets-ui)
-- [Board communication notes](https://github.com/jeremy341/microdroplets-ui/blob/main/docs/BOARD_COMMUNICATION.md)
-- [Pump control research](https://github.com/jeremy341/microdroplets-ui/blob/main/docs/BARTELS_PUMP_CONTROL_RESEARCH.md)
-- [Bartels software manual](https://bartels-mikrotechnik.de/wp-content/uploads/2025/03/software-manual.pdf)

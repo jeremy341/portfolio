@@ -105,5 +105,3 @@ Und genau damit fing das Ganze an: Wenn ich die Hardware schon habe, was müsste
 ## Links
 
 - [Quellcode-Repository: TorchVK](https://github.com/jeremy341/TorchVK)
-- [PyTorch-Dokumentation](https://pytorch.org/)
-- [Vulkan-Übersicht](https://www.vulkan.org/)

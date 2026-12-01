@@ -1,0 +1,32 @@
+---
+import type { Lang } from "../lib/i18n";
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const text = lang === "de" ? "Musik" : "Music";
+---
+<button type="button" class="pixel-audio-toggle" data-pixel-music aria-pressed="false" aria-label={text} title={text}>
+  <svg class="pixel-icon" viewBox="0 0 12 12" width="24" height="24" aria-hidden="true" focusable="false">
+    <path d="M4 2h6v2h-6zM4 2h1v7h-1zM9 2h1v7h-1zM2 8h3v2h-3zM7 8h3v2h-3z"/>
+    <path class="icon-off" d="M1 10h1v1h-1zM2 9h1v1h-1zM3 8h1v1h-1zM4 7h1v1h-1zM5 6h1v1h-1zM6 5h1v1h-1zM7 4h1v1h-1zM8 3h1v1h-1zM9 2h1v1h-1zM10 1h1v1h-1z"/>
+  </svg>
+</button>
+
+<style>
+.pixel-audio-toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+.pixel-icon { display: block; width: 36px; height: 36px; fill: currentColor; shape-rendering: crispEdges; image-rendering: pixelated; }
+.icon-off { display: none; }
+.pixel-audio-toggle[aria-pressed="false"] .icon-on { display: none; }
+.pixel-audio-toggle[aria-pressed="false"] .icon-off { display: inline; }
+.pixel-audio-toggle:is(:hover, :focus-visible) .pixel-icon { transform: translateY(-1px); }
+.pixel-audio-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+</style>

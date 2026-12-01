@@ -105,5 +105,3 @@ And that was the question that started this in the first place: if I already hav
 ## Links
 
 - [Source repository: TorchVK](https://github.com/jeremy341/TorchVK)
-- [PyTorch documentation](https://pytorch.org/)
-- [Vulkan overview](https://www.vulkan.org/)

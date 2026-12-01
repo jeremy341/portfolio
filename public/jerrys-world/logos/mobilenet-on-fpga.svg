@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MobileNet on FPGA">
+  <rect width="64" height="64" rx="17" fill="#0c1511"/>
+  <!-- a feature map of dots, and the small window a convolution slides over it -->
+  <circle cx="13" cy="13" r="2.6" fill="#24473a"/>
+  <circle cx="22.5" cy="13" r="2.6" fill="#24473a"/>
+  <circle cx="32" cy="13" r="2.6" fill="#24473a"/>
+  <circle cx="41.5" cy="13" r="2.6" fill="#24473a"/>
+  <circle cx="51" cy="13" r="2.6" fill="#24473a"/>
+  <circle cx="13" cy="22.5" r="2.6" fill="#24473a"/>
+  <circle cx="22.5" cy="22.5" r="3" fill="#35d49a"/>
+  <circle cx="32" cy="22.5" r="3" fill="#35d49a"/>
+  <circle cx="41.5" cy="22.5" r="3" fill="#35d49a"/>
+  <circle cx="51" cy="22.5" r="2.6" fill="#24473a"/>
+  <circle cx="13" cy="32" r="2.6" fill="#24473a"/>
+  <circle cx="22.5" cy="32" r="3" fill="#35d49a"/>
+  <circle cx="32" cy="32" r="3" fill="#35d49a"/>
+  <circle cx="41.5" cy="32" r="3" fill="#35d49a"/>
+  <circle cx="51" cy="32" r="2.6" fill="#24473a"/>
+  <circle cx="13" cy="41.5" r="2.6" fill="#24473a"/>
+  <circle cx="22.5" cy="41.5" r="3" fill="#35d49a"/>
+  <circle cx="32" cy="41.5" r="3" fill="#35d49a"/>
+  <circle cx="41.5" cy="41.5" r="3" fill="#35d49a"/>
+  <circle cx="51" cy="41.5" r="2.6" fill="#24473a"/>
+  <circle cx="13" cy="51" r="2.6" fill="#24473a"/>
+  <circle cx="22.5" cy="51" r="2.6" fill="#24473a"/>
+  <circle cx="32" cy="51" r="2.6" fill="#24473a"/>
+  <circle cx="41.5" cy="51" r="2.6" fill="#24473a"/>
+  <circle cx="51" cy="51" r="2.6" fill="#24473a"/>
+  <rect x="17.3" y="17.3" width="29.4" height="29.4" rx="6" fill="none" stroke="#35d49a" stroke-width="2.4"/>
+</svg>

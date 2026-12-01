@@ -1,0 +1,20 @@
+---
+import { Image } from "astro:assets";
+import type { Project, StoryPart } from "../../lib/content";
+import type { Lang } from "../../lib/i18n";
+import { ui } from "../../lib/i18n";
+import { pixelHtml } from "../../lib/pixel-portfolio";
+interface Props { parts: StoryPart[]; project: Project; lang: Lang; }
+const { parts, project, lang } = Astro.props;
+const t = ui[lang];
+---
+{parts.map((part) => {
+  if (part.kind === "text") return <Fragment set:html={pixelHtml(lang, part.html)} />;
+  const figure = project.figures[part.index];
+  if (!figure) return null;
+  const source = figure.light ?? figure.src;
+  return <figure class="side-figure">
+    <a href={source.src} data-figure aria-label={`${t.figureOpen}: ${figure.alt}`}><Image src={source} alt={figure.alt} widths={[480, 840, 1200]} sizes="(max-width: 760px) 90vw, 730px" loading="lazy" /></a>
+    {figure.caption && <figcaption>{figure.caption}</figcaption>}
+  </figure>;
+})}

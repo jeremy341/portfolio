@@ -32,6 +32,7 @@ const schema = [
 ---
 
 <Base title={t.workTitle} description={t.workDescription(site.name)} schema={schema} lang={lang}>
+  <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
   <h1 class="page-title">{t.workTitle}</h1>
   <p class="page-lead">{t.workLead(projects.length)}</p>
 

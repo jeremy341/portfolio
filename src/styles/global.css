@@ -147,11 +147,6 @@ main {
   padding-block: 28px;
 }
 
-/* The home page is the name; the header brand would repeat it. */
-.brand[data-home] {
-  display: none;
-}
-
 .brand {
   font-weight: 600;
 }
@@ -294,6 +289,22 @@ main {
 
   .theme-icon {
     display: block;
+  }
+}
+
+/* The header spreads across the whole width, like the bar on the other side of the site. */
+.site-header.frame { max-width: none; padding-inline: clamp(16px, 3vw, 48px); }
+
+.header-left { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; min-width: 0; }
+@media (max-width: 700px) {
+  .header-left { flex-wrap: nowrap; gap: 4px 12px; }
+}
+
+@media (min-width: 760px) {
+  .site-header--with-entry {
+    align-items: center;
+    flex-wrap: wrap;
+    padding-block: 20px;
   }
 }
 
@@ -1345,10 +1356,6 @@ html[data-intro] .dash-hero .w {
     background: var(--bg);
   }
 
-  .site-header .brand[data-home] {
-    display: inline-flex;
-  }
-
   .brand {
     min-width: 0;
     white-space: nowrap;
@@ -1669,10 +1676,21 @@ html[data-intro] .dash-hero .w {
   }
 }
 
-@media (min-width: 760px) {
-  .site-header--with-entry {
-    align-items: center;
-    flex-wrap: wrap;
-    padding-block: 20px;
-  }
+/* The way back up from a page inside a section: to the project list, the blog, or About. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7ch;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: color 150ms var(--ease);
 }
+.back-link > span { color: var(--search); }
+.back-link:is(:hover, :focus-visible) { color: var(--accent); }
+.back-foot { margin-top: clamp(32px, 5vw, 56px); }
+.rail .back-link { margin-bottom: 4px; }
+
+/* The same way back at the top of a main section page, above its title. */
+.back-top { margin-bottom: 4px; }

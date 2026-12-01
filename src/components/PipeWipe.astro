@@ -54,7 +54,7 @@ const lastDelay = delays[delays.length - 1];
     }
 
     document.addEventListener("click", (event) => {
-      if (event.defaultPrevented || event.button !== 0 || reduced.matches ||
+      if (event.defaultPrevented || event.button !== 0 || event.detail === 0 || reduced.matches ||
           event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       const link = event.target instanceof Element && event.target.closest("a[data-pipe-entry]");
       if (!link || link.origin !== location.origin || link.target || link.hasAttribute("download")) return;

@@ -1,0 +1,198 @@
+/* Alternate home only. Shared articles and the classic edition are not restyled. */
+.side-page:has(.pixel-home) {
+  width: min(100% - 2.5rem, 70rem);
+  --pixel-ink: #0e2b12;
+  --pixel-paper: #fff9e9;
+  --pixel-sky: #79cdf5;
+  --pixel-sky-light: #c9ecff;
+  --pixel-earth: #c9812f;
+  --pixel-earth-shade: #a8641f;
+  --pixel-grass: #3fae35;
+  --pixel-hill: #8fdc7a;
+  --pixel-gold: #fff06a;
+  --pixel-interface: var(--pixel);
+}
+.side-header { border-block-end: 1px dashed var(--rule); }
+.side-header > span {
+  color: var(--green);
+  font: 400 19px / 1.2 var(--pixel);
+  font-synthesis: none;
+}
+.pixel-home {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(30px, 5vw, 76px);
+  padding-block: clamp(18px, 6vw, 82px) clamp(64px, 8vw, 124px);
+}
+.pixel-home-intro h1 {
+  font-size: clamp(32px, 4.4vw, 48px);
+  margin: 0 0 24px;
+  font-family: var(--pixel-interface);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1.16;
+  text-wrap: pretty;
+}
+.pixel-home-intro p {
+  max-inline-size: 34ch;
+  margin-block-end: 1em;
+  font: clamp(16px, 1.55vw, 21px) / 1.58 Georgia, serif;
+  text-wrap: pretty;
+}
+.pixel-home-intro p a {
+  text-decoration-color: #a14e25;
+  text-decoration-thickness: 2px;
+}
+.pixel-home-intro p a:hover { background: var(--pixel-gold); }
+
+.pixel-home-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: clamp(142px, 13vw, 194px);
+  grid-template-areas:
+    "about about blog"
+    "work work blog";
+  gap: clamp(10px, 1.25vw, 18px);
+}
+.pixel-home-tile {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  min-inline-size: 0;
+  padding: clamp(10px, 1.45vw, 17px);
+  border: 2px solid var(--pixel-ink);
+  box-shadow: inset 0 3px var(--tile-shine), inset 0 -5px var(--tile-bottom);
+  background: var(--tile-face);
+  overflow: clip;
+  text-decoration: none;
+}
+.side-page .pixel-home-tile .pixel-tile-label {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 5px 7px;
+  border-block-end: 2px solid var(--pixel-ink);
+  background: var(--tile-tag);
+  font: 400 16px/1.25 var(--pixel-interface);
+  font-synthesis: none;
+  overflow-wrap: normal;
+}
+.pixel-tile-about {
+  grid-area: about;
+  --tile-face: var(--pixel-sky);
+  --tile-shine: var(--pixel-sky-light);
+  --tile-bottom: var(--pixel-grass);
+  --tile-tag: var(--pixel-sky-light);
+}
+.pixel-tile-blog {
+  grid-area: blog;
+  --tile-face: #ffefac;
+  --tile-shine: #fff9d4;
+  --tile-bottom: var(--pixel-earth);
+  --tile-tag: #fff9d4;
+}
+.pixel-tile-work {
+  grid-area: work;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 4vw, 44px);
+  --tile-face: var(--pixel-hill);
+  --tile-shine: #d7f399;
+  --tile-bottom: var(--pixel-grass);
+  --tile-tag: #e5f6ba;
+}
+.pixel-home-tile:active { box-shadow: inset 0 3px var(--tile-bottom); }
+.side-page .pixel-home-tile:focus-visible { z-index: 2; outline-offset: 4px; }
+.pixel-home-tile:is(:hover, :focus-visible) .pixel-tile-label { background: var(--pixel-gold); }
+.pixel-home-tile img { display: block; image-rendering: pixelated; }
+.pixel-yard { position: absolute; inset: 0; overflow: hidden; }
+.pixel-yard::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 26px;
+  border-block-start: 4px solid var(--pixel-ink);
+  background: repeating-conic-gradient(var(--pixel-earth) 0 25%, var(--pixel-earth-shade) 0 50%) 0 0 / 16px 16px;
+}
+.pixel-yard img { position: absolute; }
+.pixel-yard-cloud { inset: 27% auto auto 18%; }
+.pixel-yard-yoshi { inset: auto 27% 24px auto; width: 100px; height: 108px; }
+.pixel-yard-apple { inset: auto 12% 24px auto; }
+.pixel-notebook {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset: 25% 10px auto;
+  height: 38%;
+}
+.pixel-book-page {
+  position: absolute;
+  width: min(76px, 63%);
+  height: min(92px, 86%);
+  border: 2px solid var(--pixel-ink);
+  background: repeating-linear-gradient(to bottom, #f9f2da 0 8px, #d0c295 8px 10px);
+  transform: translate(-8px, 3px) rotate(-8deg);
+}
+.pixel-book-page + .pixel-book-page {
+  background: #fff8df;
+  transform: translate(6px, -3px) rotate(5deg);
+}
+.pixel-notebook img { position: relative; transform: translate(6px, -3px); }
+.pixel-tile-caption {
+  position: absolute;
+  inset: auto 12px 14px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.75rem;
+  line-height: 1.32;
+}
+.pixel-tile-caption small { font-weight: 650; }
+.pixel-tile-caption > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pixel-home-tile :is(.pixel-yard-apple, .pixel-book-page) {
+    transition: transform 150ms steps(3, end);
+  }
+  .pixel-tile-about:is(:hover, :focus-visible) .pixel-yard-apple { transform: translate(-8px, -8px); }
+  .pixel-tile-blog:is(:hover, :focus-visible) .pixel-book-page:first-child { transform: translate(-17px, 0) rotate(-12deg); }
+}
+@media (max-width: 56rem) {
+  .pixel-home { grid-template-columns: 1fr; gap: 28px; }
+  .pixel-home-intro p { max-inline-size: 47ch; }
+  .pixel-home-board { max-inline-size: 650px; }
+}
+@media (max-width: 37rem) {
+  .pixel-home { padding-block: 4px 60px; }
+  .pixel-home-intro h1 { margin-block-end: 14px; }
+  .pixel-home-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "about blog" "work work";
+    grid-template-rows: clamp(138px, 44vw, 178px) 76px;
+  }
+  .pixel-yard-cloud { inset: 35% auto auto 3%; width: 24px; height: 12px; }
+  .pixel-yard-yoshi { width: 50px; height: 54px; inset-inline-end: 28%; }
+  .pixel-yard-apple { width: 14px; height: 16px; }
+  .pixel-notebook { inset-block-start: 25%; height: 52%; }
+  .pixel-tile-caption { display: none; }
+}
+@media (forced-colors: active) {
+  .pixel-home-tile { border-color: LinkText; }
+  .pixel-tile-label { border-color: LinkText; }
+}
+
+.pixel-projects-workbench {
+  display: block;
+  inline-size: 108px;
+  block-size: 72px;
+}
+
+@media (max-width: 37rem) {
+  .pixel-projects-workbench { inline-size: 72px; block-size: 48px; }
+}

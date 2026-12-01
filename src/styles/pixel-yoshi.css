@@ -1,0 +1,44 @@
+/* Yoshi is alive. His sprite sheet has four frames side by side: eyes open, lid a third down, lid
+   most of the way, shut. On top of the blink he breathes (a one-pixel bob) and wiggles when you point at him. He stays where he is: no
+   wandering about on his own. Everything is stepped so it stays
+   pixel art, and none of it runs when motion is turned down. */
+
+@keyframes yoshi-blink {
+  /* 7.6 seconds: one slow blink, then, a while later, a quick double blink. */
+  0%, 35.99% { background-position: 0 0; }
+  36% { background-position: 33.3333% 0; }
+  37% { background-position: 66.6667% 0; }
+  38%, 39% { background-position: 100% 0; }
+  40% { background-position: 66.6667% 0; }
+  41% { background-position: 33.3333% 0; }
+  42%, 71.99% { background-position: 0 0; }
+  72% { background-position: 66.6667% 0; }
+  73% { background-position: 100% 0; }
+  74% { background-position: 66.6667% 0; }
+  75%, 76.99% { background-position: 0 0; }
+  77% { background-position: 66.6667% 0; }
+  78% { background-position: 100% 0; }
+  79% { background-position: 66.6667% 0; }
+  80%, 100% { background-position: 0 0; }
+}
+
+@keyframes yoshi-bob {
+  0%, 50% { translate: 0 0; }
+  50.01%, 100% { translate: 0 calc(var(--yu) * -1); }
+}
+
+@keyframes yoshi-wiggle {
+  0%, 100% { transform: translate(0, 0); }
+  17% { transform: translate(calc(var(--yu) * -1), 0); }
+  34% { transform: translate(calc(var(--yu) * 1), 0); }
+  51% { transform: translate(calc(var(--yu) * -1), 0); }
+  68% { transform: translate(calc(var(--yu) * 1), 0); }
+  85% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    --yoshi-idle: yoshi-blink 7.6s step-end infinite, yoshi-bob 1.2s step-end infinite;
+    --yoshi-play: yoshi-blink 7.6s step-end infinite, yoshi-bob 1.2s step-end infinite, yoshi-wiggle 360ms step-end;
+  }
+}
