@@ -67,8 +67,6 @@ function devNotFound() {
 const redirects = {
   "/less-serious/": "/jerrys-world/",
   "/de/less-serious/": "/de/jerrys-world/",
-  "/about/story/": "/about/",
-  "/de/about/story/": "/de/about/",
   "/start/": "/",
   "/de/start/": "/de/",
   "/blog/am-i-a-vibe-coder/": "/blog/the-vibe-coding-dilemma/",
@@ -86,7 +84,7 @@ function sitemap() {
         if (!site) return;
         const paths = new Set(
           pages.map((page) => `/${page.pathname}`.replace(/\/+$/, "/")).filter((path) =>
-            path !== "/404/" && !(path in redirects) && !/^\/(?:de\/)?jerrys-world\/.+/.test(path),
+            path !== "/404/" && !(path in redirects) && !path.includes("/about/story/") && !/^\/(?:de\/)?jerrys-world\/.+/.test(path),
           ),
         );
         const english = (path) => path.replace(/^\/de(?=\/)/, "") || "/";

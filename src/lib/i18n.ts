@@ -131,6 +131,8 @@ const en = {
   hideCertificate: "Hide the certificate",
 
   aboutTitle: "About",
+  aboutStoryTitle: "The longer story",
+  aboutStoryLink: "Read the longer story →",
   coolPeopleTitle: "Cool people I don't know (yet)",
   addMine: "If you want to add mine, here it is below:",
   aboutDescription: (name: string) => `About ${name}: ${summary.en}`,
@@ -293,6 +295,8 @@ const de: Strings = {
   hideCertificate: "Zertifikat ausblenden",
 
   aboutTitle: "Über mich",
+  aboutStoryTitle: "Die ganze Geschichte",
+  aboutStoryLink: "Die ganze Geschichte lesen →",
   coolPeopleTitle: "Coole Leute, die ich (noch) nicht kenne",
   addMine: "Wenn du meinen Button einbinden willst, hier ist er:",
   aboutDescription: (name) => `Über ${name}: ${summary.de}`,
