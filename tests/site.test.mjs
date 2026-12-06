@@ -229,15 +229,34 @@ test("the public Jerry's World 404 works without developer-only art", () => {
   assert.deepEqual([sheet.readUInt32BE(16), sheet.readUInt32BE(20)], [200, 54], "the original site's sprite sheet ships");
 });
 
-test("old teaser and About story routes still lead somewhere useful", () => {
+test("the old teaser routes still redirect to Jerry's World", () => {
   for (const locale of ["", "de/"]) {
-    for (const [source, target] of [["less-serious", "jerrys-world"], ["about/story", "about"]]) {
-      const dom = new JSDOM(page(locale + source + "/index.html"));
-      const refresh = dom.window.document.querySelector('meta[http-equiv="refresh"]')?.content;
-      const destination = "/" + locale + target + "/";
-      assert.ok(refresh?.includes(destination), source);
-      dom.window.close();
-    }
+    const dom = new JSDOM(page(locale + "less-serious/index.html"));
+    assert.ok(dom.window.document.querySelector('meta[http-equiv="refresh"]')?.content.includes("/" + locale + "jerrys-world/"));
+    dom.window.close();
+  }
+});
+
+test("the extended biography is linked only from the professional About pages", () => {
+  const sitemap = page("sitemap.xml");
+  for (const [locale, excerpt] of [
+    ["", "The pieces are just more expensive now."],
+    ["de/", "Gelegentlich."],
+  ]) {
+    const about = "/" + locale + "about/";
+    const story = about + "story/";
+    const dom = new JSDOM(page(locale + "about/story/index.html"));
+    const doc = dom.window.document;
+    assert.ok(doc.querySelector("main").textContent.includes(excerpt));
+    assert.ok(doc.querySelector(`a[href="${about}"]`));
+    assert.ok(doc.querySelector(`main a[href="/${locale}contact/"]`));
+    assert.equal(doc.querySelector('meta[name="robots"]')?.content, "noindex");
+    assert.equal(doc.querySelector('meta[http-equiv="refresh"]'), null);
+    assert.ok(page(locale + "about/index.html").includes(`href="${story}"`));
+    assert.ok(!page(locale + "jerrys-world/about/index.html").includes(`href="${story}"`));
+    assert.ok(!existsSync(join(dist, locale, "jerrys-world/about/story/index.html")));
+    assert.ok(!sitemap.includes(story));
+    dom.window.close();
   }
 });
 

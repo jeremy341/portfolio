@@ -33,6 +33,7 @@ const schema = [
   <section class="index" aria-label={t.aboutTitle}>
     <div class="prose wide">
       <Fragment set:html={renderMarkdown(about.biography, lang)} />
+      <p><a href={url(lang, "/about/story/")}>{t.aboutStoryLink}</a></p>
     </div>
   </section>
 

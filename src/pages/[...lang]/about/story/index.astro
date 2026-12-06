@@ -1,0 +1,22 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import { aboutStory, renderMarkdown } from "../../../../lib/content";
+import { langOf, langParams, ui, url } from "../../../../lib/i18n";
+import { site } from "../../../../lib/site";
+
+// The professional About page links here; keep the longer biography out of search indexes.
+export const getStaticPaths = langParams;
+
+const lang = langOf(Astro.params.lang);
+const t = ui[lang];
+---
+
+<Base title={t.aboutStoryTitle} description={t.aboutDescription(site.name)} lang={lang} noindex>
+  <a class="back-link back-top" href={url(lang, "/about/")}>{t.backTo(t.aboutTitle)}</a>
+  <h1 class="page-title">{t.aboutStoryTitle}</h1>
+  <section class="index" aria-label={t.aboutStoryTitle}>
+    <div class="prose wide">
+      <Fragment set:html={renderMarkdown(aboutStory(lang), lang)} />
+    </div>
+  </section>
+</Base>

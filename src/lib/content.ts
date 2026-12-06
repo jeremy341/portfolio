@@ -336,6 +336,11 @@ function loadAbout(lang: Lang) {
   };
 }
 
+/** The longer biography for the professional edition. */
+export function aboutStory(lang: Lang): string {
+  return file(lang, "about-story.md").replace(/^# .+\n/, "").trim();
+}
+
 /** The Less Serious edition's own, more personal text for About and Contact (content/less-serious). */
 export function lessSeriousAbout(lang: Lang) {
   const map = sections(file(lang, "less-serious/about.md"));
