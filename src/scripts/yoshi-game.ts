@@ -471,6 +471,8 @@ function mount(art: Art) {
   window.addEventListener("keydown", (event) => {
     if (typing(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.code === "Escape" || event.code === "KeyP") { if (G.state === "play") pause(); else if (G.state === "paused") resume(); return; }
+    // Let Enter activate a focused link or button instead of starting or resuming behind it.
+    if (event.code === "Enter" && event.target instanceof Element && event.target.closest("a[href], button:not([data-key])")) return;
     if (event.code === "Enter" && G.state === "title") { event.preventDefault(); begin(); return; }
     if (event.code === "Enter" && G.state === "paused") { event.preventDefault(); resume(); return; }
     const key = keyMap[event.code];
