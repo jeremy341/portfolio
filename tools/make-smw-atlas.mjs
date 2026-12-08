@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 // Cuts the Super Mario World frames the 404 game uses out of the sheets in tools/smw-source/ and packs
-// them into one transparent atlas with a frame list. Neither the sheets nor the atlas are committed
-// (they are Nintendo's), so the game only starts when public/jerrys-world/smw/ exists.
+// them into one transparent atlas with a frame list. The source sheets stay local;
+// the game uses only atlas.png and atlas.json from public/jerrys-world/smw/.
 //   node tools/make-smw-atlas.mjs
 
 const source = (name) => fileURLToPath(new URL(`./smw-source/${name}`, import.meta.url));

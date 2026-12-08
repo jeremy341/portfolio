@@ -1,7 +1,7 @@
 // The 404 of Jerry's World: a Yoshi platformer set in the home screen itself. The sky, clouds, hills,
 // bushes, pipes and brick ground are the same pictures at the same sizes as the title screen. Yoshi,
 // the Goombas, the Koopas and the egg are Super Mario World's own sprites (tools/make-smw-atlas.mjs
-// cuts them into public/jerrys-world/smw/, which is not in the repository), at the game's own
+// packs them into the runtime atlas in public/jerrys-world/smw/), at the game's own
 // proportions: Yoshi is a head tile on a body tile, two ground tiles tall. If the atlas is missing the
 // game never starts and the ordinary 404 page stays as it is.
 // He runs, sticks his tongue out to eat enemies (each one becomes an egg that follows him) and throws
