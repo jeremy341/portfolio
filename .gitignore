@@ -8,7 +8,8 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Super Mario World sprites: kept out of the repo (not ours to redistribute). tools/make-smw-atlas.mjs
-# turns tools/smw-source/ into public/jerrys-world/smw/, which the 404 game uses when it is there.
+# Only the two runtime sprite atlas files are included; raw art stays local.
 tools/smw-source/
-public/jerrys-world/smw/
+public/jerrys-world/smw/*
+!public/jerrys-world/smw/atlas.json
+!public/jerrys-world/smw/atlas.png

@@ -1,7 +1,7 @@
 // The 404 of Jerry's World: a Yoshi platformer set in the home screen itself. The sky, clouds, hills,
 // bushes, pipes and brick ground are the same pictures at the same sizes as the title screen. Yoshi,
 // the Goombas, the Koopas and the egg are Super Mario World's own sprites (tools/make-smw-atlas.mjs
-// cuts them into public/jerrys-world/smw/, which is not in the repository), at the game's own
+// packs them into the runtime atlas in public/jerrys-world/smw/), at the game's own
 // proportions: Yoshi is a head tile on a body tile, two ground tiles tall. If the atlas is missing the
 // game never starts and the ordinary 404 page stays as it is.
 // He runs, sticks his tongue out to eat enemies (each one becomes an egg that follows him) and throws
@@ -471,6 +471,8 @@ function mount(art: Art) {
   window.addEventListener("keydown", (event) => {
     if (typing(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.code === "Escape" || event.code === "KeyP") { if (G.state === "play") pause(); else if (G.state === "paused") resume(); return; }
+    // Let Enter activate a focused link or button instead of starting or resuming behind it.
+    if (event.code === "Enter" && event.target instanceof Element && event.target.closest("a[href], button:not([data-key])")) return;
     if (event.code === "Enter" && G.state === "title") { event.preventDefault(); begin(); return; }
     if (event.code === "Enter" && G.state === "paused") { event.preventDefault(); resume(); return; }
     const key = keyMap[event.code];

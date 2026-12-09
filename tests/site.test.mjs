@@ -216,14 +216,24 @@ test("the 404 instructions stay hidden until the pond is running", () => {
   }
 });
 
-test("the public Jerry's World 404 works without developer-only art", () => {
+test("the production Jerry's World 404 includes the complete platformer", () => {
   const html = page("404.html");
-  assert.match(html, /id="world-404-title"/);
+  assert.match(html, /id="world-404-title"/, "the fallback stays available without JavaScript");
   assert.match(html, /id="world-404-back" href="\/jerrys-world\//);
-  assert.ok(!html.includes("<canvas class=\"yg-canvas\""));
-  assert.ok(!existsSync(join(dist, "jerrys-world", "smw")), "do not ship optional game art");
-  for (const file of readdirSync(join(dist, "_astro")).filter((name) => /\.(js|css)$/.test(name))) {
-    assert.ok(!readFileSync(join(dist, "_astro", file), "utf8").includes("/jerrys-world/smw/"), file);
+  assert.match(html, /class="koi-pond"/, "Jeremy's Work keeps the pond");
+  const assets = join(dist, "_astro");
+  const bundles = readdirSync(assets).filter((name) => name.endsWith(".js"));
+  assert.ok(bundles.some((name) => readFileSync(join(assets, name), "utf8").includes("/jerrys-world/smw/atlas.json")),
+    "the production build must retain the game bundle");
+  const atlas = join(dist, "jerrys-world", "smw");
+  assert.deepEqual(readdirSync(atlas).sort(), ["atlas.json", "atlas.png"], "ship only runtime atlas files");
+  const frames = JSON.parse(readFileSync(join(atlas, "atlas.json"), "utf8"));
+  const png = readFileSync(join(atlas, "atlas.png"));
+  const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
+  for (const name of ["head0", "body0", "egg", "goomba0", "koopa0", "qblock0"]) assert.ok(frames[name], name);
+  for (const { x, y, w, h } of Object.values(frames)) {
+    assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height, "sprite stays inside the atlas");
   }
   const sheet = readFileSync(join(dist, "jerrys-world", "yoshi-sheet.png"));
   assert.deepEqual([sheet.readUInt32BE(16), sheet.readUInt32BE(20)], [200, 54], "the original site's sprite sheet ships");
