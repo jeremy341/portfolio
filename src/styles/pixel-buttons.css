@@ -88,7 +88,8 @@
 .side-mast > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 .side-mast > div > .px-back { flex: none; }
 .side-mast > div > h1 { flex: 1 1 0; min-width: 0; margin: 0; }
-.side-mast > div > :not(.px-back, h1) { flex: 0 0 100%; margin-top: 6px; }
+/* The measure is padding, not max-width: a narrower line would fit beside the title and squeeze it to one letter. */
+.side-mast > div > :not(.px-back, h1) { flex: 0 0 100%; max-width: none; margin-top: 6px; padding-inline-end: max(0px, 100% - 60ch); }
 [data-section="about"] .side-mast > div { justify-content: center; }
 [data-section="about"] .side-mast > div > h1 { flex: 0 1 auto; }
 .select .select-back { position: absolute; left: 12px; top: calc(clamp(14px, 3vh, 32px) + 24px); }

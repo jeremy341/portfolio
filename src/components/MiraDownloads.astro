@@ -6,6 +6,7 @@ const { lang } = Astro.props;
 ---
 <span class="summary-stat">
   <span data-live-downloads="Jeremy341/MIRA-AI" data-lang={lang}>{lang === "de" ? "Heruntergeladen über 9.100 Mal auf Hugging Face" : "Downloaded 9.1K+ times on Hugging Face"}</span>
+  <small class="stat-note">{lang === "de" ? "Dateiabrufe insgesamt, keine Anzahl von Personen" : "Lifetime file requests, not unique users"}</small>
 </span>
 
 <script>

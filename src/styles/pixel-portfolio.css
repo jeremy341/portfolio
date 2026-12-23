@@ -26,9 +26,10 @@
 
 .side-page *, .side-page *::before, .side-page *::after { box-sizing: inherit; }
 .side-page :where(p, h1, h2, h3, ul, figure) { margin: 0; }
-.side-page a { color: var(--green); text-underline-offset: 0.22em; }
-.side-page a:hover { text-decoration-color: var(--green); text-decoration-thickness: 2px; }
-.side-page a:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+/* The bar has its own link colours. It is left out here because the order of the built stylesheets is not fixed. */
+.side-page a:where(:not(.pixel-bar *)) { color: var(--green); text-underline-offset: 0.22em; }
+.side-page a:hover:where(:not(.pixel-bar *)) { text-decoration-color: var(--green); text-decoration-thickness: 2px; }
+.side-page a:focus-visible:where(:not(.pixel-bar *)) { outline: 2px solid var(--green); outline-offset: 4px; }
 .side-page main:focus { outline: none; }
 
 .side-page .skip-link {
@@ -43,7 +44,7 @@
 
 .side-page .skip-link:focus { transform: none; }
 
-.side-header {
+.side-header:where(:not(.pixel-bar)) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.1rem 1rem;
@@ -55,7 +56,7 @@
 
 .side-header > span { color: var(--muted); }
 
-.side-header nav,
+.side-header:where(:not(.pixel-bar)) nav,
 .pixel-lang,
 .side-footer ul {
   display: flex;

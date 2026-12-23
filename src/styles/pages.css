@@ -32,7 +32,7 @@
   transition: color 150ms var(--ease);
 }
 
-.site-nav .lang a[aria-current="page"] {
+.site-header .lang a[aria-current="page"] {
   color: var(--bg);
   font-weight: 700;
 }
@@ -743,6 +743,14 @@ html:not([data-js]) .find-btn {
   font-weight: 600;
 }
 
+/* What the number counts, always beside the number. */
+.stat-note {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
 .pager-k,
 .pager-s {
   color: var(--muted);
@@ -935,7 +943,7 @@ html:not([data-js]) .find-btn {
 
 .f-kind {
   flex: none;
-  width: 5ch;
+  width: 8ch;
   color: var(--muted);
 }
 

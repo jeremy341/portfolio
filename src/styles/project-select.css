@@ -33,6 +33,8 @@ body.level-select > main {
 body.level-select::after {
   content: "";
   order: 2;
+  /* Holds the ground at the bottom while the page is still arriving. */
+  margin-top: auto;
   height: calc(var(--u) * 32);
   background: #9c4a00 url("/jerrys-world/levels/ground.png") 0 0 / calc(var(--u) * 16) calc(var(--u) * 16) repeat;
   image-rendering: pixelated;

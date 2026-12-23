@@ -303,7 +303,6 @@ main {
 @media (min-width: 760px) {
   .site-header--with-entry {
     align-items: center;
-    flex-wrap: wrap;
     padding-block: 20px;
   }
 }
@@ -875,7 +874,7 @@ article > .prose {
   white-space: nowrap;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
   .vs-hint {
     display: none;
   }
@@ -1580,11 +1579,7 @@ html[data-intro] .dash-hero .w {
   }
 
   .dash-focus-line {
-    display: block;
-  }
-
-  .dash-focus-separator {
-    display: none;
+    display: inline;
   }
 
   .dash-rows {

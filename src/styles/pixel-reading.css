@@ -4,6 +4,7 @@
   color: #ffe0af;
   font: 0.8rem/1.5 var(--mono);
 }
+.side-mast .stat-note { display: block; font-size: inherit; }
 
 .side-prose.side-post > :is(h2, h3) {
   margin-block-start: 1.75em;

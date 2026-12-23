@@ -161,7 +161,9 @@ body[data-less-serious] main.frame::after {
 }
 
 /* --- The scene: scenery stands on the ground, behind the title and the menu. --- */
-.pixel-home { position: relative; z-index: 1; }
+/* Above the blocks and Yoshi, so nothing can cover the menu. The empty part lets clicks through to them. */
+.pixel-home { position: relative; z-index: 3; pointer-events: none; }
+.pixel-home > * { pointer-events: auto; }
 .pixel-scene {
   position: absolute;
   inset: 0 0 calc(var(--u) * 32);
@@ -203,7 +205,15 @@ body[data-less-serious] main.frame::after {
   .bush-big { left: auto; right: 24%; }
   .pixel-actors .home-yoshi { left: 9%; }
   .pipe { right: 5%; }
-  .blocks { right: 4%; }
+  .blocks { right: 8px; }
+  /* The menu needs the room, so only three blocks hang here, and one on the smallest phones. */
+  .blocks > :nth-child(n + 4) { display: none; }
+}
+@media (min-width: 721px) and (max-width: 960px) {
+  .blocks { right: 16px; }
+}
+@media (max-width: 360px) {
+  .blocks > :nth-child(n + 2) { display: none; }
 }
 
 /* --- Yoshi stands still on the ground. --- */

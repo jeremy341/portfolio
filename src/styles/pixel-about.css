@@ -129,6 +129,10 @@ body.side-page.side-inner > main:has([data-section="about"]) { width: min(100% -
   .about-fun { gap: 36px; }
   .about-bubble { padding: 20px 18px; font-size: 1.1rem; }
   .about-wall img { width: 132px; height: 46px; }
+  /* No hover on a phone, and a plank wider than its tile would widen the page: the names are plain captions. */
+  .about-chips { width: 100%; max-width: 340px; }
+  .about-chips li { aspect-ratio: auto; align-content: start; gap: 8px; padding: 12px 4px 10px; }
+  .about-chips .tip { position: static; padding: 0; border: 0; color: #3b2000; background: none; box-shadow: none; text-align: center; text-shadow: none; white-space: normal; overflow-wrap: anywhere; hyphens: auto; opacity: 1; transform: none; }
 }
 @media (forced-colors: active) {
   .about-bubble, .about-chips li, .about-wall a, .side-interior .about-block h2 { border-color: CanvasText; }

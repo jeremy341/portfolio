@@ -3,7 +3,8 @@
 
 /* A ground tile is 16 native pixels, drawn at --u each. Yoshi is the finer drawing, at --yu. */
 :is(body[data-less-serious], body.side-page) { --u: 4px; --yu: 3px; --cu: 6px; }
-@media (max-width: 720px) { :is(body[data-less-serious], body.side-page) { --u: 3px; --yu: 2px; --cu: 4px; } }
+@media (max-width: 960px) { :is(body[data-less-serious], body.side-page) { --u: 3px; } }
+@media (max-width: 720px) { :is(body[data-less-serious], body.side-page) { --u: 2px; --yu: 2px; --cu: 4px; } }
 @media (max-width: 420px), (max-height: 600px) { :is(body[data-less-serious], body.side-page) { --u: 2px; --cu: 3px; } }
 
 .pixel-sky {

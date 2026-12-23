@@ -35,6 +35,10 @@ const lang: Lang = langOf(Astro.params.lang);
 const t = ui[lang];
 const { project, prev, next, number, total } = Astro.props;
 const [hero, ...more] = project.figures;
+// Figures in a story are numbered in the order they are read, not in the order the project file lists them.
+const figureOrder = [...(project.story?.intro ?? []), ...(project.story?.sections ?? []).flatMap((section) => section.parts)]
+  .flatMap((part) => (part.kind === "text" ? [] : [part.index]));
+const figureNumber = (index: number) => figureOrder.indexOf(index) + 1;
 // The download count is headline text in the summary, so it stays out of the numbers list.
 const shownFacts = project.facts.filter((fact) => !(project.slug === "mira" && fact.label === "Downloads"));
 const sections = [
@@ -145,7 +149,7 @@ const schema = [
                   light={project.figures[part.index].light}
                   alt={project.figures[part.index].alt}
                   caption={project.figures[part.index].caption}
-                  number={part.index + 1}
+                  number={figureNumber(part.index)}
                   lang={lang}
                 />
               ))}
@@ -164,7 +168,7 @@ const schema = [
                     light={project.figures[part.index].light}
                     alt={project.figures[part.index].alt}
                     caption={project.figures[part.index].caption}
-                    number={part.index + 1}
+                    number={figureNumber(part.index)}
                     lang={lang}
                   />
                 ))}
