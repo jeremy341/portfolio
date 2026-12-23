@@ -55,7 +55,7 @@ Na ja. Auf weniger kontrollierten Bildern wurde mir diese Schlussfolgerung etwas
 
 {{figure:0}}
 
-In einem *separaten* Feld-Benchmark mit 805 Bildern erreichte EXP-014 **85,8 % F1 für die Anwesenheit von Klassen pro Bild**. Das war das beste Ergebnis unter elf dort getesteten Modellen. Klingt, als könnte man die 85,8 % einfach mit den 90,6 % vergleichen. Kann man aber nicht. Die Zahlen messen Unterschiedliches, und **EXP-019 war gar nicht Teil dieses Feld-Benchmarks**.
+In einem *separaten* Feld-Benchmark mit 805 Bildern erreichte EXP-014 **85,8 % F1 für die Anwesenheit von Klassen pro Bild**. Das war damals das beste Ergebnis unter elf dort getesteten Modellen. Klingt, als könnte man die 85,8 % einfach mit den 90,6 % vergleichen. Kann man aber nicht. Die Zahlen messen Unterschiedliches, und **EXP-019 war gar nicht Teil dieses Feld-Benchmarks**.
 
 Bei **mAP50** werden vorhergesagte Klassen und Bounding Boxes bei einem Intersection-over-Union-Schwellenwert von 0,5 bewertet. Der **F1-Wert auf Bildebene** prüft dagegen, ob die richtigen Klassen irgendwo im Bild vorkommen, ohne die Boxen direkt zu bewerten. Unterschiedliche Metriken und unterschiedliche Datensätze – damit lässt sich keine Rangfolge aus 85,8 % und 90,6 % ableiten.
 
@@ -83,11 +83,13 @@ Für den finalen Detektor habe ich bisher keine Messwerte aus einem Deployment a
 
 Und die über 9.000 „Downloads“ auf Hugging Face? Das sind Abrufe von Modelldateien seit der Veröffentlichung, **nicht** 9.000 verschiedene Personen. Warum diese Unterscheidung wichtig ist, habe ich in einem [eigenen Blogartikel](/blog/beyond-the-download-count/) erklärt. Offenbar hat sogar mein Downloadzähler ein Validierungsproblem.
 
-### Und jetzt: EXP-020
+### EXP-020: die Wahl des Modells
 
-Mit EXP-020 möchte ich die naheliegende nächste Hypothese testen: die ausgewogenen, saubereren Trainingsdaten hinter EXP-019 mit den abwechslungsreichen Hintergründen kombinieren, wegen derer EXP-014 überhaupt wieder interessant wurde. Danach sollen die Modelle unter tatsächlich vergleichbaren Bedingungen ausgewertet werden.
+Für EXP-020 bin ich noch einmal an die Daten gegangen. Ich habe das Modell mit 1.000 Bildern weitertrainiert, 200 separate Bilder für die Entwicklung verwendet und die daraus entstandenen Checkpoints auf denselben 805 Bildern ausgewertet. Diesmal konnte ich die Läufe auf denselben Daten und mit derselben Metrik vergleichen.
 
-Ein verifiziertes Ergebnis für EXP-020 habe ich hier noch nicht. Auch die unabhängigen 1.375 Testbilder wurden noch nicht für eine abschließende Bewertung dieser Läufe verwendet. MIRA ist weiterhin ein Experiment, kein autonomer Recyclingroboter.
+EXP-020.01 erreichte dabei **86,34 % Mikro-F1 für die Anwesenheit von Materialklassen auf Bildebene**. Ein anderer Lauf, .05, lag sogar minimal darüber. Warum verwende ich dann .01? Das Modell lieferte drei falsch positive Materialvorhersagen weniger, für einen Unterschied von weniger als 0,05 Prozentpunkten beim F1-Wert. Für eine Sortieranlage finde ich das einen sinnvollen Kompromiss.
+
+Den [ausgewählten Checkpoint und das Trainingssetup](https://github.com/jeremy341/MIRA-AI/blob/main/results/EXP-020/MODEL.md) habe ich dokumentiert. Die PyTorch-Gewichte sind als optionales Modell in [mira-ai 2.0.0rc2](https://pypi.org/project/mira-ai/2.0.0rc2/) enthalten. Der Vergleich mit den 805 Bildern hilft mir, Änderungen am Modell zu beurteilen. Ich kann allerdings nicht sicher sagen, dass keines dieser Bilder in der Trainingshistorie vortrainierter Modelle vorkam. Als Nächstes brauche ich Aufnahmen von einer echten Sortieranlage, auch von einem leeren Förderband. Unter diesen Bedingungen habe ich das Modell noch nicht validiert.
 
 Würde ich mich über einen höheren Wert freuen? Natürlich. Aber ich möchte, dass mir die Zahl auch etwas darüber sagt, was das Modell *außerhalb* des Validierungssplits kann.
 
@@ -96,12 +98,13 @@ Würde ich mich über einen höheren Wert freuen? Natürlich. Aber ich möchte, 
 ## In Zahlen
 
 - Downloads: über 9.100 Modellabrufe insgesamt auf Hugging Face (Dateiabrufe, keine Anzahl von Personen)
-- Protokollierte Experimente: EXP-001 bis EXP-019; EXP-020 geplant/im Training, hier noch ohne Ergebnis
+- Ausgewählter Checkpoint: EXP-020.01 (optionales PyTorch-Modell in mira-ai 2.0.0rc2)
 - Bester dokumentierter Wert auf sauberen Validierungsdaten: 90,6 % mAP50 (EXP-018), 90,58 % beim zweiten Lauf (EXP-019), 415 Bilder
-- Feld-Benchmark: EXP-014, 85,8 % F1 für Klassenanwesenheit pro Bild (92,9 % Precision, 79,7 % Recall), 805 Bilder
-- Datensatz: 6.898 Bilder, 12.832 Boxen (5.108 Training / 415 Validierung / 1.375 Test)
+- Fester Vergleich mit 805 Bildern: EXP-020.01, 86,34 % Mikro-F1 für Materialklassen auf Bildebene (640 Pixel, Konfidenz 0,50)
+- Früherer Feld-Benchmark: EXP-014, 85,8 % F1 für Klassenanwesenheit pro Bild (92,9 % Precision, 79,7 % Recall), 805 Bilder
+- Datensatz (früherer Neuaufbau): 6.898 Bilder, 12.832 Boxen (5.108 Training / 415 Validierung / 1.375 Test)
 - Detektor: YOLO11n, etwa 2,58 Millionen Parameter
-- Modellgrößen: PyTorch 5,47 MB; LiteRT-Export mit 320 Pixeln 3,02 MB
+- Frühere Modellgrößen: PyTorch 5,47 MB; LiteRT-Export mit 320 Pixeln 3,02 MB
 - Dokumentierter Validierungswert des 320-Pixel-LiteRT-Exports: 86,2 % mAP50
 - GPU-Inferenz: 1,5 bis 3,6 ms pro Bild auf einer T4 im dokumentierten Aufbau, keine Messung auf dem Raspberry Pi
 

@@ -55,7 +55,7 @@ Well, testing on less controlled images made that conclusion uncomfortable.
 
 {{figure:0}}
 
-In a *separate* 805-image field benchmark, EXP-014 achieved **85.8% image-level class-presence F1**, the strongest result among the 11 models evaluated there. That might sound like an easy comparison with 90.6%, but it isn't. The two numbers don't measure the same thing, and **EXP-019 wasn't included in that field benchmark**.
+In a *separate* 805-image field benchmark, EXP-014 achieved **85.8% image-level class-presence F1**, the strongest result among the 11 models evaluated there at the time. That might sound like an easy comparison with 90.6%, but it isn't. The two numbers don't measure the same thing, and **EXP-019 wasn't included in that field benchmark**.
 
 To understand why, we need two definitions. **mAP50** evaluates predicted object boxes and classes at a 0.5 intersection-over-union threshold. **Image-level F1** evaluates whether the right classes are present somewhere in the image, without directly checking the boxes. Different datasets and different metrics mean 85.8% and 90.6% cannot be ranked against each other.
 
@@ -83,11 +83,13 @@ I still don't have a measured deployment result for the final detector on a Rasp
 
 And regarding the 9,000-plus Hugging Face "downloads": those are lifetime model-file requests, **not** 9,000 unique people. I wrote [a separate blog post](/blog/beyond-the-download-count/) about why that distinction matters. Apparently even my download counter has a validation problem.
 
-### Next: EXP-020
+### EXP-020: choosing a model
 
-EXP-020 is meant to test the obvious follow-up hypothesis: combine the balanced, cleaner training data behind EXP-019 with the varied backgrounds that made EXP-014 worth revisiting. Then evaluate the models under genuinely comparable conditions.
+For EXP-020 I went back to the data. I fine-tuned on 1,000 images with a separate 200-image development split and compared the resulting checkpoints on the fixed 805-image replay. This time I could compare the runs using the same inputs and the same metric.
 
-I don't have a verified EXP-020 result to report here, and the independent 1,375-image test split hasn't yet been used to establish a final score for these runs. MIRA is still an experiment, not an autonomous recycling robot.
+EXP-020.01 reached **86.34% micro-F1 for material presence at image level**. Another run, .05, scored slightly higher. So why am I using .01? It made three fewer false-positive material predictions, at a cost of less than 0.05 percentage points of F1. For a sorting system, that felt like a worthwhile trade-off.
+
+I documented the [selected checkpoint and training setup](https://github.com/jeremy341/MIRA-AI/blob/main/results/EXP-020/MODEL.md) and included the PyTorch weights as an optional model in [mira-ai 2.0.0rc2](https://pypi.org/project/mira-ai/2.0.0rc2/). The 805-image replay is useful for tracking changes, but I can't prove that none of its images appeared in the training history of the models I fine-tuned. The next thing I need is footage from an actual sorting line, including an empty belt. I haven't validated the model under those conditions.
 
 Would I like the next model to score higher? Obviously. But I want the number to tell me something about what the model can do *outside* the validation set.
 
@@ -96,12 +98,13 @@ I was thrilled by that 90.6%. I still think it's a nice result. I just learned t
 ## In numbers
 
 - Downloads: 9.1K+ lifetime model downloads on Hugging Face (file requests, not unique people)
-- Logged experiments: EXP-001 to EXP-019; EXP-020 planned/in training, with no reported result here
+- Selected checkpoint: EXP-020.01 (optional PyTorch model in mira-ai 2.0.0rc2)
 - Best recorded clean validation score: 90.6% mAP50 (EXP-018), 90.58% on repeat (EXP-019), 415 images
-- Field benchmark: EXP-014, 85.8% image-level class-presence F1 (92.9% precision, 79.7% recall), 805 images
-- Dataset: 6,898 images, 12,832 boxes (5,108 training / 415 validation / 1,375 test)
+- Fixed 805-image replay: EXP-020.01, 86.34% image-level material-presence micro-F1 (640 px, confidence 0.50)
+- Historical field benchmark: EXP-014, 85.8% image-level class-presence F1 (92.9% precision, 79.7% recall), 805 images
+- Earlier rebuilt dataset: 6,898 images, 12,832 boxes (5,108 training / 415 validation / 1,375 test)
 - Detector: YOLO11n, about 2.58 million parameters
-- Model sizes: PyTorch 5.47 MB; 320-pixel LiteRT export 3.02 MB
+- Earlier model sizes: PyTorch 5.47 MB; 320-pixel LiteRT export 3.02 MB
 - Recorded 320-pixel LiteRT validation: 86.2% mAP50
 - GPU inference: 1.5 to 3.6 ms/frame on a T4 in the recorded setup, not a Raspberry Pi measurement
 
