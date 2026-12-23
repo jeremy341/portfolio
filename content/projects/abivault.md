@@ -11,6 +11,8 @@ A financial workspace for school graduating committees. I wanted a way to track 
 
 ## Story
 
+{{figure:0}}
+
 Over the years, I've heard a surprising number of stories about graduating classes collecting money for their Abi celebrations and then struggling to explain where it all went. Sometimes it sounded like poor bookkeeping. Sometimes people suspected that money had been spent without permission.
 
 I can't verify those stories, and I'm not accusing anyone at my own school. But they left me wondering why a committee handling money from dozens of students might still depend on a spreadsheet that only a handful of people can really inspect.
@@ -18,8 +20,6 @@ I can't verify those stories, and I'm not accusing anyone at my own school. But 
 A spreadsheet can tell you what someone *typed*. It doesn't necessarily tell you who made a change, whether the amount was correct or what happened to the money afterward.
 
 That's the problem I wanted AbiVault to address.
-
-{{figure:0}}
 
 ### €40 missing
 
@@ -46,6 +46,8 @@ That solves the representation problem. But consider our missing €40 again. Ev
 That's why the system uses a **ledger** and balanced transactions. With double-entry bookkeeping, a posted movement has matching debit and credit sides. The entries form an accounting record that can be traced rather than a single total that can be overwritten.
 
 The ledger can ensure internal consistency. It cannot prove that a purchase was legitimate or that a receipt is genuine. Which leads to the next problem: who is allowed to enter, approve or change these records?
+
+{{limit:Checks consistency, not whether a purchase or receipt is genuine.}}
 
 ### Who can change the answer
 
@@ -75,6 +77,8 @@ The interface is in German, because it's intended for German graduating committe
 
 That screenshot is the **demo dashboard**, with seeded example data. It demonstrates the interface and the way records are presented; it is not a screenshot of a real graduating class's finances.
 
+{{limit:Sample data, not real committee finances.}}
+
 And that distinction matters, because a working-looking dashboard is not the same as a financial system that has been tested in a real organization.
 
 ### A demo is not an audit
@@ -82,6 +86,8 @@ And that distinction matters, because a working-looking dashboard is not the sam
 The project contains unit tests and a separate SQL test for its Row Level Security policies. Those checks are particularly relevant when organization boundaries and permissions are part of the design.
 
 Still, tests in a repository aren't an independent security review. I haven't validated AbiVault with real committee finances or completed the operational work I'd want before anybody relied on it for their money.
+
+{{limit:No independent security review.}}
 
 There's no bank integration or Open Banking connection, either. If the project were to move beyond a controlled demo, I'd want stronger backup and recovery procedures, threat modeling, independent review and actual usability testing with committees.
 

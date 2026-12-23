@@ -11,6 +11,8 @@ Ein Finanz-Dashboard für Abikomitees. Ich wollte einen Weg finden, die gemeinsa
 
 ## Story
 
+{{figure:0}}
+
 Über die Jahre habe ich erstaunlich viele Geschichten von Abschlussjahrgängen gehört, die Geld für ihre Abifeiern gesammelt hatten und hinterher Schwierigkeiten hatten zu erklären, wo es eigentlich geblieben war. Mal klang es nach schlechter Buchführung, mal bestand der Verdacht, dass Geld ohne Erlaubnis ausgegeben worden war.
 
 Ich kann diese Geschichten nicht überprüfen und möchte niemandem an meiner eigenen Schule etwas unterstellen. Aber sie haben mich zum Nachdenken gebracht: Warum hängt die Verwaltung des Geldes von Dutzenden Schülern manchmal an einer Tabelle, die sich nur ein paar Leute richtig ansehen können?
@@ -18,8 +20,6 @@ Ich kann diese Geschichten nicht überprüfen und möchte niemandem an meiner ei
 Eine Tabelle verrät dir, was jemand *eingetragen* hat. Nicht unbedingt, wer etwas geändert hat, ob der Betrag stimmte oder was danach mit dem Geld passiert ist.
 
 Genau da sollte AbiVault ansetzen.
-
-{{figure:0}}
 
 ### 40 € fehlen
 
@@ -46,6 +46,8 @@ Das löst das Problem der Zahlendarstellung. Aber zurück zu unseren fehlenden 4
 Deshalb verwendet das System ein **Buchungsjournal** und ausgeglichene Buchungen. Bei der doppelten Buchführung stehen einer gebuchten Bewegung passende Soll- und Haben-Buchungen gegenüber. So entsteht ein nachvollziehbarer Buchungsverlauf statt einer einzelnen Summe, die man einfach überschreiben kann.
 
 Das Journal kann intern konsistent sein. Es kann aber nicht beweisen, dass ein Einkauf berechtigt war oder ein Beleg echt ist. Bleibt also die Frage, wer diese Buchungen überhaupt eintragen, freigeben oder ändern darf.
+
+{{limit:Prüft die Konsistenz, nicht ob ein Einkauf oder Beleg echt ist.}}
 
 ### Wer darf ändern?
 
@@ -75,6 +77,8 @@ Die Oberfläche ist auf Deutsch, weil sie sich an deutsche Abikomitees richtet. 
 
 Auf dem Screenshot ist das **Demo-Dashboard** mit vorbereiteten Beispieldaten zu sehen. Es zeigt, wie die Oberfläche funktioniert und wie die Buchungen dargestellt werden. Das sind keine echten Finanzen eines Abschlussjahrgangs.
 
+{{limit:Beispieldaten, keine echten Finanzen eines Komitees.}}
+
 Die Unterscheidung ist wichtig. Ein Dashboard, das aussieht, als würde es funktionieren, ist noch kein Finanzsystem, das sich im Alltag einer Organisation bewährt hat.
 
 ### Demo ist kein Audit
@@ -82,6 +86,8 @@ Die Unterscheidung ist wichtig. Ein Dashboard, das aussieht, als würde es funkt
 Das Projekt enthält Unit-Tests und einen separaten SQL-Test für die Row-Level-Security-Regeln. Gerade wenn Organisationsgrenzen und Berechtigungen zum Konzept gehören, sind solche Tests wichtig.
 
 Tests in einem Repository ersetzen aber keine unabhängige Sicherheitsprüfung. Ich habe AbiVault weder mit echtem Geld eines Abikomitees erprobt noch alle betrieblichen Voraussetzungen geschaffen, die ich für einen solchen Einsatz verlangen würde.
+
+{{limit:Keine unabhängige Sicherheitsprüfung.}}
 
 Auch eine Bankanbindung oder Open Banking gibt es nicht. Bevor das Projekt über eine kontrollierte Demo hinausgeht, würde ich mich unter anderem um bessere Backup- und Wiederherstellungsverfahren, Threat Modeling, eine unabhängige Prüfung und Usability-Tests mit Abikomitees kümmern.
 

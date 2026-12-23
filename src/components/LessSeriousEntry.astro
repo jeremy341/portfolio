@@ -53,7 +53,7 @@ const { lang, classic = false, href } = Astro.props;
     background: url("/jerrys-world/scene/block-question.png") 0 0 / 100% 100% no-repeat;
     image-rendering: pixelated;
   }
-  @media (max-width: 959px) {
+  @media (max-width: 999px) {
     /* On a phone or a tablet, where the bar has no room for it, the sign is a lucky block, nothing else. The name stays for screen readers. */
     .less-serious-entry:not(.entry-classic),
     .less-serious-entry:not(.entry-classic):is(:hover, :focus-visible) {
@@ -71,7 +71,7 @@ const { lang, classic = false, href } = Astro.props;
     .entry-arrow { display: none; }
     .entry-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   }
-  @media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
+  @media (max-width: 999px) and (prefers-reduced-motion: no-preference) {
     .less-serious-entry:not(.entry-classic):is(:hover, :focus-visible, :active) .entry-face { animation: entry-bump 220ms step-end; }
   }
   @keyframes entry-bump {

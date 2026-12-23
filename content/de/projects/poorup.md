@@ -11,6 +11,8 @@ Ein Multiplayer-Brettspiel im Browser: kaufen, handeln, bauen und Freunde in den
 
 ## Story
 
+{{figure:0}}
+
 Eigentlich wollte ich ein Spiel bauen, das ich mit meinen Freunden spielen kann. Daraus wurde Poorup, ein Immobilien-Brettspiel im Browser, in dem man Grundstücke kaufen, handeln, beleihen und sich gegenseitig in den Bankrott treiben kann. Irgendwie fanden auch Auktionen, Bots, eine fiktive Börse und ein paar weitere Systeme ihren Weg ins Spiel.
 
 Aus Spielersicht sind die Regeln recht einfach: einem Raum beitreten, würfeln und möglichst nicht pleitegehen.
@@ -18,8 +20,6 @@ Aus Spielersicht sind die Regeln recht einfach: einem Raum beitreten, würfeln u
 Damit überspringt man aber den interessantesten Teil. Wenn mehrere Leute auf verschiedenen Geräten spielen, wer entscheidet eigentlich, was passiert ist? Wenn sich zwei Browser nicht darüber einig sind, wer ein Grundstück gekauft hat, reicht es nicht, dass beide Oberflächen überzeugend aussehen.
 
 Auktionen haben sich als besonders gute Möglichkeit erwiesen, dieses Problem sichtbar zu machen.
-
-{{figure:0}}
 
 ### Ein gemeinsamer Spielstand
 
@@ -32,6 +32,8 @@ Stell dir vor, jemand klickt auf „Buy“, während der Bildschirm eines andere
 Für ein Immobilien-Brettspiel wäre das ein ziemlich schlechtes Feature.
 
 Der Server ist deshalb **autoritativ**: Er prüft die Aktion, aktualisiert den Raum und verteilt das Ergebnis. Damit lassen sich viele Inkonsistenzen auf Client-Seite vermeiden. Gegen jeden denkbaren Exploit ist das Spiel dadurch natürlich noch nicht geschützt.
+
+{{limit:Die Prüfung auf dem Server verhindert viele Inkonsistenzen, aber nicht jeden Exploit.}}
 
 {{figure:1}}
 
@@ -96,6 +98,8 @@ Alle zusätzlichen Features müssen mit demselben Spielzustand arbeiten. Eine sc
 Mehr Code bedeutet auch mehr Gelegenheiten, dass irgendetwas schiefgeht.
 
 Der Server speichert Accounts und Spielverläufe momentan in JSON-Dateien. Für das Deployment mit einem einzelnen Serverprozess ist das überschaubar, mehrere Instanzen gleichzeitig zu betreiben wäre dagegen deutlich komplizierter. Ohne geeigneten Storage-Adapter verhindert die Anwendung so einen Aufbau.
+
+{{limit:Ein einzelner Serverprozess mit JSON-Dateien, keine Unterstützung mehrerer Instanzen.}}
 
 Auch einen festen Timer für jeden Zug gibt es nicht. Stattdessen arbeitet das Spiel mit Inaktivitätserkennung und Abstimmungen, um Spieler aus dem Raum zu entfernen. Einzelne Features müssen noch überprüft werden, darunter Unterschiede zwischen Versionen der Parlor-Patrol-Dokumentation und dem veröffentlichten Spiel.
 

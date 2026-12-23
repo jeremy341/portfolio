@@ -25,9 +25,46 @@
   --font-mono: "Geist Mono Variable", "Geist Mono Fallback", ui-monospace, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --pad: clamp(20px, 4vw, 48px);
-  --wide: 1200px;
-  --gap: 24px;
+  /* Spacing: every gap and margin between things is one of these. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  --s9: 96px;
+
+  /* Type: five sizes. The root size carries the body text, so 1rem is always the body. */
+  --t-meta: 14px;
+  --t-body: 1rem;
+  --t-lead: 18px;
+  --t-h3: 18px;
+  --t-h2: 24px;
+  --t-h1: 32px;
+  --measure: 72ch;
+
+  /* The grid: one frame for the header and the page. Breakpoints are 760, 1000, 1400 and 1800. */
+  --pad: 16px;
+  --wide: 1680px;
+  --gap: 16px;
+}
+
+@media (min-width: 760px) {
+  :root { --t-h1: 40px; --pad: 32px; --gap: 24px; }
+}
+
+@media (min-width: 1000px) {
+  :root { --t-h1: 44px; --pad: clamp(40px, 4vw, 56px); }
+}
+
+@media (min-width: 1400px) {
+  :root { --t-lead: 22px; --t-h3: 20px; --t-h2: 28px; --t-h1: 52px; --pad: 72px; --gap: 32px; }
+}
+
+@media (min-width: 1800px) {
+  :root { --t-h3: 24px; --t-h2: 30px; --t-h1: 64px; --pad: 120px; --wide: clamp(1680px, 68.75vw, 1760px); }
 }
 
 /* Light mode: the same tokens, in Tokyo Night's day ink on paper. Base.astro picks the theme
@@ -63,11 +100,15 @@ html {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 1.7;
+  font-size: 16px;
+  line-height: 1.65;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scrollbar-color: var(--line) var(--bg);
+}
+
+@media (min-width: 1400px) {
+  html { font-size: 18px; }
 }
 
 body {
@@ -123,17 +164,13 @@ main:focus {
   padding-inline: var(--pad);
 }
 
-/* Every page but the home page uses nearly the whole window. */
-body:not([data-home]) {
-  --wide: 1840px;
-}
-
-body:not([data-home]) .frame {
-  max-width: none;
+/* The home page keeps its own narrower stage under the shared header. */
+body[data-home] main.frame {
+  max-width: calc(1200px + 2 * var(--pad));
 }
 
 main {
-  padding-bottom: clamp(96px, 14vw, 176px);
+  padding-bottom: var(--s9);
 }
 
 /* Header ------------------------------------------------------------------- */
@@ -154,7 +191,7 @@ main {
 .site-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 24px;
+  gap: 12px 24px;
   margin-left: auto;
 }
 
@@ -253,11 +290,12 @@ main {
   display: initial;
 }
 
-/* Tablets keep the brand, links and controls together on a single row. */
-@media (min-width: 700px) and (max-width: 1099px) {
+/* Tablets and laptops keep the brand, links and controls together on a single row: smaller type,
+   and the light switch as an icon. */
+@media (min-width: 760px) and (max-width: 1399px) {
   .site-header {
     flex-wrap: nowrap;
-    column-gap: 20px;
+    column-gap: 24px;
     font-size: 14px;
   }
 
@@ -268,7 +306,7 @@ main {
   .site-nav {
     flex-wrap: nowrap;
     align-items: center;
-    column-gap: 12px;
+    column-gap: clamp(8px, 1.6vw, 24px);
     white-space: nowrap;
   }
 
@@ -292,11 +330,8 @@ main {
   }
 }
 
-/* The header spreads across the whole width, like the bar on the other side of the site. */
-.site-header.frame { max-width: none; padding-inline: clamp(16px, 3vw, 48px); }
-
-.header-left { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; min-width: 0; }
-@media (max-width: 700px) {
+.header-left { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; min-width: 0; }
+@media (max-width: 759px) {
   .header-left { flex-wrap: nowrap; gap: 4px 12px; }
 }
 
@@ -310,8 +345,8 @@ main {
 /* Headings and lead --------------------------------------------------------- */
 
 .page-title {
-  margin-top: clamp(40px, 7vw, 88px);
-  font-size: clamp(2rem, 1rem + 3.4vw, 3.4rem);
+  margin-top: var(--s7);
+  font-size: var(--t-h1);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -343,9 +378,9 @@ main {
 }
 
 .page-lead {
-  margin-top: 24px;
-  max-width: 80ch;
-  font-size: 1.2rem;
+  margin-top: var(--s4);
+  max-width: 64ch;
+  font-size: var(--t-lead);
   line-height: 1.5;
   text-wrap: pretty;
 }
@@ -385,8 +420,8 @@ main {
 /* Index: a title on the left, entries on the right --------------------------- */
 
 .index {
-  margin-top: clamp(64px, 9vw, 120px);
-  padding-top: 20px;
+  margin-top: var(--s7);
+  padding-top: var(--s5);
   border-top: 1px dashed var(--line);
 }
 
@@ -398,7 +433,7 @@ main {
 
 .index-title {
   padding-top: 0.5em;
-  font-size: 0.9rem;
+  font-size: var(--t-meta);
   font-weight: 500;
   color: var(--muted);
 }
@@ -407,7 +442,7 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--gap);
-  row-gap: 6px;
+  row-gap: 8px;
   margin-inline: -12px;
   padding: var(--row, 22px) 12px;
   transition: background-color 150ms var(--ease);
@@ -438,7 +473,7 @@ main {
 }
 
 .entry-name {
-  font-size: 1.1rem;
+  font-size: var(--t-h3);
   font-weight: 600;
   line-height: 1.3;
   transition: color 150ms var(--ease);
@@ -447,14 +482,14 @@ main {
 .entry-aside {
   align-self: baseline;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-meta);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
 .entry-text {
   grid-column: 1 / -1;
-  max-width: 140ch;
+  max-width: var(--measure);
   color: var(--muted);
   text-wrap: pretty;
 }
@@ -462,7 +497,7 @@ main {
 .entry-meta {
   grid-column: 1 / -1;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-meta);
 }
 
 .entry:hover .entry-name,
@@ -492,11 +527,6 @@ main {
   }
 }
 
-.entries.contact-list {
-  --row: 14px;
-  margin-top: 14px;
-}
-
 .note {
   margin-top: 24px;
   color: var(--muted);
@@ -505,14 +535,14 @@ main {
 /* Prose ------------------------------------------------------------------------ */
 
 .prose {
-  max-width: 62ch;
-  font-size: 1.05rem;
+  max-width: var(--measure);
+  font-size: var(--t-body);
   line-height: 1.75;
 }
 
 /* About reads wider than an article: the page has nothing else beside it. */
 .prose.wide {
-  max-width: 140ch;
+  max-width: var(--measure);
 }
 
 .prose > * + * {
@@ -543,7 +573,7 @@ main {
     padding-right: 6px;
     border-right: 2px solid transparent;
     color: var(--line);
-    font-size: 0.8rem;
+    font-size: var(--t-meta);
     line-height: 2.2;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
@@ -562,7 +592,7 @@ main {
 
 :is(.prose, .block) h2 {
   margin-top: 2.4em;
-  font-size: 1.5rem;
+  font-size: var(--t-h2);
   font-weight: 600;
   line-height: 1.25;
 }
@@ -573,7 +603,7 @@ main {
 
 .prose h3 {
   margin-top: 2em;
-  font-size: 1.2rem;
+  font-size: var(--t-h3);
   font-weight: 600;
 }
 
@@ -639,7 +669,7 @@ main {
   overflow-x: auto;
   padding: 1.1em 1.2em;
   background: var(--panel);
-  font-size: 0.86rem;
+  font-size: var(--t-meta);
   line-height: 1.6;
 }
 
@@ -654,26 +684,23 @@ main {
 .article-meta {
   margin-top: 24px;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-meta);
 }
 
 article > .prose {
-  max-width: 140ch;
-  margin-top: 64px;
+  max-width: var(--measure);
+  margin-top: 72px;
 }
 
 /* A centered reading column on desktop; small screens keep their existing layout. */
 @media (min-width: 1000px) {
   .blog-article {
-    max-width: 96ch;
+    max-width: var(--measure);
     margin-inline: auto;
-    font-size: 1.2rem;
   }
 
   .blog-article > .prose {
-    max-width: 88ch;
-    margin-inline: auto;
-    font-size: 1.2rem;
+    max-width: none;
     line-height: 1.7;
   }
 
@@ -685,10 +712,6 @@ article > .prose {
     margin-top: 2.8em;
   }
 
-  .blog-article > .article-foot {
-    max-width: 88ch;
-    margin-inline: auto;
-  }
 }
 
 .article-foot {
@@ -701,7 +724,7 @@ article > .prose {
 
 .article-tags {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--t-meta);
 }
 
 .article-nav {
@@ -735,7 +758,7 @@ article > .prose {
 @media (max-width: 759px) {
   .index-title {
     padding-top: 0;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
 }
 
@@ -765,6 +788,32 @@ article > .prose {
 
   .index > :not(.index-title) {
     grid-column: 1 / -1;
+  }
+}
+
+/* Reading pages (About, CV, certificates, contact): the way back sits in the first three
+   columns, and the title and the text start on the fourth, as on a project page. */
+@media (min-width: 1000px) {
+  main:has(> .reading) > :not(.back-top, .index),
+  .index.reading > * {
+    grid-column: 4 / -1;
+  }
+
+  main:has(> .reading) > .index.reading {
+    grid-column: 1 / -1;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  main:has(> .reading) > .back-top {
+    grid-column: 1 / span 3;
+    grid-row: 1;
+    align-self: end;
+    margin-bottom: var(--s3);
+  }
+
+  main:has(> .reading) > .page-title {
+    grid-row: 1;
   }
 }
 
@@ -874,7 +923,7 @@ article > .prose {
   white-space: nowrap;
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 1399px) {
   .vs-hint {
     display: none;
   }
@@ -971,7 +1020,7 @@ html[data-row] .vim-status {
   display: none;
 }
 
-@media (max-width: 559px) {
+@media (max-width: 759px) {
   .vs-enc,
   .vs-pct,
   .vs-keys,
@@ -1080,13 +1129,13 @@ html[data-row] .vim-status {
 }
 
 .dash-t {
-  font-size: clamp(2.2rem, 1rem + 4.6vw, 4.6rem);
+  font-size: clamp(33px, 15px + 4.6vw, 69px);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
-@media (max-width: 559px) {
+@media (max-width: 759px) {
   .dash-rows a {
     grid-template-columns: 2.4rem minmax(0, 1fr) 2ch;
   }
@@ -1302,7 +1351,7 @@ html[data-intro] .dash-hero .w {
 .link-preview p { margin: 0; color: var(--muted); }
 
 /* Phones: the status line stays inside the screen, and the last lines of a page clear it. */
-@media (max-width: 559px) {
+@media (max-width: 759px) {
   .vim-status {
     overflow: hidden;
   }

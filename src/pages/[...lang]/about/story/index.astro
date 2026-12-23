@@ -14,7 +14,7 @@ const t = ui[lang];
 <Base title={t.aboutStoryTitle} description={t.aboutDescription(site.name)} lang={lang} noindex>
   <a class="back-link back-top" href={url(lang, "/about/")}>{t.backTo(t.aboutTitle)}</a>
   <h1 class="page-title">{t.aboutStoryTitle}</h1>
-  <section class="index" aria-label={t.aboutStoryTitle}>
+  <section class="index reading" aria-label={t.aboutStoryTitle}>
     <div class="prose wide">
       <Fragment set:html={renderMarkdown(aboutStory(lang), lang)} />
     </div>

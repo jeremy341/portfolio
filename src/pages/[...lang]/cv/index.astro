@@ -30,7 +30,7 @@ const schema = [
     {github && <a href={github.href} rel="noreferrer">{github.href.replace(/^https?:[/][/]/, "")}</a>}
   </p>
 
-  <section class="index" aria-label={cv.title}>
+  <section class="index reading" aria-label={cv.title}>
     <div class="prose cv">
       <Fragment set:html={renderMarkdown(cv.body, lang)} />
     </div>

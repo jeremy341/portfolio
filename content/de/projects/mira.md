@@ -11,6 +11,8 @@ Ich habe einer Kamera beigebracht, Müll zu erkennen – erst mit einem Klassifi
 
 ## Story
 
+{{figure:0}}
+
 Ich weiß noch, wie ich bei der Validierung von MIRA die **90,6 % mAP50** gesehen habe. Nach all den Trainingsläufen, Änderungen am Datensatz und Ideen, die nicht funktioniert hatten, stand da endlich eine Zahl, bei der sich die ganze Arbeit gelohnt zu haben schien.
 
 Dachte ich zumindest.
@@ -49,13 +51,15 @@ Die Frage war also nicht mehr bloß, ob die Zahl gestiegen war. Ich wollte wisse
 
 EXP-014 kam mit seinem älteren, vielfältigeren Datensatz auf **60,7 % mAP50** im damaligen Validierungssplit. Nach dem Neuaufbau erreichten EXP-018 und EXP-019 etwa **90,6 % mAP50** auf den 415 saubereren Bildern. Selbst beim zweiten Lauf kam fast dieselbe Zahl heraus.
 
+{{limit:Validierungssplit mit 415 sauberen Bildern, keine Felddaten.}}
+
 Dasselbe Projekt, deutlich höherer Wert, reproduzierbares Ergebnis. Du kannst dir vorstellen, warum ich so begeistert war. Das neuere Modell hatte also gewonnen, oder?
 
 Na ja. Auf weniger kontrollierten Bildern wurde mir diese Schlussfolgerung etwas unangenehm.
 
-{{figure:0}}
-
 In einem *separaten* Feld-Benchmark mit 805 Bildern erreichte EXP-014 **85,8 % F1 für die Anwesenheit von Klassen pro Bild**. Das war das beste Ergebnis unter elf dort getesteten Modellen. Klingt, als könnte man die 85,8 % einfach mit den 90,6 % vergleichen. Kann man aber nicht. Die Zahlen messen Unterschiedliches, und **EXP-019 war gar nicht Teil dieses Feld-Benchmarks**.
+
+{{limit:EXP-019 war nicht Teil dieses Benchmarks, ein direkter Vergleich fehlt also.}}
 
 Bei **mAP50** werden vorhergesagte Klassen und Bounding Boxes bei einem Intersection-over-Union-Schwellenwert von 0,5 bewertet. Der **F1-Wert auf Bildebene** prüft dagegen, ob die richtigen Klassen irgendwo im Bild vorkommen, ohne die Boxen direkt zu bewerten. Unterschiedliche Metriken und unterschiedliche Datensätze – damit lässt sich keine Rangfolge aus 85,8 % und 90,6 % ableiten.
 
@@ -76,6 +80,8 @@ Selbst wenn ich dem Modell vertraute, blieb noch eine praktische Frage: Wie soll
 MIRA hat inzwischen ein Kommandozeilentool für Webcam- und RTSP-Inferenz, optionales ByteTrack-Tracking, ein FastAPI-Dashboard, Datensatzwerkzeuge und verschiedene exportierte Modelle. Das Paket `mira-ai` liegt auf PyPI, die Modelldateien auf Hugging Face.
 
 Beim Export kam der nächste Kompromiss dazu. Die ursprünglichen PyTorch-Gewichte sind etwa **5,47 MB** groß, der LiteRT/TFLite-Export für 320 Pixel etwa **3,02 MB**. Für ein kleines Zielgerät ist das attraktiv. Der dokumentierte Validierungswert des Exports lag aber bei **86,2 % mAP50**, nicht bei 90,6 %. Und eine kleinere Datei garantiert noch keine schnellere Inferenz.
+
+{{limit:Noch keine Messung auf einem Raspberry Pi.}}
 
 {{figure:2}}
 

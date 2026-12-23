@@ -135,3 +135,41 @@ test("MIRA's download count carries its caveat, and figures count up in reading 
     assert.deepEqual(numbers, numbers.map((_, i) => i + 1));
   });
 });
+
+test("the classic header and page share one frame, and text stays readable", async () => {
+  for (const [width, left, right] of [[1920, 120, 1800], [1440, 72, 1368], [768, 32, 736], [390, 16, 374]]) {
+    for (const path of ["/work/", "/about/", "/work/mira/", "/contact/"]) await visit(path, { viewport: { width, height: 950 } }, async (page) => {
+      const got = await page.evaluate(() => {
+        const box = (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return [Math.round(r.left + parseFloat(s.paddingLeft)), Math.round(r.right - parseFloat(s.paddingRight))]; };
+        const ch = (el) => { const c = document.createElement("span"); c.style.cssText = "position:absolute;width:10ch"; el.append(c); const w = c.offsetWidth / 10; c.remove(); const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect().width / w; };
+        return { header: box(document.querySelector(".site-header")), main: box(document.querySelector("main")), wide: document.documentElement.scrollWidth,
+          measure: Math.max(0, ...[...document.querySelectorAll("main p")].filter((p) => p.offsetWidth && p.textContent.trim()).map(ch)) };
+      });
+      assert.deepEqual(got.main, [left, right], path + " " + width);
+      if (width >= 760) assert.deepEqual(got.header, [left, right], path + " header " + width);
+      assert.equal(got.wide, width, path + " " + width + " scrolls sideways");
+      assert.ok(got.measure <= 73, path + " " + width + ": " + got.measure + " characters a line");
+    });
+  }
+});
+
+test("a case study opens with its picture, and sets limits beside the text on wide screens", async () => {
+  await visit("/work/mira/", {}, async (page) => {
+    const top = await page.$eval("main .fig", (fig) => fig.getBoundingClientRect().top);
+    assert.ok(top < 600, "first picture at " + top);
+    const limits = await page.$$eval(".limit", (all) => all.map((limit) => limit.getBoundingClientRect().left - limit.previousElementSibling.getBoundingClientRect().right));
+    assert.ok(limits.length && limits.every((gap) => gap >= 0), String(limits));
+  });
+});
+
+test("switching edition or language stays on the page and keeps the Work filter", async () => {
+  await visit("/cv/", {}, async (page) => {
+    await page.goto(origin + "/jerrys-world/work/mira/");
+    await page.goto(origin + "/cv/");
+    assert.equal(await page.$eval(".less-serious-entry", (a) => new URL(a.href).pathname), "/jerrys-world/cv/");
+    await page.goto(origin + "/work/#ml");
+    await page.click('.site-nav .lang a[lang="de"]');
+    await page.waitForURL("**/de/work/#ml");
+    assert.equal(await page.$eval('.chip[aria-pressed="true"]', (chip) => chip.dataset.cat), "ml");
+  });
+});

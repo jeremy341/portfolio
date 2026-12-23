@@ -127,8 +127,9 @@ export interface Fact {
   value: string;
 }
 
-/** A story can place existing Astro-optimized project figures between paragraphs. */
-export type StoryPart = { kind: "text"; html: string } | { kind: "figure"; index: number };
+/** A story can place existing Astro-optimized project figures between paragraphs, and a limit
+ *  ({{limit:...}} on its own line) right after the claim it qualifies. */
+export type StoryPart = { kind: "text"; html: string } | { kind: "figure"; index: number } | { kind: "limit"; html: string };
 
 export interface ProjectStory {
   intro: StoryPart[];
@@ -188,10 +189,12 @@ function figures(source: string | undefined): Figure[] {
 function parseStory(source: string, figures: Figure[], lang: Lang, slug: string): ProjectStory {
   const seen = new Set<number>();
   const parseParts = (content: string): StoryPart[] =>
-    content.split(/^\s*\{\{figure:(\d+)\}\}\s*$/gm).flatMap((part, index): StoryPart[] => {
+    content.split(/^\s*\{\{((?:figure|limit):[^}]+)\}\}\s*$/gm).flatMap((part, index): StoryPart[] => {
       if (index % 2 === 0) {
         return part.trim() ? [{ kind: "text", html: renderMarkdown(part.trim(), lang) }] : [];
       }
+      if (part.startsWith("limit:")) return [{ kind: "limit", html: renderInline(part.slice(6).trim(), lang) }];
+      part = part.slice(7);
       const at = Number(part);
       if (!Number.isSafeInteger(at) || at < 0 || at >= figures.length) {
         throw new Error("Invalid figure index " + part + " in " + slug + " story");

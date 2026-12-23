@@ -87,6 +87,8 @@ Nach dem im öffentlichen Repository dokumentierten Stand befindet sich **TorchV
 
 Ich könnte diese Seite deutlich beeindruckender klingen lassen, indem ich die Roadmap wie erledigte Arbeit beschreibe. Nur würde das nichts daran ändern, was tatsächlich existiert.
 
+{{limit:Es gibt noch kein Backend, keinen Shader und keinen Benchmark.}}
+
 Der nächste konkrete Schritt ist eine korrekte Geräteoperation ohne versteckten CPU-Fallback. Danach kommt ein fairer Performancevergleich. Erst dann lohnt es sich, ernsthaft übers Training zu sprechen.
 
 Vielleicht bekommt meine alte AMD-Karte über Vulkan tatsächlich einen brauchbaren Trainingspfad. Vielleicht stelle ich fest, dass eine andere Implementierung besser ist oder der Overhead viel größer ausfällt als erwartet. In beiden Fällen werde ich GPU-Software wesentlich besser verstehen als damals, als ich automatisch Kaggle geöffnet habe.

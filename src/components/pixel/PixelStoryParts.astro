@@ -10,6 +10,7 @@ const t = ui[lang];
 ---
 {parts.map((part) => {
   if (part.kind === "text") return <Fragment set:html={pixelHtml(lang, part.html)} />;
+  if (part.kind === "limit") return null; // The classic edition sets these beside the text; here the text itself says it.
   const figure = project.figures[part.index];
   if (!figure) return null;
   const source = figure.light ?? figure.src;

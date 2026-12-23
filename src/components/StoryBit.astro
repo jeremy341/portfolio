@@ -1,0 +1,15 @@
+---
+// One part of a project story: text, a picture, or a limit set beside the claim like a warning in an editor.
+import Figure from "./Figure.astro";
+import type { Project, StoryPart } from "../lib/content";
+import type { Lang } from "../lib/i18n";
+
+interface Props { part: StoryPart; project: Project; lang: Lang; number?: number; eager?: boolean }
+const { part, project, lang, number, eager = false } = Astro.props;
+const figure = part.kind === "figure" ? project.figures[part.index] : undefined;
+---
+{part.kind === "text" && <div class="story-copy" set:html={part.html} />}
+{part.kind === "limit" && (
+  <p class="limit"><span class="sr-only">{lang === "de" ? "Einschränkung: " : "Limit: "}</span><span class="limit-w" aria-hidden="true">W:</span> <Fragment set:html={part.html} /></p>
+)}
+{figure && <Figure src={figure.src} light={figure.light} alt={figure.alt} caption={figure.caption} {number} {lang} {eager} />}

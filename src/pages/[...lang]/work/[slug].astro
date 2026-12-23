@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import Figure from "../../../components/Figure.astro";
+import StoryBit from "../../../components/StoryBit.astro";
 import MiraDownloads from "../../../components/MiraDownloads.astro";
 import { getContent, renderInline, renderMarkdown, type Project } from "../../../lib/content";
 import { langOf, langs, ui, url, type Lang } from "../../../lib/i18n";
@@ -37,7 +38,7 @@ const { project, prev, next, number, total } = Astro.props;
 const [hero, ...more] = project.figures;
 // Figures in a story are numbered in the order they are read, not in the order the project file lists them.
 const figureOrder = [...(project.story?.intro ?? []), ...(project.story?.sections ?? []).flatMap((section) => section.parts)]
-  .flatMap((part) => (part.kind === "text" ? [] : [part.index]));
+  .flatMap((part) => (part.kind === "figure" ? [part.index] : []));
 const figureNumber = (index: number) => figureOrder.indexOf(index) + 1;
 // The download count is headline text in the summary, so it stays out of the numbers list.
 const shownFacts = project.facts.filter((fact) => !(project.slug === "mira" && fact.label === "Downloads"));
@@ -48,8 +49,8 @@ const sections = [
 ];
 const outline = project.story
   ? [
-      ...project.story.sections.map((section) => ({ id: section.id, title: section.title })),
       ...(shownFacts.length ? [{ id: "numbers", title: t.numbers }] : []),
+      ...project.story.sections.map((section) => ({ id: section.id, title: section.title })),
       { id: "links", title: t.links },
     ]
   : [
@@ -139,59 +140,33 @@ const schema = [
 
       {project.story ? (
         <div class="work-story">
-          {project.story.intro.length > 0 && (
-            <div class="work-story-intro story-copy">
-              {project.story.intro.map((part) => part.kind === "text" ? (
-                <Fragment set:html={part.html} />
-              ) : (
-                <Figure
-                  src={project.figures[part.index].src}
-                  light={project.figures[part.index].light}
-                  alt={project.figures[part.index].alt}
-                  caption={project.figures[part.index].caption}
-                  number={figureNumber(part.index)}
-                  lang={lang}
-                />
-              ))}
+          <div class="work-top">
+            <div class="work-story-intro">
+              {project.story.intro.map((part) => <StoryBit {part} {project} {lang} number={part.kind === "figure" ? figureNumber(part.index) : undefined} eager />)}
             </div>
-          )}
+            {shownFacts.length > 0 && (
+              <section class="key-facts" id="numbers" aria-labelledby="numbers-title">
+                <h2 id="numbers-title">{t.numbers}</h2>
+                <dl>
+                  {shownFacts.map((fact) => (
+                    <div>
+                      <dt>{fact.label}</dt>
+                      <dd set:html={renderInline(fact.value, lang)} />
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+          </div>
 
           {project.story.sections.map((chapter) => (
             <section class="work-chapter" id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
               <h2 id={`${chapter.id}-title`}>{chapter.title}</h2>
               <div class="work-chapter-body">
-                {chapter.parts.map((part) => part.kind === "text" ? (
-                  <div class="story-copy" set:html={part.html} />
-                ) : (
-                  <Figure
-                    src={project.figures[part.index].src}
-                    light={project.figures[part.index].light}
-                    alt={project.figures[part.index].alt}
-                    caption={project.figures[part.index].caption}
-                    number={figureNumber(part.index)}
-                    lang={lang}
-                  />
-                ))}
+                {chapter.parts.map((part) => <StoryBit {part} {project} {lang} number={part.kind === "figure" ? figureNumber(part.index) : undefined} />)}
               </div>
             </section>
           ))}
-
-          {shownFacts.length > 0 && (
-            <section class="block work-reference" id="numbers" aria-labelledby="numbers-title">
-              <h2 id="numbers-title">{t.numbers}</h2>
-              <dl class="facts">
-                {shownFacts.map((fact) => (
-                  <div>
-                    <dt>{fact.label}</dt>
-                    <dd
-                      set:html={renderInline(fact.value, lang)}
-                      data-lang={lang}
-                    />
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
         </div>
       ) : (
         <>

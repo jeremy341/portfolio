@@ -82,6 +82,8 @@ Die Korrektur ergänzte den Serial Manager um eine **Sperre während des Shutdow
 
 Das beweist nicht, dass sich jede reale Pumpe immer sicher abschaltet. Fällt die Verbindung aus oder fehlt die Bestätigung für den Off-Befehl, kann der Zustand der Hardware weiterhin unbekannt sein. Die Software muss diese Unsicherheit anzeigen, statt das Schließen eines Fensters als Nachweis einer erfolgreichen Abschaltung zu behandeln.
 
+{{limit:Fällt die Verbindung aus, ist der Zustand der Pumpen unbekannt.}}
+
 ### Brauchbare Messwerte
 
 Nachdem Steuerung und Abschaltung klarer definiert waren, mussten die Messwerte an verschiedenen Stellen der App übereinstimmen.
@@ -108,6 +110,8 @@ Das Diagramm zeigt den Ablauf, keine Garantie für Messgenauigkeit. Eine Überqu
 Das Praktikum lief vom 3. bis zum 28. August 2026. Herausgekommen sind eine umfangreiche PyQt6-App, eine dokumentierte Kommunikationsschicht und mehrere integrierte Arbeitsabläufe. Es gibt aber Grenzen, die ich nicht unter den Tisch fallen lassen möchte.
 
 Die Ventilseite ist noch nicht fertig. Die Treibererkennung funktioniert nicht in jeder Konfiguration zuverlässig, und Teile der Analyse hängen von aufgezeichneten Videos oder proprietären Dino-Lite-Komponenten ab. Das Repository enthält Tests und Code-Audits. **Softwaretests sind aber kein physischer Kalibriernachweis.** Einen veröffentlichten Genauigkeits-Benchmark für die Tröpfchenmessung habe ich nicht.
+
+{{limit:Kein veröffentlichter Benchmark für die Genauigkeit der Tröpfchenmessungen.}}
 
 Wenn ich das Projekt weiterentwickle, möchte ich die physischen Messungen reproduzierbarer machen und noch deutlicher zwischen angeforderten Aktionen der UI und bestätigten Zuständen der Hardware unterscheiden.
 

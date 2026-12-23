@@ -9,9 +9,9 @@ export function linkPreviews(lang: Lang) {
   const { projects } = getContent(lang);
   const projectImages: Record<string, string | undefined> = {
     poorup: projects.find((p) => p.slug === "poorup")?.figures[0]?.src.src,
-    abivault: "/previews/abivault-dashboard-1920.jpg",
-    mira: "/previews/mira-dashboard.png",
-    fluidicstudio: "/previews/fluidicstudio.png",
+    abivault: "/previews/abivault-dashboard-1920.webp",
+    mira: "/previews/mira-dashboard.webp",
+    fluidicstudio: "/previews/fluidicstudio.webp",
   };
   const entries = projects.flatMap((p) => {
     const path = `/work/${p.slug}/`;

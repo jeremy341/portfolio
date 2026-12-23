@@ -87,6 +87,8 @@ As of the research documented in the public repository, **TorchVK is still at th
 
 I could write a much more impressive-sounding project page by treating the roadmap as completed work. But that wouldn't make it any more real.
 
+{{limit:No backend, shader or benchmark exists yet.}}
+
 The next concrete step is proving one device operation works correctly, without a hidden CPU fallback. After that comes a fair performance comparison. Only then will it make sense to talk seriously about training.
 
 Maybe Vulkan will give my old AMD card a useful training path. Maybe I'll discover a different implementation is better, or that the overhead is worse than I expected. Either way, I'll understand GPU software a lot better than I did when I was automatically opening Kaggle.
