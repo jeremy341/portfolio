@@ -28,6 +28,7 @@ const lastDelay = delays[delays.length - 1];
       try {
         const ticket = JSON.parse(sessionStorage.getItem(ticketKey) || "null");
         sessionStorage.removeItem(ticketKey);
+        if (ticket && ticket.quick) curtain.dataset.quick = "";
         return ticket && ticket.path === location.pathname && Date.now() - ticket.at < 6000;
       } catch {
         return false;
@@ -50,21 +51,25 @@ const lastDelay = delays[delays.length - 1];
         else afterPaint();
         setTimeout(reveal, 600);
       }
-      return;
+      // Inside Jerry's World every page change travels through the same pipe, only much quicker.
+      curtain.dataset.quick = "";
     }
+    const quick = "quick" in curtain.dataset;
+    if (quick) { curtain.dataset.closeMs = "175"; curtain.dataset.openMs = "175"; }
 
     document.addEventListener("click", (event) => {
       if (event.defaultPrevented || event.button !== 0 || event.detail === 0 || reduced.matches ||
           event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-      const link = event.target instanceof Element && event.target.closest("a[data-pipe-entry]");
+      const link = event.target instanceof Element && event.target.closest(quick ? "a[href]" : "a[data-pipe-entry]");
       if (!link || link.origin !== location.origin || link.target || link.hasAttribute("download")) return;
+      if (quick && (!/^\/(?:de\/)?jerrys-world(?:\/|$)/.test(link.pathname) || link.pathname === location.pathname || link.hasAttribute("data-figure"))) return;
       if (curtain.dataset.state) {
         event.preventDefault();
         return;
       }
       event.preventDefault();
       curtain.dataset.state = "closing";
-      document.dispatchEvent(new Event("jd:pipe-start"));
+      if (!quick) document.dispatchEvent(new Event("jd:pipe-start"));
       const lastColumn = curtain.lastElementChild;
       let timer;
       const cleanup = () => {
@@ -74,7 +79,7 @@ const lastDelay = delays[delays.length - 1];
       };
       const navigate = () => {
         cleanup();
-        try { sessionStorage.setItem(ticketKey, JSON.stringify({ path: link.pathname, at: Date.now() })); } catch {}
+        try { sessionStorage.setItem(ticketKey, JSON.stringify({ path: link.pathname, at: Date.now(), quick })); } catch {}
         // This one route owns the wipe; keep the editor's native crossfade for other links.
         nativeOptOut = document.createElement("style");
         nativeOptOut.textContent = "@view-transition { navigation: none; }";
@@ -115,6 +120,10 @@ const lastDelay = delays[delays.length - 1];
   .pipe-wipe[data-state="opening"] span {
     animation: pipe-open var(--pipe-open) steps(12, end) var(--pipe-delay) both;
   }
+
+  /* The quick trip: 120ms a column, 5ms apart, so each half takes 175ms. */
+  .pipe-wipe[data-quick][data-state="closing"] span { animation-duration: 120ms; animation-delay: calc(var(--pipe-delay) * 0.139); }
+  .pipe-wipe[data-quick][data-state="opening"] span { animation-duration: 120ms; animation-delay: calc(var(--pipe-delay) * 0.139); }
 
   @keyframes pipe-close {
     from { transform: translateY(-100%); }

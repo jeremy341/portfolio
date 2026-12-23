@@ -5,7 +5,7 @@
 }
 
 .side-page {
-  --paper: #fffdf7;
+  --paper: #fff9e9;
   --ink: #2c3028;
   --green: #234a34;
   --leaf: #acd18e;
@@ -100,25 +100,25 @@
   z-index: 1000;
   width: min(22rem, calc(100vw - 16px));
   padding: 12px;
-  border: 3px solid #000;
+  border: 3px solid #14182e;
   background: #fff9e9;
-  box-shadow: inset 2px 2px #fff, 4px 4px #9c4a00;
+  box-shadow: inset 2px 2px #fff, 4px 4px #8a450c;
   color: #22231f;
   font: 15px/1.45 Georgia, serif;
   pointer-events: none;
 }
 .side-page .link-preview[hidden], .side-page .link-preview img[hidden] { display: none; }
-.side-page .link-preview img { display: block; width: 100%; max-height: 150px; object-fit: cover; margin: 0 0 10px; border: 2px solid #000; }
-.side-page .link-preview strong { display: block; margin-bottom: 5px; color: #8a450c; font: 20px/1.1 var(--pixel); }
+.side-page .link-preview img { display: block; width: 100%; max-height: 150px; object-fit: cover; margin: 0 0 10px; border: 2px solid #14182e; }
+.side-page .link-preview strong { display: block; margin-bottom: 5px; color: #8a450c; font: 24px/1.1 var(--pixel); }
 .side-page .link-preview p { margin: 0; }
-.side-page .preview-trigger { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; margin: 0 2px; padding: 0 4px; border: 0; background: transparent; color: #8a450c; font: 14px/1 var(--pixel); cursor: pointer; }
-.side-page .preview-sheet { position: fixed; inset: auto 0 0; width: min(100%, 640px); max-width: 100%; max-height: calc(100dvh - 24px); margin: 0 auto; padding: 20px 24px max(24px, env(safe-area-inset-bottom)); overflow-y: auto; border: 3px solid #000; background: #fff9e9; color: #22231f; font: 17px/1.5 Georgia, serif; }
+.side-page .preview-trigger { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; margin: 0 2px; padding: 0 4px; border: 0; background: transparent; color: #8a450c; font: 16px/1 var(--pixel); cursor: pointer; }
+.side-page .preview-sheet { position: fixed; inset: auto 0 0; width: min(100%, 640px); max-width: 100%; max-height: calc(100dvh - 24px); margin: 0 auto; padding: 20px 24px max(24px, env(safe-area-inset-bottom)); overflow-y: auto; border: 3px solid #14182e; background: #fff9e9; color: #22231f; font: 17px/1.5 Georgia, serif; }
 .side-page .preview-sheet::backdrop { background: rgb(0 0 0 / 55%); }
-.side-page .preview-sheet img { display: block; width: 100%; max-height: 30dvh; object-fit: contain; margin-bottom: 16px; border: 2px solid #000; }
+.side-page .preview-sheet img { display: block; width: 100%; max-height: 30dvh; object-fit: contain; margin-bottom: 16px; border: 2px solid #14182e; }
 .side-page .preview-sheet img[hidden] { display: none; }
 .side-page .preview-sheet h2 { margin: 0 0 10px; color: #8a450c; font: 24px/1.2 var(--pixel); }
 .side-page .preview-sheet p { margin: 0; }
-.side-page .preview-close, .side-page .preview-open { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border: 3px solid #000; color: #fff3d2; background: #9c4a00; font: 17px/1 var(--pixel); cursor: pointer; }
+.side-page .preview-close, .side-page .preview-open { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border: 3px solid #14182e; color: #fff9e9; background: #8a450c; font: 16px/1 var(--pixel); cursor: pointer; }
 .side-page .preview-close { margin: 0 0 16px auto; }
 .side-page .preview-open { margin-top: 20px; text-decoration: none; }
 .side-page:has(dialog[open]) .link-preview { display: none; }

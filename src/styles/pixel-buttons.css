@@ -8,29 +8,29 @@
   gap: 3px;
   min-height: 52px;
   padding: 10px 22px;
-  border: 3px solid #000;
-  color: #ffcec5;
-  background: #9c4a00;
-  box-shadow: inset 3px 3px #da9656, inset -3px -3px #653109, 4px 4px 0 #4f270a;
-  font: 18px/1.15 var(--pixel);
+  border: 3px solid #14182e;
+  color: #ffe0af;
+  background: #8a450c;
+  box-shadow: inset 3px 3px #e0a05a, inset -3px -3px #4a2412, 4px 4px 0 #4a2412;
+  font: 16px/1.15 var(--pixel);
   font-synthesis: none;
   text-align: center;
   text-decoration: none;
-  text-shadow: 2px 2px 0 #4f270a;
+  text-shadow: 2px 2px 0 #4a2412;
   cursor: pointer;
 }
-.side-page .px-button { color: #ffcec5; text-decoration: none; }
+.side-page .px-button { color: #ffe0af; text-decoration: none; }
 .px-button:is(:hover, :focus-visible) {
-  color: #3b2000;
-  background: #fcd34d;
-  box-shadow: inset 3px 3px #fff3d2, inset -3px -3px #c58a00, 4px 4px 0 #4f270a;
+  color: #4a2412;
+  background: #fff06a;
+  box-shadow: inset 3px 3px #fff9e9, inset -3px -3px #c58a00, 4px 4px 0 #4a2412;
   text-shadow: none;
 }
-.side-page .px-button:is(:hover, :focus-visible) { color: #3b2000; }
-.px-button:focus-visible { outline: 3px solid #1b1f2e; outline-offset: 3px; }
+.side-page .px-button:is(:hover, :focus-visible) { color: #4a2412; }
+.px-button:focus-visible { outline: 3px solid #14182e; outline-offset: 3px; }
 .px-button:active {
   transform: translate(2px, 2px);
-  box-shadow: inset 3px 3px #fff3d2, inset -3px -3px #c58a00, 2px 2px 0 #4f270a;
+  box-shadow: inset 3px 3px #fff9e9, inset -3px -3px #c58a00, 2px 2px 0 #4a2412;
 }
 .px-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 18px; }
 
@@ -49,7 +49,7 @@
 .px-pager .px-button:is(:hover, :focus-visible) :is(.pk, .ps) { color: #6b4300; }
 .px-post-pager { max-width: none; }
 .px-post-pager .pn { font-size: 18px; line-height: 1.25; }
-@media (max-width: 40rem) {
+@media (max-width: 759px) {
   .px-pager { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -66,18 +66,18 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border: 3px solid #000;
+  border: 3px solid #14182e;
   color: #ffe0af;
-  background: #4f270a;
-  box-shadow: inset 2px 2px #7a3a00, inset -2px -2px #2e1706, 3px 3px 0 #2e1706;
+  background: #4a2412;
+  box-shadow: inset 2px 2px #7a3a00, inset -2px -2px #4a2412, 3px 3px 0 #4a2412;
   text-decoration: none;
   cursor: pointer;
 }
-.px-back svg.pixel-icon { filter: drop-shadow(2px 2px 0 #2e1706); }
+.px-back svg.pixel-icon { filter: drop-shadow(2px 2px 0 #4a2412); }
 .px-back:is(:hover, :focus-visible) {
-  color: #3b2000;
-  background: #fcd34d;
-  box-shadow: inset 2px 2px #fff3d2, inset -2px -2px #c58a00, 3px 3px 0 #2e1706;
+  color: #4a2412;
+  background: #fff06a;
+  box-shadow: inset 2px 2px #fff9e9, inset -2px -2px #c58a00, 3px 3px 0 #4a2412;
 }
 .px-back:is(:hover, :focus-visible) svg.pixel-icon { filter: none; }
 .px-back:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
@@ -94,9 +94,9 @@
 [data-section="about"] .side-mast > div > h1 { flex: 0 1 auto; }
 .select .select-back { position: absolute; left: 12px; top: calc(clamp(14px, 3vh, 32px) + 24px); }
 .side-page a.px-back, .select a.px-back { color: #ffe0af; }
-.side-page a.px-back:is(:hover, :focus-visible), .select a.px-back:is(:hover, :focus-visible) { color: #3b2000; }
+.side-page a.px-back:is(:hover, :focus-visible), .select a.px-back:is(:hover, :focus-visible) { color: #4a2412; }
 /* A long title does not fit beside the button, so the button goes above it; a medium one only on a phone. */
 .side-mast > div.mast-stack > h1 { flex: 0 0 100%; }
-@media (max-width: 40rem) {
+@media (max-width: 759px) {
   .side-mast > div.mast-stack-phone > h1 { flex: 0 0 100%; }
 }

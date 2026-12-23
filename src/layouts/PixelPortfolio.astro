@@ -59,9 +59,10 @@ const mainSite = lang === "de" ? "Zum Portfolio" : "Main portfolio";
     <PixelBar {lang} {path} sections={inner} />
     <main id="main" tabindex="-1"><slot /></main>
     {inner && !levelSelect && <div class="side-horizon" aria-hidden="true">
+      <i class="range range-far"></i><i class="range range-mid"></i><i class="range range-near"></i>
       <i class="hz hz-hill"></i><i class="hz hz-yoshi"></i><i class="hz hz-bush"></i><i class="hz hz-pipe"></i>
     </div>}
-    {inner && !levelSelect && <div class="side-ground" aria-hidden="true"></div>}
+    {inner && !levelSelect && <div class="side-ground" aria-hidden="true"><i class="read-egg"></i><i class="read-flag"></i></div>}
     <script>
       import "../scripts/door";
       import "../scripts/pixel-sound";

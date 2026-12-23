@@ -165,7 +165,7 @@ main:focus {
 }
 
 /* The home page keeps its own narrower stage under the shared header. */
-body[data-home] main.frame {
+body[data-home]:not([data-less-serious]) main.frame {
   max-width: calc(1200px + 2 * var(--pad));
 }
 

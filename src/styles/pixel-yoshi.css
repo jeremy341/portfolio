@@ -24,15 +24,15 @@
 
 @keyframes yoshi-bob {
   0%, 50% { translate: 0 0; }
-  50.01%, 100% { translate: 0 calc(var(--yu) * -1); }
+  50.01%, 100% { translate: 0 calc(var(--u) * -1); }
 }
 
 @keyframes yoshi-wiggle {
   0%, 100% { transform: translate(0, 0); }
-  17% { transform: translate(calc(var(--yu) * -1), 0); }
-  34% { transform: translate(calc(var(--yu) * 1), 0); }
-  51% { transform: translate(calc(var(--yu) * -1), 0); }
-  68% { transform: translate(calc(var(--yu) * 1), 0); }
+  17% { transform: translate(calc(var(--u) * -1), 0); }
+  34% { transform: translate(calc(var(--u) * 1), 0); }
+  51% { transform: translate(calc(var(--u) * -1), 0); }
+  68% { transform: translate(calc(var(--u) * 1), 0); }
   85% { transform: translate(0, 0); }
 }
 

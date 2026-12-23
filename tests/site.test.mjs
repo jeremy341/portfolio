@@ -384,7 +384,7 @@ test("graphics are limited to the theme icon, koi pond, portfolio images, pixel 
       assert.deepEqual(images, [], `${rel} should carry no pictures: the entry icon is drawn in CSS`);
       assert.match(html, new RegExp(`<a class="less-serious-entry" href="${prefix}/jerrys-world/"`));
     } else if (route === "jerrys-world/index.html") {
-      assert.deepEqual(images, ["/jerrys-world/cartridge-jerry.png"]);
+      assert.deepEqual(images, ["/jerrys-world/scene/name-sign.png"]);
       assert.equal(images.filter((src) => src.startsWith("/_astro/")).length, 0, `${rel} should not show project images`);
     } else if (route.startsWith("jerrys-world/")) {
       assert.ok(images.some((src) => src.startsWith("/jerrys-world/")), "the themed page carries a local sprite");

@@ -173,3 +173,76 @@ test("switching edition or language stays on the page and keeps the Work filter"
     assert.equal(await page.$eval('.chip[aria-pressed="true"]', (chip) => chip.dataset.cat), "ml");
   });
 });
+
+test("one pixel size per screen: scenery, clouds, Yoshi and the name sign share it", async () => {
+  for (const [width, height, unit] of [[390, 844, 2], [768, 1024, 3], [1440, 800, 3], [1440, 900, 4], [1920, 950, 5], [2560, 1300, 6]]) {
+    await visit("/jerrys-world/", { viewport: { width, height } }, async (page) => {
+      const sizes = await page.evaluate(() => [[".hill-big", 96], [".cloud-huge", 64], [".home-yoshi", 50], [".cartridge-plaque img", 104], [".block-question", 16]]
+        .map(([selector, native]) => document.querySelector(selector).getBoundingClientRect().width / native));
+      assert.deepEqual(sizes, sizes.map(() => unit), width + "x" + height);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    });
+  }
+});
+
+test("Level Select keeps its button still and ignores a pointer that only passes over", async () => {
+  for (const viewport of [{ width: 1920, height: 950 }, { width: 1366, height: 768 }, PHONE]) for (const locale of both) {
+    await visit(locale + "/jerrys-world/work/", { viewport }, async (page) => {
+      const tops = new Set();
+      for (let i = 0; i < 6; i++) {
+        tops.add(await page.$eval(".select-sign section:not([hidden]) .sign-open", (a) => Math.round(a.getBoundingClientRect().top + scrollY)));
+        await page.keyboard.press("ArrowDown");
+      }
+      assert.equal(tops.size, 1, locale + " " + viewport.width + ": " + [...tops]);
+    });
+  }
+  await visit("/jerrys-world/work/", {}, async (page) => {
+    const chosen = () => page.$$eval(".project-stage", (all) => all.findIndex((stage) => stage.hasAttribute("data-selected")));
+    await page.evaluate(() => {
+      const stage = document.querySelectorAll(".project-stage")[3];
+      stage.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+      stage.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    });
+    await page.waitForTimeout(150);
+    assert.equal(await chosen(), 0, "passing over changes nothing");
+    await page.hover(".project-stage:nth-child(3)");
+    await page.waitForFunction(() => document.querySelectorAll(".project-stage")[2].hasAttribute("data-selected"));
+  });
+});
+
+test("a level collects a coin per chapter, and the egg reaches the flag with the ground in view", async () => {
+  await visit("/jerrys-world/work/mira/", {}, async (page) => {
+    const state = () => page.evaluate(() => ({
+      got: document.querySelectorAll(".hud-coin[data-got]").length, all: document.querySelectorAll(".hud-coin").length,
+      hud: Math.round(document.querySelector(".level-hud").getBoundingClientRect().top), clear: document.querySelector(".level-hud").hasAttribute("data-clear"),
+      ground: Math.round(document.querySelector(".side-ground").getBoundingClientRect().bottom), egg: document.querySelector(".read-egg").getBoundingClientRect().right,
+      flag: document.querySelector(".read-flag").getBoundingClientRect().left, last: document.querySelector("main").getBoundingClientRect().bottom, top: document.querySelector(".side-ground").getBoundingClientRect().top,
+    }));
+    const start = await state();
+    assert.equal(start.got, 0); assert.equal(start.all, 6); assert.equal(start.ground, 1080);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForFunction(() => document.querySelector(".level-hud").hasAttribute("data-clear"));
+    const end = await state();
+    assert.equal(end.got, 6); assert.equal(end.ground, 1080);
+    assert.ok(end.egg > start.egg && Math.abs(end.flag - end.egg) < 80, "egg " + end.egg + ", flag " + end.flag);
+    assert.ok(end.last <= end.top, "the ground hides the end of the page");
+  });
+  await visit("/jerrys-world/work/mira/", { viewport: PHONE }, async (page) => {
+    await page.evaluate(() => scrollTo(0, 3000));
+    assert.equal(await page.$eval(".level-hud", (hud) => Math.round(hud.getBoundingClientRect().top)), 0);
+  });
+});
+
+test("pages of Jerry's World are joined by a quick wipe, and by nothing for reduced motion", async () => {
+  await visit("/jerrys-world/about/", { reducedMotion: "no-preference" }, async (page) => {
+    const start = Date.now();
+    await page.click('.ps-inline a[href="/jerrys-world/blog/"]');
+    await page.waitForURL("**/jerrys-world/blog/");
+    assert.ok(Date.now() - start < 1500, "took " + (Date.now() - start));
+    await page.waitForFunction(() => !document.querySelector("[data-pipe-wipe]").dataset.state);
+  });
+  await visit("/jerrys-world/about/", {}, async (page) => {
+    const state = await page.evaluate(() => { addEventListener("click", (event) => event.preventDefault()); document.querySelector('.ps-inline a[href="/jerrys-world/blog/"]').click(); return document.querySelector("[data-pipe-wipe]").dataset.state ?? null; });
+    assert.equal(state, null);
+  });
+});

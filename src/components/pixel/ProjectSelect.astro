@@ -9,10 +9,14 @@ interface Props { projects: Project[]; lang: Lang }
 const { projects, lang } = Astro.props;
 const de = lang === "de";
 const t = ui[lang];
+// What each level looks like: a real picture of the project. TorchVK has nothing to show yet, so it keeps its logo.
+const shots: Record<string, string> = { poorup: "poorup-demo", abivault: "abivault-dashboard-1920", fluidicstudio: "fluidicstudio" };
+const shot = (p: Project) => shots[p.slug] ? `/previews/${shots[p.slug]}.webp` : p.figures[0]?.light?.src ?? p.figures[0]?.src.src;
 const heading = de ? "Levelwahl" : "Level select";
 
 ---
 <div class="select-scene" aria-hidden="true">
+  <i class="range range-far"></i><i class="range range-mid"></i><i class="range range-near"></i>
   <i class="sp hill-big"></i>
   <i class="sp hill-small"></i>
   <i class="sp bush-big"></i>
@@ -39,10 +43,15 @@ const heading = de ? "Levelwahl" : "Level select";
     <div class="select-sign">
       {projects.map((p, i) =>
         <section hidden={i !== 0}>
-          <span class="sign-icon"><img src={pixelProjectLogo(p.slug) ?? `/jerrys-world/levels/${p.slug}.png`} alt="" width="96" height="96" data-logo={pixelProjectLogo(p.slug) ? "" : undefined} /></span>
+          <div class="sign-top">
+            <span class:list={["sign-shot", { "sign-logo": !shot(p), "sign-chart": !shots[p.slug] && !!shot(p) }]}><img src={shot(p) ?? pixelProjectLogo(p.slug) ?? `/jerrys-world/levels/${p.slug}.png`} alt="" width="320" height="180" /></span>
+            <div>
+              <p class="sign-world">{de ? "Welt" : "World"} 1-{i + 1}</p>
+              <h2>{p.name}</h2>
+              <p class="sign-status">{p.status}</p>
+            </div>
+          </div>
           <div class="sign-text">
-            <p class="sign-world">{de ? "Welt" : "World"} 1-{i + 1}<span>{p.status}</span></p>
-            <h2>{p.name}</h2>
             <p class="sign-summary">{p.summary}</p>
             <ul class="sign-tags" aria-label={de ? "Kategorie und Werkzeuge" : "Category and tools"}>
               <li class="tag-category">{p.categoryLabel}</li>
@@ -67,6 +76,7 @@ const heading = de ? "Levelwahl" : "Level select";
   const KEY = "jd:select";
   let index = 0;
 
+  let hover = 0;
   let first = true;
   function select(next: number, focus = false) {
     if (!stages.length) return;
@@ -77,8 +87,8 @@ const heading = de ? "Levelwahl" : "Level select";
     try { sessionStorage.setItem(KEY, String(index)); } catch { /* ignore */ }
     if (focus) stages[index].focus({ preventScroll: true });
     if (!first && index !== before) {
-      // The level's picture hops when the choice changes (the CSS skips it for reduced motion).
-      const icon = sections[index].querySelector<HTMLElement>(".sign-icon");
+      // The project's picture hops when the choice changes (the CSS skips it for reduced motion).
+      const icon = sections[index].querySelector<HTMLElement>(".sign-shot");
       icon?.removeAttribute("data-pop");
       void icon?.offsetWidth;
       icon?.setAttribute("data-pop", "");
@@ -92,7 +102,13 @@ const heading = de ? "Levelwahl" : "Level select";
     select(Math.min(Math.max(saved, 0), stages.length - 1));
 
     stages.forEach((stage, i) => {
-      stage.addEventListener("pointerenter", (event) => { if (event.pointerType !== "touch") select(i); });
+      // A short wait, so crossing the list on the way to the button does not change the choice.
+      stage.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "touch") return;
+        clearTimeout(hover);
+        hover = window.setTimeout(() => select(i), 80);
+      });
+      stage.addEventListener("pointerleave", () => clearTimeout(hover));
       stage.addEventListener("focus", () => { if (i !== index) select(i); });
     });
 

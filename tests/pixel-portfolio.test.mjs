@@ -24,7 +24,7 @@ test("the Jerry title screen has four destinations, sound, language and a return
     try {
       const { document } = window;
       assert.equal(document.querySelector("main h1")?.textContent.replace(/\s+/g, " ").trim(), "Jerry");
-      assert.equal(document.querySelector(".cartridge-plaque img")?.getAttribute("src"), "/jerrys-world/cartridge-jerry.png");
+      assert.equal(document.querySelector(".cartridge-plaque img")?.getAttribute("src"), "/jerrys-world/scene/name-sign.png");
       const menu = [...document.querySelectorAll(".cartridge-menu a")];
       assert.deepEqual(menu.map(link => link.getAttribute("href")), ["work/", "blog/", "about/", "contact/"].map(path => target + path));
       assert.equal(classicWindow.document.querySelector(".cartridge-plaque"), null);

@@ -2,7 +2,7 @@ html:root:has(body[data-less-serious]) {
   --bg: #5d93fd;
   --fg: #182340;
   --muted: #222f52;
-  --line: #364d81;
+  --line: #3a4a8a;
   --accent: #15264c;
   --panel: #f5f5ff;
   --hover: #dbe4fa;
@@ -34,7 +34,7 @@ body[data-less-serious] main.frame {
 body[data-less-serious] main.frame::after {
   content: "";
   height: calc(var(--u) * 32);
-  background: #9c4a00 url("/jerrys-world/levels/ground.png") 0 0 / calc(var(--u) * 16) calc(var(--u) * 16) repeat;
+  background: #b8672a url("/jerrys-world/scene/turf.png") 50% 0 / calc(var(--u) * 64) calc(var(--u) * 32) repeat-x;
   image-rendering: pixelated;
 }
 
@@ -61,20 +61,20 @@ body[data-less-serious] main.frame::after {
   min-height: 44px;
   padding: 6px 8px 6px 44px;
   color: #fff;
-  font: 16px/1.5 "Press Start 2P", monospace;
+  font: var(--menu)/1.5 "Press Start 2P", monospace;
   font-synthesis: none;
   text-transform: uppercase;
   text-decoration: none;
   /* A solid black edge, like the text on the old title screens. */
-  text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000, 2px 2px #000, -2px -2px #000, 2px -2px #000, -2px 2px #000;
+  text-shadow: 2px 0 #14182e, -2px 0 #14182e, 0 2px #14182e, 0 -2px #14182e, 2px 2px #14182e, -2px -2px #14182e, 2px -2px #14182e, -2px 2px #14182e;
 }
 .cartridge-menu a:focus-visible { outline: none; }
 .cartridge-menu a::before {
   content: "";
   position: absolute;
-  left: 10px;
-  width: 18px;
-  height: 27px;
+  left: 8px;
+  width: calc(var(--ui) * 6);
+  height: calc(var(--ui) * 9);
   background: url("/jerrys-world/scene/cursor.png") 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
   visibility: hidden;
@@ -96,58 +96,24 @@ body[data-less-serious] main.frame::after {
   0%, 80% { color: #fff; }
   80.01%, 100% { color: transparent; text-shadow: none; }
 }
-@keyframes confirm-flash { 0% { color: #fff; } 50% { color: #fcd34d; } }
+@keyframes confirm-flash { 0% { color: #fff; } 50% { color: #fff06a; } }
 @media (max-height: 600px) {
   .pixel-home { gap: 10px; padding-block: 12px; }
 }
 
-.cartridge-plaque {
-  --pin: linear-gradient(#ffe0af, #ffe0af);
-  margin: 0;
-  padding: 16px 18px 20px;
-  border: 2px solid #4f270a;
-  background:
-    var(--pin) left 5px top 5px / 2px 2px no-repeat,
-    var(--pin) right 5px top 5px / 2px 2px no-repeat,
-    var(--pin) left 5px bottom 5px / 2px 2px no-repeat,
-    var(--pin) right 5px bottom 5px / 2px 2px no-repeat,
-    #8a450c;
-  box-shadow: inset 2px 2px #da9656, inset -2px -2px #653109, 4px 4px #492a15;
-}
-
+/* The name sign: three planks and carved letters, in the same pixels as the scene. */
+.cartridge-plaque { margin: 0; }
 .cartridge-plaque img {
   display: block;
+  width: calc(var(--u) * 104);
+  height: calc(var(--u) * 52);
   image-rendering: pixelated;
-  width: auto;
-  height: 80px;
-  filter: drop-shadow(2px 2px #4f270a);
 }
-
-@media (min-width: 640px) and (min-height: 520px) {
-  .cartridge-plaque { padding: 24px 32px 28px; }
-  .cartridge-plaque img { height: 200px; filter: drop-shadow(3px 3px #4f270a); }
-}
-
-/* Roomy screens: the sign is drawn at six pixels per art pixel instead of five. */
-@media (min-width: 1100px) and (min-height: 760px) {
-  .cartridge-plaque { padding: 28px 40px 32px; }
-  .cartridge-plaque img { height: 240px; filter: drop-shadow(4px 4px #4f270a); }
-}
-
-@media (min-width: 400px) and (max-width: 639px) and (min-height: 520px) {
-  .cartridge-plaque img { height: 120px; }
-}
-
-@media (max-width: 359px) {
-  .cartridge-plaque { padding-inline: 10px; }
-}
-
-@media (max-width: 319px), (max-height: 399px) {
-  .cartridge-plaque img { height: 40px; filter: drop-shadow(1px 1px #4f270a); }
+@media (max-height: 399px) {
+  .cartridge-plaque img { width: 104px; height: 52px; }
 }
 
 @media (forced-colors: active) {
-  .cartridge-plaque { border-color: CanvasText; }
   .cartridge-plaque img { display: none; }
   .cartridge-plaque .sr-only {
     position: static;
@@ -181,35 +147,36 @@ body[data-less-serious] main.frame::after {
 }
 .pixel-scene .px:not(.block-question, .block-brick) { bottom: 0; }
 
-.hill-big { --w: 82; --h: 36; --img: url("/jerrys-world/scene/hill-big.png"); }
-.hill-small { --w: 50; --h: 22; --img: url("/jerrys-world/scene/hill-small.png"); }
+.hill-big { --w: 96; --h: 40; --img: url("/jerrys-world/scene/hill-big.png"); }
+.hill-small { --w: 56; --h: 24; --img: url("/jerrys-world/scene/hill-small.png"); }
 .bush-big { --w: 50; --h: 18; --img: url("/jerrys-world/scene/bush-big.png"); }
-.bush-small { --w: 34; --h: 16; --img: url("/jerrys-world/scene/bush-small.png"); }
+.bush-small { --w: 34; --h: 14; --img: url("/jerrys-world/scene/bush-small.png"); }
 .pipe { --w: 32; --h: 32; --img: url("/jerrys-world/scene/pipe.png"); }
 .block-question { --w: 16; --h: 16; --img: url("/jerrys-world/scene/block-question.png"); }
 .block-brick { --w: 16; --h: 16; --img: url("/jerrys-world/scene/block-brick.png"); }
-.hill-big { left: 1%; }
+/* Placed in whole tiles from the edges and the centre, so the scene keeps its shape at any width. */
+.hill-big { left: 0; }
 .hill-small { right: 0; }
-.bush-big { left: 38%; }
-.bush-small { right: 29%; }
-.pipe { right: 12%; z-index: 1; }
+.bush-big { left: calc(50% - var(--tile) * 3); }
+.bush-small { right: calc(var(--tile) * 7); }
+.pipe { right: calc(var(--tile) * 4); z-index: 1; }
 .blocks {
   position: absolute;
-  right: 8%;
-  bottom: calc(var(--u) * 48);
+  right: calc(var(--tile) * 2);
+  bottom: calc(var(--tile) * 3);
   display: flex;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 759px) {
   .hill-small, .bush-small { display: none; }
-  .bush-big { left: auto; right: 24%; }
-  .pixel-actors .home-yoshi { left: 9%; }
-  .pipe { right: 5%; }
+  .bush-big { left: auto; right: calc(var(--tile) * 3); }
+  .pixel-actors .home-yoshi { left: var(--tile); }
+  .pipe { right: var(--tile); }
   .blocks { right: 8px; }
   /* The menu needs the room, so only three blocks hang here, and one on the smallest phones. */
   .blocks > :nth-child(n + 4) { display: none; }
 }
-@media (min-width: 721px) and (max-width: 960px) {
+@media (min-width: 760px) and (max-width: 999px) {
   .blocks { right: 16px; }
 }
 @media (max-width: 360px) {
@@ -226,10 +193,10 @@ body[data-less-serious] main.frame::after {
 /* Use the first frame of the sprite sheet without animation. */
 .home-yoshi {
   position: absolute;
-  left: 21%;
+  left: calc(var(--tile) * 5);
   bottom: 0;
-  width: calc(50 * var(--yu));
-  height: calc(54 * var(--yu));
+  width: calc(50 * var(--u));
+  height: calc(54 * var(--u));
   pointer-events: none;
   /* Four frames side by side: eyes open, lid a third down, most of the way, shut. */
   background: url("/jerrys-world/yoshi-sheet.png") 0 0 / 400% 100% no-repeat;

@@ -24,19 +24,40 @@ This is the design contract for the alternate portfolio, not the classic site. T
 
 ## How it translates
 
-Home: use the same centered name-and-focus hero and actual topbar as the classic edition. There are no cards or section rows below it. The topbar keeps its desktop and mobile behaviors, with section and search links in Less Serious, and an explicit exit to the classic site. The badge-inspired display face carries the name; on pointer hover its letters hop in discrete steps. The focus line stays readable. The return link uses the classic editor colors and cursor. Original short synthesized cues mark the edition change and different destinations, with a Sound toggle that honors the classic mute preference. A low 320 x 60 terrain strip, painted on the pixel grid in `tools/make-less-serious-terrain.py`, sits behind the layout in separate day and night palettes. No traced Nintendo sprites, generated images or smear effects.
+Home is a title screen: the carved name sign, a four-line menu, question blocks that give a coin, and Yoshi on the grass. The bar on top holds the way back to the classic site, the languages and the sound. Work is the level select, a project is a level, and the other pages are panels in the same landscape.
+
+### One pixel size
+
+Everything drawn in the world uses `--u`, the size of one art pixel (`pixel-sky.css`; `yoshi-game.ts` keeps the same table): 2px on phones and screens up to 600px high, 3px from 760px wide, 4px from 1400 wide and 860 high, 5px from 1800 wide and 860 high, 6px from 2560 wide and 1200 high. Scenery is placed in whole tiles from the edges or the centre, never in percent. Interface art uses `--ui`.
+
+### The land
+
+From back to front: sky and clouds, `range-far` (mountains), `range-mid` (woods), `range-near` (hedge), hills and bushes, pipe and Yoshi, turf. All of it is drawn by `tools/make-less-serious-scene.py`; edit the script, not the PNGs.
+
+### Levels
+
+- Level Select: a 1440px panel at 1920. Every project shows a real picture. All details share one cell, so the button never moves, and the choice waits 80ms for a pointer that is only passing.
+- Panels: 1200px for a project (text 712, notes 320), 960 for other pages, 800 below 1400.
+- A project has a level bar with its number, a coin per chapter and a flag. From 1800px the ground stays in view and Yoshi's egg rolls to the flag as you read. Yoshi himself stays at the edge, because at 5px he would cover the text.
+- Pages are joined by a 350ms wipe; reduced motion gets none.
 
 ### Color roles
 
-| Role | Token | Where it goes |
-|---|---|---|
-| Deep green ink | `#0e2b12` | Primary text, art outlines, frame and focus. |
-| Soft paper | `#fff9e9` | Home canvas. Reading surfaces can use `#fff8df`. |
-| Sky / shine | `#79cdf5` / `#c9ecff` | Atmosphere, About scene and its highlight. |
-| Hill / grass | `#8fdc7a` / `#3fae35` | Land, work tile and a darker underside. |
-| Soil / shaded soil | `#c9812f` / `#a8641f` | Checker ground and button bottom edge. Not a text color. |
-| Gold focus / light | `#fff06a` / `#fff8a8` | Primary controls and active label, with dark ink. |
-| Coral paper / shadow | `#fbc3a8` / `#c96e58` | Optional accent only. Red detail comes from the badge. |
+32 colours, defined in `tools/make-less-serious-scene.py`. Brand logos are exempt.
+
+| Group | Colours |
+|---|---|
+| Ink | `#14182e` `#4a2412` `#0e2b12` |
+| Paper and grey | `#fff9e9` `#728191` `#bac4cf` |
+| Sky | `#5d93fd` `#9cc4ff` `#d6ecff` |
+| Green | `#1c5c3a` `#2f8f2a` `#5ccb3c` `#b4ec5e` |
+| Earth | `#8a450c` `#b8672a` `#e0a05a` `#ffe0af` |
+| Gold | `#f0b020` `#fff06a` |
+| Red | `#6a1a2c` `#b62c38` `#f2483b` |
+| Orange and haze | `#e8821e` `#7fc4b4` |
+| Night (`#232a55` and `#3a4a8a` also shade panels) | `#232a55` `#3a4a8a` `#6a7cc0` `#1f4048` `#2f6a55` `#5f9a6a` `#5a3a4e` `#8a5a58` |
+
+No pure black: an outline is the darkest colour of its own material. Light comes from the top left. No checkerboard dithering.
 
 Use roughly three tones per depicted material: face, lit edge, lower edge. Keep bright color inside the scene and the tiles. Paper does not need a gradient, border or shadow. Preserve dark-on-light contrast where live text sits over art.
 
@@ -49,9 +70,9 @@ Use roughly three tones per depicted material: face, lit edge, lower edge. Keep 
 
 ### Interaction and responsive rules
 
-- Default: label and subject visible. Pointer/focus: a small object reacts or reveals a little more; focus gets a real outline. Pressed: edge reverses, no new layer. No automatically moving backgrounds, cursors, counters or sounds.
+- Default: label and subject visible. Pointer/focus: a small object reacts or reveals a little more; focus gets a real outline. Pressed: edge reverses, no new layer. Nothing in the background moves except the slow clouds, and they stop under reduced motion. No sound without a click.
 - Use a brief stepped movement, roughly 120–180 ms, 4–12 px travel for props; make it optional under reduced motion. On touch the first tap opens the actual destination. Never hide necessary instructions in hover.
-- Desktop and phone use the corresponding classic header composition. Narrow layouts get a shorter scenery strip, with no art behind the name.
+- Breakpoints are 760, 1000, 1400 and 1800, as in the classic edition. Narrow screens get fewer props.
 - Keep labels live, nav and focus order semantic, hit zones at least 44 CSS px, and prose outside decoration. Verify English and German, 320 px width, keyboard and touch, reduced motion, and browser zoom. Check links in both directions.
 
 ### Apply this to deeper pages
@@ -60,6 +81,8 @@ Carry the home palette through each inside page: paper, dashed dividers, live pi
 
 If a new component looks as though it came from a dashboard template, remove the chrome first. A name, a clear link, and one authored detail should do most of the work.
 
-## Public artwork and the lost-page fallback
+## Public artwork and the lost-page game
 
-Jerry's World ships with its original pixel art. Do not copy the optional Super Mario World sprite sheets or the atlas into the release: they are ignored in Git and only supported when running the local development server. Without those assets the public lost-page card links straight back to Jerry's World. The optional five CC0 music recordings are credited in the public music folder; the site defaults to its own synthesized loop.
+Everything listed above is drawn for this site. One exception is still public: `public/jerrys-world/smw/atlas.png`, the sheet the 404 game uses, holds Super Mario World sprites. It is in Git and it ships with the build. Do not add to it or use it anywhere else; it should be replaced with original characters. Yoshi, too, is a drawing of a Nintendo character.
+
+The five optional CC0 music recordings are credited in the public music folder; the site defaults to its own synthesized loop.

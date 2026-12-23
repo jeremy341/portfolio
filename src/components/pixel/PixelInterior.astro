@@ -66,7 +66,7 @@ const badges = [
 ];
 ---
 <PixelPortfolio {lang} {path} pageTitle={title} description={section === "about" ? description : intro ?? description}>
-  {path === "/work/" ? <ProjectSelect {projects} {lang} /> : <div class="side-interior" data-section={section}>
+  {path === "/work/" ? <ProjectSelect {projects} {lang} /> : <div class="side-interior" data-section={section} data-level={project ? "" : undefined}>
     <header class:list={["side-mast", { "side-post-mast": post }]}>
       <div class:list={{ "mast-stack": title.length > 22, "mast-stack-phone": title.length > 8 }}>
         {parent && <PixelBack href={parent.href} label={t.backTo(parent.name)} />}
@@ -83,7 +83,7 @@ const badges = [
         : <img src={"/jerrys-world/" + icon} {width} {height} alt="" />}
     </header>
 
-    {project && <PixelProject {project} {lang} />}
+    {project && <PixelProject {project} {lang} number={at + 1} />}
     {project && previous && following && <nav class="px-pager" aria-label={t.moreProjects}>
       <a class="px-button" rel="prev" href={link("/work/" + previous.slug + "/")}>
         <span class="pk">← {lang === "de" ? "Zurück" : "Previous"}</span><span class="pn">{previous.name}</span><span class="ps">{previous.status}</span>
@@ -144,4 +144,5 @@ const badges = [
 
 <script>
   import "../../scripts/pixel-code";
+  import "../../scripts/pixel-level";
 </script>

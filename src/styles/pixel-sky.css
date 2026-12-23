@@ -1,11 +1,28 @@
 /* The sky of the Less Serious edition: one pixel unit and the drifting clouds, shared by the title
    screen and every inner page. Sprites are drawn in tools/make-less-serious-scene.py. */
 
-/* A ground tile is 16 native pixels, drawn at --u each. Yoshi is the finer drawing, at --yu. */
-:is(body[data-less-serious], body.side-page) { --u: 4px; --yu: 3px; --cu: 6px; }
-@media (max-width: 960px) { :is(body[data-less-serious], body.side-page) { --u: 3px; } }
-@media (max-width: 720px) { :is(body[data-less-serious], body.side-page) { --u: 2px; --yu: 2px; --cu: 4px; } }
-@media (max-width: 420px), (max-height: 600px) { :is(body[data-less-serious], body.side-page) { --u: 2px; --cu: 3px; } }
+/* One pixel size per screen: --u is the size of one art pixel, and everything drawn in the world uses
+   it: ground, scenery, clouds, Yoshi and the name sign. yoshi-game.ts keeps the same table.
+   --ui is the pixel of the small interface art, --menu the size of the 8 x 8 menu type. */
+:is(body[data-less-serious], body.side-page) { --u: 2px; --ui: 2px; --menu: 16px; --tile: calc(var(--u) * 16); }
+@media (min-width: 760px) and (min-height: 601px) { :is(body[data-less-serious], body.side-page) { --u: 3px; } }
+@media (min-width: 1400px) and (min-height: 860px) { :is(body[data-less-serious], body.side-page) { --u: 4px; } }
+@media (min-width: 1800px) and (min-height: 860px) { :is(body[data-less-serious], body.side-page) { --u: 5px; --ui: 3px; --menu: 24px; } }
+@media (min-width: 2560px) and (min-height: 1200px) { :is(body[data-less-serious], body.side-page) { --u: 6px; --menu: 32px; } }
+
+/* The land behind the scene, far to near: mountains, woods, a hedge. Each strip repeats across. */
+.range {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: block;
+  height: calc(var(--h) * var(--u));
+  background: var(--img) calc(50% + var(--shift, 0) * var(--u)) 100% / calc(var(--w) * var(--u)) 100% repeat-x;
+  image-rendering: pixelated;
+}
+.range-far { --w: 640; --h: 72; --img: url("/jerrys-world/scene/range-far.png"); }
+.range-mid { --w: 576; --h: 56; --shift: 40; --img: url("/jerrys-world/scene/range-mid.png"); }
+.range-near { --w: 512; --h: 24; --img: url("/jerrys-world/scene/range-near.png"); }
 
 .pixel-sky {
   position: fixed;
@@ -20,18 +37,18 @@
   display: block;
   left: var(--x);
   top: var(--top);
-  width: calc(var(--w) * var(--cu));
-  height: calc(var(--h) * var(--cu));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
   background: var(--img) 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 
-/* Five sizes, in native pixels, drawn a little larger than the ground (--cu). */
-.cloud-tiny { --w: 15; --h: 7; --img: url("/jerrys-world/scene/cloud-tiny.png"); }
-.cloud-small { --w: 20; --h: 10; --img: url("/jerrys-world/scene/cloud-small.png"); }
-.cloud-big { --w: 37; --h: 13; --img: url("/jerrys-world/scene/cloud-big.png"); }
-.cloud-wide { --w: 40; --h: 11; --img: url("/jerrys-world/scene/cloud-wide.png"); }
-.cloud-huge { --w: 52; --h: 16; --img: url("/jerrys-world/scene/cloud-huge.png"); }
+/* Five sizes, in native pixels. */
+.cloud-tiny { --w: 16; --h: 7; --img: url("/jerrys-world/scene/cloud-tiny.png"); }
+.cloud-small { --w: 24; --h: 10; --img: url("/jerrys-world/scene/cloud-small.png"); }
+.cloud-big { --w: 40; --h: 14; --img: url("/jerrys-world/scene/cloud-big.png"); }
+.cloud-wide { --w: 48; --h: 13; --img: url("/jerrys-world/scene/cloud-wide.png"); }
+.cloud-huge { --w: 64; --h: 20; --img: url("/jerrys-world/scene/cloud-huge.png"); }
 
 /* Two lanes, so the sky never empties. Every cloud in a lane has the same speed and its delay is a
    fixed share of the trip, so the clouds in a lane stay evenly spaced all the way across. The slow
@@ -55,7 +72,7 @@
 }
 
 @keyframes pixel-drift {
-  from { transform: translateX(calc(var(--cu) * -56)); }
+  from { transform: translateX(calc(var(--u) * -66)); }
   to { transform: translateX(100vw); }
 }
 

@@ -39,7 +39,7 @@ His own line: "Curiosity takes me from software down to the hardware underneath.
 These were set by Jeremy during this rebuild:
 - Plain, clean typography. Projects, posts and certificates are the content; no icons, sprites, illustrations or decorative elements. Pictures are allowed only when they are real (a screenshot of the actual software, a chart of the project's own numbers, a certificate) and carry a caption that says what they do and do not show.
 - Follows the visitor's light or dark system theme on the first visit. A light/dark switch sits in the top bar and the status line, and the choice is saved in the browser.
-- No "JD" logo. No modals.
+- No "JD" logo. No pop-ups that interrupt. Two overlays open only when asked for: search (`/`) and a picture at full size.
 
 ## Evidence on Hand
 
