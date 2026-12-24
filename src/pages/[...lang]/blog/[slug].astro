@@ -62,7 +62,9 @@ const schema = [
       <h1 class="page-title">{post.title}</h1>
       <p class="page-lead">{post.description}</p>
       <p class="article-meta">
-        <time datetime={isoDate(post.publishedAt)}>{formatDate(post.publishedAt, lang)}</time>{post.updatedAt && <span>, {t.updated} <time datetime={isoDate(post.updatedAt)}>{formatDate(post.updatedAt, lang)}</time></span>}<span>, {t.minRead(post.minutes)}</span>
+        <time datetime={isoDate(post.publishedAt)}>{formatDate(post.publishedAt, lang)}</time>
+        {post.updatedAt && <span>, {t.updated} <time datetime={isoDate(post.updatedAt)}>{formatDate(post.updatedAt, lang)}</time></span>}
+        <span>, {t.minRead(post.minutes)}</span>
       </p>
     </header>
 

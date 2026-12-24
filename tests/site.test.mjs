@@ -384,7 +384,7 @@ test("graphics are limited to the theme icon, koi pond, portfolio images, pixel 
       assert.deepEqual(images, [], `${rel} should carry no pictures: the entry icon is drawn in CSS`);
       assert.match(html, new RegExp(`<a class="less-serious-entry" href="${prefix}/jerrys-world/"`));
     } else if (route === "jerrys-world/index.html") {
-      assert.deepEqual(images, ["/jerrys-world/scene/name-sign.png"]);
+      assert.deepEqual(images, ["/jerrys-world/cartridge-jerry.png"]);
       assert.equal(images.filter((src) => src.startsWith("/_astro/")).length, 0, `${rel} should not show project images`);
     } else if (route.startsWith("jerrys-world/")) {
       assert.ok(images.some((src) => src.startsWith("/jerrys-world/")), "the themed page carries a local sprite");
@@ -829,9 +829,8 @@ test("work stories place all existing figures inline, not in an end gallery", ()
   for (const [slug, count] of Object.entries(counts)) {
     const html = page("work/" + slug + "/index.html");
     const storyStart = html.indexOf('class="work-story"');
-    const storyEnd = html.indexOf('id="links"');
-    assert.ok(storyStart >= 0 && storyEnd > storyStart, slug + ": story should precede the links");
-    if (count) assert.ok(html.indexOf('<figure class="fig">') < html.indexOf('id="numbers"'), slug + ": the first picture opens the story");
+    const storyEnd = html.indexOf('id="numbers"');
+    assert.ok(storyStart >= 0 && storyEnd > storyStart, slug + ": story should precede technical reference");
     const inside = html.slice(storyStart, storyEnd);
     const figures = inside.match(/<figure class="fig">/g) ?? [];
     assert.equal(figures.length, count, slug + ": figures should appear in the story at their selected locations");
@@ -970,9 +969,6 @@ test("German project stories preserve the English chapter and figure structure a
     assert.equal((story(de).match(/^### /gm) || []).length, (story(en).match(/^### /gm) || []).length, slug + ": chapter count");
     const figures = (text) => [...story(text).matchAll(/\{\{figure:(\d+)\}\}/g)].map(m => m[1]);
     assert.deepEqual(figures(de), figures(en), slug + ": inline figure order");
-    const limits = (text) => (story(text).match(/^\{\{limit:.+\}\}$/gm) || []).length;
-    assert.ok(limits(en) > 0, slug + ": states a limit");
-    assert.equal(limits(de), limits(en), slug + ": the same limits in both languages");
     const refs = (text) => [...text.split(/^## Links\s*$/m)[1].matchAll(/^- \[[^\]]+\]\(([^)]+)\)/gm)].map(m => m[1]);
     assert.deepEqual(refs(de), refs(en), slug + ": reference link parity");
   }

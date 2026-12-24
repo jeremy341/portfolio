@@ -37,7 +37,7 @@ const schema = [
   <h1 class="page-title">{t.certificatesTitle}</h1>
   <p class="page-lead">{certificatesIntro || t.certificatesLead(certificates.length)}</p>
 
-  <section class="index flush certs reading" aria-label={t.certificatesAria}>
+  <section class="index flush certs" aria-label={t.certificatesAria}>
     {certificates.map((cert) => (
       <article class="block cert" id={cert.id} aria-labelledby={`${cert.id}-title`}>
         <h2 id={`${cert.id}-title`}>{cert.title}</h2>

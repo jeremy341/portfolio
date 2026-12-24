@@ -74,9 +74,8 @@ document.addEventListener("keydown", (event) => {
     select(selected + step, true);
     return;
   }
-  // Enter on the page itself, or on a block that is already empty, opens what the cursor points at; on a link it is
-  // the link's own click.
-  if (event.key === "Enter" && !target.closest("a, button:not([data-used])")) {
+  // Enter on the page itself opens what the cursor points at; on a link it is the link's own click.
+  if (event.key === "Enter" && !target.closest("a, button")) {
     event.preventDefault();
     event.stopPropagation();
     open(links[selected], true);

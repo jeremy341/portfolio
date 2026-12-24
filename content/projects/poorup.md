@@ -11,8 +11,6 @@ A multiplayer property game in your browser. You can buy, trade, borrow, build a
 
 ## Story
 
-{{figure:0}}
-
 I originally wanted to build a game I could play with my friends. The result was Poorup, a browser-based property game where you can buy, trade, mortgage and eventually bankrupt each other. Somehow, auctions, bots, a fictional stock market and several other systems also found their way in.
 
 From the player's perspective, the rules are quite straightforward: join a room, roll the dice, and try not to run out of money.
@@ -20,6 +18,8 @@ From the player's perspective, the rules are quite straightforward: join a room,
 But that explanation skips the most interesting part. When several people are playing from different devices, who actually decides what happened? If two browsers disagree about who bought a property, it's not enough for both interfaces to look convincing.
 
 And auctions turned out to be a particularly effective way of exposing that problem.
+
+{{figure:0}}
 
 ### Shared game state
 
@@ -30,8 +30,6 @@ A player can click a button to bid or buy something, but the browser is not supp
 Imagine one player clicking Buy while another player's screen is still showing an older state. If both browsers were allowed to decide the outcome themselves, they could end up displaying two different owners for the same property. That's a pretty bad feature for a property game.
 
 So the server is **authoritative**: it validates the action, updates the room and broadcasts the result. That prevents a whole category of client-side inconsistencies, although it certainly doesn't mean the game is immune to every exploit.
-
-{{limit:Validation on the server prevents many inconsistencies, not every exploit.}}
 
 {{figure:1}}
 
@@ -96,8 +94,6 @@ The important thing is that the extra features all have to operate on the same s
 A bigger codebase also brings more opportunities for things to go wrong.
 
 The server currently stores accounts and game history in JSON files. That's manageable for the single-process deployment it was designed around, but it makes running several server instances much more complicated. The application guards against that kind of setup without a suitable storage adapter.
-
-{{limit:Single server process with JSON files; no support for several instances.}}
 
 There's no strict fixed timer for every turn, either. The game uses inactivity handling and vote-kicking instead. Individual features still need checking, including differences between versions of the Parlor Patrol documentation and the deployed game.
 

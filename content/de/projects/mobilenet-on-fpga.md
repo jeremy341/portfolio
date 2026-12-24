@@ -11,8 +11,6 @@ Ich habe MobileNetV1 und V2 auf INT8 quantisiert und Größe und Genauigkeit ver
 
 ## Story
 
-{{figure:0}}
-
 Ein neuronales Netz kleiner zu machen, klingt erst mal nach einer offensichtlichen Verbesserung, wenn es auf begrenzter Hardware laufen soll. Weniger Speicher, günstigere Berechnungen und hoffentlich weniger Stromverbrauch. Nur hat die Sache einen Haken: Bei einer kleineren Zahlendarstellung geht Präzision verloren.
 
 Wie viel Genauigkeit verliert also das Modell mit den zusätzlichen Bits?
@@ -54,13 +52,13 @@ Die dokumentierten Ergebnisse:
 | MobileNetV1 | 76,72 % | 76,35 % | −0,37 Prozentpunkte |
 | MobileNetV2 | 77,93 % | 77,94 % | +0,01 Prozentpunkte |
 
+{{figure:0}}
+
 MobileNetV1 verlor 0,37 Prozentpunkte. Nicht besonders viel, aber immerhin in der erwarteten Richtung.
 
 Bei MobileNetV2 wurde es interessanter: Der INT8-Export erreichte **77,94 %**, die Float32-Version **77,93 %**. Hat die geringere Präzision das Modell also besser gemacht?
 
 Nicht wirklich. Bei 10.000 Testbildern entspricht dieser Unterschied genau *einer* zusätzlichen richtigen Vorhersage. Ein Trainingslauf und ein Testdatensatz reichen nicht aus, um daraus eine Verbesserung durch Quantisierung abzuleiten. Aussagekräftig ist vielmehr, dass die gemessene Genauigkeit nahezu unverändert blieb.
-
-{{limit:Ein Trainingslauf und ein Testdatensatz.}}
 
 Und damit zurück zur Frage, wegen der ich das eigentlich angefangen hatte. Wenn sich die Vorhersagen kaum ändern, wie viel Speicher spare ich dann?
 
@@ -87,15 +85,11 @@ Das ist für die Planung hilfreich. Ich weiß damit mehr über die Rechenoperati
 
 Was ich damit nicht weiß: wie viele DSP-Blöcke die Implementierung braucht, wie viel Strom sie verbraucht oder wie schnell sie ein Bild klassifiziert. Den FPGA-Teil habe ich noch nicht implementiert; gemessene Ressourcen- oder Latenzwerte gibt es nicht.
 
-{{limit:Noch kein FPGA-Code und keine Hardware-Messungen.}}
-
 Das Experiment beantwortet eine Frage zur *Darstellung des Modells*. Nicht die nächste Frage zur *Ausführung auf Hardware*.
 
 ### Was ich als Nächstes testen würde
 
 Auch der Softwarevergleich selbst hat Grenzen. Ich habe mit **einem Trainings-Seed** gearbeitet und kenne deshalb die Streuung zwischen unabhängigen Läufen nicht. Bei der dokumentierten Auswahl der Kalibrierbilder überschnitten sich 25 Bilder mit dem Validierungssplit. Das würde ich korrigieren, indem ich ausschließlich aus dem Trainingssplit ziehe.
-
-{{limit:25 Kalibrierbilder überschneiden sich mit dem Validierungssplit.}}
 
 Bei der Auswertung der quantisierten Eingaben wurde außerdem abgeschnitten statt gerundet. Gerade bei kleinen Genauigkeitsunterschieden sollte ich das korrigieren. Und auch Overfitting ist in den Trainingskurven erkennbar: Die Trainingsgenauigkeit näherte sich 100 %, während die Validierungsgenauigkeit stagnierte.
 

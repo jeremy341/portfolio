@@ -292,8 +292,9 @@ const overlap = (a: { x: number; y: number; w: number; h: number }, b: { x: numb
 // ---------------------------------------------------------------------------------------------
 interface Scale { u: number; yu: number; eu: number }
 function scaleFor(width: number, height: number): Scale {
-  const u = width < 760 || height <= 600 ? 2 : width < 1400 || height < 860 ? 3 : width < 1800 ? 4 : width < 2560 || height < 1200 ? 5 : 6;
-  return { u, yu: u, eu: u };
+  if (width <= 420 || height <= 600) return { u: 2, yu: 2, eu: 3 };
+  if (width <= 720) return { u: 3, yu: 2, eu: 4 };
+  return { u: 4, yu: 3, eu: 6 };
 }
 
 // ---------------------------------------------------------------------------------------------

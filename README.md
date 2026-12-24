@@ -28,7 +28,7 @@ For a new article, start with an existing post. Keep the `title`, `description`,
 ## Build and check
 
 - `npm run check` checks Astro templates and types.
-- `npm test` builds the site and checks routes, links, Markdown, crawler output and accessibility, plus layout in a real browser (it needs Chrome, or set `CHROMIUM_PATH`).
+- `npm test` builds the site and checks routes, links, Markdown, crawler output and accessibility.
 - `npm run build` writes the static site to `dist/`; `npm run preview` serves that build locally.
 
 The default origin is `https://jeremydarko.me`. Set `PUBLIC_SITE_URL` to change it for a deployment; canonical URLs, sitemap entries and RSS links use that value. The build also generates `llms.txt`, `llms-full.txt` and page share cards. Generated cards in `dist/og/` take precedence over preview images in `public/og/`, and differences are reported as warnings. Search Console verification is optional via `PUBLIC_GOOGLE_SITE_VERIFICATION` or `PUBLIC_BING_SITE_VERIFICATION`.

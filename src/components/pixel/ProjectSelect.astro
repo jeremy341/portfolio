@@ -9,14 +9,10 @@ interface Props { projects: Project[]; lang: Lang }
 const { projects, lang } = Astro.props;
 const de = lang === "de";
 const t = ui[lang];
-// What each level looks like: a real picture of the project. TorchVK has nothing to show yet, so it keeps its logo.
-const shots: Record<string, string> = { poorup: "poorup-demo", abivault: "abivault-dashboard-1920", fluidicstudio: "fluidicstudio" };
-const shot = (p: Project) => shots[p.slug] ? `/previews/${shots[p.slug]}.webp` : p.figures[0]?.light?.src ?? p.figures[0]?.src.src;
 const heading = de ? "Levelwahl" : "Level select";
 
 ---
 <div class="select-scene" aria-hidden="true">
-  <i class="range range-far"></i><i class="range range-mid"></i><i class="range range-near"></i>
   <i class="sp hill-big"></i>
   <i class="sp hill-small"></i>
   <i class="sp bush-big"></i>
@@ -43,15 +39,10 @@ const heading = de ? "Levelwahl" : "Level select";
     <div class="select-sign">
       {projects.map((p, i) =>
         <section hidden={i !== 0}>
-          <div class="sign-top">
-            <span class:list={["sign-shot", { "sign-logo": !shot(p), "sign-chart": !shots[p.slug] && !!shot(p) }]}><img src={shot(p) ?? pixelProjectLogo(p.slug) ?? `/jerrys-world/levels/${p.slug}.png`} alt="" width="320" height="180" /></span>
-            <div>
-              <p class="sign-world">{de ? "Welt" : "World"} 1-{i + 1}</p>
-              <h2>{p.name}</h2>
-              <p class="sign-status">{p.status}</p>
-            </div>
-          </div>
+          <span class="sign-icon"><img src={pixelProjectLogo(p.slug) ?? `/jerrys-world/levels/${p.slug}.png`} alt="" width="96" height="96" data-logo={pixelProjectLogo(p.slug) ? "" : undefined} /></span>
           <div class="sign-text">
+            <p class="sign-world">{de ? "Welt" : "World"} 1-{i + 1}<span>{p.status}</span></p>
+            <h2>{p.name}</h2>
             <p class="sign-summary">{p.summary}</p>
             <ul class="sign-tags" aria-label={de ? "Kategorie und Werkzeuge" : "Category and tools"}>
               <li class="tag-category">{p.categoryLabel}</li>
@@ -65,7 +56,7 @@ const heading = de ? "Levelwahl" : "Level select";
       )}
       <p class="sign-hint">
         <span class="hint-key">{de ? "Pfeiltasten wählen · Enter spielt" : "Arrow keys choose · Enter plays"}</span>
-        <span class="hint-touch">{de ? "Level antippen und spielen" : "Tap a level to play"}</span>
+        <span class="hint-touch">{de ? "Level antippen, dann nochmal zum Spielen" : "Tap a level, then tap it again to play"}</span>
       </p>
     </div>
   </div>
@@ -75,8 +66,8 @@ const heading = de ? "Levelwahl" : "Level select";
   const sections = Array.from(document.querySelectorAll<HTMLElement>(".select-sign section"));
   const KEY = "jd:select";
   let index = 0;
+  let touchChoice: number | null = null;
 
-  let hover = 0;
   let first = true;
   function select(next: number, focus = false) {
     if (!stages.length) return;
@@ -87,8 +78,8 @@ const heading = de ? "Levelwahl" : "Level select";
     try { sessionStorage.setItem(KEY, String(index)); } catch { /* ignore */ }
     if (focus) stages[index].focus({ preventScroll: true });
     if (!first && index !== before) {
-      // The project's picture hops when the choice changes (the CSS skips it for reduced motion).
-      const icon = sections[index].querySelector<HTMLElement>(".sign-shot");
+      // The level's picture hops when the choice changes (the CSS skips it for reduced motion).
+      const icon = sections[index].querySelector<HTMLElement>(".sign-icon");
       icon?.removeAttribute("data-pop");
       void icon?.offsetWidth;
       icon?.setAttribute("data-pop", "");
@@ -102,14 +93,17 @@ const heading = de ? "Levelwahl" : "Level select";
     select(Math.min(Math.max(saved, 0), stages.length - 1));
 
     stages.forEach((stage, i) => {
-      // A short wait, so crossing the list on the way to the button does not change the choice.
-      stage.addEventListener("pointerenter", (event) => {
-        if (event.pointerType === "touch") return;
-        clearTimeout(hover);
-        hover = window.setTimeout(() => select(i), 80);
+      stage.addEventListener("pointerdown", (event) => {
+        // Remember the choice before touch focus changes it.
+        touchChoice = event.pointerType === "touch" && i !== index ? i : null;
       });
-      stage.addEventListener("pointerleave", () => clearTimeout(hover));
+      stage.addEventListener("pointerenter", (event) => { if (event.pointerType !== "touch") select(i); });
       stage.addEventListener("focus", () => { if (i !== index) select(i); });
+      stage.addEventListener("click", (event) => {
+        // On a touch screen the first tap chooses the level and the second one plays it.
+        if (touchChoice === i) { event.preventDefault(); select(i); }
+        touchChoice = null;
+      });
     });
 
     document.addEventListener("keydown", (event) => {
@@ -119,8 +113,8 @@ const heading = de ? "Levelwahl" : "Level select";
       if (step) { event.preventDefault(); select(index + step, true); return; }
       if (event.key === "Home") { event.preventDefault(); select(0, true); return; }
       if (event.key === "End") { event.preventDefault(); select(stages.length - 1, true); return; }
-      // Enter on the page itself plays the chosen level; on a link it is that link's own click. Space still scrolls.
-      if (event.key === "Enter" && !(event.target as HTMLElement).closest("a, button")) {
+      // Enter on the page itself plays the chosen level; on a link it is that link's own click.
+      if ((event.key === "Enter" || event.key === " ") && !(event.target as HTMLElement).closest("a, button")) {
         event.preventDefault();
         stages[index].click();
       }

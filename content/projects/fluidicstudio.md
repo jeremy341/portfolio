@@ -82,8 +82,6 @@ The fix added a **teardown gate** to the serial manager. Once shutdown starts, i
 
 That doesn't prove every physical pump always stops safely. If the connection fails or an off command isn't acknowledged, the real hardware state can still be unknown. The software needs to report that uncertainty instead of pretending the act of closing a window is proof of a successful shutdown.
 
-{{limit:The state of the pumps is unknown if the connection fails.}}
-
 ### Useful measurements
 
 With control and shutdown better defined, the next challenge was making the different measurements agree.
@@ -110,8 +108,6 @@ The diagram is a pipeline, not a guarantee of accuracy. A crossing can be counte
 The internship ran from 3 to 28 August 2026. I came out of it with a substantial PyQt6 application, a documented serial-command layer and several connected workflows. But there are still limits I wouldn't want a reader to miss.
 
 The valves page is unfinished. Driver identification isn't universally reliable, and parts of the analysis workflow depend on recorded video or proprietary Dino-Lite components. The repository contains tests and code audits, but **software tests are not a physical calibration certificate**. I don't have a published accuracy benchmark for the droplet measurements.
-
-{{limit:No published accuracy benchmark for the droplet measurements.}}
 
 If I keep developing it, I'd like to make the physical measurements more reproducible and keep tightening the boundary between commands the UI requests and states the hardware has actually confirmed.
 

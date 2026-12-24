@@ -37,20 +37,20 @@
   width: 48px;
   height: 48px;
   padding: 0 0 4px;
-  border: 3px solid #14182e;
+  border: 3px solid #000;
   color: #ffe0af;
-  background: #4a2412;
-  box-shadow: inset 2px 2px #7a3a00, inset -2px -2px #4a2412, 3px 3px 0 #4a2412;
-  font: 32px/1 var(--pixel);
-  text-shadow: 2px 2px 0 #4a2412;
+  background: #4f270a;
+  box-shadow: inset 2px 2px #7a3a00, inset -2px -2px #2e1706, 3px 3px 0 #2e1706;
+  font: 28px/1 var(--pixel);
+  text-shadow: 2px 2px 0 #2e1706;
   cursor: pointer;
 }
 .figure-lightbox .lb-close { right: max(12px, env(safe-area-inset-right)); }
 .figure-lightbox .lb-zoom { right: calc(max(12px, env(safe-area-inset-right)) + 60px); }
 .figure-lightbox :is(.lb-close, .lb-zoom):is(:hover, :focus-visible) {
-  color: #4a2412;
-  background: #fff06a;
-  box-shadow: inset 2px 2px #fff9e9, inset -2px -2px #c58a00, 3px 3px 0 #4a2412;
+  color: #3b2000;
+  background: #fcd34d;
+  box-shadow: inset 2px 2px #fff3d2, inset -2px -2px #c58a00, 3px 3px 0 #2e1706;
   text-shadow: none;
 }
 .figure-lightbox :is(.lb-close, .lb-zoom):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
@@ -76,10 +76,10 @@
   max-height: 100%;
   margin: auto;
   box-sizing: border-box;
-  border: 10px solid #8a450c;
-  outline: 3px solid #14182e;
+  border: 10px solid #9c4a00;
+  outline: 3px solid #000;
   background: #fff;
-  box-shadow: inset 0 0 0 3px #14182e, 7px 7px 0 3px #4a2412;
+  box-shadow: inset 0 0 0 3px #000, 7px 7px 0 3px #2e1706;
   object-fit: contain;
   cursor: zoom-in;
 }
@@ -91,17 +91,17 @@
   max-width: min(70ch, 100%);
   margin: 0;
   padding: 8px 16px 10px;
-  border: 3px solid #14182e;
-  background: #8a450c;
-  box-shadow: inset 3px 3px #e0a05a, inset -3px -3px #4a2412, 4px 4px 0 #4a2412;
+  border: 3px solid #000;
+  background: #9c4a00;
+  box-shadow: inset 3px 3px #da9656, inset -3px -3px #653109, 4px 4px 0 #2e1706;
   font-size: 15px;
   line-height: 1.5;
   text-align: center;
-  text-shadow: 2px 2px 0 #4a2412;
+  text-shadow: 2px 2px 0 #4f270a;
 }
 .figure-lightbox .lb-caption:has(> span:first-child:empty) { display: none; }
 .figure-lightbox .lb-zoom-hint { display: none; }
-@media (hover: none) { .figure-lightbox .lb-zoom-hint { display: inline; color: #fff06a; } }
+@media (hover: none) { .figure-lightbox .lb-zoom-hint { display: inline; color: #ffd23c; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .figure-lightbox[open] .lb-img { animation: pixel-lightbox-in 200ms steps(4, end) both; }

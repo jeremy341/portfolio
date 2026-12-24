@@ -10,12 +10,6 @@ export const getStaticPaths = langParams;
 const lang = langOf(Astro.params.lang);
 const t = ui[lang];
 const { contact } = getContent(lang);
-/** The address a row leads to, as you would write it down: a mail address, or a site and the name on it. */
-const where = (href: string) => {
-  if (href.startsWith("mailto:")) return href.slice(7);
-  const { host, pathname } = new URL(href, canonical("/") ?? "https://jeremydarko.me");
-  return host.replace(/^www\./, "") + pathname.replace(/\/$/, "");
-};
 const schema = [
   { "@type": "ContactPage", name: t.contactTitle, url: canonical(url(lang, "/contact/")), inLanguage: t.htmlLang, mainEntity: personNode(lang) },
   breadcrumbs(lang, [{ name: t.contactTitle, path: url(lang, "/contact/") }]),
@@ -26,19 +20,21 @@ const schema = [
   <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
   <h1 class="page-title">{t.contactTitle}</h1>
 
-  <section class="index reading contact" aria-label={t.contactTitle}>
-    <ul class="contact-list">
-      {[...contact.direct, ...contact.profiles].map((row) => (
-        <li>
-          <a href={row.href} rel={row.href.startsWith("http") ? "noreferrer" : undefined}>
-            <span class="contact-k">{row.label}</span>
-            <span class="contact-v">{where(row.href)}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-    <div class="prose contact-intro">
-      <Fragment set:html={renderMarkdown(contact.intro, lang)} />
+  <section class="index" aria-label={t.contactTitle}>
+    <div>
+      <div class="prose contact-intro">
+        <Fragment set:html={renderMarkdown(contact.intro, lang)} />
+      </div>
+      <ul class="entries contact-list">
+        {[...contact.direct, ...contact.profiles].map((row) => (
+          <li>
+            <a class="entry" href={row.href} rel={row.href.startsWith("http") ? "noreferrer" : undefined}>
+              <span class="entry-name">{row.label}</span>
+              <span class="entry-aside">{row.host}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 </Base>

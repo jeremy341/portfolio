@@ -30,14 +30,14 @@ const schema = [
   <h1 class="page-title">{t.aboutTitle}</h1>
   <p class="page-lead">{about.profile}</p>
 
-  <section class="index reading" aria-label={t.aboutTitle}>
+  <section class="index" aria-label={t.aboutTitle}>
     <div class="prose wide">
       <Fragment set:html={renderMarkdown(about.biography, lang)} />
       <p><a href={url(lang, "/about/story/")}>{t.aboutStoryLink}</a></p>
     </div>
   </section>
 
-  <section class="index reading" aria-labelledby="buttons-title">
+  <section class="index" aria-labelledby="buttons-title">
     <div class="buttons block">
       <h2 id="buttons-title">{t.coolPeopleTitle}</h2>
       <ul class="button-wall">

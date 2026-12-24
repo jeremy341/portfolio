@@ -33,10 +33,10 @@ html.yg-open { overflow: hidden; }
   align-items: center;
   min-height: 40px;
   padding: 0 14px;
-  border: 3px solid #14182e;
+  border: 3px solid #000;
   color: #ffe0af;
-  background: #4a2412;
-  box-shadow: inset 2px 2px #7a3a00, inset -2px -2px #4a2412, 3px 3px 0 #4a2412;
+  background: #4f270a;
+  box-shadow: inset 2px 2px #7a3a00, inset -2px -2px #2e1706, 3px 3px 0 #2e1706;
   font: inherit;
   text-decoration: none;
   cursor: pointer;
@@ -47,25 +47,25 @@ html.yg-open { overflow: hidden; }
   align-items: center;
   min-height: 44px;
   padding: 7px 16px 9px 18px;
-  border: 2px solid #4a2412;
-  color: #ffe0af;
+  border: 2px solid #4f270a;
+  color: #ffcec5;
   background:
     var(--pin) left 4px top 4px / 2px 2px no-repeat,
     var(--pin) right 4px top 4px / 2px 2px no-repeat,
     var(--pin) left 4px bottom 4px / 2px 2px no-repeat,
     var(--pin) right 4px bottom 4px / 2px 2px no-repeat,
     #8a450c;
-  box-shadow: inset 2px 2px #e0a05a, inset -2px -2px #4a2412, 3px 3px #4a2412;
-  font: 400 24px/1 "Less Serious Pixel", monospace;
+  box-shadow: inset 2px 2px #da9656, inset -2px -2px #653109, 3px 3px #492a15;
+  font: 400 20px/1 "Less Serious Pixel", monospace;
   text-decoration: none;
-  text-shadow: 2px 2px 0 #4a2412;
+  text-shadow: 2px 2px 0 #4f270a;
 }
-.yg-sound:is(:hover, :focus-visible) { color: #4a2412; background: #fff06a; box-shadow: inset 2px 2px #fff9e9, inset -2px -2px #c58a00, 3px 3px 0 #4a2412; }
+.yg-sound:is(:hover, :focus-visible) { color: #3b2000; background: #fcd34d; box-shadow: inset 2px 2px #fff3d2, inset -2px -2px #c58a00, 3px 3px 0 #2e1706; }
 .yg-home:focus-visible, .yg-sound:focus-visible, .yg-button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.yg-title { color: #fff06a; text-align: center; text-shadow: 2px 2px 0 #14182e; }
+.yg-title { color: #fcd34d; text-align: center; text-shadow: 2px 2px 0 #000; }
 
 /* The game fills the whole window, the way the home screen does: one canvas pixel is one screen pixel. */
-.yg-stage { position: relative; flex: 1 1 auto; width: 100%; min-height: 0; border: 3px solid #14182e; box-shadow: 0 0 0 3px #8a450c; }
+.yg-stage { position: relative; flex: 1 1 auto; width: 100%; min-height: 0; border: 3px solid #000; box-shadow: 0 0 0 3px #9c4a00; }
 .yg-canvas {
   position: absolute;
   inset: 0;
@@ -87,34 +87,34 @@ html.yg-open { overflow: hidden; }
   gap: 12px;
   width: min(92%, 680px);
   padding: 22px 18px;
-  border: 3px solid #14182e;
+  border: 3px solid #000;
   background: rgba(8, 14, 52, 0.88);
-  box-shadow: inset 3px 3px #1d2a78, inset -3px -3px #060a2c, 5px 5px 0 #14182e;
+  box-shadow: inset 3px 3px #1d2a78, inset -3px -3px #060a2c, 5px 5px 0 #000;
   text-align: center;
   transform: translate(-50%, -50%);
 }
 .yg-panel[hidden] { display: none; }
-.yg-big { margin: 0; color: #ffe0af; font-size: clamp(28px, 6vw, 56px); text-shadow: 3px 3px 0 #8a450c; }
-.yg-copy { max-width: 34ch; margin: 0; color: #fff9e9; }
-.yg-small { margin: 0; color: #fff06a; font-size: 14px; }
+.yg-big { margin: 0; color: #ffcec5; font-size: clamp(28px, 6vw, 56px); text-shadow: 3px 3px 0 #9c4a00; }
+.yg-copy { max-width: 34ch; margin: 0; color: #fff3d2; }
+.yg-small { margin: 0; color: #fcd34d; font-size: 14px; }
 .yg-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 48px;
   padding: 8px 22px;
-  border: 3px solid #14182e;
-  color: #ffe0af;
-  background: #8a450c;
-  box-shadow: inset 3px 3px #e0a05a, inset -3px -3px #4a2412, 4px 4px 0 #4a2412;
-  font: 16px/1.2 "Less Serious Pixel", monospace;
+  border: 3px solid #000;
+  color: #ffcec5;
+  background: #9c4a00;
+  box-shadow: inset 3px 3px #da9656, inset -3px -3px #653109, 4px 4px 0 #2e1706;
+  font: 18px/1.2 "Less Serious Pixel", monospace;
   text-decoration: none;
-  text-shadow: 2px 2px 0 #4a2412;
+  text-shadow: 2px 2px 0 #4f270a;
   cursor: pointer;
 }
-.yg-button:is(:hover, :focus-visible) { color: #4a2412; background: #fff06a; box-shadow: inset 3px 3px #fff9e9, inset -3px -3px #c58a00, 4px 4px 0 #4a2412; text-shadow: none; }
+.yg-button:is(:hover, :focus-visible) { color: #3b2000; background: #fcd34d; box-shadow: inset 3px 3px #fff3d2, inset -3px -3px #c58a00, 4px 4px 0 #2e1706; text-shadow: none; }
 .yg-button:active { transform: translate(2px, 2px); }
-.yg-quiet { background: #4a2412; }
+.yg-quiet { background: #4f270a; }
 
 .yg-keys { max-width: 980px; margin: 0; color: #b9c4ff; font-size: 14px; text-align: center; }
 
@@ -129,19 +129,19 @@ html.yg-open { overflow: hidden; }
   min-width: 64px;
   min-height: 64px;
   padding: 0 12px;
-  border: 3px solid #14182e;
+  border: 3px solid #000;
   color: #ffe0af;
-  background: #4a2412;
-  box-shadow: inset 2px 2px #7a3a00, inset -2px -2px #4a2412, 3px 3px 0 #4a2412;
-  font: 16px/1 "Less Serious Pixel", monospace;
+  background: #4f270a;
+  box-shadow: inset 2px 2px #7a3a00, inset -2px -2px #2e1706, 3px 3px 0 #2e1706;
+  font: 15px/1 "Less Serious Pixel", monospace;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-.yg-touch button.on { color: #4a2412; background: #fff06a; transform: translate(2px, 2px); }
+.yg-touch button.on { color: #3b2000; background: #fcd34d; transform: translate(2px, 2px); }
 
-@media (max-width: 759px) {
+@media (max-width: 40rem) {
   .yg { padding: 6px 8px 10px; }
   .yg-bar { grid-template-columns: 1fr 1fr; }
   .yg-title { display: none; }

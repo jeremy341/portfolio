@@ -11,8 +11,6 @@ I taught a camera to recognize waste, from a small classifier to YOLO detection.
 
 ## Story
 
-{{figure:0}}
-
 I remember seeing **90.6% mAP50** on MIRA's validation results and feeling genuinely excited. After all the training runs, dataset changes and failed ideas, there was finally a number that made the work look like it was paying off.
 
 At least, that's what I thought.
@@ -51,15 +49,13 @@ Which means the next question wasn't simply whether the score had increased. It 
 
 Consider the numbers. EXP-014, trained with an older and more varied dataset mix, achieved **60.7% mAP50** on its recorded validation split. After the rebuild, EXP-018 and EXP-019 reached roughly **90.6% mAP50** on the cleaner 415-image split, with almost the same result on the repeat run.
 
-{{limit:Validation split of 415 clean images, not field data.}}
-
 Same project, much higher number, repeatable result. You can probably see why I was thrilled. Surely the newer model had won?
 
 Well, testing on less controlled images made that conclusion uncomfortable.
 
-In a *separate* 805-image field benchmark, EXP-014 achieved **85.8% image-level class-presence F1**, the strongest result among the 11 models evaluated there. That might sound like an easy comparison with 90.6%, but it isn't. The two numbers don't measure the same thing, and **EXP-019 wasn't included in that field benchmark**.
+{{figure:0}}
 
-{{limit:EXP-019 wasn't part of this benchmark, so there is no head-to-head result.}}
+In a *separate* 805-image field benchmark, EXP-014 achieved **85.8% image-level class-presence F1**, the strongest result among the 11 models evaluated there. That might sound like an easy comparison with 90.6%, but it isn't. The two numbers don't measure the same thing, and **EXP-019 wasn't included in that field benchmark**.
 
 To understand why, we need two definitions. **mAP50** evaluates predicted object boxes and classes at a 0.5 intersection-over-union threshold. **Image-level F1** evaluates whether the right classes are present somewhere in the image, without directly checking the boxes. Different datasets and different metrics mean 85.8% and 90.6% cannot be ranked against each other.
 
@@ -80,8 +76,6 @@ There was also a practical question I couldn't avoid: even if I trusted the mode
 MIRA now has a command-line tool for webcam and RTSP inference, optional ByteTrack tracking, a FastAPI dashboard, dataset utilities and exported models. The `mira-ai` package is on PyPI, with model files on Hugging Face.
 
 Exporting exposed a second trade-off. The original PyTorch weights are about **5.47 MB**, while a 320-pixel LiteRT/TFLite export is about **3.02 MB**. That's attractive if the eventual target is a small device. But the recorded validation score for that export was **86.2% mAP50**, not the full model's 90.6%, and smaller files don't automatically guarantee faster inference.
-
-{{limit:No measured result on a Raspberry Pi yet.}}
 
 {{figure:2}}
 

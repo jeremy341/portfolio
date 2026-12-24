@@ -15,7 +15,7 @@
 .side-header { border-block-end: 1px dashed var(--rule); }
 .side-header > span {
   color: var(--green);
-  font: 400 24px / 1.2 var(--pixel);
+  font: 400 19px / 1.2 var(--pixel);
   font-synthesis: none;
 }
 .pixel-home {
@@ -163,12 +163,12 @@
   .pixel-tile-about:is(:hover, :focus-visible) .pixel-yard-apple { transform: translate(-8px, -8px); }
   .pixel-tile-blog:is(:hover, :focus-visible) .pixel-book-page:first-child { transform: translate(-17px, 0) rotate(-12deg); }
 }
-@media (max-width: 999px) {
+@media (max-width: 56rem) {
   .pixel-home { grid-template-columns: 1fr; gap: 28px; }
   .pixel-home-intro p { max-inline-size: 47ch; }
   .pixel-home-board { max-inline-size: 650px; }
 }
-@media (max-width: 759px) {
+@media (max-width: 37rem) {
   .pixel-home { padding-block: 4px 60px; }
   .pixel-home-intro h1 { margin-block-end: 14px; }
   .pixel-home-board {
@@ -193,6 +193,6 @@
   block-size: 72px;
 }
 
-@media (max-width: 759px) {
+@media (max-width: 37rem) {
   .pixel-projects-workbench { inline-size: 72px; block-size: 48px; }
 }

@@ -32,8 +32,8 @@
   display: block;
   width: 4px;
   height: 4px;
-  outline: 2px solid #14182e;
-  background: #fff06a;
+  outline: 2px solid #000;
+  background: #fcd34d;
   pointer-events: none;
   opacity: 0;
   animation: px-spark 420ms steps(4, end) forwards;

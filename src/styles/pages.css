@@ -8,7 +8,7 @@
   padding: 0 0.6em;
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.8rem;
   line-height: 1.6;
   white-space: nowrap;
   transition: color 150ms var(--ease), border-color 150ms var(--ease);
@@ -32,7 +32,7 @@
   transition: color 150ms var(--ease);
 }
 
-.site-header .lang a[aria-current="page"] {
+.site-nav .lang a[aria-current="page"] {
   color: var(--bg);
   font-weight: 700;
 }
@@ -87,7 +87,7 @@ html:not([data-js]) .find-btn {
 /* Work: category chips and a ruled list ----------------------------------------------------- */
 
 .filters {
-  margin-top: 32px;
+  margin-top: 36px;
 }
 
 .chips {
@@ -106,7 +106,7 @@ html:not([data-js]) .find-btn {
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: var(--t-meta);
+  font-size: 0.9rem;
   cursor: pointer;
   transition: color 150ms var(--ease), border-color 150ms var(--ease), background-color 150ms var(--ease);
 }
@@ -135,7 +135,7 @@ html:not([data-js]) .find-btn {
   min-height: 1.7em;
   margin-top: 12px;
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.9rem;
 }
 
 /* Rules between the visible rows only, so a filtered list still starts and ends cleanly. */
@@ -150,12 +150,12 @@ html:not([data-js]) .find-btn {
 }
 
 .ruled .entry-name {
-  font-size: var(--t-h2);
+  font-size: 1.3rem;
 }
 
 .ruled .entry-sub {
   display: block;
-  font-size: var(--t-meta);
+  font-size: 0.8rem;
 }
 
 @media (min-width: 760px) {
@@ -173,7 +173,7 @@ html:not([data-js]) .find-btn {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin-top: 4px;
 }
 
@@ -196,14 +196,14 @@ html:not([data-js]) .find-btn {
 
 .rail {
   display: grid;
-  gap: 32px;
-  margin-top: 48px;
-  font-size: var(--t-meta);
+  gap: 28px;
+  margin-top: 40px;
+  font-size: 0.9rem;
 }
 
 .rail-n {
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -215,7 +215,7 @@ html:not([data-js]) .find-btn {
 
 .record dt {
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.8rem;
 }
 
 .record dd {
@@ -225,8 +225,8 @@ html:not([data-js]) .find-btn {
 .record-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 6px;
+  margin-top: 6px;
 }
 
 .outline {
@@ -236,7 +236,7 @@ html:not([data-js]) .find-btn {
 .outline-title {
   margin-bottom: 8px;
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.8rem;
 }
 
 .outline ol {
@@ -286,13 +286,13 @@ html:not([data-js]) .find-btn {
 }
 
 .project-body {
-  margin-top: 48px;
+  margin-top: 56px;
 }
 
 .block {
-  max-width: var(--measure);
+  max-width: 110ch;
   scroll-margin-top: 24px;
-  font-size: var(--t-body);
+  font-size: 1.05rem;
   line-height: 1.75;
 }
 
@@ -301,7 +301,7 @@ html:not([data-js]) .find-btn {
 }
 
 .block + .block {
-  margin-top: 48px;
+  margin-top: 44px;
   padding-top: 8px;
   border-top: 1px dashed var(--line);
 }
@@ -319,7 +319,7 @@ html:not([data-js]) .find-btn {
 
 .block h3 {
   margin-top: 1.9em;
-  font-size: var(--t-h3);
+  font-size: 1.1rem;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -344,7 +344,7 @@ html:not([data-js]) .find-btn {
   overflow-x: auto;
   padding: 1.1em 1.2em;
   background: var(--panel);
-  font-size: var(--t-meta);
+  font-size: 0.86rem;
   line-height: 1.6;
 }
 
@@ -359,9 +359,9 @@ html:not([data-js]) .find-btn {
 .linkbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 24px;
-  margin-bottom: 48px;
-  font-size: var(--t-body);
+  gap: 10px 24px;
+  margin-bottom: 40px;
+  font-size: 0.95rem;
 }
 
 .linkbar a {
@@ -402,11 +402,11 @@ html:not([data-js]) .find-btn {
 /* Pictures: a thin frame, a numbered caption under it, a click opens the full-size file. */
 
 .fig {
-  max-width: 100%;
+  max-width: 110ch;
 }
 
 .project-body > .fig {
-  margin-bottom: 48px;
+  margin-bottom: 56px;
 }
 
 .fig-img {
@@ -565,7 +565,7 @@ html:not([data-js]) .find-btn {
 .figure-lightbox .lb-caption {
   max-width: min(100ch, 100%);
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.85rem;
   line-height: 1.6;
   text-align: center;
 }
@@ -585,10 +585,10 @@ html:not([data-js]) .find-btn {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0 2ch;
-  max-width: var(--measure);
-  margin-top: 12px;
+  max-width: 96ch;
+  margin-top: 10px;
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.9rem;
   line-height: 1.6;
 }
 
@@ -600,7 +600,7 @@ html:not([data-js]) .find-btn {
 
 .figs {
   display: grid;
-  gap: 48px;
+  gap: 52px;
 }
 
 /* In numbers (and the facts of a certificate): a label, a value, a dashed rule between. */
@@ -615,7 +615,7 @@ html:not([data-js]) .find-btn {
   gap: 4px var(--gap);
   padding: 10px 0;
   border-bottom: 1px dashed var(--line);
-  font-size: var(--t-body);
+  font-size: 0.98rem;
   line-height: 1.6;
 }
 
@@ -627,7 +627,7 @@ html:not([data-js]) .find-btn {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 759px) {
+@media (max-width: 559px) {
   .facts > div {
     grid-template-columns: 1fr;
   }
@@ -637,13 +637,13 @@ html:not([data-js]) .find-btn {
 
 .cert .fig {
   max-width: 760px;
-  margin-top: 32px;
+  margin-top: 28px;
 }
 
 /* The picture stays hidden until its own link points at it (#<id>-image), so it opens without script. */
 
 .cert-open {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 .cert:has(.cert-image:target) .cert-open {
@@ -700,7 +700,7 @@ html:not([data-js]) .find-btn {
 
 .lr-where {
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.9rem;
   text-align: right;
   overflow-wrap: anywhere;
 }
@@ -711,9 +711,9 @@ html:not([data-js]) .find-btn {
   justify-content: center;
   gap: 16px;
   /* Match the reading column above (110ch at .block's 1.05rem) so the buttons line up with the text. */
-  font-size: var(--t-body);
-  max-width: var(--measure);
-  margin-top: var(--s8);
+  font-size: 1.05rem;
+  max-width: 110ch;
+  margin-top: clamp(56px, 8vw, 96px);
   padding-top: 28px;
   border-top: 1px dashed var(--line);
 }
@@ -739,26 +739,18 @@ html:not([data-js]) .find-btn {
 
 .summary-stat {
   display: block;
-  margin-top: 16px;
+  margin-top: 14px;
   font-weight: 600;
-}
-
-/* What the number counts, always beside the number. */
-.stat-note {
-  display: block;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 400;
 }
 
 .pager-k,
 .pager-s {
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.85rem;
 }
 
 .pager-t {
-  font-size: var(--t-h3);
+  font-size: 1.15rem;
   font-weight: 600;
   transition: color 150ms var(--ease);
 }
@@ -767,7 +759,7 @@ html:not([data-js]) .find-btn {
   color: var(--accent);
 }
 
-@media (max-width: 759px) {
+@media (max-width: 559px) {
   .pager {
     flex-direction: column;
     align-items: center;
@@ -787,7 +779,7 @@ html:not([data-js]) .find-btn {
   }
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 760px) {
   .project {
     display: grid;
     grid-column: 1 / -1;
@@ -803,7 +795,7 @@ html:not([data-js]) .find-btn {
   .project > .page-lead {
     grid-column: 4 / -1;
     grid-row: 2;
-    max-width: 64ch;
+    max-width: 96ch;
   }
 
   .project-body {
@@ -816,7 +808,7 @@ html:not([data-js]) .find-btn {
     grid-row: 1 / span 3;
     position: sticky;
     top: 24px;
-    margin-top: calc(var(--s7) + var(--s3));
+    margin-top: clamp(52px, 8vw, 100px);
   }
 
   .record {
@@ -877,7 +869,7 @@ html:not([data-js]) .find-btn {
   caret-shape: block;
   color: var(--fg);
   font: inherit;
-  font-size: var(--t-body);
+  font-size: 1rem;
 }
 
 .f-bar input::placeholder {
@@ -886,7 +878,7 @@ html:not([data-js]) .find-btn {
 
 .f-count {
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -943,7 +935,7 @@ html:not([data-js]) .find-btn {
 
 .f-kind {
   flex: none;
-  width: 8ch;
+  width: 5ch;
   color: var(--muted);
 }
 
@@ -974,12 +966,12 @@ html:not([data-js]) .find-btn {
 .f-meta,
 .f-note {
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.85rem;
 }
 
 .f-title {
-  margin-top: 12px;
-  font-size: var(--t-h2);
+  margin-top: 10px;
+  font-size: 1.4rem;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -989,14 +981,14 @@ html:not([data-js]) .find-btn {
 }
 
 .f-sum {
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 .f-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 16px;
+  gap: 6px;
+  margin-top: 14px;
 }
 
 .f-note {
@@ -1012,7 +1004,7 @@ html:not([data-js]) .find-btn {
   padding: 8px 16px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.8rem;
   white-space: pre;
 }
 
@@ -1050,7 +1042,7 @@ html:not([data-js]) .find-btn {
 }
 
 /* Phones: the header keeps to one line of links, and the mode chip never gets squeezed. */
-@media (max-width: 759px) {
+@media (max-width: 559px) {
   .site-nav {
     column-gap: 16px;
   }
@@ -1064,12 +1056,12 @@ html:not([data-js]) .find-btn {
   }
 }
 
-@media (max-width: 759px) {
+@media (max-width: 559px) {
   .filter-scroll-hint {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     color: var(--muted);
-    font-size: var(--t-meta);
+    font-size: 0.8rem;
   }
 
   .chips {
@@ -1152,8 +1144,8 @@ html[data-retype] .page-title {
 .cv-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 32px;
-  margin-top: 24px;
+  gap: 8px 28px;
+  margin-top: 20px;
 }
 
 .cv-actions a {
@@ -1170,16 +1162,16 @@ html[data-retype] .page-title {
 }
 
 .prose.cv {
-  max-width: var(--measure);
-  font-size: var(--t-body);
+  max-width: 100ch;
+  font-size: 1rem;
 }
 
 .cv h2 {
-  font-size: var(--t-h2);
+  font-size: 1.4rem;
 }
 
 .cv h3 {
-  font-size: var(--t-h3);
+  font-size: 1.15rem;
 }
 
 .cv h2:first-child {
@@ -1193,7 +1185,7 @@ html[data-retype] .page-title {
 .cv h3 + p {
   margin-top: 0.2em;
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.9rem;
 }
 
 .cv h3 + p + ul {
@@ -1279,19 +1271,19 @@ html[data-retype] .page-title {
 
 /* Phone pass: inputs at 16px so iPhones don't zoom in on focus, captions and figure spacing
    a little roomier, and the search and command fields keep their size. */
-@media (max-width: 759px) {
+@media (max-width: 559px) {
   .f-bar input,
   .vim-cmd input {
     font-size: 16px;
   }
 
   .fig figcaption {
-    font-size: var(--t-body);
+    font-size: 0.95rem;
     line-height: 1.55;
   }
 
   .figs {
-    gap: 32px;
+    gap: 36px;
   }
 }
 
@@ -1350,130 +1342,51 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   }
 
   .project-body {
-    margin-top: 32px;
+    margin-top: 36px;
   }
 
   .block {
-    scroll-margin-top: 72px;
+    scroll-margin-top: 80px;
   }
 
   .figs {
-    gap: 32px;
+    gap: 28px;
   }
 }
 
 
 /* Project case studies: individual chapters instead of a fixed report outline.
    Figures share the reading flow with the paragraphs they illustrate. */
+.work-story {
+  max-width: min(100%, 110ch);
+}
+
+.work-story-intro,
 .work-chapter {
-  margin-top: var(--s8);
-  padding-top: var(--s5);
+  max-width: 100%;
+  scroll-margin-top: 80px;
+}
+
+.work-story-intro {
+  max-width: 96ch;
+  font-size: 1.13rem;
+  line-height: 1.8;
+  margin-bottom: clamp(44px, 5vw, 72px);
+}
+
+.work-chapter {
+  margin-top: clamp(44px, 5vw, 70px);
+}
+
+.work-chapter + .work-chapter {
   border-top: 1px dashed var(--line);
-  scroll-margin-top: var(--s5);
-}
-
-.work-story-intro > * + *,
-.work-chapter-body > * + * {
-  margin-top: 1.2em;
-}
-
-/* The key facts: a label over its value, small, beside the start of the story when there is room. */
-.key-facts {
-  margin-top: var(--s7);
-  scroll-margin-top: var(--s5);
-}
-
-.key-facts h2 {
-  padding-bottom: var(--s3);
-  border-bottom: 1px dashed var(--line);
-  color: var(--muted);
-  font-size: var(--t-meta);
-  font-weight: 500;
-}
-
-.key-facts dl > div {
-  padding-block: var(--s3);
-  border-bottom: 1px dashed var(--line);
-  font-size: var(--t-meta);
-  line-height: 1.5;
-}
-
-.key-facts dt {
-  color: var(--muted);
-}
-
-.key-facts dd {
-  overflow-wrap: break-word;
-}
-
-/* A limit, set like a warning in an editor: after the claim it qualifies, or beside it. */
-.limit {
-  max-width: var(--measure);
-  padding-left: var(--s4);
-  border-left: 2px solid var(--search);
-  color: var(--search);
-  font-size: var(--t-meta);
-  line-height: 1.5;
-}
-
-.limit-w {
-  font-weight: 700;
-}
-
-@media (min-width: 760px) and (max-width: 1399px) {
-  .key-facts dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--gap);
-  }
-}
-
-/* Outline, text, notes: the text keeps six of the nine columns, facts and limits take the other
-   three, and pictures inside the chapters use all nine. */
-@media (min-width: 1400px) {
-  .work-top,
-  .work-chapter-body {
-    display: grid;
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-    column-gap: var(--gap);
-    align-items: start;
-  }
-
-  .work-story-intro,
-  .work-chapter-body > .story-copy {
-    grid-column: 1 / span 6;
-  }
-
-  .key-facts,
-  .work-chapter-body > .limit {
-    grid-column: 7 / span 3;
-  }
-
-  .work-top > .key-facts {
-    margin-top: 0;
-  }
-
-  .work-chapter-body > .limit {
-    align-self: end;
-  }
-
-  .work-chapter-body > .fig {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Short, wide screens: the outline scrolls by itself instead of running under the status line. */
-@media (min-width: 1000px) and (max-height: 720px) {
-  .rail {
-    max-height: calc(100dvh - 76px);
-    overflow-y: auto;
-  }
+  padding-top: 28px;
 }
 
 .work-chapter h2 {
   max-width: 38ch;
-  margin: 0 0 24px;
-  font-size: var(--t-h2);
+  margin: 0 0 20px;
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 2.05rem);
   line-height: 1.3;
   font-weight: 650;
   letter-spacing: -0.035em;
@@ -1486,13 +1399,14 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   font-weight: 400;
 }
 
+.work-chapter-body,
 .story-copy {
   min-width: 0;
 }
 
 .story-copy {
-  max-width: var(--measure);
-  font-size: var(--t-body);
+  max-width: 96ch;
+  font-size: 1.067rem;
   line-height: 1.85;
   overflow-wrap: break-word;
 }
@@ -1520,7 +1434,7 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   padding: 16px 18px;
   background: var(--panel);
   border: 1px solid var(--line);
-  font-size: var(--t-meta);
+  font-size: 0.92rem;
   line-height: 1.6;
   tab-size: 2;
 }
@@ -1549,7 +1463,8 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
 }
 
 .work-chapter-body > .fig {
-  margin-block: var(--s6);
+  max-width: 88ch;
+  margin: clamp(26px, 4vw, 44px) 0;
 }
 
 .work-chapter-body > .fig:last-child {
@@ -1557,22 +1472,22 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
 }
 
 .work-reference {
-  margin-top: var(--s8);
+  margin-top: clamp(64px, 7vw, 100px);
   padding-top: 20px;
   border-top: 1px dashed var(--line);
 }
 
 @media (max-width: 759px) {
   .work-story-intro {
-    font-size: var(--t-body);
+    font-size: 1.067rem;
   }
 
   .work-chapter {
-    scroll-margin-top: 72px;
+    scroll-margin-top: 80px;
   }
 
   .work-chapter h2 {
-    font-size: var(--t-h2);
+    font-size: 1.5rem;
   }
 
   .work-chapter-body > .fig {
@@ -1580,14 +1495,14 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   }
 
   .story-copy {
-    font-size: var(--t-body);
+    font-size: 1.067rem;
     line-height: 1.8;
   }
 
   .story-copy pre {
     margin-inline: calc(-1 * min(12px, var(--pad)));
     padding: 14px;
-    font-size: var(--t-meta);
+    font-size: 0.87rem;
   }
 }
 
@@ -1623,7 +1538,7 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   min-height: 34px;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
-  font-size: var(--t-meta);
+  font-size: 0.78rem;
   line-height: 1.3;
 }
 
@@ -1649,7 +1564,7 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   flex: none;
   padding: 7px 13px 7px 0;
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.74rem;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -1668,7 +1583,7 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   border-radius: 0;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: var(--t-meta);
+  font-size: 0.88rem;
   line-height: 1.5;
   font-weight: 400;
   tab-size: 2;
@@ -1739,7 +1654,7 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
 
 /* A flat technical process sketch: one spine, step numbers, no stacked cards. */
 .project-flow {
-  max-width: var(--measure);
+  max-width: min(100%, 96ch);
   margin-block: clamp(25px, 4vw, 42px);
   padding: 18px clamp(16px, 3vw, 26px) 23px;
   border: 1px solid var(--line);
@@ -1748,9 +1663,9 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
 }
 
 .project-flow-label {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
   color: var(--muted);
-  font-size: var(--t-meta);
+  font-size: 0.76rem;
   letter-spacing: 0.07em;
   line-height: 1.3;
 }
@@ -1774,7 +1689,7 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   border-left: 1px solid var(--line);
   background: transparent;
   color: var(--fg);
-  font-size: var(--t-body);
+  font-size: 0.95rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
   counter-increment: flow;
@@ -1797,7 +1712,7 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   height: 24px;
   background: var(--panel);
   color: var(--accent);
-  font-size: var(--t-meta);
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1816,7 +1731,7 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
 
   .code-meta {
     padding: 6px 10px 6px 0;
-    font-size: var(--t-meta);
+    font-size: 0.7rem;
   }
 
   .work-story .story-copy .code-panel pre.shiki,
@@ -1825,7 +1740,7 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   .prose .code-panel pre.shiki {
     margin: 0;
     padding: 13px 0 15px;
-    font-size: var(--t-meta);
+    font-size: 0.84rem;
     line-height: 1.52;
   }
 
@@ -1840,7 +1755,7 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
   }
 
   .project-flow li {
-    font-size: var(--t-meta);
+    font-size: 0.89rem;
   }
 }
 
@@ -1852,13 +1767,13 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
 
 .buttons h2 {
   margin: 0 0 1em;
-  font-size: var(--t-h3);
+  font-size: 1.1rem;
 }
 
 .button-wall {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   margin: 0 0 1.8em;
   padding: 0;
   list-style: none;
@@ -1887,60 +1802,4 @@ html[data-theme="light"] .fig-img .chart-light { display: block; }
 
 .buttons p {
   margin-bottom: 0.9em;
-}
-
-/* Contact: a label, then the address right beside it; the invitation reads at the side. */
-
-.contact-k {
-  color: var(--muted);
-}
-
-.contact-list a {
-  display: grid;
-  gap: 0 var(--gap);
-  margin-inline: calc(-1 * var(--s3));
-  padding: var(--s4) var(--s3);
-  border-bottom: 1px dashed var(--line);
-  transition: background-color 150ms var(--ease);
-}
-
-.contact-list a:is(:hover, :focus-visible) {
-  background: var(--hover);
-}
-
-.contact-v {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  transition: color 150ms var(--ease);
-}
-
-.contact-list a:is(:hover, :focus-visible) .contact-v {
-  color: var(--accent);
-}
-
-.contact .contact-intro {
-  margin-top: var(--s7);
-}
-
-@media (min-width: 760px) {
-  .contact-list a {
-    grid-template-columns: 14ch minmax(0, 1fr);
-    align-items: baseline;
-  }
-
-  .contact-v {
-    font-size: var(--t-h3);
-  }
-}
-
-@media (min-width: 1400px) {
-  .index.contact > .contact-list {
-    grid-column: 4 / span 5;
-  }
-
-  .index.contact > .contact-intro {
-    grid-column: 9 / -1;
-    margin-top: var(--s4);
-    padding-left: var(--s6);
-  }
 }

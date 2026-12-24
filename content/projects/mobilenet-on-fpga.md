@@ -11,8 +11,6 @@ I compared MobileNetV1 and V2 before and after INT8 conversion, measuring model 
 
 ## Story
 
-{{figure:0}}
-
 Making a neural network smaller sounds like an obvious improvement when you want to run it on limited hardware. Less memory, fewer calculations, hopefully less power. But there's a catch: shrinking the numerical representation means throwing away precision.
 
 So how much of the model's accuracy disappears with those extra bits?
@@ -54,13 +52,13 @@ Here are the recorded results:
 | MobileNetV1 | 76.72% | 76.35% | -0.37 points |
 | MobileNetV2 | 77.93% | 77.94% | +0.01 points |
 
+{{figure:0}}
+
 MobileNetV1 lost 0.37 percentage points. That's a small difference, but at least it goes in the direction you'd expect.
 
 MobileNetV2 was more interesting: its INT8 export scored **77.94%**, compared with **77.93%** for Float32. Does that mean reducing precision made the model better?
 
 Not really. On a test set of 10,000 images, that difference is exactly *one* additional correct prediction. One training run and one test set aren't enough to argue that quantization improved accuracy. The meaningful observation is that the measured accuracy stayed almost unchanged.
-
-{{limit:One training run and one test set.}}
 
 Which brings us back to the original reason for doing this. If the predictions barely changed, how much smaller did the model become?
 
@@ -87,15 +85,11 @@ That's useful planning information. It tells me something about the operations a
 
 What it doesn't tell me is how many DSP blocks an FPGA implementation would use, how much power it would draw or how quickly it could classify an image. I haven't implemented the FPGA part, and there are no measured hardware resource or latency results to report.
 
-{{limit:No FPGA code yet, and no hardware measurements.}}
-
 So the experiment answered one important question about the *model representation*. It didn't answer the next question about *execution on hardware*.
 
 ### What I'd test next
 
 There are also limitations in the software comparison itself. I used **one training seed**, so I don't have a distribution of results across independent runs. The recorded calibration selection included 25 images overlapping the validation split, which I'd fix by sampling strictly from the training split.
-
-{{limit:25 calibration images overlap the validation split.}}
 
 The quantized input evaluation also used truncation rather than rounding. That's worth correcting before interpreting small accuracy differences. And the training curves show overfitting: training accuracy approached 100% while validation accuracy leveled off.
 
