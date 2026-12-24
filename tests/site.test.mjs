@@ -817,6 +817,19 @@ test("Poorup’s light Shiki tokens clear 4.5:1 against the page background", ()
   }
 });
 
+test("MIRA reports EXP-020 consistently across both languages and llms.txt", () => {
+  const en = new JSDOM(page("work/mira/index.html")).window.document.body.textContent;
+  const de = new JSDOM(page("de/work/mira/index.html")).window.document.body.textContent;
+  assert.match(en, /86\.34% micro-F1/);
+  assert.match(en, /90\.6% mAP50/);
+  assert.match(en, /I haven't validated the model under those conditions/);
+  assert.match(de, /86,34 % Mikro-F1/);
+  assert.match(de, /90,6 % mAP50/);
+  assert.match(de, /Unter diesen Bedingungen habe ich das Modell noch nicht validiert/);
+  assert.match(page("llms.txt"), /86\.34% image-level material-presence micro-F1 on a fixed 805-image replay/);
+  assert.doesNotMatch(page("llms.txt"), /no verified EXP-020 result/);
+});
+
 test("both CVs identify MIRA’s metric and split in the printable copy", () => {
   assert.match(page("cv/index.html"), /90\.6% mAP50 on the 415-image clean validation split/);
   assert.match(page("de/cv/index.html"), /90,6 % mAP50 auf dem sauberen Validierungssplit mit 415 Bildern/);
