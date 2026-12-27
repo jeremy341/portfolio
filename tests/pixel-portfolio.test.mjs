@@ -86,3 +86,14 @@ test("every retained path has a themed page, stable content and language links",
     }
   }
 });
+
+test("page defaults never tie with the top bar's own styles", () => {
+  // The build puts the bar's stylesheet before the page's, the dev server puts it after. A page rule of equal weight
+  // therefore only shows up in production, where it once turned the menu dark green on black.
+  const sheets = [...read("jerrys-world/about/index.html").matchAll(/<link rel="stylesheet" href="\/([^"]+)"/g)].map((match) => read(match[1]));
+  assert.ok(sheets.some((css) => css.includes(".pixel-bar a")), "the page loads the bar's styles");
+  for (const css of sheets) {
+    assert.doesNotMatch(css, /(?:^|[},])\s*\.side-page a(?=[\s{,:])/, "default link styles stay inside :where()");
+    assert.doesNotMatch(css, /(?:^|[},])\s*\.side-header(?=[\s{,>])/, "the bar is styled in pixel-bar.css only");
+  }
+});
