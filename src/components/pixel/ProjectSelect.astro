@@ -97,13 +97,54 @@ const heading = de ? "Levelwahl" : "Level select";
         // Remember the choice before touch focus changes it.
         touchChoice = event.pointerType === "touch" && i !== index ? i : null;
       });
-      stage.addEventListener("pointerenter", (event) => { if (event.pointerType !== "touch") select(i); });
       stage.addEventListener("focus", () => { if (i !== index) select(i); });
       stage.addEventListener("click", (event) => {
         // On a touch screen the first tap chooses the level and the second one plays it.
         if (touchChoice === i) { event.preventDefault(); select(i); }
         touchChoice = null;
       });
+    });
+
+    // The mouse chooses the level it points at. On its way over to the sign it crosses other levels, and those must not
+    // take over, or the Open button would lead to a different project. So while it heads for the sign the choice waits,
+    // and only a pause on a level selects it.
+    const list = document.querySelector<HTMLElement>(".project-stages")!;
+    const sign = document.querySelector<HTMLElement>(".select-sign")!;
+    const PAUSE_MS = 160;
+    type Point = { x: number; y: number };
+    let trail: Point[] = [];
+    let pause = 0;
+
+    /** Whether the line from one point through another meets the side of the sign that faces the list. */
+    function headsForSign(from: Point, to: Point): boolean {
+      const box = sign.getBoundingClientRect();
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      if (box.left >= list.getBoundingClientRect().right) {
+        if (dx <= 0) return false;
+        const y = to.y + (dy / dx) * (box.left - to.x);
+        return y >= box.top && y <= box.bottom;
+      }
+      if (dy <= 0) return false;
+      const x = to.x + (dx / dy) * (box.top - to.y);
+      return x >= box.left && x <= box.right;
+    }
+
+    list.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "touch") return;
+      window.clearTimeout(pause);
+      const now = { x: event.clientX, y: event.clientY };
+      // Compare with a point a little way back: single steps are a pixel or two and say little about the direction.
+      const from = trail.findLast((point) => Math.hypot(now.x - point.x, now.y - point.y) >= 10);
+      trail = [...trail.slice(-23), now];
+      const over = stages.indexOf((event.target as Element).closest<HTMLAnchorElement>(".project-stage")!);
+      if (over < 0 || over === index) return;
+      if (from && headsForSign(from, now)) pause = window.setTimeout(() => select(over), PAUSE_MS);
+      else select(over);
+    });
+    list.addEventListener("pointerleave", () => {
+      window.clearTimeout(pause);
+      trail = [];
     });
 
     document.addEventListener("keydown", (event) => {
