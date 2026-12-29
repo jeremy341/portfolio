@@ -4,6 +4,7 @@ import { getContent, type Post } from "../../../lib/content";
 import { langOf, langs, ui, url, type Lang } from "../../../lib/i18n";
 import { breadcrumbs, personRef } from "../../../lib/seo";
 import { canonical, formatDate, isoDate } from "../../../lib/site";
+import MiraDownloads from "../../../components/MiraDownloads.astro";
 
 export function getStaticPaths() {
   return langs.flatMap((code) => {
@@ -24,6 +25,10 @@ interface Props {
 const lang: Lang = langOf(Astro.params.lang);
 const t = ui[lang];
 const { post, newer, older } = Astro.props;
+
+// Articles mark the live Hugging Face count with this token; it becomes the MIRA download counter.
+const liveDownloadsToken = "{{mira-downloads}}";
+const bodyParts = post.html.split(liveDownloadsToken);
 const schema = [
   {
     "@type": "BlogPosting",
@@ -68,7 +73,14 @@ const schema = [
       </p>
     </header>
 
-    <div class="prose article-body" set:html={post.html} />
+    <div class="prose article-body">
+      {bodyParts.map((part, i) => (
+        <>
+          {i > 0 && <MiraDownloads lang={lang} />}
+          <Fragment set:html={part} />
+        </>
+      ))}
+    </div>
 
     <footer class="article-foot">
       <p class="article-tags">{post.tags.join(", ")}</p>

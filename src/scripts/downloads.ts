@@ -1,9 +1,9 @@
 // MIRA's download figure on its project page: Hugging Face's lifetime count, read from the Hub
 // when the page loads. The sentence written in the project file stays until (and unless) the
 // request succeeds, so the page never shows an empty value.
-const el = document.querySelector<HTMLElement>("[data-live-downloads]");
+const elements = document.querySelectorAll<HTMLElement>("[data-live-downloads]");
 
-if (el) {
+elements.forEach((el) => {
   const repo = el.dataset.liveDownloads!;
   const lang = el.dataset.lang === "de" ? "de" : "en";
   const url = `https://huggingface.co/api/models/${repo}?expand[]=downloadsAllTime`;
@@ -20,4 +20,4 @@ if (el) {
     .catch(() => {
       // Offline or blocked: the static sentence from the project file stays.
     });
-}
+});

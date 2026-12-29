@@ -1,12 +1,16 @@
 ---
-title: "Hinter den Downloadzahlen: Was MIRAs 8.300 Downloads bedeuten"
-description: "Was MIRAs 8.300 Downloads auf Hugging Face tatsächlich erfassen, was die Zahl für mich bedeutet und wie es mit dem Projekt weitergeht."
+title: "Hinter den Downloadzahlen: Was MIRAs Downloads bedeuten"
+description: "Was MIRAs Downloads auf Hugging Face tatsächlich erfassen, was die Zahl für mich bedeutet und wie es mit dem Projekt weitergeht."
 slug: beyond-the-download-count
 publishedAt: 2026-10-29
 tags: [mira, hugging-face]
 ---
 
-Eines meiner Machine-Learning-Projekte hat vor Kurzem die Marke von 8.300 Downloads auf [Hugging Face](https://huggingface.co/) erreicht. Darüber freue ich mich ziemlich. Allerdings lohnt es sich, genauer hinzuschauen, wie Hugging Face diese Downloads überhaupt zählt.
+Eines meiner Machine-Learning-Projekte hat vor Kurzem die Marke von 8.000 Downloads auf [Hugging Face](https://huggingface.co/) überschritten. Die Zahl wächst weiter, deshalb hier der Live-Stand:
+
+{{mira-downloads}}
+
+Darüber freue ich mich ziemlich. Allerdings lohnt es sich, genauer hinzuschauen, wie Hugging Face diese Downloads überhaupt zählt.
 
 ## Ein bisschen Kontext
 
@@ -14,7 +18,7 @@ Das Projekt heißt [MIRA](/work/mira/), kurz für Machine Intelligence for Recyc
 
 Ich habe das Modell trainiert, die Dateien auf Hugging Face veröffentlicht und mit der Zeit ist der Downloadzähler immer weiter gestiegen.
 
-Neben einem Modell, das ich selbst entwickelt habe, plötzlich 8.300 Downloads zu sehen, war ein ziemlich gutes Gefühl. Zum ersten Mal habe ich erlebt, dass sich so viele mir völlig unbekannte Menschen möglicherweise für etwas interessieren, das ich gebaut habe.
+Neben einem Modell, das ich selbst entwickelt habe, plötzlich so viele Downloads zu sehen, war ein ziemlich gutes Gefühl. Zum ersten Mal habe ich erlebt, dass sich so viele mir völlig unbekannte Menschen möglicherweise für etwas interessieren, das ich gebaut habe.
 
 Ich wollte aber auch verstehen, was diese Zahl eigentlich aussagt.
 
@@ -28,7 +32,7 @@ Umgekehrt wird ein weiterer Start des Modells unter Umständen gar nicht erfasst
 
 Die Zahl sagt mir also, wie oft bestimmte Dateien abgerufen wurden. Sie sagt mir nicht, wie viele Menschen das Modell tatsächlich nutzen.
 
-**8.300 Downloads sind nicht 8.300 Nutzer.** Das ist ein wichtiger Unterschied, gerade wenn man die Downloadzahlen als Maß dafür nimmt, wie verbreitet ein Modell ist.
+**Ein Downloadzähler ist nicht gleich ein Nutzerzähler.** Das ist ein wichtiger Unterschied, gerade wenn man die Downloadzahlen als Maß dafür nimmt, wie verbreitet ein Modell ist.
 
 ## Was die Zahl für mich bedeutet
 
