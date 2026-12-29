@@ -135,6 +135,7 @@ export function plainText(source: string): string {
   return source
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\{\{mira-downloads\}\}/g, "MIRA download count on Hugging Face")
     .replace(/[#>*_`]/g, "")
     .replace(/\s+/g, " ")
     .trim();

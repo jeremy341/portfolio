@@ -1,12 +1,16 @@
 ---
-title: "Beyond the Download Count: Understanding MIRA's 8.3k Downloads"
-description: "What MIRA's 8.3k Hugging Face downloads actually measure, what the milestone means to me, and what comes next."
+title: "Beyond the Download Count: Understanding MIRA's Downloads"
+description: "What MIRA's Hugging Face downloads actually measure, what the milestone means to me, and what comes next."
 slug: beyond-the-download-count
 publishedAt: 2026-10-29
 tags: [mira, hugging-face]
 ---
 
-Recently, one of my machine learning projects reached 8.3k all-time downloads on [Hugging Face](https://huggingface.co/). It's a milestone I'm quite happy about, but there's something worth understanding about how Hugging Face actually counts downloads.
+Recently, one of my machine learning projects passed 8,000 all-time downloads on [Hugging Face](https://huggingface.co/). The number keeps moving, so here is the live count:
+
+{{mira-downloads}}
+
+It's a milestone I'm quite happy about, but there's something worth understanding about how Hugging Face actually counts downloads.
 
 ## A little context
 
@@ -14,7 +18,7 @@ The project that reached this milestone is called [MIRA](/work/mira/), short for
 
 I trained the model, published the files on Hugging Face, and over time, the download count kept increasing.
 
-Seeing 8.3k downloads next to a model I had developed myself was a pretty great feeling. It was the first time I'd seen this much interest in something I built from people I had never met.
+Seeing that many downloads next to a model I had developed myself was a pretty great feeling. It was the first time I'd seen this much interest in something I built from people I had never met.
 
 But I also wanted to understand what that number actually represented.
 
@@ -28,7 +32,7 @@ On the other hand, if someone already has the necessary files cached locally, an
 
 Basically, the number tells me how often certain files were requested. It doesn't tell me how many people actually use the model.
 
-**8.3k downloads aren't the same as 8.3k users.** It's an important distinction, especially when using download statistics to measure how widely a model is being used.
+**A download count isn't the same as a user count.** It's an important distinction, especially when using download statistics to measure how widely a model is being used.
 
 ## What this milestone means to me
 

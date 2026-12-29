@@ -865,7 +865,9 @@ test("blog articles retain their distinctive content after editorial updates", (
   const second = readFileSync(join(root, "content/posts/beyond-the-download-count.md"), "utf8");
   assert.match(first, /To all future employers: please hire me on the spot/);
   assert.match(second, /Beyond the Download Count/);
-  assert.match(second, /8\.3k downloads aren't the same as 8\.3k users/);
+  assert.match(second, /A download count isn't the same as a user count/);
+  assert.match(second, /\{\{mira-downloads\}\}/, "the article shows the live Hugging Face count");
+  assert.doesNotMatch(second, /8\.3k/, "the article no longer hardcodes the download number");
   assert.match(second, /EXP-019/);
 });
 
