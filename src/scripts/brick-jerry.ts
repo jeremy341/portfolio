@@ -188,9 +188,9 @@ export async function build(figure: HTMLElement) {
     new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
   const skin = plastic("#5f3109");
   // LEGO's own colours, as LDraw lists them.
-  const black = plastic("#1b2a34");
-  const jacket = plastic("#4a4c50");
-  const jeans = plastic("#646765");
+  const black = plastic("#141416");
+  const jacket = plastic("#43454a");
+  const jeans = plastic("#141416");
   const white = plastic("#f4f4f4");
   const frames = plastic("#0b0b0c");
   const hairPlastic = new THREE.MeshPhysicalMaterial({ color: "#141211", roughness: 0.55, clearcoat: 0.15, side: THREE.DoubleSide });
@@ -237,7 +237,12 @@ export async function build(figure: HTMLElement) {
   front.castShadow = false;
   front.position.set(0, 16, -10.15);
   front.rotation.x = Math.PI;
-  mesh(torso, shapes["15428"], black);
+  // Cloth is less shiny than the rest, which keeps the black from reading as blue.
+  const cloth = black.clone();
+  cloth.roughness = 0.6;
+  cloth.clearcoat = 0.1;
+  cloth.envMapIntensity = 0.5;
+  mesh(torso, shapes["15428"], cloth);
   const head = part(0, -24, 0, 0, -44, 0);
   const neck = group(head);
   mesh(neck, shapes["3626c"], skin);
@@ -269,11 +274,14 @@ export async function build(figure: HTMLElement) {
   for (const side of [-1, 1]) {
     const leg = part(0, 44, 0, side * 20, 8, 0);
     // Black sneakers moulded onto the legs, on a white sole.
-    const [trousers, foot] = splitAt(shapes[side < 0 ? "3816" : "3817"], 21);
-    const [upper, sole] = splitAt(foot, 25.5);
+    const [trousers, foot] = splitAt(shapes[side < 0 ? "3816" : "3817"], 18);
     mesh(leg, trousers, jeans);
-    mesh(leg, upper, black);
-    mesh(leg, sole, white);
+    mesh(leg, foot, black);
+    // The sole sits just above the studs, which would otherwise hide it.
+    foot.computeBoundingBox();
+    const { min, max } = foot.boundingBox!;
+    const sole = mesh(leg, new THREE.BoxGeometry(max.x - min.x + 0.8, 2.4, max.z - min.z + 0.8), white);
+    sole.position.set((min.x + max.x) / 2, 22.8, (min.z + max.z) / 2);
   }
 
   // Dragging turns the figure. The wheel and vertical swipes stay with the page.
