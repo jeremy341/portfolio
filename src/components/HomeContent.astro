@@ -15,13 +15,13 @@ const [latest, ...older] = posts;
 const [first, ...last] = site.name.split(" ");
 const projectFor = { mira: "mira", torchvk: "torchvk", poorup: "poorup", fluidic: "fluidicstudio" };
 const pieces = [
-  { id: "mira", width: 565, height: 330, slug: "mira", name: "MIRA" },
-  { id: "torchvk", width: 556, height: 262, slug: "torchvk", name: "TorchVK" },
-  { id: "fluidic", width: 471, height: 385, slug: "fluidicstudio", name: "FluidicStudio" },
-  { id: "poorup", width: 499, height: 402, slug: "poorup", name: "Poorup" },
+  { id: "mira", width: 687, height: 408, cols: 14, rows: 10, slug: "mira", name: "MIRA" },
+  { id: "torchvk", width: 783, height: 370, cols: 16, rows: 9, slug: "torchvk", name: "TorchVK" },
+  { id: "fluidic", width: 495, height: 408, cols: 10, rows: 10, slug: "fluidicstudio", name: "FluidicStudio" },
+  { id: "poorup", width: 495, height: 408, cols: 10, rows: 10, slug: "poorup", name: "Poorup" },
 ] as const;
-// Loose bricks to stack: width and height in studs, and colour.
-const loose = [[4, 2, "red"], [2, 2, "yellow"], [4, 2, "blue"], [2, 2, "green"], [4, 1, "fg"], [2, 2, "red"]] as const;
+// Loose bricks to stack: picture, width and depth in studs.
+const loose = [["red-4x2", 4, 2], ["yellow-2x2", 2, 2], ["blue-4x2", 4, 2], ["green-2x2", 2, 2], ["black-4x1", 4, 1], ["red-2x2", 2, 2]] as const;
 ---
 
 <div class="hero">
@@ -36,22 +36,24 @@ const loose = [[4, 2, "red"], [2, 2, "yellow"], [4, 2, "blue"], [2, 2, "green"],
     <p class="hero-focus"><span class="hero-focus-line">{t.homeFocus[0]}</span><span>, </span><span class="hero-focus-line">{t.homeFocus[1]}</span></p>
   </div>
   <ul class="pile" data-pile>
-    {pieces.map(({ id, slug, name, width, height }) => (
-      <li class={`piece piece-${id}`}>
+    {pieces.map(({ id, slug, name, width, height, cols, rows }) => (
+      <li class={`piece piece-${id}`} data-w={cols} data-d={rows} style={`--studs:${width / 48}`}>
         <a href={url(lang, `/work/${slug}/`)} draggable="false">
           <img src={`/previews/bricks/${id}.webp`} width={width} height={height} alt="" draggable="false" />
           <span class="build-name">{name}</span>
         </a>
       </li>
     ))}
-    <li class="piece piece-writing">
+    <li class="piece piece-writing" data-w="13" data-d="10" style="--studs:12.48">
       <a class="note-card" href={url(lang, `/blog/${latest.slug}/`)} draggable="false">
-        <img src="/previews/bricks/writing.webp" width="522" height="355" alt="" draggable="false" />
+        <img src="/previews/bricks/writing.webp" width="599" height="408" alt="" draggable="false" />
         <span class="build-name"><span class="note-kicker">{t.homeLatest}</span> <span class="note-title">{latest.title}</span></span>
       </a>
     </li>
-    {loose.map(([w, h, color], index) => (
-      <li class={`piece loose loose-${index}`} style={`--w:${w};--h:${h};--c:var(--${color})`} aria-hidden="true"></li>
+    {loose.map(([name, w, d], index) => (
+      <li class={`piece loose loose-${index}`} data-w={w} data-d={d} style={`--studs:${(w * 48 + 15) / 48}`} aria-hidden="true">
+        <img src={`/previews/bricks/brick-${name}.webp`} width={w * 48 + 15} height={d * 36 + 36} alt="" draggable="false" />
+      </li>
     ))}
   </ul>
   <p class="pile-tools">

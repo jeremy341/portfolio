@@ -1,11 +1,19 @@
 // The homepage bricks can be picked up, snapped to the baseplate and stacked. A click without
 // moving still follows the link. Lifting a brick takes whatever is stacked on it along.
-type Brick = { el: HTMLElement; x: number; y: number; level: number };
+// A brick's place is kept on the floor (x, y, in pixels from where it started); how high it is
+// stacked is added only when drawing. The view constants are those of tools/brick-art.mjs.
+type Brick = { el: HTMLElement; x: number; y: number; level: number; w: number; d: number };
+const DEPTH = 0.78;
+const RISE = 0.62 * 1.2; // one brick of height, in studs
+const LEAN = 0.3 * 1.2;
 
 const pile = document.querySelector<HTMLElement>("[data-pile]");
 
 if (pile) {
-  const bricks: Brick[] = [...pile.querySelectorAll<HTMLElement>(".piece")].map((el) => ({ el, x: 0, y: 0, level: 0 }));
+  const bricks: Brick[] = [...pile.querySelectorAll<HTMLElement>(".piece")].map((el) => (
+    { el, x: 0, y: 0, level: 0, w: Number(el.dataset.w), d: Number(el.dataset.d) }
+  ));
+  const studSize = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stud"));
   const soundButton = document.querySelector<HTMLButtonElement>("[data-sound]");
   let sound = true;
   try {
@@ -48,18 +56,40 @@ if (pile) {
     knock.stop(at + 0.07);
   };
 
-  // The brick itself on the page, without the label under a build.
-  const box = (brick: Brick) => (brick.el.querySelector("img") ?? brick.el).getBoundingClientRect();
+  // Where a brick stands on the floor: left edge, front edge and size.
+  const footprint = (brick: Brick) => {
+    const stud = studSize();
+    const left = brick.el.offsetLeft + brick.x;
+    const front = brick.el.offsetTop + brick.el.querySelector("img")!.offsetHeight + brick.y;
+    return { left, right: left + brick.w * stud, back: front - brick.d * stud * DEPTH, front, stud };
+  };
   const overlap = (a: Brick, b: Brick) => {
-    const [p, q] = [box(a), box(b)];
-    const slack = p.width && q.width ? 12 : 0;
+    const [p, q] = [footprint(a), footprint(b)];
+    const slack = p.stud / 2;
     return Math.min(p.right, q.right) - Math.max(p.left, q.left) > slack
-      && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > slack;
+      && Math.min(p.front, q.front) - Math.max(p.back, q.back) > slack;
+  };
+  const place = (brick: Brick, lift = 0) => {
+    const up = brick.level * studSize();
+    brick.el.style.translate = `${brick.x + up * LEAN}px ${brick.y - up * RISE - lift}px`;
   };
   const draw = (brick: Brick) => {
-    brick.el.style.translate = `${brick.x}px ${brick.y - brick.level * 6}px`;
+    place(brick);
     brick.el.style.zIndex = String(brick.level + 1);
     brick.el.style.setProperty("--level", String(brick.level));
+  };
+  // Moves a brick's footprint onto the nearest studs of the page's baseplate.
+  const snap = (brick: Brick) => {
+    const stud = studSize();
+    const home = pile.getBoundingClientRect();
+    const spot = footprint(brick);
+    const left = home.left + window.scrollX + spot.left;
+    const front = home.top + window.scrollY + spot.front;
+    const width = brick.el.offsetWidth;
+    const x = Math.round(Math.min(Math.max(left, 0), document.documentElement.clientWidth - width) / stud) * stud;
+    const lowest = home.bottom + window.scrollY;
+    const y = Math.round(Math.min(Math.max(front, brick.el.offsetHeight), lowest) / (stud * DEPTH)) * stud * DEPTH;
+    return { x: x - left, y: y - front };
   };
 
   let stack: Brick[] = [];
@@ -98,7 +128,7 @@ if (pile) {
       stack.forEach((item, i) => {
         item.x = from!.at[i].x + dx;
         item.y = from!.at[i].y + dy;
-        item.el.style.translate = `${item.x}px ${item.y - item.level * 6 - 10}px`;
+        place(item, 10);
       });
     };
     const drop = () => {
@@ -108,21 +138,14 @@ if (pile) {
       if (!from || stack[0] !== brick) return;
       from = undefined;
       if (!moved) return;
-      // Snap the lifted brick to the studs, keep it on screen, and carry the rest by the same amount.
-      const stud = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stud"));
-      const home = pile.getBoundingClientRect();
-      const left = home.left + window.scrollX + brick.el.offsetLeft;
-      const top = home.top + window.scrollY + brick.el.offsetTop;
-      const snap = (value: number, origin: number, max: number) =>
-        Math.round(Math.min(Math.max(origin + value, 0), max) / stud) * stud - origin;
-      const sx = snap(brick.x, left, document.documentElement.clientWidth - brick.el.offsetWidth) - brick.x;
-      const sy = snap(brick.y, top, home.bottom + window.scrollY - brick.el.offsetHeight) - brick.y;
+      // Snap the lifted brick to the studs and carry the rest by the same amount.
+      const shift = snap(brick);
       const rest = bricks.filter((other) => !stack.includes(other));
       const base = brick.level;
       for (const item of stack) {
         item.el.classList.remove("held");
-        item.x += sx;
-        item.y += sy;
+        item.x += shift.x;
+        item.y += shift.y;
         draw(item);
       }
       const under = rest.filter((other) => stack.some((item) => overlap(item, other)));
@@ -140,12 +163,13 @@ if (pile) {
     });
   }
 
-  // Loose bricks carry their size and colour in the style attribute, so put that part back.
-  const styles = bricks.map(({ el }) => el.getAttribute("style"));
-  const tidy = () => bricks.forEach((brick, i) => {
+  // Back to the starting places, each one set square on the studs.
+  const tidy = () => bricks.forEach((brick) => {
     Object.assign(brick, { x: 0, y: 0, level: 0 });
-    brick.el.setAttribute("style", styles[i] ?? "");
+    Object.assign(brick, snap(brick));
+    draw(brick);
   });
+  tidy();
   document.querySelector("[data-tidy]")?.addEventListener("click", () => {
     tidy();
     clack(640, 0.5);
