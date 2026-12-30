@@ -216,35 +216,13 @@ test("the 404 instructions stay hidden until the pond is running", () => {
   }
 });
 
-test("the production Jerry's World 404 includes the complete platformer", () => {
-  const html = page("404.html");
-  assert.match(html, /id="world-404-title"/, "the fallback stays available without JavaScript");
-  assert.match(html, /id="world-404-back" href="\/jerrys-world\//);
-  assert.match(html, /class="koi-pond"/, "Jeremy's Work keeps the pond");
-  const assets = join(dist, "_astro");
-  const bundles = readdirSync(assets).filter((name) => name.endsWith(".js"));
-  assert.ok(bundles.some((name) => readFileSync(join(assets, name), "utf8").includes("/jerrys-world/smw/atlas.json")),
-    "the production build must retain the game bundle");
-  const atlas = join(dist, "jerrys-world", "smw");
-  assert.deepEqual(readdirSync(atlas).sort(), ["atlas.json", "atlas.png"], "ship only runtime atlas files");
-  const frames = JSON.parse(readFileSync(join(atlas, "atlas.json"), "utf8"));
-  const png = readFileSync(join(atlas, "atlas.png"));
-  const width = png.readUInt32BE(16);
-  const height = png.readUInt32BE(20);
-  for (const name of ["head0", "body0", "egg", "goomba0", "koopa0", "qblock0"]) assert.ok(frames[name], name);
-  for (const { x, y, w, h } of Object.values(frames)) {
-    assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height, "sprite stays inside the atlas");
-  }
-  const sheet = readFileSync(join(dist, "jerrys-world", "yoshi-sheet.png"));
-  assert.deepEqual([sheet.readUInt32BE(16), sheet.readUInt32BE(20)], [200, 54], "the original site's sprite sheet ships");
-});
-
-test("the old teaser routes still redirect to Jerry's World", () => {
+test("old Jerry's World addresses redirect to the main site", () => {
   for (const locale of ["", "de/"]) {
-    const dom = new JSDOM(page(locale + "less-serious/index.html"));
-    assert.ok(dom.window.document.querySelector('meta[http-equiv="refresh"]')?.content.includes("/" + locale + "jerrys-world/"));
-    dom.window.close();
+    for (const old of ["jerrys-world", "less-serious"]) {
+      assert.ok(page(locale + old + "/index.html").includes(`content="0;url=/${locale}"`), `${locale}${old}`);
+    }
   }
+  assert.match(page("404.html"), /location\.replace/, "deeper old addresses are sent on by the 404 page");
 });
 
 test("the extended biography is linked only from the professional About pages", () => {
@@ -263,8 +241,6 @@ test("the extended biography is linked only from the professional About pages", 
     assert.equal(doc.querySelector('meta[name="robots"]')?.content, "noindex");
     assert.equal(doc.querySelector('meta[http-equiv="refresh"]'), null);
     assert.ok(page(locale + "about/index.html").includes(`href="${story}"`));
-    assert.ok(!page(locale + "jerrys-world/about/index.html").includes(`href="${story}"`));
-    assert.ok(!existsSync(join(dist, locale, "jerrys-world/about/story/index.html")));
     assert.ok(!sitemap.includes(story));
     dom.window.close();
   }
@@ -364,31 +340,18 @@ test("About shows the 88x31 buttons in both languages and ships its own", () => 
   }
 });
 
-test("graphics are limited to the theme icon, koi pond, portfolio images, pixel icons and pixel entry artwork", () => {
+test("graphics are limited to the theme icon, koi pond and portfolio images", () => {
   for (const file of htmlFiles(dist)) {
     const html = readFileSync(file, "utf8");
     const rel = file.slice(dist.length + 1).split("\\").join("/");
     const route = rel.replace(/^de\//, "");
-    const withoutLocalGraphics = html
+    const graphics = html
       .replace(/<svg class="theme-icon"[^>]*>[\s\S]*?<\/svg>/g, "")
-      .replace(/<svg class="pixel-icon"[^>]*>[\s\S]*?<\/svg>/g, "")
       .replace(/<canvas class="koi-pond"[^>]*><\/canvas>/g, "");
-    const graphics = route === "jerrys-world/index.html"
-      ? withoutLocalGraphics.replace(/<picture class="side-badge-preview"[^>]*>[\s\S]*?<\/picture>/, "")
-      : withoutLocalGraphics;
     assert.doesNotMatch(graphics, /<svg|<canvas|<picture/, `${file} contains unexpected graphics`);
     if (file.endsWith("404.html")) assert.match(html, /<canvas class="koi-pond"/, "the 404 has its koi pond");
     const images = [...html.matchAll(/<img [^>]*\bsrc="([^"]+)"/g)].map(([, src]) => src);
-    if (route === "index.html") {
-      const prefix = rel.startsWith("de/") ? "/de" : "";
-      assert.deepEqual(images, [], `${rel} should carry no pictures: the entry icon is drawn in CSS`);
-      assert.match(html, new RegExp(`<a class="less-serious-entry" href="${prefix}/jerrys-world/"`));
-    } else if (route === "jerrys-world/index.html") {
-      assert.deepEqual(images, ["/jerrys-world/cartridge-jerry.png"]);
-      assert.equal(images.filter((src) => src.startsWith("/_astro/")).length, 0, `${rel} should not show project images`);
-    } else if (route.startsWith("jerrys-world/")) {
-      assert.ok(images.some((src) => src.startsWith("/jerrys-world/")), "the themed page carries a local sprite");
-    } else if (images.length) {
+    if (images.length) {
       assert.match(route, /^(work\/[\w-]+|certificates|about)\/index\.html$/, `${rel} should not carry pictures`);
     }
   }

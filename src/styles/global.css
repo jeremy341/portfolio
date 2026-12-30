@@ -292,20 +292,12 @@ main {
   }
 }
 
-/* The header spreads across the whole width, like the bar on the other side of the site. */
+/* The header spreads across the whole width. */
 .site-header.frame { max-width: none; padding-inline: clamp(16px, 3vw, 48px); }
 
 .header-left { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; min-width: 0; }
 @media (max-width: 700px) {
   .header-left { flex-wrap: nowrap; gap: 4px 12px; }
-}
-
-@media (min-width: 760px) {
-  .site-header--with-entry {
-    align-items: center;
-    flex-wrap: wrap;
-    padding-block: 20px;
-  }
 }
 
 /* Headings and lead --------------------------------------------------------- */

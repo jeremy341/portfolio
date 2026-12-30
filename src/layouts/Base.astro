@@ -5,11 +5,9 @@ import "../styles/global.css";
 import "../styles/pages.css";
 import "../styles/touch.css";
 import Header from "../components/Header.astro";
-import PipeWipe from "../components/PipeWipe.astro";
 import { routesFor } from "../lib/content";
 import { linkPreviews } from "../lib/link-previews";
 import { otherPath, ui, type Lang } from "../lib/i18n";
-import { pixelLink } from "../lib/pixel-portfolio";
 import { profilesOf } from "../lib/seo";
 import { canonical, site } from "../lib/site";
 
@@ -21,12 +19,11 @@ interface Props {
   article?: { published: string; modified?: string; tags: string[] };
   schema?: (Record<string, unknown> | undefined)[] | Record<string, unknown>;
   home?: boolean;
-  lessSerious?: boolean;
   noindex?: boolean;
   lang: Lang;
 }
 
-const { title, description, type = "website", article, schema, home = false, lessSerious = false, noindex = false, lang } = Astro.props;
+const { title, description, type = "website", article, schema, home = false, noindex = false, lang } = Astro.props;
 const t = ui[lang];
 const previews = linkPreviews(lang);
 const fullTitle = home && title ? `${site.name} | ${title}` : title ? `${title} | ${site.name}` : site.name;
@@ -48,9 +45,7 @@ const nodes = (Array.isArray(schema) ? schema : [schema]).filter((node) => node 
 // What the status line shows, and what `:e` can open. Every page is a file in ~/jeremy-darko.
 const path = Astro.url.pathname.replace(/\/$/, "") || "/index";
 const file = `~/jeremy-darko${path}.md`;
-const classicRoutes = routesFor(lang);
-const routes = lessSerious ? classicRoutes.map((route) => ({ ...route, href: pixelLink(lang, route.href) })) : classicRoutes;
-const editionPaths = lessSerious ? Object.fromEntries(classicRoutes.map((route, i) => [route.href, routes[i].href])) : undefined;
+const routes = routesFor(lang);
 
 // Browsers that support it fetch a page's HTML when the pointer rests on a link to it, so the
 // click lands on a page that is already there. Prefetch only: nothing on a page runs early.
@@ -92,8 +87,8 @@ const speculation = {
     <meta name="twitter:card" content={shareImage ? "summary_large_image" : "summary"} />
     {shareImage && <meta name="twitter:image" content={shareImage} />}
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content={lessSerious ? "#192d3b" : "#1a1b26"} media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content={lessSerious ? "#d5edf5" : "#e6e7ed"} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1b26" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e6e7ed" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
@@ -147,19 +142,16 @@ const speculation = {
       } catch (error) {}
     </script>
     <script type="speculationrules" set:html={JSON.stringify(speculation)} />
-    {editionPaths && <script type="application/json" id="edition-paths" set:html={JSON.stringify(editionPaths).replace(/</g, "\\u003c")} />}
     <script type="application/json" id="link-previews" set:html={JSON.stringify(previews).replace(/</g, "\\u003c")} />
   </head>
-  <body data-home={home ? "" : undefined} data-less-serious={lessSerious ? "" : undefined}>
-    {lessSerious && <style is:inline>@view-transition { navigation: none; }</style>}
-    {home && <PipeWipe arrival={lessSerious} />}
+  <body data-home={home ? "" : undefined}>
     <a class="skip-link" href="#main">{t.skip}</a>
-    {!lessSerious && <Header home={home} lang={lang} />}
+    <Header home={home} lang={lang} />
     <main id="main" class="frame" tabindex="-1">
       <slot />
     </main>
 
-    <div class="vim-status" hidden={lessSerious}>
+    <div class="vim-status">
       <span class="vs-left">
         <b class="vs-mode" data-vs-mode aria-hidden="true">NORMAL</b>
         <span class="vs-file" aria-hidden="true">{file}</span>
@@ -184,7 +176,6 @@ const speculation = {
     </div>
 
     <script>
-      import "../scripts/door";
       import "../scripts/editor";
       import "../scripts/headings";
       import "../scripts/lang";

@@ -19,8 +19,6 @@ export function otherPath(pathname: string, to: Lang): string {
 export const langOf = (value: string | undefined | null): Lang => (value === "de" ? "de" : "en");
 
 /** The name of the playful side of the site. */
-export const lessSeriousNames = { en: "Jerry's World", de: "Jerrys Welt" } as const;
-export const lessSeriousName = (lang: Lang) => lessSeriousNames[lang];
 
 /** The sections of the site, in the order of the top bar, the home index and the home keys. */
 export const sections = [
@@ -43,7 +41,6 @@ const en = {
   ogLocale: "en_GB",
   description: "Jeremy Darko (Jeremy Yeboah Darko), a student in Germany building projects in computer engineering, ML, GPU computing and hardware.",
   homeTitle: "Computer Engineering & ML",
-  lessSeriousDescription: "Jerry’s World, the playful side of Jeremy Darko’s portfolio: Yoshi, a pixel title screen and the projects as levels.",
   homeFocus: ["Student: computer engineering, machine learning", "GPU computing and hardware"],
   jobTitle: "Student builder",
   personDescription: (name: string) => `${name} is ${summary.en}`,
@@ -203,7 +200,6 @@ const en = {
 type Strings = typeof en;
 
 const de: Strings = {
-  lessSeriousDescription: "Jerrys Welt, die verspielte Seite von Jeremy Darkos Portfolio: Yoshi, ein Pixel-Titelbild und die Projekte als Level.",
   htmlLang: "de",
   dateLocale: "de-DE",
   ogLocale: "de_DE",

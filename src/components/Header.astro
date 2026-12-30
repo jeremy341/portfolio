@@ -1,30 +1,22 @@
 ---
 import { langs, otherPath, ui, url, type Lang } from "../lib/i18n";
-import { pixelLink } from "../lib/pixel-portfolio";
 import { navFor, site } from "../lib/site";
-import PixelSoundToggle from "./PixelSoundToggle.astro";
-import LessSeriousEntry from "./LessSeriousEntry.astro";
 
 interface Props {
   home?: boolean;
-  lessSerious?: boolean;
   lang: Lang;
 }
 
-const { home = false, lessSerious = false, lang } = Astro.props;
+const { home = false, lang } = Astro.props;
 const t = ui[lang];
-const navigation = navFor(lang).map((item) => lessSerious ? { ...item, href: pixelLink(lang, item.href) } : item);
+const navigation = navFor(lang);
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path.startsWith(href);
-// The door to Jerry's World opens on the same page over there when there is one, else on its title screen.
-const there = pixelLink(lang, path);
-const worldHref = there === path ? url(lang, "/jerrys-world/") : there;
 const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") : otherPath(path, code);
 ---
 
-<header class="site-header site-header--with-entry frame">
+<header class="site-header frame">
   <div class="header-left">
-    <LessSeriousEntry lang={lang} classic={lessSerious} href={lessSerious ? undefined : worldHref} />
     <a class="brand" href={url(lang, "/")} aria-label={site.name} aria-current={home ? "page" : undefined}>
       <span class="brand-full">Jeremy</span>
       <span class="brand-mobile" aria-hidden="true">Jeremy.</span>
@@ -42,7 +34,6 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
         <a href={switchUrl(code)} lang={code} hreflang={code} title={ui[code].languageName[code]} aria-current={code === lang ? "page" : undefined}>{code.toUpperCase()}</a>
       ))}
     </div>
-    {lessSerious && <PixelSoundToggle lang={lang} />}
     <button type="button" class="theme-btn" data-theme-switch aria-label={t.themeLight}>
       <span data-theme-label>{t.themeLight}</span>
       <svg class="theme-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -74,7 +65,6 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
               <a href={switchUrl(code)} lang={code} hreflang={code} title={ui[code].languageName[code]} aria-current={code === lang ? "page" : undefined}>{code.toUpperCase()}</a>
             ))}
           </div>
-          {lessSerious && <PixelSoundToggle lang={lang} />}
           <button type="button" class="theme-btn" data-theme-switch>{t.themeLight}</button>
         </div>
       </nav>
