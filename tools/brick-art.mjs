@@ -16,7 +16,7 @@ const html = `<!doctype html><body style="margin:0"><script type="importmap">{"i
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-const colors = { K:"#27333a", D:"#646e72", G:"#a6abae", W:"#f6f5f0", R:"#cf2a1b", B:"#0a62c9", Y:"#f7ce33", N:"#26894a", C:"#8fd0f5", O:"#c99a35" };
+const colors = { K:"#27333a", D:"#646e72", G:"#a6abae", W:"#f6f5f0", R:"#cf2a1b", B:"#0a62c9", Y:"#f7ce33", N:"#26894a", C:"#8fd0f5", O:"#c99a35", M:"#755945" };
 const H = 0.5;
 const [S, DEPTH, RISE, LEAN] = [48, 0.78, 0.62, 0.3];
 window.render = (spec) => {

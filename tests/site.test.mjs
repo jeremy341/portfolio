@@ -734,7 +734,8 @@ test("both homepages introduce the person, then show every project and recent wr
     const cards = [...document.querySelectorAll(".cards a")].map((a) => a.getAttribute("href"));
     assert.equal(cards.length, 6);
     assert.ok(cards.every((href) => href.startsWith(prefix + "/work/")));
-    assert.ok(document.querySelector(".note-card").getAttribute("href").startsWith(prefix + "/blog/"));
+    assert.deepEqual([...document.querySelectorAll(".pile a")].map((a) => a.getAttribute("href")),
+      ["/work/", "/blog/", "/about/"].map((path) => prefix + path));
     window.close();
   }
 });

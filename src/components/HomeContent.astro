@@ -15,11 +15,10 @@ const [latest, ...older] = posts;
 const [first, ...last] = site.name.split(" ");
 const projectFor = { mira: "mira", torchvk: "torchvk", poorup: "poorup", fluidic: "fluidicstudio" };
 const pieces = [
-  { id: "mira", width: 687, height: 408, slug: "mira", name: "MIRA" },
-  { id: "torchvk", width: 783, height: 370, slug: "torchvk", name: "TorchVK" },
-  { id: "fluidic", width: 495, height: 408, slug: "fluidicstudio", name: "FluidicStudio" },
-  { id: "poorup", width: 495, height: 408, slug: "poorup", name: "Poorup" },
-] as const;
+  { id: "work", path: "/work/", name: t.nav.work },
+  { id: "blog", path: "/blog/", name: "Blog" },
+  { id: "about", path: "/about/", name: t.nav.about },
+];
 ---
 
 <div class="hero" data-hero>
@@ -35,20 +34,14 @@ const pieces = [
     <p class="hero-focus"><span class="hero-focus-line">{t.homeFocus[0]}</span><span>, </span><span class="hero-focus-line">{t.homeFocus[1]}</span></p>
   </div>
   <ul class="pile" data-pile>
-    {pieces.map(({ id, slug, name, width, height }) => (
-      <li class={`piece piece-${id}`} style={`--studs:${width / 48}`}>
-        <a href={url(lang, `/work/${slug}/`)} draggable="false">
-          <img src={`/previews/bricks/${id}.webp`} width={width} height={height} alt="" draggable="false" />
+    {pieces.map(({ id, path, name }) => (
+      <li class={`piece piece-${id}`}>
+        <a href={url(lang, path)}>
+          <img src={`/previews/bricks/${id}.webp`} alt="" />
           <span class="build-name">{name}</span>
         </a>
       </li>
     ))}
-    <li class="piece piece-writing" style="--studs:12.48">
-      <a class="note-card" href={url(lang, `/blog/${latest.slug}/`)} draggable="false">
-        <img src="/previews/bricks/writing.webp" width="599" height="408" alt="" draggable="false" />
-        <span class="build-name"><span class="note-kicker">{t.homeLatest}</span> <span class="note-title">{latest.title}</span></span>
-      </a>
-    </li>
   </ul>
   <p class="pile-tools">
     <span>{t.pileHint}</span>
