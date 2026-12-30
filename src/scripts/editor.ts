@@ -19,7 +19,7 @@ const FRAME: Record<Slot | "all", { y: number; distance: number }> = {
   hair: { y: -22, distance: 9 },
   face: { y: -8, distance: 8.5 },
   top: { y: 18, distance: 10.5 },
-  legs: { y: 52, distance: 11.5 },
+  legs: { y: 38, distance: 12.5 },
 };
 
 interface Index {
@@ -148,6 +148,7 @@ export async function start(editor: HTMLElement) {
       choices = index.parts[slot].map(([value, name], at) => ({ value, name, at })).filter(({ value, name }) => matches(`${value} ${name}`));
       if (!words.length && slot !== "face") choices.unshift(slot === "hair" ? { value: "none", name: t.none } : { value: "", name: t.plain });
     }
+    $("[data-unit]").textContent = slot === "legs" ? t.colours : t.found;
     $("[data-count]").textContent = String(slot === "legs" ? choices.length : choices.filter((c) => c.at !== undefined).length);
   }
 

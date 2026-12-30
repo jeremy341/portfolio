@@ -59,7 +59,7 @@ const slots = ["hair", "face", "top", "legs"] as const;
   <section class="ed-panel ed-right" aria-labelledby="ed-heading">
     <div class="ed-head">
       <h2 id="ed-heading" data-heading>{t.sections.hair}</h2>
-      <p><span data-count>0</span> {t.found}</p>
+      <p><span data-count>0</span> <span data-unit>{t.found}</span></p>
     </div>
     <form data-search role="search">
       <label class="sr-only" for="ed-q">{t.searchLabel}</label>
