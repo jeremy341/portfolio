@@ -1,13 +1,13 @@
 ---
 import "@fontsource-variable/geist-mono";
-import fontUrl from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
-import "../styles/global.css";
-import "../styles/pages.css";
-import "../styles/touch.css";
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/bricolage-grotesque";
+import fontUrl from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
+import "../styles/site.css";
 import Header from "../components/Header.astro";
-import { routesFor } from "../lib/content";
 import { linkPreviews } from "../lib/link-previews";
 import { otherPath, ui, type Lang } from "../lib/i18n";
+import { getContent } from "../lib/content";
 import { profilesOf } from "../lib/seo";
 import { canonical, site } from "../lib/site";
 
@@ -42,10 +42,11 @@ const shareAlt = cardSlug ? `${fullTitle}: ${description}` : t.shareAlt;
 // Every page's structured data is one @graph; a missing node (no domain, so no breadcrumbs) is dropped.
 const nodes = (Array.isArray(schema) ? schema : [schema]).filter((node) => node !== undefined);
 
-// What the status line shows, and what `:e` can open. Every page is a file in ~/jeremy-darko.
-const path = Astro.url.pathname.replace(/\/$/, "") || "/index";
-const file = `~/jeremy-darko${path}.md`;
-const routes = routesFor(lang);
+const { contact } = getContent(lang);
+const footerLinks = [
+  ...[...contact.direct, ...contact.profiles].map((row) => ({ href: row.href, label: row.label })),
+  { href: lang === "de" ? "/de/rss.xml" : "/rss.xml", label: "RSS" },
+];
 
 // Browsers that support it fetch a page's HTML when the pointer rests on a link to it, so the
 // click lands on a page that is already there. Prefetch only: nothing on a page runs early.
@@ -86,9 +87,8 @@ const speculation = {
     {shareImage && <meta property="og:image:alt" content={shareAlt} />}
     <meta name="twitter:card" content={shareImage ? "summary_large_image" : "summary"} />
     {shareImage && <meta name="twitter:image" content={shareImage} />}
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#1a1b26" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#e6e7ed" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#faf7f1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
@@ -100,46 +100,8 @@ const speculation = {
     )}
     <script is:inline>
       // Scripts run here, so the header search button can show. It is in the first paint, not
-      // waiting for finder.ts, so a page change does not capture the header without it (pages.css).
+      // waiting for finder.ts, so a page change does not capture the header without it (site.css).
       document.documentElement.dataset.js = "";
-      // Light or dark before the first paint: the saved choice, else the system setting.
-      // theme.ts keeps the status-line switch in step with it.
-      try {
-        var theme = localStorage.getItem("jd:theme");
-        if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        document.documentElement.dataset.theme = theme;
-      } catch (error) {
-        document.documentElement.dataset.theme = "dark";
-      }
-    </script>
-    <script is:inline>
-      // Page travel: when the last page left a cursor position a moment ago, hold the title's own
-      // cursor back until the smear arrives (travel.ts). The timer is the fallback if it never does.
-      try {
-        var travel = JSON.parse(sessionStorage.getItem("travel") || "null");
-        var nav = performance.getEntriesByType("navigation")[0];
-        if (travel && Date.now() - travel.at < 2500 && nav && nav.type === "navigate") {
-          var html = document.documentElement;
-          html.setAttribute("data-travel", "");
-          setTimeout(function () {
-            html.removeAttribute("data-travel");
-          }, 1500);
-        }
-      } catch (error) {}
-    </script>
-    <script is:inline>
-      // Language switch: when the last page was left through the EN / DE switch a moment ago, the
-      // title waits (hidden) to be overwritten letter by letter in the new language (lang.ts).
-      try {
-        var flip = Number(sessionStorage.getItem("jd:lang"));
-        var entry = performance.getEntriesByType("navigation")[0];
-        if (flip && Date.now() - flip < 2500 && entry && entry.type === "navigate") {
-          document.documentElement.setAttribute("data-retype", "");
-          setTimeout(function () {
-            document.documentElement.removeAttribute("data-retype");
-          }, 1500);
-        }
-      } catch (error) {}
     </script>
     <script type="speculationrules" set:html={JSON.stringify(speculation)} />
     <script type="application/json" id="link-previews" set:html={JSON.stringify(previews).replace(/</g, "\\u003c")} />
@@ -151,45 +113,19 @@ const speculation = {
       <slot />
     </main>
 
-    <div class="vim-status">
-      <span class="vs-left">
-        <b class="vs-mode" data-vs-mode aria-hidden="true">NORMAL</b>
-        <span class="vs-file" aria-hidden="true">{file}</span>
-        <span class="vs-hint" aria-hidden="true">{t.statusHint}</span>
-      </span>
-      <span class="vs-right">
-        <button type="button" class="vs-sound" data-vs-sound>{t.soundOn}</button>
-        <button type="button" class="vs-keys" data-vs-keys>{t.keysOn}</button>
-        <button type="button" class="vs-theme" data-theme-switch>{t.themeLight}</button>
-        <span class="vs-enc" aria-hidden="true">utf-8</span>
-        <span class="vs-pct" data-vs-pct aria-hidden="true">Top</span>
-        <b class="vs-pos" data-vs-pos aria-hidden="true">1:1</b>
-      </span>
-    </div>
-
-    <div class="vim-row" data-routes={JSON.stringify(routes)}>
-      <form class="vim-cmd" hidden>
-        <span aria-hidden="true">:</span>
-        <input type="text" aria-label={t.commandLine} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
-      </form>
-      <p class="vim-msg" role="status"></p>
-    </div>
+    <footer class="site-footer frame" aria-label={t.footer}>
+      <p>{site.fullName}</p>
+      <ul class="footer-links">
+        {footerLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </footer>
 
     <script>
-      import "../scripts/editor";
-      import "../scripts/headings";
-      import "../scripts/lang";
-      import "../scripts/navblock";
       import "../scripts/mobile-nav";
-      import "../scripts/scramble";
-      import "../scripts/travel";
       import "../scripts/finder";
-      import "../scripts/lists";
-      import "../scripts/yank";
       import "../scripts/smooth-scroll";
       import "../scripts/link-preview";
       import "../scripts/touch-preview";
-      import "../scripts/rows";
       import "../scripts/external-links";
       import "../scripts/figure-lightbox";
     </script>

@@ -1,6 +1,5 @@
 ---
 import Base from "../../layouts/Base.astro";
-import IntroGate from "../../components/IntroGate.astro";
 import HomeContent from "../../components/HomeContent.astro";
 import { getContent } from "../../lib/content";
 import { langOf, langParams, ui } from "../../lib/i18n";
@@ -8,7 +7,6 @@ import { personNode, websiteNode } from "../../lib/seo";
 
 export const getStaticPaths = langParams;
 
-// The name plays a replace pass, one cell per character (src/scripts/hero.ts).
 const lang = langOf(Astro.params.lang);
 const t = ui[lang];
 
@@ -24,9 +22,4 @@ const base = lang === "de" ? "/de" : "";
   </script>
 
   <HomeContent lang={lang} />
-  <IntroGate />
 </Base>
-
-<script>
-  import "../../scripts/hero";
-</script>

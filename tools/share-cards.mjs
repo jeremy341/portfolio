@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
 // Page-specific social cards, rendered as SVG and rasterised by sharp at build time. The look
-// follows public/og-card.png: editor path, large title, a short description, a rules line and a
+// follows the site (white sheet on dotted paper): page path, large title, a short description, a rules line and a
 // footer. Everything is read from the built HTML, so the cards follow the content automatically.
 
 const esc = (value) =>
@@ -57,13 +57,16 @@ function svg({ path, title, description, footer }) {
     .join("");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="${esc(title)}">
-<rect width="1200" height="630" fill="#1a1b26"/>
-<text x="84" y="96" fill="#8a93bd" font-family="monospace" font-size="22">${esc(path)}</text>
-<text fill="#c0caf5" font-family="monospace" font-size="${titleSize}" font-weight="700">${titleMarkup}</text>
-<text fill="#8a93bd" font-family="monospace" font-size="26">${summaryMarkup}</text>
-<line x1="84" y1="520" x2="1116" y2="520" stroke="#2f334d" stroke-width="2"/>
-<text x="84" y="570" fill="#8a93bd" font-family="monospace" font-size="22">${esc(footer)}</text>
-<text x="1116" y="570" fill="#7aa2f7" font-family="monospace" font-size="22" text-anchor="end">EN / DE</text>
+<defs><pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="#d8d0c0"/></pattern></defs>
+<rect width="1200" height="630" fill="#faf7f1"/>
+<rect width="1200" height="630" fill="url(#dots)"/>
+<rect x="44" y="40" width="1112" height="550" rx="28" fill="#fffefb" stroke="#e4ddce" stroke-width="2"/>
+<text x="84" y="96" fill="#5c5866" font-family="sans-serif" font-size="22">${esc(path)}</text>
+<text fill="#1d1b22" font-family="sans-serif" font-size="${titleSize}" font-weight="700">${titleMarkup}</text>
+<text fill="#5c5866" font-family="sans-serif" font-size="26">${summaryMarkup}</text>
+<line x1="84" y1="520" x2="1116" y2="520" stroke="#e4ddce" stroke-width="2"/>
+<text x="84" y="570" fill="#5c5866" font-family="sans-serif" font-size="22">${esc(footer)}</text>
+<text x="1116" y="570" fill="#2f47c9" font-family="sans-serif" font-size="22" text-anchor="end">EN / DE</text>
 </svg>`;
 }
 

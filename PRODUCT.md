@@ -13,7 +13,7 @@ web
 
 ## Product Purpose
 
-The personal site of Jeremy Darko, a student builder in North Rhine-Westphalia, Germany. It shows six projects across software and hardware, articles that are being written again, a Certificates page, a short About and a Contact list (email, CV and the three approved public profiles), a German CV page, and nothing else: no icons or pixel art. Project pages carry real screenshots and result charts. Success: a builder finds a project worth opening and follows it to source, a demo or an article.
+The personal site of Jeremy Darko, a student builder in North Rhine-Westphalia, Germany. It shows six projects across software and hardware, articles that are being written again, a Certificates page, a short About and a Contact list (email, CV and the three approved public profiles) and a German CV page. Project pages carry real screenshots and result charts. Success: a builder finds a project worth opening and follows it to source, a demo or an article.
 
 ## Positioning
 
@@ -36,10 +36,11 @@ His own line: "Curiosity takes me from software down to the hardware underneath.
 
 ## Brand Commitments
 
-These were set by Jeremy during this rebuild:
-- Plain, clean typography. Projects, posts and certificates are the content; no icons, sprites, illustrations or decorative elements. Pictures are allowed only when they are real (a screenshot of the actual software, a chart of the project's own numbers, a certificate) and carry a caption that says what they do and do not show.
-- Follows the visitor's light or dark system theme on the first visit. A light/dark switch sits in the top bar and the status line, and the choice is saved in the browser.
-- No "JD" logo. No modals.
+- Light, warm and friendly, not corporate: dotted paper, white sheets, one soft colour per project.
+- Projects, posts and certificates are the content. Pictures on project cards and pages are real (the software, the project's own charts, certificates) and carry a caption that says what they show.
+- Light theme only.
+- Planned: a 3D brick figure of Jeremy on the About page, and nowhere else.
+- No "JD" logo.
 
 ## Evidence on Hand
 
@@ -53,4 +54,4 @@ These were set by Jeremy during this rebuild:
 - Show the real work and its real state; keep limitations next to claims.
 - Let builders go deeper in one click: source, demo, models, article.
 - UDE means project work with people at the EBS chair, never a university role.
-- Personality comes from honest writing and well-set type, not from decoration or claims.
+- Personality comes from honest writing, type and colour, not from claims.

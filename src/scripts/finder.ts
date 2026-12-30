@@ -1,11 +1,8 @@
-// The finder: search every page, project and article from anywhere, like Telescope in Neovim.
-// `/` (or Ctrl+K, :find, or the Search button in the header) opens it, the arrow keys move
+// The finder: search every page, project and article from anywhere, in one window.
+// `/` (or Ctrl+K, or the Search button in the header) opens it, the arrow keys move
 // through the matches, Enter opens one and Escape closes it. The index is /search.json, read
 // the first time the finder opens, so no page carries it. Without this file the site works
 // the same, you just browse it instead.
-import { editor } from "./editor";
-import { sound } from "./sound";
-import { remember } from "./journey";
 import { langOf, prefix, ui } from "../lib/i18n";
 
 const lang = langOf(document.documentElement.lang);
@@ -144,7 +141,7 @@ function paintPreview() {
   const { item, note } = hit;
   const tags = el("p", "f-tags");
   tags.append(...item.g.map((tag) => el("span", "tag", tag)));
-  preview.append(el("p", "f-path", `~/jeremy-darko${item.h.replace(/\/$/, "") || "/index"}.md`), el("p", "f-title"), el("p", "f-meta", item.m), el("p", "f-sum"));
+  preview.append(el("p", "f-title"), el("p", "f-meta", item.m), el("p", "f-sum"));
   preview.querySelector(".f-title")!.append(marked(item.t));
   preview.querySelector(".f-sum")!.append(marked(item.s));
   if (item.g.length) preview.append(tags);
@@ -155,7 +152,7 @@ function paintPreview() {
   }
 }
 
-function select(next: number, noise = true) {
+function select(next: number) {
   if (!hits.length) return;
   const rows = list.children;
   rows[at]?.removeAttribute("aria-selected");
@@ -166,21 +163,15 @@ function select(next: number, noise = true) {
   row.classList.add("on");
   input.setAttribute("aria-activedescendant", row.id);
   row.scrollIntoView({ block: "nearest" });
-  // The selection bar slides to the row when you move; typing a new query just places it.
-  list.toggleAttribute("data-glide", noise);
-  list.style.setProperty("--sy", `${row.offsetTop}px`);
-  list.style.setProperty("--sh", `${row.offsetHeight}px`);
   paintPreview();
-  if (noise) sound.play("tick", { gain: 0.6 });
 }
 
 function refresh() {
   hits = search(input.value);
   at = 0;
   paintList();
-  if (hits.length) select(0, false);
+  if (hits.length) select(0);
   else {
-    list.style.setProperty("--sh", "0px");
     input.removeAttribute("aria-activedescendant");
     paintPreview();
   }
@@ -188,8 +179,6 @@ function refresh() {
 
 function go(hit: Hit | undefined) {
   if (!hit) return;
-  sound.play("confirm");
-  remember(list.children[hits.indexOf(hit)] ?? null);
   dialog.close();
   location.assign(hit.item.h);
 }
@@ -199,8 +188,6 @@ function build() {
   dialog.setAttribute("aria-label", t.searchAria);
   const box = el("div", "f-box");
   const bar = el("label", "f-bar");
-  const prompt = el("span", "f-prompt", ">");
-  prompt.setAttribute("aria-hidden", "true");
   input = el("input");
   input.type = "text";
   input.placeholder = t.placeholder;
@@ -218,7 +205,7 @@ function build() {
   close.type = "button";
   close.setAttribute("aria-label", t.close);
   close.addEventListener("click", () => dialog.close());
-  bar.append(prompt, input, count, close);
+  bar.append(input, count, close);
 
   list = el("ul", "f-list");
   list.id = "f-list";
@@ -241,7 +228,6 @@ function build() {
   document.body.append(dialog);
 
   input.addEventListener("input", () => {
-    sound.play("thock");
     refresh();
   });
   input.addEventListener("keydown", (event) => {
@@ -270,7 +256,6 @@ function build() {
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
-  dialog.addEventListener("close", () => editor.setMode(null));
 }
 
 async function load() {
@@ -289,19 +274,18 @@ async function load() {
 function open() {
   if (dialog?.open) return;
   if (!dialog) build();
-  editor.setMode("FIND");
-  sound.play("open");
   dialog.showModal();
   input.value = "";
   refresh();
   if (!items && !failed) void load();
 }
 
-editor.onKey((event) => (event.key === "/" ? (open(), true) : false));
-editor.onCommand("find", open);
-
 addEventListener("keydown", (event) => {
-  if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k" && !dialog?.open) {
+  if (dialog?.open) return;
+  const typing = (event.target as Element).closest?.("input, textarea, select, [contenteditable]");
+  const slash = event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey;
+  const chord = (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k";
+  if (slash || chord) {
     event.preventDefault();
     open();
   }

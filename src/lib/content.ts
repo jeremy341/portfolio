@@ -1,6 +1,6 @@
 import type { ImageMetadata } from "astro";
 import { load as loadYaml } from "js-yaml";
-import { sections as siteSections, ui, url, type Lang } from "./i18n";
+import { ui, type Lang } from "./i18n";
 import { plainText, renderInline, renderMarkdown, resolveContentLink } from "./markdown";
 
 // Everything the site shows comes from the Markdown files in /content: English at the top
@@ -448,18 +448,6 @@ export function getContent(lang: Lang): Content {
     cache.set(lang, content);
   }
   return content;
-}
-
-/** Every route the `:e` command and the finder can reach, as name and address. */
-export function routesFor(lang: Lang) {
-  const { projects, posts } = getContent(lang);
-  return [
-    { name: "index", href: url(lang, "/") },
-    ...siteSections.map(({ path }) => ({ name: path.slice(1, -1), href: url(lang, path) })),
-    { name: "cv", href: url(lang, "/cv/") },
-    ...projects.map((p) => ({ name: `work/${p.slug}`, href: url(lang, `/work/${p.slug}/`) })),
-    ...posts.map((p) => ({ name: `blog/${p.slug}`, href: url(lang, `/blog/${p.slug}/`) })),
-  ];
 }
 
 export { renderInline, renderMarkdown };

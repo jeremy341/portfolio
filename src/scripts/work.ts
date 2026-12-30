@@ -1,15 +1,14 @@
 // The category filter on the Work page. The chips narrow the list in place (the numbers
 // count again), the choice lives in the address (#ml) so a link can share it, and the
-// finder (/) is one key away for anything else. The rows that stay slide up into the gap,
+// search (/) is one key away for anything else. The rows that stay slide up into the gap,
 // and the ones that appear fade in. Without this file the full list shows.
-import { sound } from "./sound";
-import { motionAllowed } from "./smear";
+import { motionAllowed } from "./motion";
 import { langOf, ui } from "../lib/i18n";
 
 const bar = document.querySelector<HTMLElement>("[data-filters]")!;
 const note = bar.querySelector<HTMLElement>("[data-filter-note]")!;
 const chips = [...bar.querySelectorAll<HTMLButtonElement>(".chip")];
-const rows = [...document.querySelectorAll<HTMLElement>(".entries > li")];
+const rows = [...document.querySelectorAll<HTMLElement>("[data-cards] > li")];
 const t = ui[langOf(document.documentElement.lang)];
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
@@ -45,11 +44,11 @@ function apply(cat: string, noise: boolean) {
     row.hidden = !show;
     if (show) visible++;
   }
+  rows[0]?.parentElement?.toggleAttribute("data-filtered", shown !== "all");
   for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.cat === shown));
   note.textContent = shown === "all" ? "" : t.filterNote(visible, rows.length);
   history.replaceState(null, "", shown === "all" ? location.pathname : `#${shown}`);
   if (before) settle(before);
-  if (noise) sound.play("tick");
 }
 
 bar.hidden = false;
