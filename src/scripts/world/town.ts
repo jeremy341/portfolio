@@ -11,15 +11,19 @@ const C: Record<string, string> = {
   yellow: "#f7ce33", green: "#26894a", grass: "#4b9f4a", sky: "#8fd0f5", tan: "#d9bb7b", brown: "#6b4a32", glass: "#aee3ec",
 };
 
+// Bricks have sharp edges and sit flush. A hair of a bevel, too small to read as rounding,
+// leaves the fine line that shows where one brick ends and the next begins.
+const EDGE = 0.025;
+
 /** A sloped roof brick: the back row is flat, with studs, and the front row falls away. */
 function slopeShape(w: number, h: number, kind: NonNullable<Brick["slope"]>) {
   const side = new THREE.Shape();
   const points: [number, number][] =
     kind === "ridge" ? [[0, 0], [2, 0], [2, 0.2], [1, h * 0.7], [0, 0.2]] : [[0, 0], [2, 0], [2, 0.25], [1, h], [0, h]];
   points.forEach(([z, y], i) => (i ? side.lineTo(z, y) : side.moveTo(z, y)));
-  const geometry = new THREE.ExtrudeGeometry(side, { depth: w - 0.07, bevelEnabled: false });
+  const geometry = new THREE.ExtrudeGeometry(side, { depth: w - EDGE, bevelEnabled: false });
   geometry.rotateY(-Math.PI / 2);
-  geometry.translate((w - 0.07) / 2, -h / 2, -1);
+  geometry.translate((w - EDGE) / 2, -h / 2, -1);
   if (kind === "-z") geometry.rotateY(Math.PI);
   return geometry;
 }
@@ -28,7 +32,7 @@ const boxes = new Map<string, THREE.BufferGeometry>();
 const shape = (b: Brick) => {
   const key = `${b.w},${b.h},${b.d},${b.slope}`;
   let g = boxes.get(key);
-  if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.w, b.h, b.slope) : new RoundedBoxGeometry(b.w - 0.07, b.h - 0.04, b.d - 0.07, 2, 0.08)));
+  if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.w, b.h, b.slope) : new RoundedBoxGeometry(b.w, b.h, b.d, 1, EDGE)));
   return g;
 };
 const stud = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14);
@@ -91,7 +95,7 @@ function sign(text: string, w: number) {
   map.anisotropy = 8;
   const face = new THREE.MeshStandardMaterial({ map });
   const side = plastic("black");
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w - 0.07, 0.98, PLATE), [side, side, side, side, face, side]);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1, PLATE), [side, side, side, side, face, side]);
   m.castShadow = true;
   return m;
 }

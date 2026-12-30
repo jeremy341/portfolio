@@ -29,3 +29,7 @@ test("every brick, plate, tile and fitting is a real LEGO part in a colour it wa
   const unknown = [...ground, ...bricks.filter((b) => !b.fit || b.part), ...loose].filter((b) => !real[partOf(b)]?.includes(b.c));
   assert.deepEqual(unknown.slice(0, 5), []);
 });
+
+test("nothing is built from 1 x 1 bricks where a longer one belongs", () => {
+  assert.deepEqual(built.filter((b) => b.h === H && b.w === 1 && b.d === 1), []);
+});
