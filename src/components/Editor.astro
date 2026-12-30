@@ -34,7 +34,10 @@ const slots = ["hair", "face", "top", "legs"] as const;
   </section>
 
   <section class="ed-stage" aria-label={t.title}>
-    <div class="ed-canvas" data-stage></div>
+    <div class="ed-canvas" data-stage>
+      <button type="button" class="ed-arrow" data-step="-1" aria-label={t.previous}>‹</button>
+      <button type="button" class="ed-arrow" data-step="1" aria-label={t.next}>›</button>
+    </div>
     <div class="ed-tools">
       <button type="button" data-undo>{t.undo}</button>
       <button type="button" data-redo>{t.redo}</button>
@@ -42,11 +45,7 @@ const slots = ["hair", "face", "top", "legs"] as const;
       <button type="button" class="ed-push" data-whole>{t.whole}</button>
       <button type="button" data-turn aria-pressed="false">{t.turn}</button>
     </div>
-    <div class="ed-step">
-      <button type="button" data-step="-1" aria-label={t.previous}>‹</button>
-      <p data-name aria-live="polite">&nbsp;</p>
-      <button type="button" data-step="1" aria-label={t.next}>›</button>
-    </div>
+    <p class="ed-step" data-name aria-live="polite">&nbsp;</p>
     <div class="ed-actions">
       <button type="button" data-random>{t.random}</button>
       <button type="button" data-photo>{t.photo}</button>

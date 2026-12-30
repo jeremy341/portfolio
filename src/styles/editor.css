@@ -200,7 +200,7 @@ body:has(.editor) .site-footer {
 .editor .ed-tools button,
 .editor .ed-actions button,
 .ed-actions a,
-.ed-step button,
+.editor .ed-arrow,
 .ed-quick button {
   padding: 7px 12px;
   border: 0;
@@ -226,26 +226,27 @@ body:has(.editor) .site-footer {
 }
 
 .ed-step {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: min(460px, 100%);
-}
-
-.editor .ed-step button {
-  flex: none;
-  width: 44px;
-  height: 40px;
-  font-size: 1.4rem;
-}
-
-.ed-step p {
-  flex: 1;
+  width: 100%;
   overflow: hidden;
   text-align: center;
   font-weight: 700;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.editor .ed-arrow {
+  position: absolute;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  translate: -50% -50%;
+  font-size: 1.5rem;
+}
+
+/* The neighbouring parts fade out towards the edges. */
+.ed-canvas canvas {
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
 }
 
 .ed-status {

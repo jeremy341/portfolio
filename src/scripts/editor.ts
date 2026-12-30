@@ -122,6 +122,93 @@ export async function start(editor: HTMLElement) {
     camera.updateProjectionMatrix();
   }).observe(stage);
 
+  // --- the previous and next part, faded, either side of the figure -------------
+  const shelf = new THREE.Group();
+  scene.add(shelf);
+  const SMALL = 0.72;
+  const release = (object: THREE.Object3D) => object.traverse((node) => {
+    const material = (node as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined;
+    material?.map?.dispose();
+    material?.dispose();
+  });
+  const changeFor = (value: string): Partial<Look> =>
+    slot === "top" ? { print: value } : slot === "legs" ? { legs: value } : { [slot]: value };
+  /** The choice before or after the one being worn, going round the grid. */
+  const beside = (by: number) => {
+    const now = choices.findIndex((choice) => choice.value === worn(slot));
+    return choices[now < 0 ? (by > 0 ? 0 : choices.length - 1) : (now + by + choices.length) % choices.length];
+  };
+  let stocked = 0;
+  async function stock() {
+    const mine = ++stocked;
+    const of = slot;
+    const made = await Promise.all([-1, 1].map(async (by) => {
+      const choice = beside(by);
+      if (!choice) return null;
+      const wanted = valid({ ...look, ...changeFor(choice.value) });
+      if ((of === "hair" || of === "face" || of === "top") && choice.at !== undefined) {
+        if (!(await ensure(shapes, choice.value).catch(() => false))) return null;
+        // A hat is shown in a colour it was made in.
+        const real = of === "hair" ? (swatches.hair[choice.value]?.map(([, c]) => c) ?? (await coloursOf(choice.value))) : [];
+        if (real.length && !real.includes(wanted.hairColour)) wanted.hairColour = real[0];
+      }
+      return { by, wanted };
+    }));
+    if (mine !== stocked) return;
+    release(shelf);
+    shelf.clear();
+    for (const side of made) {
+      if (!side) continue;
+      const { root } = makeFigure(shapes, side.wanted);
+      root.traverse((node) => {
+        const piece = node as THREE.Mesh;
+        if (!piece.isMesh) return;
+        let holder: THREE.Object3D | null = piece;
+        while (holder && !holder.userData.slot) holder = holder.parent;
+        piece.visible = holder?.userData.slot === of;
+        piece.castShadow = piece.receiveShadow = false;
+        const material = piece.material as THREE.Material;
+        material.transparent = true;
+        material.opacity = 0.34;
+        piece.renderOrder = 2;
+      });
+      // Depth is drawn first, so only the near side of a faded part shows, not its far side through it.
+      const solid: THREE.Mesh[] = [];
+      root.traverseVisible((node) => (node as THREE.Mesh).isMesh && solid.push(node as THREE.Mesh));
+      for (const piece of solid) {
+        const material = (piece.material as THREE.Material).clone();
+        material.colorWrite = false;
+        const depth = new THREE.Mesh(piece.geometry, material);
+        depth.position.copy(piece.position);
+        depth.quaternion.copy(piece.quaternion);
+        depth.scale.copy(piece.scale);
+        depth.renderOrder = 1;
+        piece.parent!.add(depth);
+      }
+      root.rotation.x = Math.PI;
+      root.scale.setScalar(SCALE * SMALL);
+      root.userData = { by: side.by, y: FRAME[of].y };
+      shelf.add(root);
+    }
+  }
+  // The ghosts and their arrows stay level with the part, wherever the camera goes.
+  const right = new THREE.Vector3();
+  const point = new THREE.Vector3();
+  const arrows = [...editor.querySelectorAll<HTMLElement>("[data-step]")];
+  function place() {
+    right.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
+    // Half the width of the picture at the figure, in world units.
+    const wide = camera.position.distanceTo(controls.target) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    for (const side of shelf.children) {
+      side.position.set(0, ground - side.userData.y * SCALE * (1 - SMALL), 0).addScaledVector(right, side.userData.by * wide * 0.76);
+    }
+    for (const arrow of arrows) {
+      point.set(0, height(slot), 0).addScaledVector(right, Number(arrow.dataset.step) * wide * 0.5).project(camera);
+      arrow.style.left = `${((point.x + 1) / 2) * stage.clientWidth}px`;
+      arrow.style.top = `${THREE.MathUtils.clamp((1 - point.y) / 2, 0.12, 0.9) * stage.clientHeight}px`;
+    }
+  }
+
   // --- the grid -------------------------------------------------------------
   let slot: Slot = "hair";
   let choices: Choice[] = [];
@@ -192,6 +279,7 @@ export async function start(editor: HTMLElement) {
     grid.replaceChildren(...choices.slice(0, shown).map(tile), more);
     near.observe(more);
     grid.scrollTop = keep ? scrolled : 0;
+    void stock();
   }
 
   // --- colours of the picked part --------------------------------------------
@@ -247,6 +335,7 @@ export async function start(editor: HTMLElement) {
     $<HTMLButtonElement>("[data-undo]").disabled = at === 0;
     $<HTMLButtonElement>("[data-redo]").disabled = at === history.length - 1;
     void colours();
+    void stock();
   }
 
   // --- changing the figure, with undo -----------------------------------------
@@ -284,12 +373,10 @@ export async function start(editor: HTMLElement) {
     say(t.saved);
     apply(next);
   }
-  const put = (value: string) =>
-    wear(slot === "top" ? { print: value } : slot === "legs" ? { legs: value } : { [slot]: value });
+  const put = (value: string) => wear(changeFor(value));
   const step = (by: number) => {
     if (!choices.length) return;
-    const now = choices.findIndex((choice) => choice.value === worn(slot));
-    const next = choices[now < 0 ? 0 : (now + by + choices.length) % choices.length];
+    const next = beside(by);
     void put(next.value).then(() => {
       // Keep the picture of what is on in sight.
       const place = choices.indexOf(next);
@@ -365,7 +452,9 @@ export async function start(editor: HTMLElement) {
     });
   });
   $("[data-photo]").addEventListener("click", () => {
+    shelf.visible = false;
     renderer.render(scene, camera);
+    shelf.visible = true;
     renderer.domElement.toBlob((blob) => {
       if (!blob) return;
       const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "my-figure.png" });
@@ -411,6 +500,8 @@ export async function start(editor: HTMLElement) {
     if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6) return;
     const box = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2), camera);
+    const ghost = shelf.children.find((side) => ray.intersectObject(side, true).some((h) => h.object.visible));
+    if (ghost) return step(ghost.userData.by);
     let hit: THREE.Object3D | null = ray.intersectObject(figure.root, true)[0]?.object ?? null;
     while (hit && !hit.userData.slot) hit = hit.parent;
     if (hit) pick(hit.userData.slot as Slot);
@@ -444,6 +535,7 @@ export async function start(editor: HTMLElement) {
       $("[data-turn]").setAttribute("aria-pressed", String(back));
       fill(true);
     }
+    place();
     renderer.render(scene, camera);
   });
 
