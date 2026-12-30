@@ -130,13 +130,13 @@ const en = {
   hideCertificate: "Hide the certificate",
 
   brick: {
-    label: "A 3D brick figure of Jeremy with glasses, a short afro, a black hoodie and baggy jeans",
+    label: "A 3D brick figure of Jeremy with glasses, a short afro, a black hoodie and jeans",
     hint: "That's me. Drag to turn me around.",
     turn: "Turn around",
     apart: "Take me apart",
     wave: "Wave",
     shapes: "Part shapes from",
-    trademark: "LEGO is a trademark of the LEGO Group, which does not sponsor or endorse this site.",
+    trademark: "LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site.",
   },
   aboutTitle: "About",
   aboutStoryTitle: "The longer story",
@@ -293,13 +293,13 @@ const de: Strings = {
   hideCertificate: "Zertifikat ausblenden",
 
   brick: {
-    label: "Eine 3D-Klemmbausteinfigur von Jeremy mit Brille, kurzem Afro, schwarzem Hoodie und weiten Jeans",
+    label: "Eine 3D-Klemmbausteinfigur von Jeremy mit Brille, kurzem Afro, schwarzem Hoodie und Jeans",
     hint: "Das bin ich. Zieh mit der Maus oder dem Finger, um mich zu drehen.",
     turn: "Umdrehen",
     apart: "Auseinandernehmen",
     wave: "Winken",
     shapes: "Teileformen von",
-    trademark: "LEGO ist eine Marke der LEGO Gruppe, die diese Website weder sponsert noch unterstützt.",
+    trademark: "LEGO® ist eine Marke der LEGO Gruppe, die diese Website weder sponsert noch autorisiert oder unterstützt.",
   },
   aboutTitle: "Über mich",
   aboutStoryTitle: "Die ganze Geschichte",

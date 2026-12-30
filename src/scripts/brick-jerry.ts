@@ -77,103 +77,6 @@ const drawFace: Draw = (g) => {
   g.fill();
 };
 
-/** The front of the black hoodie: neckline, drawstrings and the pocket seam. */
-const drawHoodie: Draw = (g) => {
-  g.lineCap = g.lineJoin = "round";
-  const line = (width: number, colour: string, points: [number, number][]) => {
-    g.lineWidth = width;
-    g.strokeStyle = colour;
-    g.beginPath();
-    points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-    g.stroke();
-  };
-  line(14, "#050506", [[128, 4], [160, 40], [190, 52], [220, 40], [252, 4]]);
-  line(6, "#4a4850", [[126, 14], [158, 52], [190, 66], [222, 52], [254, 14]]);
-  line(8, "#d9d7d2", [[166, 58], [160, 168]]);
-  line(8, "#d9d7d2", [[214, 58], [220, 156]]);
-  line(12, "#8f8d93", [[160, 170], [159, 186]]);
-  line(12, "#8f8d93", [[220, 158], [221, 174]]);
-  line(7, "#4a4850", [[58, 310], [108, 214], [272, 214], [322, 310]]);
-};
-
-/** Blue denim: twill, a worn patch on each leg, side seams and the creases over the shoes. */
-const drawDenim: Draw = (g) => {
-  g.fillStyle = "#43618c";
-  g.fillRect(0, 0, 512, 256);
-  g.lineWidth = 1.5;
-  for (let x = -256; x < 512; x += 6) {
-    g.strokeStyle = x % 12 ? "rgba(255,255,255,.09)" : "rgba(10,20,45,.16)";
-    g.beginPath();
-    g.moveTo(x, 256);
-    g.lineTo(x + 256, 0);
-    g.stroke();
-  }
-  // The front of a leg is three quarters of the way round.
-  const wear = g.createRadialGradient(384, 95, 5, 384, 95, 80);
-  wear.addColorStop(0, "rgba(190,210,235,.5)");
-  wear.addColorStop(1, "rgba(190,210,235,0)");
-  g.fillStyle = wear;
-  g.fillRect(280, 0, 210, 200);
-  g.setLineDash([7, 5]);
-  g.strokeStyle = "#c58a45";
-  g.lineWidth = 2.5;
-  for (const x of [6, 250, 262, 506]) {
-    g.beginPath();
-    g.moveTo(x, 0);
-    g.lineTo(x, 256);
-    g.stroke();
-  }
-  g.setLineDash([]);
-  g.strokeStyle = "rgba(8,16,38,.4)";
-  g.lineWidth = 5;
-  for (const [x, y] of [[40, 188], [170, 215], [300, 182], [360, 222], [430, 196], [120, 240]]) {
-    g.beginPath();
-    g.moveTo(x - 45, y);
-    g.quadraticCurveTo(x, y + 16, x + 55, y - 6);
-    g.stroke();
-  }
-};
-
-/** A rounded block whose size changes level by level: [y, half width, half depth, centre x]. */
-function loft(levels: number[][], fold = 0) {
-  const around = 48;
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
-  const top = levels[0][0];
-  const span = levels[levels.length - 1][0] - top;
-  for (const [y, width, depth, x] of levels) {
-    for (let i = 0; i <= around; i++) {
-      const angle = (i / around) * Math.PI * 2;
-      const c = Math.cos(angle);
-      const n = Math.sin(angle);
-      // Creases only low down, where the cloth bunches.
-      const crease = y > 17 ? 1 + fold * Math.sin(angle * 5 + y * 1.3) : 1;
-      positions.push(x + Math.sign(c) * Math.sqrt(Math.abs(c)) * width * crease, y, Math.sign(n) * Math.sqrt(Math.abs(n)) * -depth * crease);
-      uvs.push(i / around, 1 - (y - top) / span);
-    }
-  }
-  const row = around + 1;
-  for (let level = 0; level < levels.length - 1; level++) {
-    for (let i = 0; i < around; i++) {
-      const at = level * row + i;
-      indices.push(at, at + 1, at + row, at + 1, at + row + 1, at + row);
-    }
-  }
-  for (const level of [0, levels.length - 1]) {
-    const centre = positions.length / 3;
-    positions.push(levels[level][3], levels[level][0], 0);
-    uvs.push(0.5, 0.5);
-    for (let i = 0; i < around; i++) indices.push(centre, level * row + i, level * row + i + 1);
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
 /** Black rectangular frames that wrap round the head, with arms running back to the ears. */
 function glasses(material: THREE.Material) {
   const made = new THREE.Group();
@@ -226,22 +129,15 @@ export async function build(figure: HTMLElement) {
   sun.shadow.bias = -0.0004;
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 8, bottom: -4 });
   scene.add(sun);
-  // A light from behind picks out the edges of the black hoodie.
-  const rim = new THREE.DirectionalLight(0xbfd2ff, 1.6);
-  rim.position.set(-6, 6, -6);
-  scene.add(rim);
 
   const plastic = (color: string) =>
     new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
-  const skin = plastic("#7c503a");
-  const cloth = (color: string, map?: THREE.Texture) =>
-    new THREE.MeshPhysicalMaterial({ color, map, roughness: 0.62, clearcoat: 0.12, sheen: 0.4, sheenColor: 0x6a6878, side: THREE.DoubleSide });
-  const hoodie = cloth("#1d1c21");
-  const denimTexture = canvasTexture(512, 256, drawDenim);
-  const denim = cloth("#ffffff", denimTexture);
-  const waist = cloth("#3d5880");
-  const sole = plastic("#f1efe8");
-  const sneaker = plastic("#e4e1da");
+  const skin = plastic("#5f3109");
+  // LEGO's own colours, as LDraw lists them.
+  const black = plastic("#1b2a34");
+  const jeans = plastic("#19325a");
+  const hoodie = black.clone();
+  hoodie.side = THREE.DoubleSide;
   const frames = plastic("#0b0b0c");
   const hairPlastic = new THREE.MeshPhysicalMaterial({ color: "#141211", roughness: 0.55, clearcoat: 0.15, side: THREE.DoubleSide });
   const plate = plastic("#d8d0c0");
@@ -281,28 +177,20 @@ export async function build(figure: HTMLElement) {
   };
   const decal = (texture: THREE.Texture) =>
     new THREE.MeshPhysicalMaterial({ map: texture, transparent: true, roughness: 0.3, clearcoat: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
-  const print = (parent: THREE.Object3D, width: number, height: number, texture: THREE.Texture, y: number, back = false) => {
-    const made = mesh(parent, new THREE.PlaneGeometry(width, height), decal(texture));
-    made.castShadow = false;
-    made.position.set(0, y, back ? 10.15 : -10.15);
-    made.rotation[back ? "z" : "x"] = Math.PI;
-  };
-
   const torso = part(0, 0, 0, 0, -18, 0);
-  mesh(torso, shapes["973"], hoodie);
-  // The ribbed hem hangs over the jeans, and the hood lies behind the neck.
-  mesh(torso, loft([[27, 19.6, 10.4, 0], [30, 21.2, 11.4, 0], [33, 21, 11.3, 0], [34.5, 19.8, 10.4, 0]]), hoodie);
-  const hood = mesh(torso, new THREE.TorusGeometry(9.5, 3.6, 16, 40, Math.PI * 1.25), hoodie);
-  hood.rotation.set(Math.PI / 2, 0, -Math.PI * 0.125);
-  hood.position.set(0, 0.5, 1.5);
-  print(torso, 37, 31, canvasTexture(380, 320, drawHoodie), 16);
-  // My 88x31 button, printed on the back.
-  new THREE.TextureLoader().load("/buttons/yoshi-jeremy.gif", (texture) => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.magFilter = THREE.NearestFilter;
-    print(torso, 29, (29 * 31) / 88, texture, 14, true);
-  });
-
+  // The torso is LEGO's printed hoodie: each print colour comes as its own set of faces.
+  const inks: Record<string, string> = { "0": "#1b2a34", "2": "#00852b", "15": "#f4f4f4", "80": "#767676" };
+  mesh(torso, shapes["973puf"], hoodie);
+  // Yellow is LEGO's stand-in for skin on a print, so the neckline takes my skin colour.
+  mesh(torso, shapes["973puf:14"], skin);
+  for (const [code, color] of Object.entries(inks)) {
+    const faces = shapes[`973puf:${code}`];
+    if (!faces) continue;
+    const ink = plastic(color);
+    ink.side = THREE.DoubleSide;
+    mesh(torso, faces, ink);
+  }
+  mesh(torso, shapes["15428"], hoodie);
   const head = part(0, -24, 0, 0, -44, 0);
   const neck = group(head);
   mesh(neck, shapes["3626c"], skin);
@@ -319,7 +207,7 @@ export async function build(figure: HTMLElement) {
   for (const side of [-1, 1]) {
     const swing = group(part(side * 15.55, 8, 0, side * 30, -18, 0));
     arms.push(swing);
-    mesh(swing, shapes[side < 0 ? "3818" : "3819"], hoodie).rotation.z = side < 0 ? 0.172 : -0.172;
+    mesh(swing, shapes[side < 0 ? "3818" : "3819"], black).rotation.z = side < 0 ? 0.172 : -0.172;
     const hand = mesh(swing, shapes["3820"], skin);
     const k = side < 0 ? 1 : -1;
     hand.quaternion.setFromRotationMatrix(
@@ -327,18 +215,10 @@ export async function build(figure: HTMLElement) {
     );
     hand.position.set(side * 8.15, 17.8, -10);
   }
-  mesh(part(0, 32, 0, 0, -4, 0), shapes["3815"], waist);
+  mesh(part(0, 32, 0, 0, -4, 0), shapes["3815"], jeans);
   for (const side of [-1, 1]) {
     const leg = part(0, 44, 0, side * 20, 8, 0);
-    // Baggy jeans: wider towards the bottom and stacked over the shoe.
-    const levels = [
-      [-2, 9.3, 9.4, 9.8], [5, 9.8, 10.2, 10.3], [13, 10.4, 10.8, 11], [18, 11.2, 11.4, 11.8],
-      [20.5, 11.9, 12.1, 12.4], [22.5, 10.8, 11.1, 11.5], [24.5, 12, 12.3, 12.5], [26, 11, 11.4, 11.7],
-    ];
-    mesh(leg, loft(levels.map(([y, w, d, x]) => [y, w, d, x * side]), 0.03), denim);
-    const shoe = group(leg, side * 11.6, 0, -3);
-    mesh(shoe, loft([[22.5, 7.6, 9.5, 0], [25, 9, 13.4, 0], [26.6, 9.3, 14, 0]]), sneaker);
-    mesh(shoe, loft([[26.2, 9.6, 14.3, 0], [27, 9.9, 14.6, 0], [28.4, 9.5, 14.1, 0]]), sole);
+    mesh(leg, shapes[side < 0 ? "3816" : "3817"], jeans);
   }
 
   // Dragging turns the figure. The wheel and vertical swipes stay with the page.
@@ -348,7 +228,7 @@ export async function build(figure: HTMLElement) {
   controls.autoRotate = motionAllowed();
 
   let apart = false;
-  let distance = 11.8;
+  let distance = 13;
   let height = 2.1;
   let waving = 0;
   let turnTo: number | null = null;
@@ -374,7 +254,7 @@ export async function build(figure: HTMLElement) {
     apart = !apart;
     button("apart").setAttribute("aria-pressed", String(apart));
     controls.autoRotate = false;
-    distance = apart ? 20 : 11.8;
+    distance = apart ? 20 : 13;
     height = apart ? 3.3 : 2.1;
   });
   button("wave").addEventListener("click", () => (waving = 2.4));
