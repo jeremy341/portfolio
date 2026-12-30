@@ -238,7 +238,7 @@ export async function build(figure: HTMLElement) {
   controls.autoRotate = motionAllowed();
 
   let apart = false;
-  let distance = 13;
+  let distance = 15;
   let height = 2.1;
   let waving = 0;
   let turnTo: number | null = null;
@@ -264,7 +264,7 @@ export async function build(figure: HTMLElement) {
     apart = !apart;
     button("apart").setAttribute("aria-pressed", String(apart));
     controls.autoRotate = false;
-    distance = apart ? 20 : 13;
+    distance = apart ? 21 : 15;
     height = apart ? 3.3 : 2.1;
   });
   button("wave").addEventListener("click", () => (waving = 2.4));

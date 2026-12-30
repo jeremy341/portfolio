@@ -82,9 +82,15 @@ img {
   height: auto;
 }
 
+/* No underlines: links in running text are told apart by colour and weight. */
 a {
   color: inherit;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
+}
+
+.prose a {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 button,
@@ -481,22 +487,20 @@ main.frame {
   line-height: 1.75;
 }
 
-/* Links underlined in the colour of the build they belong to. */
+/* Phrases that are links take the colour of the build they belong to. */
 .mark {
-  text-decoration: underline 0.28em;
-  text-underline-offset: 0.18em;
-  text-decoration-skip-ink: none;
+  font-weight: 700;
 }
 
 .mark:hover {
   background: var(--butter);
 }
 
-.mark-mira { text-decoration-color: var(--blue); }
-.mark-torchvk { text-decoration-color: #99a0a4; }
-.mark-fluidic { text-decoration-color: #7cc7f2; }
-.mark-poorup { text-decoration-color: var(--red); }
-.mark-writing { text-decoration-color: var(--yellow); }
+.mark-mira { color: #084a94; }
+.mark-torchvk { color: #17673a; }
+.mark-fluidic { color: #096593; }
+.mark-poorup { color: #b3190b; }
+.mark-writing { color: #7d5700; }
 
 .hero-focus {
   margin-top: 28px;
@@ -2027,6 +2031,7 @@ pre.shiki {
 .button,
 .buttons,
 .cert,
+.brick,
 .sheet {
   --edge: color-mix(in srgb, var(--face, var(--sheet)), #1b2a34 24%);
   border: 0;
@@ -2039,6 +2044,10 @@ pre.shiki {
 .card,
 .more-links a {
   --face: var(--tint);
+}
+
+.brick {
+  --face: var(--sky);
 }
 
 /* A row of studs along the back of the top face. */
@@ -2188,4 +2197,34 @@ pre.shiki {
 
 .page-title {
   border-radius: 4px 4px 0 0;
+}
+
+/* With the 3D ground, the homepage is only the ground. On a wide screen it fills the window and
+   does not scroll; a phone is too small for that, so there one scrolls along the baseplate. */
+.has-ground .section,
+.has-ground .site-footer {
+  display: none;
+}
+
+.has-ground main.frame {
+  padding-bottom: 0;
+}
+
+.ground-only,
+.ground-only body {
+  height: 100svh;
+  overflow: hidden;
+}
+
+.ground-only .hero.is-3d {
+  position: fixed;
+  inset: 0;
+  left: 0;
+  width: auto;
+  margin: 0;
+}
+
+.ground-only .hero.is-3d .ground,
+.ground-only .hero.is-3d .ground canvas {
+  height: 100%;
 }

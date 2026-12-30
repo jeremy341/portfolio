@@ -35,6 +35,7 @@ export async function start(hero: HTMLElement) {
   canvas.setAttribute("aria-hidden", "true");
   holder.prepend(canvas);
   hero.classList.add("is-3d");
+  document.documentElement.classList.add("has-ground");
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#e9ebe6");
@@ -156,7 +157,6 @@ export async function start(hero: HTMLElement) {
   const pad = unit * 1.4;
   const textSize = unit * 1.55;
   const measure = document.createElement("canvas").getContext("2d")!;
-  measure.font = font(textSize, 500);
   const set: { word: string; x: number; line: number; link: HTMLAnchorElement | null }[] = [];
   let x = pad;
   let line = 0;
@@ -164,6 +164,7 @@ export async function start(hero: HTMLElement) {
   tokens.forEach(({ word, link }, i) => {
     if (!word.trim() && x === pad) return;
     // A full stop or comma after a link stays on the link's line.
+    measure.font = font(textSize, link ? 700 : 500);
     const glued = word.endsWith(" ") ? "" : (tokens[i + 1]?.word ?? "").match(/^[.,;:!?]+/)?.[0] ?? "";
     if (x + measure.measureText(word.trimEnd() + glued).width > introW * unit - pad) {
       x = pad;
@@ -179,16 +180,13 @@ export async function start(hero: HTMLElement) {
     g.fillStyle = "#414b52";
     g.font = font(textSize, 600);
     g.fillText(hi, pad, pad + textSize * 0.6);
-    g.font = font(textSize, 500);
     for (const { word, x, line, link } of set) {
       const y = baseline(line);
+      g.font = font(textSize, link ? 700 : 500);
       if (link) {
-        const width = g.measureText(word).width;
-        g.fillStyle = getComputedStyle(link).textDecorationColor;
-        g.fillRect(x, y + textSize * 0.14, width, textSize * 0.2);
-        zones.push({ x, y: y - textSize, w: width, h: textSize * 1.45, href: link.href });
+        zones.push({ x, y: y - textSize, w: g.measureText(word).width, h: textSize * 1.45, href: link.href });
       }
-      g.fillStyle = "#1b2a34";
+      g.fillStyle = link ? getComputedStyle(link).color : "#1b2a34";
       g.fillText(word, x, y);
     }
   });
@@ -290,9 +288,13 @@ export async function start(hero: HTMLElement) {
     const width = holder.clientWidth;
     const isWide = width >= 760;
     if (isWide !== wide) arrange((wide = isWide));
-    const height = isWide ? Math.max(520, window.innerHeight - 110) : Math.round(width * 2.3);
+    document.documentElement.classList.toggle("ground-only", isWide);
+    const height = isWide ? window.innerHeight : Math.round(width * 2.3);
+    // Room kept free for the top bar and the buttons.
+    const [above, below] = isWide ? [86, 66] : [70, 10];
     renderer.setSize(width, height);
     camera.aspect = width / height;
+    camera.setViewOffset(width, height, 0, (below - above) / 2, width, height);
     camera.updateProjectionMatrix();
     const centre = new THREE.Vector3(area.w / 2, 0, area.d / 2);
     const corners = [0, area.w].flatMap((x) => [0, area.d].flatMap((z) => [new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 2, z)]));
@@ -303,7 +305,8 @@ export async function start(hero: HTMLElement) {
       camera.updateMatrixWorld();
       if (corners.every((c) => {
         const p = c.clone().project(camera);
-        return Math.abs(p.x) < 0.96 && Math.abs(p.y) < 0.95;
+        const y = ((1 - p.y) / 2) * height;
+        return Math.abs(p.x) < 0.96 && y > above && y < height - below;
       })) break;
     }
     sun.target.position.copy(centre);
