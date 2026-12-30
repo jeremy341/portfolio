@@ -23,7 +23,7 @@ function canvasTexture(width: number, height: number, draw: Draw) {
   return texture;
 }
 
-/** My face: thick brows, heavy-lidded eyes, a thin moustache and soft chin hair. The glasses are 3D. */
+/** My face: thick brows, heavy-lidded eyes and a clean-shaven chin. The glasses are 3D. */
 const drawFace: Draw = (g) => {
   g.lineCap = g.lineJoin = "round";
   const ink = "#120c0a";
@@ -70,30 +70,7 @@ const drawFace: Draw = (g) => {
   g.moveTo(224, 188);
   g.quadraticCurveTo(256, 195, 288, 188);
   g.stroke();
-  // A thin moustache, lighter in the middle.
-  for (const side of [-1, 1]) {
-    hair(g, 70, (a, b) => [256 + side * (5 + a * 38), 166 + a * a * 15 + b * 7], side * 0.9);
-  }
-  // Soft hair along the bottom of the chin, fading out towards the jaw.
-  hair(g, 130, (a, b) => {
-    const x = (a - 0.5) * 92;
-    return [256 + x, 240 - (x * x) / 130 + b * 15];
-  }, 0);
-  hair(g, 60, (a, b) => [256 + (a - 0.5) * 30, 238 + b * 17], 0);
 };
-
-/** Short separate strokes, placed by the same sequence on every visit. */
-function hair(g: CanvasRenderingContext2D, count: number, at: (a: number, b: number) => number[], lean: number) {
-  g.strokeStyle = "rgba(14,8,6,.62)";
-  g.lineWidth = 2.2;
-  for (let i = 1; i <= count; i++) {
-    const [x, y] = at((i * 0.618) % 1, (i * 0.755) % 1);
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + lean * 6, y + 6);
-    g.stroke();
-  }
-}
 
 /** My puffer jacket, hanging open over a black hoodie. */
 const drawJacket: Draw = (g) => {
