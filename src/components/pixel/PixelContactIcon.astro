@@ -1,9 +1,0 @@
----
-interface Props {
-  kind: "email" | "linkedin" | "github" | "huggingface" | "slack";
-}
-
-const { kind } = Astro.props;
----
-
-<img class="pixel-contact-icon" src={`/jerrys-world/contact/${kind}.png`} width="20" height="20" alt="" />

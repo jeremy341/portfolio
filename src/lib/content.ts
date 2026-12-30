@@ -1,6 +1,6 @@
 import type { ImageMetadata } from "astro";
 import { load as loadYaml } from "js-yaml";
-import { sections as siteSections, ui, url, type Lang } from "./i18n";
+import { ui, type Lang } from "./i18n";
 import { plainText, renderInline, renderMarkdown, resolveContentLink } from "./markdown";
 
 // Everything the site shows comes from the Markdown files in /content: English at the top
@@ -341,25 +341,6 @@ export function aboutStory(lang: Lang): string {
   return file(lang, "about-story.md").replace(/^# .+\n/, "").trim();
 }
 
-/** The Less Serious edition's own, more personal text for About and Contact (content/less-serious). */
-export function lessSeriousAbout(lang: Lang) {
-  const map = sections(file(lang, "less-serious/about.md"));
-  const names = lang === "de" ? { hello: "Hallo", story: "Geschichte", things: "Was ich liebe" } : { hello: "Hello", story: "Story", things: "Things I love" };
-  return {
-    hello: section(map, names.hello),
-    story: section(map, names.story),
-    // Each line is "icon: Label"; the icon names a drawing in PixelAbout.
-    things: section(map, names.things).split("\n").filter((line) => /^[-*] /.test(line)).map((line) => {
-      const [, icon, label] = line.replace(/^[-*] /, "").match(/^(?:(\w+):\s*)?(.+)$/) ?? [];
-      return { icon: icon ?? "block", label: (label ?? "").trim() };
-    }),
-  };
-}
-
-export function lessSeriousContact(lang: Lang): string {
-  return section(sections(file(lang, "less-serious/contact.md")), lang === "de" ? "Hallo" : "Hello");
-}
-
 function loadContact(lang: Lang) {
   const n = names[lang].contact;
   const source = file(lang, "contact.md");
@@ -467,18 +448,6 @@ export function getContent(lang: Lang): Content {
     cache.set(lang, content);
   }
   return content;
-}
-
-/** Every route the `:e` command and the finder can reach, as name and address. */
-export function routesFor(lang: Lang) {
-  const { projects, posts } = getContent(lang);
-  return [
-    { name: "index", href: url(lang, "/") },
-    ...siteSections.map(({ path }) => ({ name: path.slice(1, -1), href: url(lang, path) })),
-    { name: "cv", href: url(lang, "/cv/") },
-    ...projects.map((p) => ({ name: `work/${p.slug}`, href: url(lang, `/work/${p.slug}/`) })),
-    ...posts.map((p) => ({ name: `blog/${p.slug}`, href: url(lang, `/blog/${p.slug}/`) })),
-  ];
 }
 
 export { renderInline, renderMarkdown };

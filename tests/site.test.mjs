@@ -86,7 +86,7 @@ test("About and Contact are their own pages with the approved email and profiles
   ]) {
     assert.ok(contact.includes(`href="${url}"`), `contact lacks ${url}`);
   }
-  const emails = [...contact.matchAll(/mailto:([^"]+)"/g)].map((m) => m[1]);
+  const emails = [...new Set([...contact.matchAll(/mailto:([^"]+)"/g)].map((m) => m[1]))];
   assert.deepEqual(emails, ["jeremyyeboahdarko@gmail.com"], "only the approved email may be public");
   assert.ok(contact.includes('href="/cv/"'), "contact links to the CV");
 });
@@ -206,45 +206,20 @@ test("figures use the in-page lightbox instead of advertising a new tab", () => 
   assert.ok(bundled, "the lightbox script is not in the built JavaScript");
 });
 
-test("the 404 instructions stay hidden until the pond is running", () => {
-  const html = page("404.html");
-  assert.match(html, /id="nf-quest"[^>]*\bhidden\b/, "the quest is hidden in the server HTML");
-  assert.match(html, /id="nf-hint-wrap"[^>]*\bhidden\b/, "the feeding hint is hidden in the server HTML");
-  const i18n = readFileSync(join(root, "src/lib/i18n.ts"), "utf8");
-  for (const key of ["notFoundHint", "notFoundQuest", "notFoundFound", "notFoundError"]) {
-    assert.equal((i18n.match(new RegExp(`${key}:`, "g")) ?? []).length, 2, `${key} must exist in both languages`);
-  }
+test("the 404 page says what happened and offers a way back", () => {
+  const { window } = new JSDOM(page("404.html"));
+  assert.ok(window.document.querySelector("#nf-title"));
+  assert.ok(window.document.querySelector('#nf-back[href="/work/"]'));
+  window.close();
 });
 
-test("the production Jerry's World 404 includes the complete platformer", () => {
-  const html = page("404.html");
-  assert.match(html, /id="world-404-title"/, "the fallback stays available without JavaScript");
-  assert.match(html, /id="world-404-back" href="\/jerrys-world\//);
-  assert.match(html, /class="koi-pond"/, "Jeremy's Work keeps the pond");
-  const assets = join(dist, "_astro");
-  const bundles = readdirSync(assets).filter((name) => name.endsWith(".js"));
-  assert.ok(bundles.some((name) => readFileSync(join(assets, name), "utf8").includes("/jerrys-world/smw/atlas.json")),
-    "the production build must retain the game bundle");
-  const atlas = join(dist, "jerrys-world", "smw");
-  assert.deepEqual(readdirSync(atlas).sort(), ["atlas.json", "atlas.png"], "ship only runtime atlas files");
-  const frames = JSON.parse(readFileSync(join(atlas, "atlas.json"), "utf8"));
-  const png = readFileSync(join(atlas, "atlas.png"));
-  const width = png.readUInt32BE(16);
-  const height = png.readUInt32BE(20);
-  for (const name of ["head0", "body0", "egg", "goomba0", "koopa0", "qblock0"]) assert.ok(frames[name], name);
-  for (const { x, y, w, h } of Object.values(frames)) {
-    assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height, "sprite stays inside the atlas");
-  }
-  const sheet = readFileSync(join(dist, "jerrys-world", "yoshi-sheet.png"));
-  assert.deepEqual([sheet.readUInt32BE(16), sheet.readUInt32BE(20)], [200, 54], "the original site's sprite sheet ships");
-});
-
-test("the old teaser routes still redirect to Jerry's World", () => {
+test("old Jerry's World addresses redirect to the main site", () => {
   for (const locale of ["", "de/"]) {
-    const dom = new JSDOM(page(locale + "less-serious/index.html"));
-    assert.ok(dom.window.document.querySelector('meta[http-equiv="refresh"]')?.content.includes("/" + locale + "jerrys-world/"));
-    dom.window.close();
+    for (const old of ["jerrys-world", "less-serious"]) {
+      assert.ok(page(locale + old + "/index.html").includes(`content="0;url=/${locale}"`), `${locale}${old}`);
+    }
   }
+  assert.match(page("404.html"), /location\.replace/, "deeper old addresses are sent on by the 404 page");
 });
 
 test("the extended biography is linked only from the professional About pages", () => {
@@ -263,8 +238,6 @@ test("the extended biography is linked only from the professional About pages", 
     assert.equal(doc.querySelector('meta[name="robots"]')?.content, "noindex");
     assert.equal(doc.querySelector('meta[http-equiv="refresh"]'), null);
     assert.ok(page(locale + "about/index.html").includes(`href="${story}"`));
-    assert.ok(!page(locale + "jerrys-world/about/index.html").includes(`href="${story}"`));
-    assert.ok(!existsSync(join(dist, locale, "jerrys-world/about/story/index.html")));
     assert.ok(!sitemap.includes(story));
     dom.window.close();
   }
@@ -316,21 +289,19 @@ test("the German pages carry German text and link only to German pages", () => {
 });
 
 test("the home page name is one h1 that reads as the full name", () => {
-  const html = page("index.html");
-  const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1];
-  assert.match(h1, /<span class="sr-only">Jeremy Darko<\/span>/);
-  assert.match(h1, /aria-hidden="true"/);
-  assert.doesNotMatch(html, /<meta name="robots" content="noindex"/, "the home page is indexable");
-  assert.match(page("start/index.html"), /http-equiv="refresh" content="0;url=\/"/, "/start/ redirects to the home page");
-  assert.match(page("de/index.html"), /<h1[^>]*>/, "the German home page exists");
+  for (const prefix of ["", "de/"]) {
+    const { window } = new JSDOM(page(prefix + "index.html"));
+    const headings = window.document.querySelectorAll("h1");
+    assert.equal(headings.length, 1);
+    assert.equal(headings[0].textContent.replace(/\s+/g, " ").trim(), "Jeremy Darko");
+    window.close();
+  }
 });
 
-test("the title cursor is the only animation that runs forever, and reduced motion turns it off", () => {
-  const styles = ["global.css", "pages.css"].map((name) => readFileSync(join(root, "src/styles", name), "utf8"));
-  const forever = styles.join("\n").match(/^.*infinite.*$/gm) ?? [];
-  assert.equal(forever.length, 1, "only one looping animation is allowed");
-  assert.match(forever[0], /cursor-blink/);
-  assert.match(styles[1], /@media \(prefers-reduced-motion: no-preference\) \{\s*\.page-title \.cur \{\s*animation: cursor-blink/);
+test("nothing animates forever, and reduced motion turns movement off", () => {
+  const css = readFileSync(join(root, "src/styles/site.css"), "utf8");
+  assert.doesNotMatch(css, /infinite/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
 });
 
 test("the writing desk is not part of the build", () => {
@@ -364,32 +335,14 @@ test("About shows the 88x31 buttons in both languages and ships its own", () => 
   }
 });
 
-test("graphics are limited to the theme icon, koi pond, portfolio images, pixel icons and pixel entry artwork", () => {
+test("pictures are only the portfolio's own, on the pages that show them", () => {
   for (const file of htmlFiles(dist)) {
     const html = readFileSync(file, "utf8");
     const rel = file.slice(dist.length + 1).split("\\").join("/");
     const route = rel.replace(/^de\//, "");
-    const withoutLocalGraphics = html
-      .replace(/<svg class="theme-icon"[^>]*>[\s\S]*?<\/svg>/g, "")
-      .replace(/<svg class="pixel-icon"[^>]*>[\s\S]*?<\/svg>/g, "")
-      .replace(/<canvas class="koi-pond"[^>]*><\/canvas>/g, "");
-    const graphics = route === "jerrys-world/index.html"
-      ? withoutLocalGraphics.replace(/<picture class="side-badge-preview"[^>]*>[\s\S]*?<\/picture>/, "")
-      : withoutLocalGraphics;
-    assert.doesNotMatch(graphics, /<svg|<canvas|<picture/, `${file} contains unexpected graphics`);
-    if (file.endsWith("404.html")) assert.match(html, /<canvas class="koi-pond"/, "the 404 has its koi pond");
-    const images = [...html.matchAll(/<img [^>]*\bsrc="([^"]+)"/g)].map(([, src]) => src);
-    if (route === "index.html") {
-      const prefix = rel.startsWith("de/") ? "/de" : "";
-      assert.deepEqual(images, [], `${rel} should carry no pictures: the entry icon is drawn in CSS`);
-      assert.match(html, new RegExp(`<a class="less-serious-entry" href="${prefix}/jerrys-world/"`));
-    } else if (route === "jerrys-world/index.html") {
-      assert.deepEqual(images, ["/jerrys-world/cartridge-jerry.png"]);
-      assert.equal(images.filter((src) => src.startsWith("/_astro/")).length, 0, `${rel} should not show project images`);
-    } else if (route.startsWith("jerrys-world/")) {
-      assert.ok(images.some((src) => src.startsWith("/jerrys-world/")), "the themed page carries a local sprite");
-    } else if (images.length) {
-      assert.match(route, /^(work\/[\w-]+|certificates|about)\/index\.html$/, `${rel} should not carry pictures`);
+    assert.doesNotMatch(html, /<svg|<canvas|<picture/, `${file} contains unexpected graphics`);
+    if (/<img [^>]*\bsrc=/.test(html)) {
+      assert.match(route, /^(index\.html|work\/index\.html|(work\/[\w-]+|certificates|about)\/index\.html)$/, `${rel} should not carry pictures`);
     }
   }
 });
@@ -727,21 +680,19 @@ function themeBlock(css, selector) {
   return css.slice(start, css.indexOf("}", start));
 }
 
-test("the palette meets WCAG AA contrast in dark and light mode", () => {
-  const css = readFileSync(join(root, "src/styles/global.css"), "utf8");
-  for (const selector of [":root", ':root[data-theme="light"]']) {
-    const t = tokens(themeBlock(css, selector));
-    for (const [fg, min] of [["fg", 7], ["muted", 4.5], ["accent", 4.5], ["error", 4.5], ["search", 4.5], ["status", 4.5]]) {
-      assert.ok(contrast(t[fg], t.bg) >= min, `${selector} ${fg} on bg is ${contrast(t[fg], t.bg).toFixed(2)}, needs ${min}`);
+test("the palette meets WCAG AA contrast on paper, sheets and every card colour", () => {
+  const t = tokens(themeBlock(readFileSync(join(root, "src/styles/site.css"), "utf8"), ":root"));
+  for (const bg of ["bg", "sheet", "sky", "mint", "butter", "peach", "lilac", "rose"]) {
+    for (const [fg, min] of [["fg", 7], ["muted", 4.5], ["accent", 4.5]]) {
+      assert.ok(contrast(t[fg], t[bg]) >= min, `${fg} on ${bg} is ${contrast(t[fg], t[bg]).toFixed(2)}, needs ${min}`);
     }
   }
 });
 
-test("light mode is chosen before the first paint and offered in the status line", () => {
+test("the site is light only", () => {
   const html = page("index.html");
-  assert.ok(html.includes('localStorage.getItem("jd:theme")'));
-  assert.equal(html.split("data-theme-switch").length - 1, 3, "desktop, mobile and status-line switches are present");
-  assert.ok(html.includes('name="color-scheme" content="light dark"'));
+  assert.ok(html.includes('name="color-scheme" content="light"'));
+  assert.ok(!html.includes("data-theme-switch"));
 });
 
 
@@ -754,28 +705,25 @@ test("mobile header offers an accessible search and menu on both languages", () 
     assert.match(html, /class="mobile-find" data-find aria-label=/);
     assert.match(html, /<nav class="mobile-panel" aria-label=/);
     assert.match(html, /class="mobile-settings"/);
+    assert.match(html, /class="site-footer frame"/);
     for (const label of labels) assert.ok(html.includes(label), "missing mobile navigation: " + label);
   }
 });
 
 
-test("both homepages show only the name and the focus line in the first-screen hero", () => {
-  const css = readFileSync(join(root, "src/styles/global.css"), "utf8");
-  assert.match(css, /\.dash-hero\s*\{\s*min-height:\s*calc\(100svh - 64px\)/);
+test("both homepages introduce the person, then show every project and recent writing", () => {
   for (const prefix of ["", "/de"]) {
     const { window } = new JSDOM(page(prefix ? "de/index.html" : "index.html"));
     const { document } = window;
-    const intro = document.querySelector(".dash-hero .dash-intro");
-    assert.equal(document.querySelectorAll("h1").length, 1);
-    assert.ok(document.querySelector(".dash-hero h1 .cur"));
     assert.ok(document.querySelector('.skip-link[href="#main"]'));
-    assert.match(intro.textContent, /Computer engineering.*(?:machine learning).*GPU[ -]computing.*Hardware/i);
-    assert.deepEqual([...intro.querySelectorAll(".dash-focus-line")].map((line) => line.textContent), prefix
+    assert.deepEqual([...document.querySelectorAll(".hero-focus-line")].map((line) => line.textContent), prefix
       ? ["Schüler: Computer Engineering, Machine Learning", "GPU-Computing und Hardware"]
       : ["Student: computer engineering, machine learning", "GPU computing and hardware"]);
-    assert.doesNotMatch(intro.textContent, /internship|praktikum/i);
-    assert.equal(intro.querySelectorAll("a").length, 0);
-    assert.equal(document.querySelectorAll(".dash-rows a").length, 5);
+    assert.doesNotMatch(document.querySelector(".hero").textContent, /internship|praktikum/i);
+    const cards = [...document.querySelectorAll(".cards a")].map((a) => a.getAttribute("href"));
+    assert.equal(cards.length, 6);
+    assert.ok(cards.every((href) => href.startsWith(prefix + "/work/")));
+    assert.ok(document.querySelector(".note-card").getAttribute("href").startsWith(prefix + "/blog/"));
     window.close();
   }
 });
@@ -804,8 +752,8 @@ test("Poorup’s light Shiki tokens clear 4.5:1 against the page background", ()
       .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
     return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
   }
-  const css = readFileSync(join(root, "src/styles/global.css"), "utf8");
-  const bg = luminance(css.match(/:root\[data-theme="light"\]\s*\{[^}]*--bg:\s*#([\da-f]{6})/i)[1]);
+  const css = readFileSync(join(root, "src/styles/site.css"), "utf8");
+  const bg = luminance(css.match(/--sheet:\s*#([\da-f]{6})/i)[1]);
   for (const prefix of ["", "de/"]) {
     const html = page(prefix + "work/poorup/index.html");
     const colors = new Set([...html.matchAll(/--shiki-light:#([\da-f]{6})/gi)].map((match) => match[1].toLowerCase()));
@@ -942,13 +890,12 @@ test("project pages render source blocks and diagrams and retain technical claim
   }
 });
 
-test("IDE chrome and flat diagrams follow the portfolio's own styles", () => {
-  const css = readFileSync(join(root, "src/styles/pages.css"), "utf8");
-  assert.match(css, /\.code-panel\s*\{[^}]*border-radius:\s*0;/s);
-  assert.doesNotMatch(css, /\.code-panel-dot/);
+test("code panels and process diagrams follow the portfolio's own styles", () => {
+  const css = readFileSync(join(root, "src/styles/site.css"), "utf8");
+  assert.match(css, /\.code-panel\s*\{/);
   assert.match(css, /code-panel pre\.shiki \.line::before/);
-  assert.match(css, /\[data-theme="light"\] \.code-panel \.shiki/);
-  assert.match(css, /\.project-flow li\s*\{[^}]*border-left:\s*1px solid var\(--line\);/s);
+  assert.match(css, /--shiki-light/);
+  assert.match(css, /\.project-flow li\s*\{/);
 });
 
 
@@ -993,7 +940,7 @@ test("production links an installable manifest with the existing PNG icons", () 
   assert.ok(manifest.short_name && manifest.description);
   assert.equal(manifest.start_url, "/");
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.theme_color, "#1a1b26");
+  assert.equal(manifest.theme_color, "#faf7f1");
   assert.equal(manifest.background_color, manifest.theme_color);
   assert.deepEqual(manifest.icons.map(({ src, sizes, type }) => [src, sizes, type]), [
     ["/favicon-192.png", "192x192", "image/png"],
@@ -1064,7 +1011,7 @@ test("the worker caches public pages network-first and static assets cache-first
   };
 
   set("/", '<head><link rel="stylesheet" href="/_astro/site.css"></head>Home');
-  set("/404.html", '<head><meta name="robots" content="noindex"><link rel="stylesheet" href="/_astro/site.css"><script type="module" src="/_astro/four.js"></script></head><a href="#main" class="skip-link">Skip to content</a><main id="main"><h1>Page not found</h1><p id="nf-offline" hidden>Page not saved</p><canvas class="koi-pond"></canvas></main>');
+  set("/404.html", '<head><meta name="robots" content="noindex"><link rel="stylesheet" href="/_astro/site.css"><script type="module" src="/_astro/four.js"></script></head><a href="#main" class="skip-link">Skip to content</a><main id="main"><h1>Page not found</h1><p id="nf-offline" hidden>Page not saved</p><p class="notfound-code">404</p></main>');
   set("/og-card.png", "share image", "image/png");
   set("/_astro/site.css", "body {}", "text/css", 200, { Vary: "Origin", "Content-Encoding": "gzip" });
   set("/_astro/four.js", 'import("./chunk.js")', "text/javascript");
@@ -1113,7 +1060,6 @@ test("the worker caches public pages network-first and static assets cache-first
     assert.match(html, /<meta name="robots" content="noindex"/);
     assert.match(html, /<h1>Page not found<\/h1>/, "the offline fallback is the 404 page");
     assert.match(html, /<p id="nf-offline">Page not saved<\/p>/);
-    assert.match(html, /class="koi-pond"/);
     assert.match(html, /href="#main"/);
     assert.doesNotMatch(html, /You’re offline/);
     assert.ok(!cachedPaths().includes(path));
@@ -1165,7 +1111,7 @@ test("SEO identity is stable across languages and author references", () => {
     const { window } = new JSDOM(page(prefix + "index.html"));
     assert.ok(window.document.querySelector("main h1").textContent.includes("Jeremy Darko"));
     assert.ok(window.document.querySelector("main p").textContent.trim());
-    assert.equal(window.document.querySelectorAll(".dash-rows a[href]").length, 5);
+    assert.equal(window.document.querySelectorAll(".cards a[href]").length, 6);
     assert.ok(window.document.title.length <= 60);
     assert.ok(window.document.querySelector('meta[name="description"]').content.length <= 155);
     window.close();

@@ -1,7 +1,7 @@
 // Touch previews have their own button: the link itself keeps its normal navigation.
 import { langOf, ui } from "../lib/i18n";
 import { previewFor } from "./link-preview";
-import { motionAllowed } from "./smear";
+import { motionAllowed } from "./motion";
 
 const touch = matchMedia("(any-pointer: coarse), (hover: none)");
 const t = ui[langOf(document.documentElement.lang)].preview;
@@ -42,7 +42,7 @@ function dismiss() {
 }
 
 close.addEventListener("click", dismiss);
-// Keep editor shortcuts and the search shortcut out of the modal's keyboard scope.
+// Keep the search shortcut out of the modal's keyboard scope.
 dialog.addEventListener("keydown", (event) => event.stopPropagation());
 dialog.addEventListener("cancel", (event) => { event.preventDefault(); dismiss(); });
 let backdropPress = false;

@@ -1,7 +1,8 @@
 ---
-import { homeDetail, homeKeys } from "../lib/home";
-import { ui, type Lang } from "../lib/i18n";
-import { navFor, site } from "../lib/site";
+import ProjectCards from "./ProjectCards.astro";
+import { getContent } from "../lib/content";
+import { ui, url, type Lang } from "../lib/i18n";
+import { formatDate, isoDate, site } from "../lib/site";
 
 interface Props {
   lang: Lang;
@@ -9,40 +10,56 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang];
-const detail = homeDetail(lang);
-const keys = homeKeys(lang);
-const chars = [...site.name];
+const { posts, certificates } = getContent(lang);
+const [latest, ...older] = posts;
+const [first, ...last] = site.name.split(" ");
 ---
 
-<div class="dash">
-  <div class="dash-hero">
-    <h1 class="dash-name">
-      <span class="sr-only">{site.name}</span>
-      <span class="dash-cells" aria-hidden="true">{chars.map((ch, i) => (
-        <span
-          class:list={["c", "w", { first: i === 0, cur: i === chars.length - 1 }]}
-          data-l={ch === " " ? undefined : ""}
-          data-col={i + 1}
-        >{ch}</span>
-      ))}<span class="c end"> </span></span>
-    </h1>
-    <div class="dash-intro">
-      <p class="dash-focus"><span class="dash-focus-line">{t.homeFocus[0]}</span><span class="dash-focus-separator">, </span><span class="dash-focus-line">{t.homeFocus[1]}</span></p>
-    </div>
+<div class="hero">
+  <div>
+    <h1><span>{first}</span> <span>{last.join(" ")}</span></h1>
+    <p class="hero-focus"><span class="hero-focus-line">{t.homeFocus[0]}</span><span>, </span><span class="hero-focus-line">{t.homeFocus[1]}</span></p>
+    <p class="hero-actions">
+      <a class="button primary" href={url(lang, "/work/")}>{t.homeWork}</a>
+      <a class="button" href={url(lang, "/contact/")}>{t.homeHello}</a>
+    </p>
   </div>
-
-  <nav class="dash-rows" aria-label={t.sections}>
-    <ol>
-      {navFor(lang).map((item, i) => (
-        <li>
-          <a href={item.href}>
-            <span class="dash-n">{String(i + 1).padStart(2, "0")}</span>
-            <span class="dash-t"><span class="dash-l">{item.label[0]}</span>{item.label.slice(1)}</span>
-            <span class="dash-d">{detail[i]}</span>
-            <span class="dash-k">{keys[i]}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </nav>
+  <a class="note-card" href={url(lang, `/blog/${latest.slug}/`)}>
+    <span class="note-kicker">{t.homeLatest}</span>
+    <span class="note-title">{latest.title}</span>
+    <time class="note-meta" datetime={isoDate(latest.publishedAt)}>{formatDate(latest.publishedAt, lang)}</time>
+  </a>
 </div>
+
+<section class="section" aria-labelledby="home-work">
+  <div class="section-head">
+    <h2 id="home-work">{t.workTitle}</h2>
+    <a href={url(lang, "/work/")}>{t.homeAllWork}</a>
+  </div>
+  <ProjectCards lang={lang} heading="h3" />
+</section>
+
+<section class="section" aria-labelledby="home-writing">
+  <div class="section-head">
+    <h2 id="home-writing">{t.writingTitle}</h2>
+    <a href={url(lang, "/blog/")}>{t.homeAllWriting}</a>
+  </div>
+  <ol class="entries">
+    {older.slice(0, 3).map((post) => (
+      <li>
+        <a class="entry" href={url(lang, `/blog/${post.slug}/`)}>
+          <span class="entry-name">{post.title}</span>
+          <time class="entry-aside" datetime={isoDate(post.publishedAt)}>{formatDate(post.publishedAt, lang)}</time>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section class="section" aria-label={t.sections}>
+  <ul class="more-links">
+    <li><a class="tint-torchvk" href={url(lang, "/about/")}><strong>{t.nav.about}</strong> {t.homeDetail(0, 0, 0)[3]}</a></li>
+    <li><a class="tint-mira" href={url(lang, "/certificates/")}><strong>{t.nav.certificates}</strong> {t.homeDetail(0, 0, certificates.length)[2]}</a></li>
+    <li><a class="tint-abivault" href={url(lang, "/contact/")}><strong>{t.nav.contact}</strong> {t.homeDetail(0, 0, 0)[4]}</a></li>
+  </ul>
+</section>

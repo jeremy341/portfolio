@@ -18,11 +18,7 @@ export function otherPath(pathname: string, to: Lang): string {
 
 export const langOf = (value: string | undefined | null): Lang => (value === "de" ? "de" : "en");
 
-/** The name of the playful side of the site. */
-export const lessSeriousNames = { en: "Jerry's World", de: "Jerrys Welt" } as const;
-export const lessSeriousName = (lang: Lang) => lessSeriousNames[lang];
-
-/** The sections of the site, in the order of the top bar, the home index and the home keys. */
+/** The sections of the site, in the order of the top bar. */
 export const sections = [
   { id: "work", path: "/work/" },
   { id: "writing", path: "/blog/" },
@@ -43,7 +39,6 @@ const en = {
   ogLocale: "en_GB",
   description: "Jeremy Darko (Jeremy Yeboah Darko), a student in Germany building projects in computer engineering, ML, GPU computing and hardware.",
   homeTitle: "Computer Engineering & ML",
-  lessSeriousDescription: "Jerry’s World, the playful side of Jeremy Darko’s portfolio: Yoshi, a pixel title screen and the projects as levels.",
   homeFocus: ["Student: computer engineering, machine learning", "GPU computing and hardware"],
   jobTitle: "Student builder",
   personDescription: (name: string) => `${name} is ${summary.en}`,
@@ -52,7 +47,6 @@ const en = {
   feedTitle: "Jeremy Darko: writing",
 
   nav: { work: "Work", writing: "Blog", certificates: "Certificates", about: "About", contact: "Contact" },
-  homeKeys: ["w", "b", "e", "a", "c"],
   homeDetail: (projects: number, articles: number, certificates: number) => [
     `${projects} projects`,
     `${articles} articles`,
@@ -61,11 +55,16 @@ const en = {
     "Where to find me",
   ],
   sections: "Sections",
+  homeWork: "See my work",
+  homeHello: "Say hello",
+  homeLatest: "Latest post",
+  homeAllWork: "All projects",
+  homeAllWriting: "All writing",
+  footer: "Footer",
   mainNav: "Main",
   menu: "Menu",
   skip: "Skip to content",
   search: "Search",
-  commandLine: "Command line",
   language: "Language",
   languageName: { en: "English", de: "Deutsch" },
 
@@ -90,8 +89,8 @@ const en = {
   onThisPage: "On this page",
   projectRecord: "Project record",
   moreProjects: "More projects",
-  previous: "[ previous",
-  next: "next ]",
+  previous: "Previous",
+  next: "Next",
   projectDescription: (name: string, summary: string, status: string) => `${name}: ${summary} Status: ${status}.`,
   linkLabel: {
     source: "Source on GitHub",
@@ -153,15 +152,11 @@ const en = {
   notFoundText: "The link may be old, or the page has moved.",
   notFoundBack: "Back to the work",
   backTo: (name: string) => `Back to ${name}`,
-  notFoundHint: "Click the water to feed the koi",
-  notFoundQuest: "catch the koi to find your way back",
-  notFoundFound: "found them. the link above leads to the work",
-  notFoundError: "no such file",
   notFoundOffline: "The connection is unavailable, and this page isn’t saved on this device.",
 
   // Search index (/search.json)
   idxHomeTitle: "Home",
-  idxHome: "The numbered index of the five sections.",
+  idxHome: "Projects, writing and the rest at a glance.",
   idxWork: (n: number) => `${n} projects, each with its honest status.`,
   idxWriting: (n: number) => `${n} articles on machine-learning systems and learning by building.`,
   idxContact: "Email, my CV and where to find me online.",
@@ -171,17 +166,8 @@ const en = {
   idxCvTitle: "CV",
   idxCvTags: ["cv", "resume", "lebenslauf"],
 
-  // Editor chrome and scripts
-  soundOn: "sound on",
-  soundOff: "sound off",
-  keysOn: "keys on",
-  keysOff: "keys off",
-  statusHint: "keys: keyboard shortcuts · sound: click tones",
-  themeDark: "dark mode",
-  themeLight: "light mode",
+  // Scripts
   preview: { button: (title: string) => `Preview: ${title}`, close: "Close preview", open: "Open page" },
-  help: "/ search   j k rows or scroll   d u scroll   gg G top bottom   yy copy link   H back   w b e a c sections   :e {file}   :set nokeys   :set nosound   :set light   :set dark   :intro   :q",
-  copied: "copied",
   finder: {
     placeholder: "Search projects, writing and pages",
     close: "Close search",
@@ -203,7 +189,6 @@ const en = {
 type Strings = typeof en;
 
 const de: Strings = {
-  lessSeriousDescription: "Jerrys Welt, die verspielte Seite von Jeremy Darkos Portfolio: Yoshi, ein Pixel-Titelbild und die Projekte als Level.",
   htmlLang: "de",
   dateLocale: "de-DE",
   ogLocale: "de_DE",
@@ -217,7 +202,6 @@ const de: Strings = {
   feedTitle: "Jeremy Darko: Blog",
 
   nav: { work: "Projekte", writing: "Blog", certificates: "Zertifikate", about: "Über mich", contact: "Kontakt" },
-  homeKeys: ["p", "t", "z", "m", "c"],
   homeDetail: (projects, articles, certificates) => [
     `${projects} Projekte`,
     `${articles} Artikel`,
@@ -226,11 +210,16 @@ const de: Strings = {
     "So erreichst du mich",
   ],
   sections: "Bereiche",
+  homeWork: "Meine Projekte",
+  homeHello: "Schreib mir",
+  homeLatest: "Neuester Beitrag",
+  homeAllWork: "Alle Projekte",
+  homeAllWriting: "Alle Beiträge",
+  footer: "Fußzeile",
   mainNav: "Hauptnavigation",
   menu: "Menü",
   skip: "Zum Inhalt springen",
   search: "Suche",
-  commandLine: "Kommandozeile",
   language: "Sprache",
   languageName: { en: "English", de: "Deutsch" },
 
@@ -255,8 +244,8 @@ const de: Strings = {
   onThisPage: "Auf dieser Seite",
   projectRecord: "Projekt auf einen Blick",
   moreProjects: "Weitere Projekte",
-  previous: "[ zurück",
-  next: "weiter ]",
+  previous: "Zurück",
+  next: "Weiter",
   projectDescription: (name, summary, status) => `${name}: ${summary} Stand: ${status}.`,
   linkLabel: {
     source: "Quellcode auf GitHub",
@@ -317,14 +306,10 @@ const de: Strings = {
   notFoundText: "Vielleicht ist der Link veraltet oder die Seite ist umgezogen.",
   notFoundBack: "Zurück zu den Projekten",
   backTo: (name: string) => `Zurück zu ${name}`,
-  notFoundHint: "Klicke ins Wasser, um die Koi zu füttern",
-  notFoundQuest: "fange die Koi, um den Weg zurück zu finden",
-  notFoundFound: "gefunden. der Link oben führt zu den Projekten",
-  notFoundError: "keine solche Datei",
   notFoundOffline: "Die Verbindung ist unterbrochen, und diese Seite ist nicht auf deinem Gerät gespeichert.",
 
   idxHomeTitle: "Start",
-  idxHome: "Die Übersicht über die fünf Bereiche der Website.",
+  idxHome: "Projekte, Texte und alles Weitere auf einen Blick.",
   idxWork: (n) => `${n} Projekte. Mit dem Stand, den sie wirklich haben.`,
   idxWriting: (n) => `${n} Artikel über Technik und die Erfahrungen hinter meinen Projekten.`,
   idxContact: "E-Mail, mein Lebenslauf und wo du mich online findest.",
@@ -334,16 +319,7 @@ const de: Strings = {
   idxCvTitle: "Lebenslauf",
   idxCvTags: ["cv", "resume", "lebenslauf"],
 
-  soundOn: "Ton an",
-  soundOff: "Ton aus",
-  keysOn: "Tastenkürzel an",
-  keysOff: "Tastenkürzel aus",
-  statusHint: "Tasten: Tastenkürzel · Ton: Klicktöne",
-  themeDark: "Dunkelmodus",
-  themeLight: "Hellmodus",
   preview: { button: (title: string) => `Vorschau: ${title}`, close: "Vorschau schließen", open: "Seite öffnen" },
-  help: "/ suchen   j k Zeilen oder scrollen   d u scrollen   gg G Anfang Ende   yy Link kopieren   H zurück   p t z m c Bereiche   :e {Datei}   :set nokeys   :set nosound   :set light   :set dark   :intro   :q",
-  copied: "kopiert",
   finder: {
     placeholder: "Projekte, Artikel und Seiten durchsuchen",
     close: "Suche schließen",

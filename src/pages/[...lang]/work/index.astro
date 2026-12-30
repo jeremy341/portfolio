@@ -1,5 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import ProjectCards from "../../../components/ProjectCards.astro";
 import { getContent } from "../../../lib/content";
 import { langOf, langParams, ui, url } from "../../../lib/i18n";
 import { breadcrumbs } from "../../../lib/seo";
@@ -47,22 +48,8 @@ const schema = [
     <p class="filters-note" role="status" data-filter-note></p>
   </div>
 
-  <section class="index flush" aria-label={t.projectsAria}>
-    <ol class="entries ruled">
-      {projects.map((project, i) => (
-        <li style={`--i:${i}`} data-cat={project.category}>
-          <a class="entry" href={url(lang, `/work/${project.slug}/`)}>
-            <span class="entry-name"><span class="hit">{project.name}</span></span>
-            <span class="entry-aside">
-              {project.status}
-              <span class="entry-sub">{project.categoryLabel}</span>
-            </span>
-            <span class="entry-text">{project.summary}</span>
-            <span class="entry-tags">{project.tech.map((tech) => <span class="tag">{tech}</span>)}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
+  <section class="index" aria-label={t.projectsAria}>
+    <ProjectCards lang={lang} />
   </section>
 </Base>
 

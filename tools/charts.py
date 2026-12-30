@@ -22,7 +22,7 @@ PALETTES = {
         "BLUE": "#7aa2f7", "ORANGE": "#ff9e64", "GREEN": "#9ece6a",
     },
     "light": {
-        "BG": "#e6e7ed", "FG": "#1a1b26", "MUTED": "#4c5577", "LINE": "#b4b9cf",
+        "BG": "#fffefb", "FG": "#1a1b26", "MUTED": "#4c5577", "LINE": "#b4b9cf",
         "BLUE": "#2e59c4", "ORANGE": "#b8590f", "GREEN": "#4d6b2a",
     },
 }
