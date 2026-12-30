@@ -23,33 +23,94 @@ function canvasTexture(width: number, height: number, draw: Draw) {
   return texture;
 }
 
+/** My face: thick brows, black rectangular glasses, moustache and chin beard. */
 const drawFace: Draw = (g) => {
-  g.fillStyle = g.strokeStyle = "#111";
-  g.lineCap = "round";
+  // A little wider than tall, so the face fills the head the way a printed one does.
+  g.translate(256, 0);
+  g.scale(1.2, 1);
+  g.translate(-256, 0);
+  g.lineCap = g.lineJoin = "round";
+  const ink = "#120c0a";
+  // Eyes, with the white showing a little so they read on brown skin.
+  for (const x of [196, 316]) {
+    g.fillStyle = "#f3ece6";
+    g.beginPath();
+    g.ellipse(x, 104, 23, 13, 0, 0, 7);
+    g.fill();
+    g.fillStyle = ink;
+    g.beginPath();
+    g.arc(x, 105, 12, 0, 7);
+    g.fill();
+    g.fillStyle = "#fff";
+    g.beginPath();
+    g.arc(x + 4, 101, 3.5, 0, 7);
+    g.fill();
+  }
+  g.strokeStyle = ink;
+  g.lineWidth = 14;
   for (const [x, side] of [[196, -1], [316, 1]]) {
     g.beginPath();
-    g.ellipse(x, 102, 19, 23, 0, 0, 7);
-    g.fill();
-    g.lineWidth = 11;
-    g.beginPath();
-    g.moveTo(x - 25, 62 - side * 3);
-    g.quadraticCurveTo(x, 50, x + 25, 62 + side * 3);
+    g.moveTo(x - side * 34, 60);
+    g.quadraticCurveTo(x, 44, x + side * 36, 58);
     g.stroke();
   }
+  // Glasses: two frames, the bridge and the arms running back to the ears.
   g.lineWidth = 9;
-  g.beginPath();
-  g.moveTo(208, 158);
-  g.quadraticCurveTo(262, 198, 310, 150);
-  g.stroke();
-  g.fillStyle = "#fff";
-  for (const x of [203, 323]) {
+  for (const x of [150, 272]) {
     g.beginPath();
-    g.arc(x, 93, 7, 0, 7);
-    g.fill();
+    g.roundRect(x, 76, 90, 58, 14);
+    g.stroke();
+  }
+  g.beginPath();
+  g.moveTo(240, 92);
+  g.quadraticCurveTo(256, 82, 272, 92);
+  g.moveTo(150, 92);
+  g.lineTo(40, 86);
+  g.moveTo(362, 92);
+  g.lineTo(472, 86);
+  g.stroke();
+  // Moustache, lips and chin beard.
+  g.lineWidth = 8;
+  g.beginPath();
+  g.moveTo(216, 168);
+  g.quadraticCurveTo(236, 152, 256, 158);
+  g.quadraticCurveTo(276, 152, 296, 168);
+  g.stroke();
+  g.fillStyle = "#9b4f48";
+  g.beginPath();
+  g.moveTo(224, 178);
+  g.quadraticCurveTo(256, 170, 290, 174);
+  g.quadraticCurveTo(262, 204, 224, 178);
+  g.fill();
+  g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(222, 178);
+  g.quadraticCurveTo(256, 184, 292, 173);
+  g.stroke();
+  g.fillStyle = ink;
+  g.beginPath();
+  g.moveTo(232, 214);
+  g.quadraticCurveTo(256, 206, 280, 214);
+  g.quadraticCurveTo(270, 246, 256, 246);
+  g.quadraticCurveTo(242, 246, 232, 214);
+  g.fill();
+};
+
+/** One repeat of the plaid on my hoodie. */
+const drawPlaid: Draw = (g) => {
+  g.fillStyle = "#bdbcb8";
+  g.fillRect(0, 0, 128, 128);
+  g.fillStyle = "rgba(20,18,18,.62)";
+  g.fillRect(0, 0, 58, 128);
+  g.fillRect(0, 0, 128, 58);
+  g.fillStyle = "rgba(255,255,255,.28)";
+  for (const at of [72, 92, 112]) {
+    g.fillRect(at, 0, 4, 128);
+    g.fillRect(0, at, 128, 4);
   }
 };
 
-/** The front of the hoodie: collar, drawstrings, pocket and a small chip badge. */
+/** The front of the hoodie: the shirt collar, zip, drawstrings and lettering. */
 const drawHoodie: Draw = (g) => {
   g.lineCap = g.lineJoin = "round";
   const line = (width: number, colour: string, points: [number, number][]) => {
@@ -59,32 +120,49 @@ const drawHoodie: Draw = (g) => {
     points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
     g.stroke();
   };
-  const shade = "rgba(0,0,0,.45)";
-  g.fillStyle = shade;
+  g.fillStyle = "#f2f1ee";
   g.beginPath();
-  g.moveTo(120, 0);
-  g.quadraticCurveTo(190, 112, 260, 0);
+  g.moveTo(128, 0);
+  g.lineTo(190, 86);
+  g.lineTo(252, 0);
   g.fill();
-  g.fillStyle = "#d9dde2";
-  g.beginPath();
-  g.moveTo(152, 0);
-  g.quadraticCurveTo(190, 62, 228, 0);
-  g.fill();
-  line(9, "#f4f4f4", [[165, 55], [158, 140]]);
-  line(9, "#f4f4f4", [[215, 55], [222, 124]]);
-  line(13, "#a0a5a9", [[158, 142], [157, 156]]);
-  line(13, "#a0a5a9", [[222, 126], [223, 140]]);
-  line(7, shade, [[75, 305], [108, 212], [272, 212], [305, 305]]);
-  line(10, shade, [[20, 306], [360, 306]]);
-  g.fillStyle = "#f4f4f4";
-  g.fillRect(250, 110, 46, 46);
-  for (const a of [260, 273, 286]) {
-    line(5, "#f4f4f4", [[a, 100], [a, 166]]);
-    line(5, "#f4f4f4", [[240, a - 140], [306, a - 140]]);
+  line(9, "#17151a", [[140, 0], [190, 70], [240, 0]]);
+  line(7, "#17151a", [[190, 86], [190, 310]]);
+  line(12, "#c9c9c6", [[190, 92], [190, 108]]);
+  line(9, "#17151a", [[160, 50], [156, 190]]);
+  line(9, "#17151a", [[220, 50], [224, 190]]);
+  g.font = "900 92px Georgia, serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.lineWidth = 12;
+  g.strokeStyle = "#f2f1ee";
+  g.fillStyle = "#231a17";
+  for (const [letter, x] of [["G", 92], ["A", 192], ["P", 288]] as const) {
+    g.strokeText(letter, x, 170);
+    g.fillText(letter, x, 170);
   }
-  g.fillStyle = "#1b2a34";
-  g.fillRect(261, 121, 24, 24);
 };
+
+/** Wraps a flat pattern round a shape by projecting it along whichever side each face looks to. */
+function withPattern(source: THREE.BufferGeometry, tile: number) {
+  const geometry = source.clone();
+  const at = geometry.getAttribute("position");
+  const uv = new Float32Array(at.count * 2);
+  const corner = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const face = new THREE.Triangle();
+  const normal = new THREE.Vector3();
+  for (let i = 0; i < at.count; i += 3) {
+    corner.forEach((v, k) => v.fromBufferAttribute(at, i + k));
+    face.set(corner[0], corner[1], corner[2]).getNormal(normal);
+    const [x, y, z] = [Math.abs(normal.x), Math.abs(normal.y), Math.abs(normal.z)];
+    corner.forEach((v, k) => {
+      const flat = x > y && x > z ? [v.z, v.y] : y > z ? [v.x, v.z] : [v.x, v.y];
+      uv.set([flat[0] / tile, flat[1] / tile], (i + k) * 2);
+    });
+  }
+  geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  return geometry;
+}
 
 export async function build(figure: HTMLElement) {
   const stage = figure.querySelector<HTMLElement>(".brick-stage")!;
@@ -122,9 +200,13 @@ export async function build(figure: HTMLElement) {
   const plastic = (color: string) =>
     new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
   const skin = plastic("#7c503a");
-  const dark = plastic("#1b2a34");
-  const hoodie = plastic("#0055bf");
-  const shoe = plastic("#f4f4f4");
+  const plaid = canvasTexture(128, 128, drawPlaid);
+  plaid.wrapS = plaid.wrapT = THREE.RepeatWrapping;
+  const hoodie = plastic("#ffffff");
+  hoodie.map = plaid;
+  const trousers = plastic("#dedbd3");
+  const shoe = plastic("#1b2a34");
+  const hairPlastic = new THREE.MeshPhysicalMaterial({ color: "#141211", roughness: 0.55, clearcoat: 0.15, side: THREE.DoubleSide });
   const plate = plastic("#d8d0c0");
 
   const group = (parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
@@ -170,8 +252,8 @@ export async function build(figure: HTMLElement) {
   };
 
   const torso = part(0, 0, 0, 0, -18, 0);
-  mesh(torso, shapes["973"], hoodie);
-  print(torso, 38, 32, canvasTexture(380, 320, drawHoodie), 16);
+  mesh(torso, withPattern(shapes["973"], 15), hoodie);
+  print(torso, 37, 31, canvasTexture(380, 320, drawHoodie), 16);
   // My 88x31 button, printed on the back.
   new THREE.TextureLoader().load("/buttons/yoshi-jeremy.gif", (texture) => {
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -187,13 +269,13 @@ export async function build(figure: HTMLElement) {
   face.position.y = 10.5;
   face.rotation.x = Math.PI;
   const hair = group(part(0, -24, 0, 0, -74, 0));
-  mesh(hair, shapes["87995"], plastic("#161616"));
+  mesh(hair, shapes["7195"], hairPlastic);
 
   const arms: THREE.Group[] = [];
   for (const side of [-1, 1]) {
     const swing = group(part(side * 15.55, 8, 0, side * 30, -18, 0));
     arms.push(swing);
-    mesh(swing, shapes[side < 0 ? "3818" : "3819"], hoodie).rotation.z = side < 0 ? 0.172 : -0.172;
+    mesh(swing, withPattern(shapes[side < 0 ? "3818" : "3819"], 15), hoodie).rotation.z = side < 0 ? 0.172 : -0.172;
     const hand = mesh(swing, shapes["3820"], skin);
     const k = side < 0 ? 1 : -1;
     hand.quaternion.setFromRotationMatrix(
@@ -201,10 +283,10 @@ export async function build(figure: HTMLElement) {
     );
     hand.position.set(side * 8.15, 17.8, -10);
   }
-  mesh(part(0, 32, 0, 0, -4, 0), shapes["3815"], dark);
+  mesh(part(0, 32, 0, 0, -4, 0), shapes["3815"], trousers);
   for (const side of [-1, 1]) {
     const leg = part(0, 44, 0, side * 20, 8, 0);
-    mesh(leg, shapes[side < 0 ? "3816" : "3817"], dark);
+    mesh(leg, shapes[side < 0 ? "3816" : "3817"], trousers);
     mesh(leg, new THREE.BoxGeometry(17.6, 6, 1), shoe).position.set(side * 10.5, 25, -10.8);
   }
 
