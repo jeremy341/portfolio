@@ -1,7 +1,8 @@
 ---
 // Jeremy as a brick figure, on the About page. The 3D engine and the part shapes are only
 // fetched when the figure is about to scroll into view; without scripts or WebGL it stays hidden.
-import { ui, type Lang } from "../lib/i18n";
+import { ui, url, type Lang } from "../lib/i18n";
+import { FACES, HAIRS, swatches } from "../lib/figure-look";
 
 interface Props {
   lang: Lang;
@@ -13,11 +14,44 @@ const t = ui[Astro.props.lang].brick;
 <figure class="brick" data-brick hidden>
   <div class="brick-stage" role="img" aria-label={t.label}></div>
   <figcaption>
-    <p>{t.hint}</p>
+    <p data-brick-hint data-mine={t.hint} data-yours={t.yours}>{t.hint}</p>
     <div class="brick-actions">
       <button type="button" class="chip" data-brick-turn>{t.turn}</button>
       <button type="button" class="chip" data-brick-apart aria-pressed="false">{t.apart}</button>
       <button type="button" class="chip" data-brick-wave>{t.wave}</button>
+      <button type="button" class="chip brick-build" data-brick-build aria-expanded="false">{t.build}</button>
+    </div>
+    <div class="creator" data-brick-creator hidden>
+      <fieldset>
+        <legend>{t.skin}</legend>
+        {swatches.skin.map(([name, colour]) => <button type="button" class="swatch" style={`--swatch:${colour}`} data-choose="skin" data-value={colour} aria-label={name} title={name} />)}
+      </fieldset>
+      <fieldset>
+        <legend>{t.face}</legend>
+        {FACES.map((face, i) => <button type="button" class="chip" data-choose="face" data-value={face}>{t.faces[i]}</button>)}
+        <button type="button" class="chip" data-choose="glasses" data-value="true">{t.glasses}</button>
+      </fieldset>
+      <fieldset>
+        <legend>{t.hair}</legend>
+        {HAIRS.map((hair, i) => <button type="button" class="chip" data-choose="hair" data-value={hair}>{t.hairs[i]}</button>)}
+        {Object.entries(swatches.hair).map(([hair, list]) => (
+          <div class="swatches" data-hair-colours={hair} hidden>
+            {list.map(([name, colour]) => <button type="button" class="swatch" style={`--swatch:${colour}`} data-choose="hairColour" data-value={colour} aria-label={name} title={name} />)}
+          </div>
+        ))}
+      </fieldset>
+      {(["torso", "legs"] as const).map((part) => (
+        <fieldset>
+          <legend>{t[part]}</legend>
+          {swatches[part].map(([name, colour]) => <button type="button" class="swatch" style={`--swatch:${colour}`} data-choose={part} data-value={colour} aria-label={name} title={name} />)}
+        </fieldset>
+      ))}
+      <div class="brick-actions">
+        <button type="button" class="chip" data-brick-random>{t.random}</button>
+        <button type="button" class="chip" data-brick-mine>{t.mine}</button>
+        <a class="chip" href={url(Astro.props.lang, "/")}>{t.play}</a>
+      </div>
+      <p class="brick-credit">{t.real}</p>
     </div>
     <p class="brick-credit">
       {t.shapes} <a href="https://www.ldraw.org/">LDraw.org</a> (<a href="/lego/NOTICE.txt">CC BY 4.0</a>). {t.trademark}

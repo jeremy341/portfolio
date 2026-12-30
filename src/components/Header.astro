@@ -26,6 +26,7 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
   <nav class="site-nav" aria-label={t.mainNav}>
     {navigation.map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
     <button type="button" class="find-btn" data-find>{t.search} <kbd>/</kbd></button>
+    <button type="button" class="find-btn sound-btn" data-sound aria-pressed="true">{t.sound}</button>
     <div class="lang" role="group" aria-label={t.language} data-on={lang}>
       {langs.map((code) => (
         <a href={switchUrl(code)} lang={code} hreflang={code} title={ui[code].languageName[code]} aria-current={code === lang ? "page" : undefined}>{code.toUpperCase()}</a>
@@ -48,6 +49,7 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
           </a>
         ))}
         <div class="mobile-settings">
+          <button type="button" class="find-btn sound-btn" data-sound aria-pressed="true">{t.sound}</button>
           <div class="lang" role="group" aria-label={t.language} data-on={lang}>
             {langs.map((code) => (
               <a href={switchUrl(code)} lang={code} hreflang={code} title={ui[code].languageName[code]} aria-current={code === lang ? "page" : undefined}>{code.toUpperCase()}</a>
@@ -58,3 +60,7 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
     </details>
   </div>
 </header>
+
+<script>
+  import "../scripts/ui-sound";
+</script>

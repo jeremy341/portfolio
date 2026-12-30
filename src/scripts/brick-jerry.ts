@@ -3,13 +3,16 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { FEET, loadShapes, makeFigure } from "./figure";
+import { FACES, HAIRS, START, savedLook, saveLook, swatches, valid, type Look } from "../lib/figure-look";
+import { clack } from "./brick-sound";
 import { motionAllowed } from "./motion";
 
 const SCALE = 1 / 24;
 
 export async function build(figure: HTMLElement) {
   const stage = figure.querySelector<HTMLElement>(".brick-stage")!;
-  const shapes = await loadShapes();
+  let look = savedLook();
+  const shapes = await loadShapes(true);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -30,7 +33,7 @@ export async function build(figure: HTMLElement) {
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 8, bottom: -4 });
   scene.add(sun);
 
-  const { root: me, parts, arms, look: heads, plastic, mesh, group } = makeFigure(shapes);
+  let { root: me, parts, arms, look: heads, plastic, mesh, group } = makeFigure(shapes, look);
   const plate = plastic("#d8d0c0");
   const upright = (y: number) => {
     const made = group(scene, 0, y, 0);
@@ -45,10 +48,13 @@ export async function build(figure: HTMLElement) {
   const stud = new THREE.CylinderGeometry(6, 6, 4, 24);
   for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) mesh(floor, stud, plate).position.set(-50 + i * 20, -2, -30 + j * 20);
 
-  me.rotation.x = Math.PI;
-  me.scale.setScalar(SCALE);
-  me.position.y = FEET * SCALE + 0.02;
-  scene.add(me);
+  const stand = () => {
+    me.rotation.x = Math.PI;
+    me.scale.setScalar(SCALE);
+    me.position.y = FEET * SCALE + 0.02;
+    scene.add(me);
+  };
+  stand();
 
   // Dragging turns the figure. The wheel and vertical swipes stay with the page.
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -122,6 +128,61 @@ export async function build(figure: HTMLElement) {
     controls.update(delta);
     renderer.render(scene, camera);
   };
+
+  // Building your own: every choice rebuilds the figure and is remembered for the town.
+  const panel = figure.querySelector<HTMLElement>("[data-brick-creator]")!;
+  const hint = figure.querySelector<HTMLElement>("[data-brick-hint]")!;
+  const rebuild = () => {
+    scene.remove(me);
+    me.traverse((node) => {
+      const material = (node as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined;
+      material?.map?.dispose();
+      material?.dispose();
+    });
+    ({ root: me, parts, arms, look: heads } = makeFigure(shapes, look));
+    stand();
+    if (apart) for (const { group: piece, out } of parts) piece.position.copy(out);
+    hint.textContent = look ? hint.dataset.yours! : hint.dataset.mine!;
+    panel.querySelectorAll<HTMLButtonElement>("[data-choose]").forEach((choice) => {
+      const [key, value] = [choice.dataset.choose as keyof Look, choice.dataset.value!];
+      choice.setAttribute("aria-pressed", String(String((look ?? START)[key]) === value));
+    });
+    // Each hair only comes in the colours it was made in.
+    panel.querySelectorAll<HTMLElement>("[data-hair-colours]").forEach((row) => (row.hidden = row.dataset.hairColours !== (look ?? START).hair));
+  };
+  const choose = (change: Partial<Look>) => {
+    look = valid({ ...(look ?? START), ...change });
+    saveLook(look);
+    rebuild();
+    clack(520, 0.4);
+    clack(700, 0.35, 0.06);
+  };
+  panel.addEventListener("click", (event) => {
+    const choice = (event.target as Element).closest<HTMLButtonElement>("[data-choose]");
+    if (!choice) return;
+    const key = choice.dataset.choose as keyof Look;
+    choose({ [key]: key === "glasses" ? choice.getAttribute("aria-pressed") !== "true" : choice.dataset.value });
+  });
+  const any = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
+  button("random").addEventListener("click", () => {
+    const hair = any(HAIRS);
+    choose({
+      skin: any(swatches.skin)[1], face: any(FACES), hair, hairColour: any(swatches.hair[hair] ?? [["", ""]])[1],
+      torso: any(swatches.torso)[1], legs: any(swatches.legs)[1], glasses: Math.random() < 0.3,
+    });
+  });
+  button("mine").addEventListener("click", () => {
+    look = null;
+    saveLook(null);
+    rebuild();
+    clack(440, 0.5);
+  });
+  button("build").addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    button("build").setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden && !look) choose({});
+  });
+  rebuild();
 
   // Only draws while the figure is on screen.
   new IntersectionObserver(([entry]) => {

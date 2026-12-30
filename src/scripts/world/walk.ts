@@ -5,6 +5,7 @@
 // move is eased. It never turns by itself; while the figure walks it glides along behind.
 import * as THREE from "three";
 import CameraControls from "camera-controls";
+import { savedLook } from "../../lib/figure-look";
 import { clack, soundSwitch } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { motionAllowed } from "../motion";
@@ -22,7 +23,7 @@ const HOME = { target: [0, 4, -5], distance: 132, elevation: 50 };
 
 export async function start(hero: HTMLElement) {
   if (!document.createElement("canvas").getContext("webgl2")) return;
-  const [shapes] = await Promise.all([loadShapes(), document.fonts.load('800 32px "Figtree Variable"').catch(() => [])]);
+  const [shapes] = await Promise.all([loadShapes(savedLook() !== null), document.fonts.load('800 32px "Figtree Variable"').catch(() => [])]);
   const world = open(hero);
   const holder = hero.querySelector<HTMLElement>("[data-ground]")!;
   const scene = new THREE.Scene();
@@ -30,7 +31,7 @@ export async function start(hero: HTMLElement) {
   const { places, loose } = island(scene, world.title);
   const canvas = renderer.domElement;
 
-  const me = makeFigure(shapes);
+  const me = makeFigure(shapes, savedLook());
   me.root.rotation.x = Math.PI;
   me.root.scale.setScalar(1 / 20);
   me.root.position.y = FEET / 20;

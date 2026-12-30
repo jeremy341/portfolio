@@ -38,11 +38,16 @@ export const clack = (pitch: number, loud: number, delay = 0) => {
   knock.stop(at + 0.07);
 };
 
+const switches = new Set<HTMLButtonElement>();
+const show = () => switches.forEach((button) => button.setAttribute("aria-pressed", String(sound)));
+
 export function soundSwitch(button: HTMLButtonElement | null) {
-  button?.setAttribute("aria-pressed", String(sound));
-  button?.addEventListener("click", () => {
+  if (!button || switches.has(button)) return;
+  switches.add(button);
+  show();
+  button.addEventListener("click", () => {
     sound = !sound;
-    button.setAttribute("aria-pressed", String(sound));
+    show();
     try {
       localStorage.setItem("brick-sound", sound ? "on" : "off");
     } catch {}
