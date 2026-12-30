@@ -176,6 +176,7 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>) {
   mesh(hair, sides, plastic("#24140c"));
 
   const arms: THREE.Group[] = [];
+  const hands: THREE.Mesh[] = [];
   for (const side of [-1, 1]) {
     const swing = group(part(side * 15.55, 8, 0, side * 30, -18, 0));
     arms.push(swing);
@@ -186,6 +187,7 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>) {
       new THREE.Matrix4().set(0.985, 0.123 * k, -0.12 * k, 0, -0.17 * k, 0.71, -0.696, 0, 0, 0.707, 0.707, 0, 0, 0, 0, 1),
     );
     hand.position.set(side * 8.15, 17.8, -10);
+    hands.push(hand);
   }
   mesh(part(0, 32, 0, 0, -4, 0), shapes["3815"], jeans);
   for (const side of [-1, 1]) {
@@ -202,5 +204,5 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>) {
     sole.position.set((min.x + max.x) / 2, 22.8, (min.z + max.z) / 2);
   }
 
-  return { root: me, parts, arms, legs, look: [neck, hair, specs], plastic, mesh, group };
+  return { root: me, parts, arms, hands, legs, look: [neck, hair, specs], plastic, mesh, group };
 }

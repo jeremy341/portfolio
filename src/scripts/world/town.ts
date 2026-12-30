@@ -11,9 +11,10 @@ const C: Record<string, string> = {
   yellow: "#f7ce33", green: "#26894a", grass: "#4b9f4a", sky: "#8fd0f5", tan: "#d9bb7b", brown: "#6b4a32", glass: "#aee3ec",
 };
 
-// Bricks have sharp edges and sit flush. A hair of a bevel, too small to read as rounding,
-// leaves the fine line that shows where one brick ends and the next begins.
+// Bricks sit flush, with no gap. The bevel on their edges is what shows where one ends and the
+// next begins: barely there on the ground, a little more on the houses so each brick reads.
 const EDGE = 0.025;
+const HOUSE_EDGE = 0.085;
 
 /** A sloped roof brick: the back row is flat, with studs, and the front row falls away. */
 function slopeShape(w: number, h: number, kind: NonNullable<Brick["slope"]>) {
@@ -29,16 +30,16 @@ function slopeShape(w: number, h: number, kind: NonNullable<Brick["slope"]>) {
 }
 
 const boxes = new Map<string, THREE.BufferGeometry>();
-const shape = (b: Brick) => {
-  const key = `${b.w},${b.h},${b.d},${b.slope}`;
+const shape = (b: Brick, edge: number) => {
+  const key = `${b.w},${b.h},${b.d},${b.slope},${edge}`;
   let g = boxes.get(key);
-  if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.w, b.h, b.slope) : new RoundedBoxGeometry(b.w, b.h, b.d, 1, EDGE)));
+  if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.w, b.h, b.slope) : new RoundedBoxGeometry(b.w, b.h, b.d, 2, edge)));
   return g;
 };
 const stud = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14);
 
 /** Draws each colour and shape once, and leaves out studs that something sits on. */
-function draw(parent: THREE.Object3D, list: Brick[]) {
+function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE) {
   const group = new THREE.Group();
   parent.add(group);
   const taken = new Set<string>();
@@ -65,7 +66,7 @@ function draw(parent: THREE.Object3D, list: Brick[]) {
   };
   for (const [, same] of kinds) {
     const b = same[0];
-    instanced(shape(b), b.c, same.map((k) => new THREE.Vector3(k.x + k.w / 2, k.y + k.h / 2, k.z + k.d / 2)));
+    instanced(shape(b, edge), b.c, same.map((k) => new THREE.Vector3(k.x + k.w / 2, k.y + k.h / 2, k.z + k.d / 2)));
   }
   for (const [c, at] of studs) instanced(stud, c, at);
   return group;
@@ -116,7 +117,7 @@ export function island(scene: THREE.Scene, titles: Title) {
     for (const b of own) rest.delete(b);
     const group = new THREE.Group();
     scene.add(group);
-    draw(group, own);
+    draw(group, own, HOUSE_EDGE);
     const board = sign(titles(id).toUpperCase(), 8);
     board.position.set(x + w / 2, PLATE + H * 6.5, z + d + PLATE / 2);
     group.add(board);

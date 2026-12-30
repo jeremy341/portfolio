@@ -302,6 +302,35 @@ export async function start(hero: HTMLElement) {
     loose
       .filter((b) => topmost(b) && Math.hypot(b.x + b.w / 2 - walker.position.x, b.z + b.d / 2 - walker.position.z) < 4.5)
       .sort((a, b) => b.y - a.y)[0];
+  // A carried brick is part of the figure, resting on its hands, so it walks, jumps and flips
+  // with it. In first person the figure is hidden, so the brick is held in view instead.
+  const CARRY = -0.85; // how far the arms reach forward
+  const hold = () => {
+    const brick = carried!.group;
+    if (first) {
+      if (brick.parent !== scene) scene.add(brick), brick.scale.setScalar(1);
+      brick.rotation.set(0, heading, 0);
+      brick.position.set(
+        walker.position.x + Math.sin(heading) * 4.2,
+        walker.position.y + EYE - 3,
+        walker.position.z + Math.cos(heading) * 4.2,
+      );
+      return;
+    }
+    if (brick.parent === body) return;
+    for (const arm of me.arms) arm.rotation.x = CARRY;
+    walker.updateWorldMatrix(true, true);
+    const grip = new THREE.Box3();
+    for (const hand of me.hands) grip.expandByObject(hand);
+    const size = grip.getSize(new THREE.Vector3());
+    const at = body.worldToLocal(grip.getCenter(new THREE.Vector3()));
+    // Two studs wide fits between the hands; anything wider rests on top of them.
+    const lift = carried!.w > 2 ? size.y / (2 * SCALE) - 0.15 : -H / (2 * SCALE);
+    body.add(brick);
+    brick.scale.setScalar(1 / SCALE);
+    brick.rotation.set(0, 0, 0);
+    brick.position.set(at.x, at.y + lift, Math.max(at.z + 0.15, 1.4)); // clear of the chest
+  };
   const take = (b: Loose) => {
     carried = b;
     wanted = undefined;
@@ -316,6 +345,9 @@ export async function start(hero: HTMLElement) {
     if (blocked(x + b.w / 2, z + b.d / 2)) return;
     Object.assign(b, { x, z });
     b.y = loose.reduce((top, o) => (o !== b && overlap(o, b) ? Math.max(top, o.y + H) : top), 0);
+    scene.add(b.group);
+    b.group.scale.setScalar(1);
+    b.group.rotation.set(0, 0, 0);
     place(b);
     carried = undefined;
     clack(b.y ? 880 : 640, 0.6);
@@ -344,6 +376,7 @@ export async function start(hero: HTMLElement) {
   const breakApart = () => {
     if (apart || jumps || first) return;
     if (carried) put();
+    if (carried) return; // nowhere to set the brick down
     apart = APART;
     sitting = false;
     for (const part of me.parts)
@@ -381,7 +414,7 @@ export async function start(hero: HTMLElement) {
     wave = walking ? 0 : Math.max(0, wave - 1);
     // Negative turns a limb forwards. Legs: walking, tucked up in the air, or out when sitting.
     const legs = sitting ? [-1.55, -1.55] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : [swing, -swing];
-    const arms = carried ? [-1.25, -1.25] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
+    const arms = carried ? [CARRY, CARRY] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
     if (wave && !carried) arms[1] = -2.5 + (wave % 4 < 2 ? 0.25 : -0.25);
     me.legs.forEach((leg, i) => (leg.rotation.x = legs[i]));
     me.arms.forEach((arm, i) => (arm.rotation.x = arms[i]));
@@ -480,15 +513,7 @@ export async function start(hero: HTMLElement) {
     marker.visible = !!goal;
     if (goal) marker.position.set(goal.x, 0.45, goal.z);
 
-    if (carried) {
-      // In the hands, or held low in view in first person.
-      const reach = first ? 4.2 : 2;
-      carried.group.position.set(
-        walker.position.x + Math.sin(heading) * reach,
-        walker.position.y + (first ? EYE - 3 : 2.6),
-        walker.position.z + Math.cos(heading) * reach,
-      );
-    }
+    if (carried) hold();
     if (diving > 0 && !first) {
       diving -= dt;
       if (Math.hypot(camera.position.x - walker.position.x, camera.position.y - walker.position.y - 4, camera.position.z - walker.position.z) < 19) {
