@@ -4,7 +4,7 @@ import { clack, soundSwitch } from "./brick-sound";
 document.querySelectorAll<HTMLButtonElement>("[data-sound]").forEach(soundSwitch);
 
 // The town and the figure creator make their own noises.
-const QUIET = "[data-world-ui], [data-brick-creator], [data-sound], [data-brick-mine], [data-brick-random]";
+const QUIET = "[data-world-ui], [data-brick-creator], [data-brick-spots], [data-sound], [data-brick-mine], [data-brick-random]";
 function press(target: EventTarget | null) {
   const pressed = (target as Element | null)?.closest?.("a[href], button, summary");
   if (!pressed || pressed.closest(QUIET)) return;

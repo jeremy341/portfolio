@@ -67,12 +67,13 @@ export async function build(figure: HTMLElement) {
   let height = 2.1;
   let waving = 0;
   let turnTo: number | null = null;
+  let tilt: number | null = null;
   let pointer = 0;
   controls.target.set(0, height, 0);
   camera.position.set(0, height + 2.4, distance);
   controls.addEventListener("start", () => {
     controls.autoRotate = false;
-    turnTo = null;
+    turnTo = tilt = null;
   });
   stage.addEventListener("pointermove", (event) => {
     const box = stage.getBoundingClientRect();
@@ -87,6 +88,7 @@ export async function build(figure: HTMLElement) {
   });
   button("apart").addEventListener("click", () => {
     apart = !apart;
+    figure.classList.toggle("is-apart", apart);
     button("apart").setAttribute("aria-pressed", String(apart));
     controls.autoRotate = false;
     distance = apart ? 21 : 15;
@@ -117,6 +119,10 @@ export async function build(figure: HTMLElement) {
     controls.target.y += (height - controls.target.y) * ease;
     spot.setFromVector3(offset.copy(camera.position).sub(controls.target));
     spot.radius += (distance - spot.radius) * ease;
+    if (tilt !== null) {
+      spot.phi += (tilt - spot.phi) * ease;
+      if (Math.abs(tilt - spot.phi) < 0.005) tilt = null;
+    }
     if (turnTo !== null) {
       const left = turnTo - spot.theta;
       // The shortest way round, since the angle wraps at half a turn.
@@ -127,11 +133,76 @@ export async function build(figure: HTMLElement) {
     camera.position.setFromSpherical(spot).add(controls.target);
     controls.update(delta);
     renderer.render(scene, camera);
+    place();
   };
 
-  // Building your own: every choice rebuilds the figure and is remembered for the town.
+  // Building your own, as in a game: each part has arrows beside it, and picking one (on the
+  // figure or its dot) zooms in and shows its colours. Every choice is remembered for the town.
   const panel = figure.querySelector<HTMLElement>("[data-brick-creator]")!;
+  const spots = figure.querySelector<HTMLElement>("[data-brick-spots]")!;
+  const back = spots.querySelector<HTMLButtonElement>("[data-spot-back]")!;
+  const named = spots.querySelector<HTMLElement>("[data-spot-name]")!;
   const hint = figure.querySelector<HTMLElement>("[data-brick-hint]")!;
+  type Slot = "hair" | "face" | "top" | "legs";
+  /** Where each part sits (LDraw units below the neck joint) and how close the camera comes. */
+  const SLOTS: Record<Slot, { y: number; distance: number }> = {
+    hair: { y: -28, distance: 7 },
+    face: { y: -6, distance: 6.5 },
+    top: { y: 16, distance: 8 },
+    legs: { y: 54, distance: 9 },
+  };
+  let picked: Slot | null = null;
+  const heightOf = (slot: Slot) => me.position.y - SLOTS[slot].y * SCALE;
+
+  const name = () => {
+    named.hidden = !picked;
+    if (!picked) return;
+    const made = look ?? START;
+    const section = panel.querySelector<HTMLElement>(`[data-slot-panel="${picked}"]`)!;
+    const index = {
+      hair: HAIRS.indexOf(made.hair),
+      face: FACES.indexOf(made.face),
+      top: swatches.torso.findIndex(([, c]) => c === made.torso),
+      legs: swatches.legs.findIndex(([, c]) => c === made.legs),
+    }[picked];
+    named.textContent = `${section.dataset.name}: ${section.dataset.names!.split("|")[index]}`;
+  };
+  const pick = (slot: Slot | null) => {
+    picked = slot;
+    controls.autoRotate = false;
+    distance = slot ? SLOTS[slot].distance : 15;
+    height = slot ? heightOf(slot) : 2.1;
+    tilt = slot ? 1.45 : 1.38;
+    if (slot) turnTo = 0; // face the part
+    back.hidden = !slot;
+    panel.querySelector<HTMLElement>("[data-slot-none]")!.hidden = Boolean(slot);
+    panel.querySelectorAll<HTMLElement>("[data-slot-panel]").forEach((section) => (section.hidden = section.dataset.slotPanel !== slot));
+    spots.querySelectorAll<HTMLElement>("[data-spot]").forEach((row) => {
+      row.classList.toggle("is-away", slot !== null && row.dataset.spot !== slot);
+      row.querySelector("[data-pick]")!.setAttribute("aria-pressed", String(row.dataset.spot === slot));
+    });
+    name();
+  };
+
+  // The arrows and dots follow their parts on screen.
+  const at = new THREE.Vector3();
+  const right = new THREE.Vector3();
+  const rows = [...spots.querySelectorAll<HTMLElement>("[data-spot]")];
+  function place() {
+    if (spots.hidden) return;
+    const { clientWidth, clientHeight } = stage;
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
+    for (const row of rows) {
+      at.set(0, heightOf(row.dataset.spot as Slot), 0.4).project(camera);
+      const x = ((at.x + 1) / 2) * clientWidth;
+      const y = ((1 - at.y) / 2) * clientHeight;
+      at.set(0, heightOf(row.dataset.spot as Slot), 0.4).addScaledVector(right, 1.35).project(camera);
+      const reach = THREE.MathUtils.clamp(((at.x + 1) / 2) * clientWidth - x, 62, clientWidth / 2 - 26);
+      row.style.transform = `translate(${x}px, ${y}px)`;
+      row.style.setProperty("--reach", `${reach}px`);
+    }
+  }
+
   const rebuild = () => {
     scene.remove(me);
     me.traverse((node) => {
@@ -149,6 +220,7 @@ export async function build(figure: HTMLElement) {
     });
     // Each hair only comes in the colours it was made in.
     panel.querySelectorAll<HTMLElement>("[data-hair-colours]").forEach((row) => (row.hidden = row.dataset.hairColours !== (look ?? START).hair));
+    name();
   };
   const choose = (change: Partial<Look>) => {
     look = valid({ ...(look ?? START), ...change });
@@ -163,6 +235,44 @@ export async function build(figure: HTMLElement) {
     const key = choice.dataset.choose as keyof Look;
     choose({ [key]: key === "glasses" ? choice.getAttribute("aria-pressed") !== "true" : choice.dataset.value });
   });
+  /** The next or previous part of a slot, going round. */
+  const step = (slot: Slot, by: number) => {
+    const made = look ?? START;
+    const next = <T,>(list: readonly T[], from: number) => list[(from + by + list.length) % list.length];
+    if (slot === "hair") choose({ hair: next(HAIRS, HAIRS.indexOf(made.hair)) });
+    else if (slot === "face") choose({ face: next(FACES, FACES.indexOf(made.face)) });
+    else {
+      const key = slot === "top" ? "torso" : "legs";
+      choose({ [key]: next(swatches[key], swatches[key].findIndex(([, c]) => c === made[key]))[1] });
+    }
+  };
+  spots.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>("button");
+    if (!button) return;
+    const slot = button.closest<HTMLElement>("[data-spot]")?.dataset.spot as Slot | undefined;
+    if (button.dataset.step && slot) step(slot, Number(button.dataset.step));
+    else {
+      clack(600, 0.35);
+      pick(slot ?? null);
+    }
+  });
+  // A click on the figure picks the part; a click beside it zooms out. A drag only turns.
+  const ray = new THREE.Raycaster();
+  const down = new THREE.Vector2();
+  renderer.domElement.addEventListener("pointerdown", (event) => down.set(event.clientX, event.clientY));
+  renderer.domElement.addEventListener("pointerup", (event) => {
+    if (panel.hidden || Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6) return;
+    const box = renderer.domElement.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2), camera);
+    let hit: THREE.Object3D | null = ray.intersectObject(me, true)[0]?.object ?? null;
+    while (hit && !hit.userData.slot) hit = hit.parent;
+    if (!hit && !picked) return;
+    clack(600, 0.35);
+    pick((hit?.userData.slot as Slot | undefined) ?? null);
+  });
+  figure.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && picked) pick(null);
+  });
   const any = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
   button("random").addEventListener("click", () => {
     const hair = any(HAIRS);
@@ -174,13 +284,17 @@ export async function build(figure: HTMLElement) {
   button("mine").addEventListener("click", () => {
     look = null;
     saveLook(null);
+    pick(null);
     rebuild();
     clack(440, 0.5);
   });
   button("build").addEventListener("click", () => {
     panel.hidden = !panel.hidden;
+    spots.hidden = panel.hidden;
     button("build").setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden && apart) button("apart").click();
     if (!panel.hidden && !look) choose({});
+    pick(null);
   });
   rebuild();
 

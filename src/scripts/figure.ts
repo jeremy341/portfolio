@@ -226,5 +226,12 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
     sole.position.set((min.x + max.x) / 2, 22.8, (min.z + max.z) / 2);
   }
 
+  // What can be picked in the creator: a click on any of these selects that slot.
+  for (const piece of [hair]) piece.userData.slot = "hair";
+  for (const piece of [head, specs]) piece.userData.slot = "face";
+  torso.userData.slot = "top";
+  for (const arm of arms) arm.userData.slot = "top";
+  for (const { group: piece } of parts.slice(-3)) piece.userData.slot = "legs";
+
   return { root: me, parts, arms, hands, legs, look: [neck, hair, specs], plastic, mesh, group };
 }
