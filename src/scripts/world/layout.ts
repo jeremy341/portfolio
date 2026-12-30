@@ -35,7 +35,7 @@ export function split(from: number, to: number, below: ReadonlySet<number> = new
   return best[Math.max(0, to - from)].bricks;
 }
 export const TREES = [
-  [-34, 12], [29, 14], [-23, 16], [19, 16], [-33, -20], [29, -20],
+  [-34, 12], [40, 14], [-23, 16], [13, 14], [-33, -20], [29, -20],
   [-52, -30], [46, -28], [-48, -4], [50, 14], [-50, 30], [44, 32], [-26, 36], [22, 36], [-8, -40], [12, -42], [-40, -38], [34, -36],
 ] as const;
 /** Bricks lying about, to pick up: x, z, width, depth, colour. */
@@ -94,11 +94,11 @@ export function layout() {
   path(19, 1, 6, 4);
   // The new ground: a street across the front and a square where visitors can gather.
   path(-45, 22, 42, 6);
-  path(3, 22, 40, 6);
+  path(3, 22, 42, 6);
   path(-13, 28, 10, 12);
   path(3, 28, 10, 12);
   path(-3, 27, 6, 12);
-  path(43, 1, 6, 22); // to the Wardrobe
+  path(25, 20, 4, 2); // to the Wardrobe
 
   // One row of bricks from a list of colours, each run of a colour filled like a wall.
   const row = (x: number, y: number, z: number, colours: string[], depth: number, below: Set<number>) => {
@@ -119,9 +119,11 @@ export function layout() {
   // openings leave two studs to each corner and between them; beside the windows the front wall
   // owns the corner, so no 1 x 1 is needed.
   const walls = (x: number, z: number, w: number, d: number, courses: number, c: string) => {
-    for (const [px, long] of [[0, 12], [12, 10]]) for (const pz of [0, 6]) add(x - 1 + px, 0, z - 1 + pz, long, PLATE, 6, "tan");
+    const small = w < 12; // a booth: one plate under it, and no windows
+    if (small) add(x, 0, z, 10, PLATE, 6, "tan");
+    else for (const [px, long] of [[0, 12], [12, 10]]) for (const pz of [0, 6]) add(x - 1 + px, 0, z - 1 + pz, long, PLATE, 6, "tan");
     const door = Math.floor(w / 2) - 2;
-    const windows = [2, w - 6];
+    const windows = small ? [] : [2, w - 6];
     // The joints of the course below, for each of the four walls.
     const joints = [new Set<number>(), new Set<number>(), new Set<number>(), new Set<number>()];
     const run = (wall: number, from: number, to: number, place: (at: number, long: number) => void, next: Set<number>) => {
@@ -133,7 +135,7 @@ export function layout() {
     for (let n = 0; n < courses; n++) {
       const y = PLATE + n * H;
       // The walls take turns at the corners, except beside the windows.
-      const turn = n >= 1 && n < 4 ? 0 : n % 2 === 0 ? 1 : 0;
+      const turn = windows.length && n >= 1 && n < 4 ? 0 : n % 2 === 0 ? 1 : 0;
       // Openings in the front wall, and the bricks that bridge them: [from, to, part].
       const open: [number, number][] = [];
       const lintels: [number, number, string?][] = [];
@@ -207,7 +209,7 @@ export function layout() {
   };
 
   const houses: House[] = [];
-  const house = (id: string, x: number, z: number, top: number) => houses.push({ id, x, z, w: 20, d: 10, top });
+  const house = (id: string, x: number, z: number, top: number, w = 20, d = 10) => houses.push({ id, x, z, w, d, top });
 
   // Work: a workshop with a flat roof of long plates and a screen built on top.
   {
@@ -229,15 +231,8 @@ export function layout() {
     add(33, H * 12, -6, 2, H, 2, "red");
     house("blog", 12, -10, top);
   }
-  // The Wardrobe: where visitors dress a figure of their own, with a T-shirt built on the roof.
-  {
-    const top = walls(36, -10, 20, 10, 7, "white");
-    for (let at = 0; at < 20; at += 2) add(36 + at, top, -10, 2, PLATE, 10, "dark");
-    const shirt = ["WWRRWWRRWW", "RRRRRRRRRR", "RRRRRRRRRR", "WWRRRRRRWW", "WWRRRRRRWW", "WWRRRRRRWW"];
-    let below = new Set<number>();
-    [...shirt].reverse().forEach((line, i) => (below = row(41, top + PLATE + i * H, -7, [...line].map((k) => (k === "R" ? "red" : "white")), 1, below)));
-    house("wardrobe", 36, -10, top + PLATE + shirt.length * H);
-  }
+  // The Wardrobe: a changing booth, much smaller than the houses, by the street.
+  house("wardrobe", 22, 14, roof(22, 14, 10, 6, walls(22, 14, 10, 6, 7, "blue"), "red", "blue"), 10, 6);
   // About: my house.
   house("about", -10, -13, roof(-10, -13, 20, 10, walls(-10, -13, 20, 10, 7, "white"), "red", "white"));
 

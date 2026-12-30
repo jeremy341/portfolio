@@ -15,6 +15,7 @@ import { terrain } from "./ground";
 import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
+import { biscuit } from "./biscuit";
 
 const POSE = 1 / 15; // seconds each pose is held, as in a brick film
 const SWING = 0.82; // how far a leg swings, in radians
@@ -391,6 +392,7 @@ export async function start(hero: HTMLElement) {
     falling = null;
     const found = reachable();
     if (found) take(found);
+    else if (dino.open()) return;
     else if (near) world.link(near)?.click();
   };
   const jump = () => {
@@ -440,6 +442,8 @@ export async function start(hero: HTMLElement) {
   const guests = hero.dataset.visitors
     ? visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt })
     : null;
+
+  const dino = biscuit({ scene, holder, camera, player: walker.position, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
 
   // The pose changes on a slower clock than the picture: that is the brick-film look.
   let held = 0;
@@ -632,6 +636,7 @@ export async function start(hero: HTMLElement) {
     if (camera.fov !== fov) (camera.fov = fov), camera.updateProjectionMatrix();
     walker.visible = mix < 0.7;
     guests?.(dt);
+    dino.update(dt);
     renderer.render(scene, camera);
   });
 }

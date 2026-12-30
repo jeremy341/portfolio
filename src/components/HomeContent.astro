@@ -65,6 +65,23 @@ const lines: Record<string, string[]> = {
         <a href={url(lang, path)}>{t.world.open} {name} →</a>
       </div>
     ))}
+    <button type="button" class="npc-tag" data-chat-open hidden><strong>Biscuit</strong> {t.biscuit.talk}</button>
+    <section class="npc-chat" data-chat aria-label="Biscuit" hidden>
+      <header><h2>Biscuit</h2><button type="button" data-chat-close>{t.biscuit.close}</button></header>
+      <div class="npc-log" data-chat-log role="log" data-hello={t.biscuit.hello} data-unknown={t.biscuit.unknown}></div>
+      <div class="npc-topics">
+        {t.biscuit.topics.map((topic, i) => (
+          <>
+            <button type="button" data-topic data-keys={topic.keys} data-answer={topic.a}>{topic.q}</button>
+            {topic.to && <span data-link={i} hidden><a href={url(lang, topic.to)}>{t.world.open} →</a></span>}
+          </>
+        ))}
+      </div>
+      <form>
+        <input type="text" maxlength="120" aria-label={t.biscuit.ask} placeholder={t.biscuit.ask} autocomplete="off" />
+        <button type="submit">{t.biscuit.send}</button>
+      </form>
+    </section>
     <span class="world-aim" aria-hidden="true"></span>
     <p class="world-keys"><span class="for-mouse">{t.world.firstHint}</span><span class="for-touch">{t.world.touchHint}</span></p>
     <div class="world-bar">
