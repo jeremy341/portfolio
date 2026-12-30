@@ -33,12 +33,16 @@ const summary = {
   de: "ein Schüler aus Nordrhein-Westfalen, der an Projekten rund um Machine Learning, GPU-Computing und Hardware arbeitet.",
 };
 
+type Story = (string | { to: "mira" | "torchvk" | "fluidic" | "poorup" | "writing"; text: string })[];
+
 const en = {
   htmlLang: "en",
   dateLocale: "en-GB",
   ogLocale: "en_GB",
   description: "Jeremy Darko (Jeremy Yeboah Darko), a student in Germany building projects in computer engineering, ML, GPU computing and hardware.",
   homeTitle: "Computer Engineering & ML",
+  heroHi: "Hi, I’m",
+  heroStory: ["I take things apart to see how they work. So far that’s led to ", { to: "mira", text: "a camera that sorts waste" }, ", ", { to: "torchvk", text: "a fight with my old AMD GPU" }, ", ", { to: "fluidic", text: "software for lab pumps" }, " and ", { to: "poorup", text: "a game for my friends" }, ". I ", { to: "writing", text: "write about what breaks" }, "."] as Story,
   homeFocus: ["Student: computer engineering, machine learning", "GPU computing and hardware"],
   jobTitle: "Student builder",
   personDescription: (name: string) => `${name} is ${summary.en}`,
@@ -203,6 +207,8 @@ const de: Strings = {
   ogLocale: "de_DE",
   description: "Jeremy Darko (Jeremy Yeboah Darko), Schüler aus NRW. Projekte in Computer Engineering, Machine Learning, GPU-Computing und Hardware.",
   homeTitle: "Computer Engineering & ML",
+  heroHi: "Hi, ich bin",
+  heroStory: ["Ich zerlege Dinge, um zu sehen, wie sie funktionieren. Bisher kamen dabei heraus: ", { to: "mira", text: "eine Kamera, die Müll sortiert" }, ", ", { to: "torchvk", text: "ein Kampf mit meiner alten AMD-GPU" }, ", ", { to: "fluidic", text: "Software für Laborpumpen" }, " und ", { to: "poorup", text: "ein Spiel für meine Freunde" }, ". Ich ", { to: "writing", text: "schreibe über das, was kaputtgeht" }, "."] as Story,
   homeFocus: ["Schüler: Computer Engineering, Machine Learning", "GPU-Computing und Hardware"],
   jobTitle: "Schüler und Entwickler",
   personDescription: (name: string) => `${name} ist ${summary.de}`,

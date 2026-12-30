@@ -951,7 +951,7 @@ test("production links an installable manifest with the existing PNG icons", () 
   assert.ok(manifest.short_name && manifest.description);
   assert.equal(manifest.start_url, "/");
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.theme_color, "#faf7f1");
+  assert.equal(manifest.theme_color, "#f3f4f0");
   assert.equal(manifest.background_color, manifest.theme_color);
   assert.deepEqual(manifest.icons.map(({ src, sizes, type }) => [src, sizes, type]), [
     ["/favicon-192.png", "192x192", "image/png"],
