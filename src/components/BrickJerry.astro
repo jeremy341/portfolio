@@ -41,16 +41,22 @@ const slots = [
       <button type="button" class="chip brick-build" data-brick-build aria-expanded="false">{t.build}</button>
     </div>
     <div class="creator" data-brick-creator hidden>
-      <p data-slot-none>{t.pick}</p>
-      <form class="code" data-code>
+      <form class="code" data-code role="search">
         <label for="brick-code">{t.code}</label>
-        <div>
-          <input id="brick-code" type="text" autocomplete="off" spellcheck="false" maxlength="16" placeholder="3833" />
-          <button type="submit" class="chip">{t.add}</button>
-        </div>
+        <input id="brick-code" type="search" autocomplete="off" spellcheck="false" maxlength="40" placeholder={t.search} />
         <p data-code-said aria-live="polite" data-loading={t.codeLoading} data-unknown={t.codeUnknown} data-other={t.codeOther} data-offline={t.codeOffline}></p>
+        <div data-catalog hidden>
+          <div class="brick-actions">
+            {(["hair", "face", "top"] as const).map((tab, i) => <button type="button" class="chip" data-tab={tab} aria-pressed="false">{t.tabs[i]}</button>)}
+          </div>
+          <div class="brick-actions quick" data-quick></div>
+          <p class="brick-credit"><span data-count></span> {t.found}</p>
+          <div class="tiles" data-grid></div>
+          <button type="button" class="chip" data-more hidden>{t.more}</button>
+        </div>
         <p class="brick-credit">{t.codeHelp}</p>
       </form>
+      <p data-slot-none>{t.pick}</p>
       <fieldset data-slot-panel="hair" data-name={t.hair} data-names={t.hairs.join("|")} hidden>
         <legend>{t.hair}</legend>
         <div class="swatches" data-typed-colours hidden></div>

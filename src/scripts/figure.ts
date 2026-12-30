@@ -125,7 +125,7 @@ export const PRINT: Record<string, string> = { "0": "#141416", "6": "#583927", "
 export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom: Look | null = null) {
   const plastic = (color: string) =>
     new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
-  const skin = plastic(custom?.skin ?? "#755945");
+  const skin = plastic(custom?.skin ?? "#aa7d55");
   // LEGO's own colours, as LDraw lists them.
   const black = plastic("#141416");
   const jacket = plastic(custom?.torso ?? "#43454a");

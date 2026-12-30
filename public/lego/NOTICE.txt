@@ -16,3 +16,5 @@ elements.json lists LEGO element codes for minifigure parts, taken from the Rebr
 
 When a visitor types a part code into the creator, their browser fetches that part from a public copy
 of the LDraw library at https://github.com/gkjohnson/ldraw-parts-library.
+
+The pictures in catalog/ are drawn from the same LDraw parts by tools/part-catalog.mjs (CC BY 4.0).

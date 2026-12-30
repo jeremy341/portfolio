@@ -7,6 +7,7 @@ import { FACES, HAIRS, START, savedLook, saveLook, swatches, valid, type Look } 
 import { clack } from "./brick-sound";
 import { motionAllowed } from "./motion";
 import { coloursOf, fetchFor, find, partName } from "./codes";
+import { catalog } from "./catalog";
 
 const SCALE = 1 / 24;
 
@@ -149,6 +150,7 @@ export async function build(figure: HTMLElement) {
   const named = spots.querySelector<HTMLElement>("[data-spot-name]")!;
   const hint = figure.querySelector<HTMLElement>("[data-brick-hint]")!;
   type Slot = "hair" | "face" | "top" | "legs";
+  let browse: ReturnType<typeof catalog> | undefined;
   /** Where each part sits (LDraw units below the neck joint) and how close the camera comes. */
   const SLOTS: Record<Slot, { y: number; distance: number }> = {
     hair: { y: -28, distance: 7 },
@@ -172,7 +174,7 @@ export async function build(figure: HTMLElement) {
     }[picked];
     const typed = picked === "hair" ? made.hair : picked === "face" ? made.face : picked === "top" ? made.print : "";
     const label = (picked === "top" && typed ? undefined : section.dataset.names!.split("|")[index]) ?? partName(typed);
-    named.textContent = `${section.dataset.name}: ${label.replace(/^Minifig (?:(?:Hair|Head|Torso) )?(?:with )?/, "")}`;
+    named.textContent = `${section.dataset.name}: ${label.replace(/^Minifig (?:(?:Hair|Head|Torso) )?(?:with )?/, "").replace(/ Pattern$/, "")}`;
   };
   const pick = (slot: Slot | null) => {
     picked = slot;
@@ -190,6 +192,9 @@ export async function build(figure: HTMLElement) {
     });
     name();
     stock();
+    // The catalogue shows the picked part's kind; legs only come in colours.
+    if (slot === "legs") browse?.close();
+    else if (slot) browse?.open(slot);
   };
 
   // The arrows and dots follow their parts on screen.
@@ -276,6 +281,7 @@ export async function build(figure: HTMLElement) {
     if (swatches.hair[(look ?? START).hair]) panel.querySelector<HTMLElement>("[data-typed-colours]")!.hidden = true;
     name();
     stock();
+    browse?.mark();
   };
   const choose = (change: Partial<Look>) => {
     look = valid({ ...(look ?? START), ...change });
@@ -330,12 +336,9 @@ export async function build(figure: HTMLElement) {
     }
   });
 
-  // A typed code: the part is fetched, put on and shown up close.
-  const form = panel.querySelector<HTMLFormElement>("[data-code]")!;
+  // A part from the catalogue or a typed code: it is fetched, put on and shown up close.
   const said = panel.querySelector<HTMLElement>("[data-code-said]")!;
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const typed = form.querySelector("input")!.value;
+  const wear = async (typed: string) => {
     if (!typed.trim()) return;
     said.textContent = said.dataset.loading!;
     try {
@@ -366,6 +369,10 @@ export async function build(figure: HTMLElement) {
     } catch {
       said.textContent = said.dataset.offline!;
     }
+  };
+  browse = catalog(panel.querySelector<HTMLElement>("[data-code]")!, wear, (category) => {
+    const made = look ?? START;
+    return category === "top" ? made.print : made[category];
   });
   const any = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
   button("random").addEventListener("click", () => {
