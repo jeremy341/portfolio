@@ -3074,3 +3074,93 @@ body:has(.hero.is-world) .site-header .sound-btn {
   color: inherit;
   font: inherit;
 }
+
+/* A flatter, plainer finish for everything except the top bar: square corners, one flat colour
+   per surface, a single ink line, and no soft shadows or gradients. */
+.card,
+.card:hover,
+[data-cards] .card,
+[data-cards] .card:hover,
+.entry,
+a.entry:hover,
+.world-card,
+.npc-chat,
+.npc-tag,
+.paper,
+.record,
+.chip,
+.block,
+.prose img,
+.card-art img,
+figure img {
+  border-radius: 0;
+  box-shadow: none;
+  translate: none;
+}
+
+[data-cards] .card,
+[data-cards] .card:hover {
+  border: 2px solid var(--fg);
+  background: var(--tint);
+}
+
+[data-cards] .card-art {
+  background: var(--sheet);
+  border-bottom: 2px solid var(--fg);
+}
+
+[data-cards] .card-art img {
+  box-shadow: none;
+}
+
+[data-cards] .card:hover {
+  background: var(--tint);
+  translate: none;
+}
+
+[data-cards] .card::after {
+  border-top: 2px solid var(--fg);
+}
+
+[data-cards] .card-status {
+  border-bottom: 2px solid var(--fg);
+}
+
+.chip,
+.world-card button,
+.npc-chat button,
+.npc-tag,
+.town-tag button {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.chip {
+  border: 2px solid var(--fg);
+  background: var(--sheet);
+  color: var(--fg);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--sheet);
+}
+
+.paper {
+  background: var(--sheet);
+  border: 2px solid var(--fg);
+}
+
+.entries > li {
+  border-color: var(--fg);
+}
+
+.project > .page-title,
+.project > .page-lead {
+  background: var(--yellow);
+}
+
+.project .rail .record {
+  border: 2px solid var(--fg);
+  background: var(--sheet);
+}

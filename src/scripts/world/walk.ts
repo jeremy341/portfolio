@@ -443,7 +443,11 @@ export async function start(hero: HTMLElement) {
     ? visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt })
     : null;
 
-  const dino = biscuit({ scene, holder, camera, player: walker.position, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
+  // Biscuit is parked: its code stays in biscuit.ts, and the switch brings it back.
+  const BISCUIT = false;
+  const dino = BISCUIT
+    ? biscuit({ scene, holder, camera, player: walker.position, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt })
+    : { open: () => false, update: (_dt: number) => {} };
 
   // The pose changes on a slower clock than the picture: that is the brick-film look.
   let held = 0;

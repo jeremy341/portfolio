@@ -6,7 +6,7 @@ import { terrain } from "../src/scripts/world/ground.ts";
 const land = terrain();
 
 test("figures can't walk into walls, trees or the pencil", () => {
-  assert.ok(land.blocked(34, -5), "the pencil");
+  assert.ok(land.blocked(44, -5), "the pencil");
   for (const [x, z] of TREES) assert.ok(land.blocked(x + 2, z + 2) && land.blocked(x - 0.5, z + 4.5), `tree at ${x}, ${z}`);
 });
 
@@ -20,7 +20,7 @@ test("from the start, every door can be walked to", () => {
       seen.add(`${next}`);
       queue.push(next);
     }
-  for (const door of ["-22,2", "22,2", "0,-1", "27,22"]) assert.ok(seen.has(door), door);
+  for (const door of ["-34,2", "32,2", "2,-1", "27,22"]) assert.ok(seen.has(door), door);
   assert.ok(seen.has("0,40"), "the square at the front");
 });
 

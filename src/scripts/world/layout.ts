@@ -36,7 +36,7 @@ export function split(from: number, to: number, below: ReadonlySet<number> = new
 }
 export const TREES = [
   [-34, 12], [40, 14], [-23, 16], [13, 14], [-33, -20], [29, -20],
-  [-52, -30], [46, -28], [-48, -4], [50, 14], [-50, 30], [44, 32], [-26, 36], [22, 36], [-8, -40], [12, -42], [-40, -38], [34, -36],
+  [-52, -30], [46, -28], [-57, -2], [50, 14], [-50, 30], [44, 32], [-26, 36], [22, 36], [-8, -40], [12, -42], [-40, -38], [34, -36],
 ] as const;
 /** Bricks lying about, to pick up: x, z, width, depth, colour. */
 export const LOOSE: [number, number, number, number, string][] = [
@@ -213,28 +213,28 @@ export function layout() {
 
   // Work: a workshop with a flat roof of long plates and a screen built on top.
   {
-    const top = walls(-32, -10, 20, 10, 7, "blue");
-    for (let at = 0; at < 20; at += 2) add(-32 + at, top, -10, 2, PLATE, 10, "dark");
+    const top = walls(-44, -10, 20, 10, 7, "blue");
+    for (let at = 0; at < 20; at += 2) add(-44 + at, top, -10, 2, PLATE, 10, "dark");
     const code = ["KKKKKKKKKK", "KKNNNNCCKK", "KKYYYYYYKK", "KKCCCCRRKK", "KKNNNNNNKK", "KKKKKKKKKK"];
     let below = new Set<number>();
     const paint: Record<string, string> = { K: "black", N: "green", C: "sky", Y: "yellow", R: "red" };
-    [...code].reverse().forEach((line, i) => (below = row(-27, top + PLATE + i * H, -7, [...line].map((k) => paint[k]), 1, below)));
-    house("work", -32, -10, top + PLATE + code.length * H);
+    [...code].reverse().forEach((line, i) => (below = row(-39, top + PLATE + i * H, -7, [...line].map((k) => paint[k]), 1, below)));
+    house("work", -44, -10, top + PLATE + code.length * H);
   }
   // Blog: a little newsroom with a giant pencil beside it.
   {
-    const top = roof(12, -10, 20, 10, walls(12, -10, 20, 10, 7, "yellow"), "dark", "yellow");
-    add(33, 0, -6, 2, H, 2, "black");
-    add(33, H, -6, 2, H, 2, "tan");
-    for (let n = 2; n < 11; n++) add(33, H * n, -6, 2, H, 2, "yellow");
-    add(33, H * 11, -6, 2, H, 2, "grey");
-    add(33, H * 12, -6, 2, H, 2, "red");
-    house("blog", 12, -10, top);
+    const top = roof(22, -10, 20, 10, walls(22, -10, 20, 10, 7, "yellow"), "dark", "yellow");
+    add(43, 0, -6, 2, H, 2, "black");
+    add(43, H, -6, 2, H, 2, "tan");
+    for (let n = 2; n < 11; n++) add(43, H * n, -6, 2, H, 2, "yellow");
+    add(43, H * 11, -6, 2, H, 2, "grey");
+    add(43, H * 12, -6, 2, H, 2, "red");
+    house("blog", 22, -10, top);
   }
   // The Wardrobe: a changing booth, much smaller than the houses, by the street.
   house("wardrobe", 22, 14, roof(22, 14, 10, 6, walls(22, 14, 10, 6, 7, "blue"), "red", "blue"), 10, 6);
   // About: my house.
-  house("about", -10, -13, roof(-10, -13, 20, 10, walls(-10, -13, 20, 10, 7, "white"), "red", "white"));
+  house("about", -12, -13, roof(-12, -13, 20, 10, walls(-12, -13, 20, 10, 7, "white"), "red", "white"));
 
   // The name is built into the wall at the back, brick by brick like the rest of it.
   const name: string[][] = Array.from({ length: 7 }, () => []);
