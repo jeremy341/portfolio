@@ -132,7 +132,7 @@ export async function build(figure: HTMLElement) {
 
   const plastic = (color: string) =>
     new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
-  const skin = plastic("#5f3109");
+  const skin = plastic("#755945");
   // LEGO's own colours, as LDraw lists them.
   const black = plastic("#141416");
   const jacket = plastic("#43454a");
