@@ -130,7 +130,7 @@ const en = {
   hideCertificate: "Hide the certificate",
 
   brick: {
-    label: "A 3D brick figure of Jeremy with glasses, a short afro and a grey plaid hoodie",
+    label: "A 3D brick figure of Jeremy with glasses, a short afro, a black hoodie and baggy jeans",
     hint: "That's me. Drag to turn me around.",
     turn: "Turn around",
     apart: "Take me apart",
@@ -293,7 +293,7 @@ const de: Strings = {
   hideCertificate: "Zertifikat ausblenden",
 
   brick: {
-    label: "Eine 3D-Klemmbausteinfigur von Jeremy mit Brille, kurzem Afro und grau kariertem Hoodie",
+    label: "Eine 3D-Klemmbausteinfigur von Jeremy mit Brille, kurzem Afro, schwarzem Hoodie und weiten Jeans",
     hint: "Das bin ich. Zieh mit der Maus oder dem Finger, um mich zu drehen.",
     turn: "Umdrehen",
     apart: "Auseinandernehmen",
