@@ -1,10 +1,9 @@
-parts.json holds the shapes of minifigure parts 973puf (torso with printed hoodie), 15428 (hood),
-3626c, 3815, 3816, 3817, 3818, 3819, 3820 and 7195 (hair), converted to triangles from the LDraw
-Parts Library (https://library.ldraw.org/), which is licensed under CC BY 4.0
+parts.json holds the shapes of minifigure parts 973 (torso), 15428 (hood), 79688 (hair), 3626c,
+3815, 3816, 3817, 3818, 3819 and 3820, converted to triangles from the LDraw Parts Library
+(https://library.ldraw.org/), which is licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Each part file there names its author.
 
-Part 7195 is by Gerald Lasser, from the unofficial part library (not yet certified by LDraw), also
-CC BY 4.0.
+Part 79688 is from the unofficial part library (not yet certified by LDraw), also CC BY 4.0.
 
 LEGO(R) is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse
-this site. The figure's face and glasses are not LEGO designs.
+this site. The figure's face, jacket print and glasses are not LEGO designs.

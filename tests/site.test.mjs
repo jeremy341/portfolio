@@ -350,7 +350,7 @@ test("pictures are only the portfolio's own, on the pages that show them", () =>
 
 test("the brick figure ships its part shapes and credits them", () => {
   const shapes = JSON.parse(page("lego/parts.json"));
-  assert.deepEqual(Object.keys(shapes).sort(), ["15428", "3626c", "3815", "3816", "3817", "3818", "3819", "3820", "7195", "973puf", "973puf:0", "973puf:14", "973puf:15", "973puf:2", "973puf:80"]);
+  assert.deepEqual(Object.keys(shapes).sort(), ["15428", "3626c", "3815", "3816", "3817", "3818", "3819", "3820", "79688", "973"]);
   for (const path of ["about/index.html", "de/about/index.html"]) {
     assert.match(page(path), /LDraw\.org/);
     assert.match(page(path), /LEGO® (is a trademark|ist eine Marke)/);

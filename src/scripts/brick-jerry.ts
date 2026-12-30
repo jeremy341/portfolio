@@ -77,6 +77,60 @@ const drawFace: Draw = (g) => {
   g.fill();
 };
 
+/** My puffer jacket, hanging open over a black hoodie. */
+const drawJacket: Draw = (g) => {
+  g.lineCap = g.lineJoin = "round";
+  const stroke = (width: number, colour: string, points: [number, number][]) => {
+    g.lineWidth = width;
+    g.strokeStyle = colour;
+    g.beginPath();
+    points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.stroke();
+  };
+  // The hoodie shows where the zip is open.
+  g.fillStyle = "#151517";
+  g.beginPath();
+  g.moveTo(128, 0);
+  g.lineTo(252, 0);
+  g.lineTo(230, 320);
+  g.lineTo(150, 320);
+  g.fill();
+  for (const [from, to] of [[128, 150], [252, 230]]) stroke(9, "#26262b", [[from, 0], [to, 320]]);
+  stroke(5, "#9a9ca2", [[134, 12], [154, 312]]);
+  // Drawstrings.
+  stroke(8, "#8b8a90", [[172, 22], [168, 160]]);
+  stroke(8, "#8b8a90", [[208, 22], [212, 148]]);
+  // The quilting of the puffer, a seam and its shadow.
+  for (const [y, left, right] of [[112, 137, 243], [212, 143, 237]]) {
+    for (const [from, to] of [[4, left], [right, 376]]) {
+      stroke(8, "rgba(10,10,14,.55)", [[from, y], [to, y + 4]]);
+      stroke(4, "rgba(255,255,255,.22)", [[from, y - 7], [to, y - 3]]);
+    }
+  }
+  stroke(10, "#2c2d32", [[0, 306], [150, 306]]);
+  stroke(10, "#2c2d32", [[230, 306], [380, 306]]);
+};
+
+/** Splits a shape in two at a height, so one moulding can carry two colours. */
+function splitAt(geometry: THREE.BufferGeometry, height: number) {
+  const at = geometry.getAttribute("position");
+  const normal = geometry.getAttribute("normal");
+  const halves = [0, 1].map(() => ({ position: [] as number[], normal: [] as number[] }));
+  for (let i = 0; i < at.count; i += 3) {
+    const half = halves[(at.getY(i) + at.getY(i + 1) + at.getY(i + 2)) / 3 < height ? 0 : 1];
+    for (let k = i; k < i + 3; k++) {
+      half.position.push(at.getX(k), at.getY(k), at.getZ(k));
+      half.normal.push(normal.getX(k), normal.getY(k), normal.getZ(k));
+    }
+  }
+  return halves.map((half) => {
+    const made = new THREE.BufferGeometry();
+    made.setAttribute("position", new THREE.Float32BufferAttribute(half.position, 3));
+    made.setAttribute("normal", new THREE.Float32BufferAttribute(half.normal, 3));
+    return made;
+  });
+}
+
 /** Black rectangular frames that wrap round the head, with arms running back to the ears. */
 function glasses(material: THREE.Material) {
   const made = new THREE.Group();
@@ -135,9 +189,9 @@ export async function build(figure: HTMLElement) {
   const skin = plastic("#5f3109");
   // LEGO's own colours, as LDraw lists them.
   const black = plastic("#1b2a34");
-  const jeans = plastic("#19325a");
-  const hoodie = black.clone();
-  hoodie.side = THREE.DoubleSide;
+  const jacket = plastic("#4a4c50");
+  const jeans = plastic("#646765");
+  const white = plastic("#f4f4f4");
   const frames = plastic("#0b0b0c");
   const hairPlastic = new THREE.MeshPhysicalMaterial({ color: "#141211", roughness: 0.55, clearcoat: 0.15, side: THREE.DoubleSide });
   const plate = plastic("#d8d0c0");
@@ -178,19 +232,12 @@ export async function build(figure: HTMLElement) {
   const decal = (texture: THREE.Texture) =>
     new THREE.MeshPhysicalMaterial({ map: texture, transparent: true, roughness: 0.3, clearcoat: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
   const torso = part(0, 0, 0, 0, -18, 0);
-  // The torso is LEGO's printed hoodie: each print colour comes as its own set of faces.
-  const inks: Record<string, string> = { "0": "#1b2a34", "2": "#00852b", "15": "#f4f4f4", "80": "#767676" };
-  mesh(torso, shapes["973puf"], hoodie);
-  // Yellow is LEGO's stand-in for skin on a print, so the neckline takes my skin colour.
-  mesh(torso, shapes["973puf:14"], skin);
-  for (const [code, color] of Object.entries(inks)) {
-    const faces = shapes[`973puf:${code}`];
-    if (!faces) continue;
-    const ink = plastic(color);
-    ink.side = THREE.DoubleSide;
-    mesh(torso, faces, ink);
-  }
-  mesh(torso, shapes["15428"], hoodie);
+  mesh(torso, shapes["973"], jacket);
+  const front = mesh(torso, new THREE.PlaneGeometry(37, 31), decal(canvasTexture(380, 320, drawJacket)));
+  front.castShadow = false;
+  front.position.set(0, 16, -10.15);
+  front.rotation.x = Math.PI;
+  mesh(torso, shapes["15428"], black);
   const head = part(0, -24, 0, 0, -44, 0);
   const neck = group(head);
   mesh(neck, shapes["3626c"], skin);
@@ -201,13 +248,16 @@ export async function build(figure: HTMLElement) {
   const specs = group(part(0, -24, 0, 0, -44, -22));
   specs.add(glasses(frames));
   const hair = group(part(0, -24, 0, 0, -74, 0));
-  mesh(hair, shapes["7195"], hairPlastic);
+  // The sides are faded: skin shows through under the longer hair on top.
+  const [top, sides] = splitAt(shapes["79688"], 5);
+  mesh(hair, top, hairPlastic);
+  mesh(hair, sides, plastic("#24140c"));
 
   const arms: THREE.Group[] = [];
   for (const side of [-1, 1]) {
     const swing = group(part(side * 15.55, 8, 0, side * 30, -18, 0));
     arms.push(swing);
-    mesh(swing, shapes[side < 0 ? "3818" : "3819"], black).rotation.z = side < 0 ? 0.172 : -0.172;
+    mesh(swing, shapes[side < 0 ? "3818" : "3819"], jacket).rotation.z = side < 0 ? 0.172 : -0.172;
     const hand = mesh(swing, shapes["3820"], skin);
     const k = side < 0 ? 1 : -1;
     hand.quaternion.setFromRotationMatrix(
@@ -218,7 +268,12 @@ export async function build(figure: HTMLElement) {
   mesh(part(0, 32, 0, 0, -4, 0), shapes["3815"], jeans);
   for (const side of [-1, 1]) {
     const leg = part(0, 44, 0, side * 20, 8, 0);
-    mesh(leg, shapes[side < 0 ? "3816" : "3817"], jeans);
+    // Black sneakers moulded onto the legs, on a white sole.
+    const [trousers, foot] = splitAt(shapes[side < 0 ? "3816" : "3817"], 21);
+    const [upper, sole] = splitAt(foot, 25.5);
+    mesh(leg, trousers, jeans);
+    mesh(leg, upper, black);
+    mesh(leg, sole, white);
   }
 
   // Dragging turns the figure. The wheel and vertical swipes stay with the page.
