@@ -12,6 +12,7 @@ import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { motionAllowed } from "../motion";
 import { H, NAME_Z, SIZE, TREES, island, stage, type Loose } from "./town";
 import { open } from "./ui";
+import { visitors } from "./visitors";
 
 const POSE = 1 / 12; // seconds each pose is held
 const SPEED = 9; // studs a second
@@ -409,6 +410,11 @@ export async function start(hero: HTMLElement) {
     (z > NAME_Z - 1.5 && z < NAME_Z + 3.5 && Math.abs(x) < 36) ||
     TREES.some(([tx, tz]) => Math.hypot(x - tx - 2, z - tz - 2) < 3);
 
+  // Other visitors, if the site has a guest book.
+  const guests = hero.dataset.visitors
+    ? visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6 })
+    : null;
+
   // The pose changes on a slower clock than the picture: that is the brick-film look.
   let held = 0;
   let step = 0;
@@ -559,6 +565,7 @@ export async function start(hero: HTMLElement) {
     const fov = THREE.MathUtils.lerp(orbitFov, FOV_FIRST, mix);
     if (camera.fov !== fov) (camera.fov = fov), camera.updateProjectionMatrix();
     walker.visible = mix < 0.7;
+    guests?.(dt);
     renderer.render(scene, camera);
   });
 }

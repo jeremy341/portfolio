@@ -13,3 +13,4 @@ tools/smw-source/
 public/jerrys-world/smw/*
 !public/jerrys-world/smw/atlas.json
 !public/jerrys-world/smw/atlas.png
+server/data/
