@@ -35,7 +35,7 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   --pad: clamp(16px, 4vw, 40px);
-  --radius: 14px;
+  --radius: 4px;
   --shadow: 0 2px 0 rgb(27 42 52 / 0.14);
 }
 
@@ -510,16 +510,9 @@ main.frame {
 
 /* The builds: five things lying around, which can be picked up and moved. */
 .pile {
-  position: relative;
-  aspect-ratio: 1 / 1.02;
-}
-
-.piece {
-  position: absolute;
-}
-
-.piece {
-  width: calc(var(--studs) * var(--stud));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .piece img {
@@ -589,26 +582,12 @@ main.frame {
   font-weight: 700;
 }
 
-.piece-writing .build-name {
-  max-width: 100%;
-  line-height: 1.35;
-}
-
-.piece-mira { left: 0; top: 0; }
-.piece-torchvk { left: 49%; top: 3%; }
-.piece-writing { left: 28%; top: 30%; }
-.piece-fluidic { left: 0; top: 60%; }
-.piece-poorup { left: 66%; top: 59%; }
 
 
 @media (min-width: 760px) and (max-width: 1150px) {
   :root { --stud: 14px; --stud-y: calc(14px * 0.78); }
 }
 
-.note-card span.note-title,
-.note-card span.note-kicker {
-  display: inline;
-}
 
 
 
@@ -817,24 +796,8 @@ main.frame {
     --stud-y: calc(11px * 0.78);
   }
 
-  .pile {
-    aspect-ratio: 1 / 1.2;
-  }
-
-  .piece-mira { left: 0; top: 0; }
-  .piece-torchvk { left: 47%; top: 3%; }
-  .piece-writing { left: 28%; top: 30%; }
-  .piece-fluidic { left: 0; top: 57%; }
-  .piece-poorup { left: 66%; top: 56%; }
 
 
-  .piece-writing span.note-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }
 
 /* Page headings ------------------------------------------------------------- */
@@ -2050,17 +2013,6 @@ pre.shiki {
   --face: var(--sky);
 }
 
-/* A row of studs along the back of the top face. */
-.card,
-.more-links a,
-.site-footer {
-  padding-top: 46px;
-  background:
-    radial-gradient(closest-side, rgb(255 255 255 / 0.28) 0 80%, transparent 86%) 17px 11px / 34px 24px repeat-x,
-    radial-gradient(closest-side, var(--edge) 0 80%, transparent 86%) 13px 16px / 34px 24px repeat-x,
-    var(--face, var(--sheet));
-}
-
 .site-footer {
   --face: var(--fg);
   background-color: var(--fg);
@@ -2155,11 +2107,6 @@ pre.shiki {
   background: var(--sheet);
 }
 
-.is-3d .pile:focus-within .piece {
-  position: static;
-  width: auto;
-}
-
 .is-3d .pile:focus-within img {
   display: none;
 }
@@ -2227,4 +2174,214 @@ pre.shiki {
 .ground-only .hero.is-3d .ground,
 .ground-only .hero.is-3d .ground canvas {
   height: 100%;
+}
+
+/* Small controls are square-cornered like the bricks. */
+.back-link,
+.chips .chip,
+.brick-actions .chip,
+.record,
+.record li,
+.toc a,
+.links a {
+  border-radius: 4px;
+}
+
+.notfound,
+.notfound h1 {
+  text-align: center;
+}
+
+.notfound h1 {
+  margin-inline: auto;
+}
+
+/* The town: the intro is a card until the visitor starts to move, then steps aside. */
+.hero.is-world .pile-tools {
+  display: none;
+}
+
+.hero.is-world:not(.has-moved) .hero-text {
+  position: absolute;
+  z-index: 2;
+  bottom: 96px;
+  left: var(--pad);
+  width: min(400px, calc(100vw - 2 * var(--pad)));
+  height: auto;
+  padding: 16px 20px;
+  overflow: visible;
+  clip-path: none;
+  background: var(--sheet);
+  border-radius: 4px;
+}
+
+.hero.is-world:not(.has-moved) .hero-text h1 {
+  margin: 0;
+  font-size: 1.9rem;
+}
+
+.hero.is-world:not(.has-moved) .hero-story {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+}
+
+.hero.is-world:not(.has-moved) .hero-focus {
+  display: none;
+}
+
+.hero.is-world .ground canvas {
+  touch-action: none;
+}
+
+.world-card,
+.world-bar {
+  position: absolute;
+  z-index: 2;
+  background: var(--sheet);
+  border-radius: 4px;
+  box-shadow: 0 4px 0 #c9cdd0;
+}
+
+.world-card {
+  right: var(--pad);
+  bottom: 110px;
+  width: min(320px, calc(100vw - 2 * var(--pad)));
+  padding: 14px 18px;
+}
+
+.world-card h2 {
+  margin: 0 0 6px;
+}
+
+.world-card ul {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 0.95rem;
+}
+
+.world-card a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.world-bar {
+  flex-wrap: wrap;
+  max-width: calc(100vw - 2 * var(--pad));
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 8px 10px 8px 14px;
+  font-size: 0.85rem;
+}
+
+.world-bar p {
+  margin: 0;
+}
+
+.world-bar button {
+  flex: none;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--butter);
+  color: var(--fg);
+  font: 700 0.85rem var(--font-sans, inherit);
+  cursor: pointer;
+}
+
+.world-bar button[aria-pressed="true"] {
+  background: var(--fg);
+  color: #fff;
+}
+
+.world-credit {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 4px;
+  width: fit-content;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--sheet);
+  font-size: 0.65rem;
+  color: var(--fg);
+}
+
+@media (max-width: 759px) {
+  .world-bar p {
+    display: none;
+  }
+
+  .world-bar {
+    bottom: 70px;
+  }
+
+  .world-card {
+    bottom: 126px;
+  }
+
+  /* On a phone the intro goes on top, smaller, so the figure stays in sight. */
+  .hero.is-world:not(.has-moved) .hero-text {
+    top: 78px;
+    bottom: auto;
+    padding: 10px 14px;
+  }
+
+  .hero.is-world:not(.has-moved) .hero-text h1 {
+    font-size: 1.35rem;
+  }
+
+  .hero.is-world:not(.has-moved) .hero-story {
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .hero.is-world:not(.has-moved) .hero-hi {
+    display: none;
+  }
+}
+
+/* First person: a dot to aim with, the keys, and nothing else in the way. */
+.world-aim,
+.world-keys {
+  display: none;
+}
+
+.hero.is-world.is-first .world-aim {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+
+@media (pointer: fine) {
+  .hero.is-world.is-first .world-keys {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    left: var(--pad);
+    bottom: 30px;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: var(--sheet);
+    font-size: 0.85rem;
+  }
+
+  .hero.is-world.is-first .world-bar {
+    display: none;
+  }
 }

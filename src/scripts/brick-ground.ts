@@ -9,7 +9,7 @@ import { clack, soundSwitch } from "./brick-sound";
 
 const colors: Record<string, string> = {
   K: "#27333a", D: "#646e72", G: "#a6abae", W: "#f6f5f0", R: "#cf2a1b",
-  B: "#0a62c9", Y: "#f7ce33", N: "#26894a", C: "#8fd0f5", O: "#c99a35",
+  B: "#0a62c9", Y: "#f7ce33", N: "#26894a", C: "#8fd0f5", O: "#c99a35", M: "#755945",
 };
 const BRICK = 1.2; // height of a brick, in studs
 const PLATE = 0.5;
@@ -191,12 +191,12 @@ export async function start(hero: HTMLElement) {
     }
   });
 
-  // One build per project, with its name on a tile in front of it.
+  // One build per section, with its name on a tile in front of it.
   const pieces = [...hero.querySelectorAll<HTMLElement>(".pile .piece:not(.loose)")].map((li) => {
     const id = [...li.classList].find((c) => c.startsWith("piece-"))!.slice(6);
     const spec = builds[id];
     const link = li.querySelector("a")!;
-    const label = (li.querySelector(".note-kicker") ?? li.querySelector(".build-name"))!.textContent!.trim();
+    const label = li.querySelector(".build-name")!.textContent!.trim();
     const w = spec.base[0].length;
     const d = spec.base.length;
     const item = add(w, d + 3, BRICK + PLATE, link.href);
@@ -246,7 +246,7 @@ export async function start(hero: HTMLElement) {
       put(item, x, 0, z);
       item.home.set(x, 0, z);
     };
-    let z = 0;
+    let z = wide ? 5 : 0;
     for (const line of name) {
       let x = 0;
       for (const letter of line) {
@@ -257,39 +257,41 @@ export async function start(hero: HTMLElement) {
     }
     set(intro, 0, z + 1);
     const textDepth = z + 1 + introD;
-    const [mira, torchvk, fluidic, poorup, writing] = pieces;
+    const [work, blog, about] = pieces;
     if (wide) {
-      const left = nameWidth + 5;
-      set(mira, left, 0);
-      set(torchvk, left + 18, 1);
-      set(writing, left + 10, 15);
-      set(fluidic, left - 2, 25);
-      set(poorup, left + 25, 23);
-      area = { w: left + 36, d: Math.max(textDepth, 39) };
-      [[left + 1, 17], [left + 5, 20], [left + 28, 15], [left + 26, 19], [left + 12, 31], [left + 18, 35], [6, textDepth + 2], [14, textDepth + 3]]
+      const left = nameWidth + 6;
+      set(work, left, 2);
+      set(blog, left + 22, 2);
+      set(about, left + 11, 21);
+      area = { w: left + 36, d: Math.max(textDepth + 5, 38) };
+      [[left + 1, 22], [left + 4, 28], [left + 28, 22], [left + 30, 29], [left + 2, 34], [left + 27, 34], [6, textDepth + 2], [14, textDepth + 3]]
         .forEach(([x, lz], i) => set(loose[i], x, lz));
     } else {
       const top = textDepth + 3;
-      set(mira, 0, top);
-      set(torchvk, nameWidth - torchvk.w, top);
-      set(writing, Math.round((nameWidth - writing.w) / 2), top + 15);
-      set(fluidic, 1, top + 30);
-      set(poorup, nameWidth - poorup.w - 1, top + 30);
-      area = { w: nameWidth, d: top + 46 };
-      [[1, top + 17], [3, top + 22], [nameWidth - 6, top + 17], [nameWidth - 4, top + 23], [14, top + 36], [13, top + 41], [1, top + 45], [nameWidth - 5, top + 45]]
+      set(work, 0, top);
+      set(blog, nameWidth - blog.w, top);
+      set(about, Math.round((nameWidth - about.w) / 2), top + 18);
+      area = { w: nameWidth, d: top + 37 };
+      [[1, top + 19], [3, top + 25], [nameWidth - 6, top + 19], [nameWidth - 4, top + 26], [2, top + 32], [nameWidth - 7, top + 33], [5, top + 36], [nameWidth - 10, top + 36]]
         .forEach(([x, lz], i) => set(loose[i], x, lz));
     }
   };
 
   // Look down from above and in front, from just far enough to see the whole layout.
-  const towards = new THREE.Vector3(0, Math.sin(1.0), Math.cos(1.0));
+  // 90 degrees would be straight down; the camera needs to stay a little short of that.
+  const towards = new THREE.Vector3();
+  const lookFrom = (degrees: number) => {
+    const angle = THREE.MathUtils.degToRad(THREE.MathUtils.clamp(degrees, 30, 89));
+    towards.set(0, Math.sin(angle), Math.cos(angle));
+  };
+  lookFrom(57);
   let wide: boolean | undefined;
   const resize = () => {
     const width = holder.clientWidth;
     const isWide = width >= 760;
     if (isWide !== wide) arrange((wide = isWide));
     document.documentElement.classList.toggle("ground-only", isWide);
-    const height = isWide ? window.innerHeight : Math.round(width * 2.3);
+    const height = isWide ? window.innerHeight : Math.round(width * 2.25);
     // Room kept free for the top bar and the buttons.
     const [above, below] = isWide ? [86, 66] : [70, 10];
     renderer.setSize(width, height);
@@ -426,6 +428,12 @@ export async function start(hero: HTMLElement) {
     draw();
     clack(640, 0.5);
     clack(820, 0.4, 0.07);
+  });
+
+  // Lets a preview page try other viewing angles.
+  hero.addEventListener("view-angle", (event) => {
+    lookFrom((event as CustomEvent<number>).detail);
+    resize();
   });
 
   new ResizeObserver(resize).observe(holder);
