@@ -181,7 +181,7 @@ async function offlinePage(pathname) {
   <meta name="robots" content="noindex">
   <title>Offline · Jeremy Darko</title>
   <style>
-    :root { color-scheme: light; --bg: #faf7f1; --fg: #1d1b22; --accent: #2f47c9; }
+    :root { color-scheme: light; --bg: #f3f4f0; --fg: #1d1b22; --accent: #2f47c9; }
     html { background: var(--bg); color: var(--fg); font: 100%/1.7 ui-monospace, Consolas, monospace; }
     body { margin: 0; }
     main { max-width: 65rem; margin-inline: auto; padding: clamp(1.5rem, 6vw, 4rem); }

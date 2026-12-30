@@ -58,7 +58,7 @@ function svg({ path, title, description, footer }) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="${esc(title)}">
 <defs><pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="2" fill="#d8d0c0"/></pattern></defs>
-<rect width="1200" height="630" fill="#faf7f1"/>
+<rect width="1200" height="630" fill="#f3f4f0"/>
 <rect width="1200" height="630" fill="url(#dots)"/>
 <rect x="44" y="40" width="1112" height="550" rx="28" fill="#fffefb" stroke="#e4ddce" stroke-width="2"/>
 <text x="84" y="96" fill="#5c5866" font-family="sans-serif" font-size="22">${esc(path)}</text>

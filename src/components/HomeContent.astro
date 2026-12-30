@@ -13,23 +13,47 @@ const t = ui[lang];
 const { posts, certificates } = getContent(lang);
 const [latest, ...older] = posts;
 const [first, ...last] = site.name.split(" ");
+const projectFor = { mira: "mira", torchvk: "torchvk", poorup: "poorup", fluidic: "fluidicstudio" };
+const pieces = [
+  { id: "mira", width: 596, height: 375, slug: "mira", name: "MIRA" },
+  { id: "torchvk", width: 568, height: 294, slug: "torchvk", name: "TorchVK" },
+  { id: "fluidic", width: 492, height: 411, slug: "fluidicstudio", name: "FluidicStudio" },
+  { id: "poorup", width: 607, height: 506, slug: "poorup", name: "Poorup" },
+] as const;
 ---
 
 <div class="hero">
-  <div>
+  <div class="hero-text">
+    <p class="hero-hi">{t.heroHi}</p>
     <h1><span>{first}</span> <span>{last.join(" ")}</span></h1>
-    <p class="hero-focus"><span class="hero-focus-line">{t.homeFocus[0]}</span><span>, </span><span class="hero-focus-line">{t.homeFocus[1]}</span></p>
-    <p class="hero-actions">
-      <a class="button primary" href={url(lang, "/work/")}>{t.homeWork}</a>
-      <a class="button" href={url(lang, "/contact/")}>{t.homeHello}</a>
+    <p class="hero-story">
+      {t.heroStory.map((part) => typeof part === "string"
+        ? part
+        : <a class={`mark mark-${part.to}`} href={url(lang, part.to === "writing" ? "/blog/" : `/work/${projectFor[part.to]}/`)}>{part.text}</a>)}
     </p>
+    <p class="hero-focus"><span class="hero-focus-line">{t.homeFocus[0]}</span><span>, </span><span class="hero-focus-line">{t.homeFocus[1]}</span></p>
   </div>
-  <a class="note-card" href={url(lang, `/blog/${latest.slug}/`)}>
-    <span class="note-kicker">{t.homeLatest}</span>
-    <span class="note-title">{latest.title}</span>
-    <time class="note-meta" datetime={isoDate(latest.publishedAt)}>{formatDate(latest.publishedAt, lang)}</time>
-  </a>
+  <ul class="pile" data-pile>
+    {pieces.map(({ id, slug, name, width, height }) => (
+      <li class={`piece piece-${id}`}>
+        <a href={url(lang, `/work/${slug}/`)} draggable="false">
+          <img src={`/previews/bricks/${id}.webp`} width={width} height={height} alt="" draggable="false" />
+          <span class="build-name">{name}</span>
+        </a>
+      </li>
+    ))}
+    <li class="piece piece-writing">
+      <a class="note-card" href={url(lang, `/blog/${latest.slug}/`)} draggable="false">
+        <img src="/previews/bricks/writing.webp" width="499" height="397" alt="" draggable="false" />
+        <span class="build-name"><span class="note-kicker">{t.homeLatest}</span> <span class="note-title">{latest.title}</span></span>
+      </a>
+    </li>
+  </ul>
 </div>
+
+<script>
+  import "../scripts/pile";
+</script>
 
 <section class="section" aria-labelledby="home-work">
   <div class="section-head">
