@@ -121,7 +121,7 @@ export async function build(figure: HTMLElement) {
 
   const plastic = (color: string) =>
     new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
-  const skin = plastic("#f2cd37");
+  const skin = plastic("#7c503a");
   const dark = plastic("#1b2a34");
   const hoodie = plastic("#0055bf");
   const shoe = plastic("#f4f4f4");
@@ -187,7 +187,7 @@ export async function build(figure: HTMLElement) {
   face.position.y = 10.5;
   face.rotation.x = Math.PI;
   const hair = group(part(0, -24, 0, 0, -74, 0));
-  mesh(hair, shapes["40233"], dark);
+  mesh(hair, shapes["87995"], plastic("#161616"));
 
   const arms: THREE.Group[] = [];
   for (const side of [-1, 1]) {

@@ -1,5 +1,5 @@
 parts.json holds the shapes of minifigure parts 973, 3626c, 3815, 3816, 3817, 3818, 3819, 3820
-and 40233, converted to triangles from the LDraw Parts Library (https://library.ldraw.org/),
+and 87995, converted to triangles from the LDraw Parts Library (https://library.ldraw.org/),
 which is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 
 LEGO is a trademark of the LEGO Group, which does not sponsor or endorse this site.
