@@ -10,7 +10,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang];
-const { posts, certificates } = getContent(lang);
+const { posts, projects, certificates } = getContent(lang);
 const [latest, ...older] = posts;
 const [first, ...last] = site.name.split(" ");
 const projectFor = { mira: "mira", torchvk: "torchvk", poorup: "poorup", fluidic: "fluidicstudio" };
@@ -19,9 +19,16 @@ const pieces = [
   { id: "blog", path: "/blog/", name: "Blog" },
   { id: "about", path: "/about/", name: t.nav.about },
 ];
+// Which 3D homepage is on. The other two are kept, switched off.
+const scene: "walk" | "diorama" | "baseplate" = "walk";
+const lines: Record<string, string[]> = {
+  work: projects.map((project) => project.name),
+  blog: posts.slice(0, 3).map((post) => post.title),
+  about: [t.world.aboutLine],
+};
 ---
 
-<div class="hero" data-hero>
+<div class="hero" data-hero data-scene={scene}>
   <div class="ground" data-ground></div>
   <div class="hero-text">
     <p class="hero-hi">{t.heroHi}</p>
@@ -48,12 +55,34 @@ const pieces = [
     <button type="button" data-tidy>{t.pileTidy}</button>
     <button type="button" data-sound aria-pressed="true">{t.pileSound}</button>
   </p>
+  <div class="world-ui" data-world-ui hidden>
+    {pieces.map(({ id, path, name }) => (
+      <div class="world-card" data-card={id} data-name={name} hidden>
+        <h2>{name}</h2>
+        <ul>{lines[id].map((line) => <li>{line}</li>)}</ul>
+        <a href={url(lang, path)}>{t.world.open} {name} →</a>
+      </div>
+    ))}
+    <div class="world-bar">
+      <p>{t.world.hint}</p>
+      <button type="button" data-world-first aria-pressed="false">{t.world.first}</button>
+      <button type="button" data-world-sound aria-pressed="true">{t.pileSound}</button>
+    </div>
+    <p class="world-credit">
+      {t.brick.shapes} <a href="https://www.ldraw.org/">LDraw.org</a> (<a href="/lego/NOTICE.txt">CC BY 4.0</a>). {t.brick.trademark}
+    </p>
+  </div>
 </div>
 
 <script>
-  // The 3D ground, loaded after the page: the HTML above is what shows without it.
+  // The 3D scene, loaded after the page: the HTML above is what shows without it.
   const hero = document.querySelector<HTMLElement>("[data-hero]");
-  if (hero) void import("../scripts/brick-ground").then(({ start }) => start(hero));
+  const scenes = {
+    walk: () => import("../scripts/world/walk"),
+    diorama: () => import("../scripts/world/diorama"),
+    baseplate: () => import("../scripts/brick-ground"),
+  };
+  if (hero) void scenes[hero.dataset.scene as keyof typeof scenes]().then(({ start }) => start(hero));
 </script>
 
 <section class="section" aria-labelledby="home-work">
