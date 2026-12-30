@@ -6,7 +6,7 @@ import { FEET, loadShapes, makeFigure } from "../figure";
 import { valid, type Look } from "../../lib/figure-look";
 import { motionAllowed } from "../motion";
 
-const MOST = 14; // figures walking at once, to keep the town quick
+const MOST = 24; // figures walking at once, to keep the town quick
 const POSE = 1 / 12;
 const SPEED = 3.5;
 
@@ -22,14 +22,18 @@ export function visitors(api: string, town: {
   camera: THREE.PerspectiveCamera;
   player: THREE.Vector3;
   free: (x: number, z: number) => boolean;
+  floor: (x: number, z: number) => number;
+  /** Whether the player is waving, so a neighbour can wave back. */
+  waving: () => boolean;
   scale: number;
 }) {
   const folk: ((dt: number) => void)[] = [];
+  const bodies: THREE.Vector3[] = []; // where each one is, so they keep apart
   const anywhere = (near?: THREE.Vector3) => {
     for (let i = 0; i < 40; i++) {
-      const x = near ? near.x + (Math.random() - 0.5) * 16 : (Math.random() - 0.5) * 56;
-      const z = near ? near.z + (Math.random() - 0.5) * 16 : Math.random() * 28 - 8;
-      if (town.free(x, z)) return new THREE.Vector3(x, 0.3, z);
+      const x = near ? near.x + (Math.random() - 0.5) * 16 : (Math.random() - 0.5) * 104;
+      const z = near ? near.z + (Math.random() - 0.5) * 16 : Math.random() * 62 - 18;
+      if (town.free(x, z)) return new THREE.Vector3(x, town.floor(x, z), z);
     }
     return null;
   };
@@ -59,6 +63,7 @@ export function visitors(api: string, town: {
     walker.scale.setScalar(town.scale);
     walker.position.copy(at);
     town.scene.add(walker);
+    bodies.push(walker.position);
 
     const tag = document.createElement("div");
     tag.className = "town-tag";
@@ -73,10 +78,15 @@ export function visitors(api: string, town: {
     let rest = Math.random() * 3;
     let held = 0;
     let step = 0;
+    let greet = 0; // poses left of a wave
+    let met = false;
     const spot = new THREE.Vector3();
     folk.push((dt) => {
       const near = walker.position.distanceTo(town.player) < 8;
       let walking = false;
+      // A wave for whoever walks up, and one back whenever they wave.
+      if (near && (!met || town.waving())) greet = Math.max(greet, met ? 8 : 12);
+      met = near;
       if (near) {
         // Stop and face whoever came over.
         walker.rotation.y = Math.atan2(town.player.x - walker.position.x, town.player.z - walker.position.z);
@@ -88,9 +98,10 @@ export function visitors(api: string, town: {
         spot.normalize();
         const x = walker.position.x + spot.x * SPEED * dt;
         const z = walker.position.z + spot.z * SPEED * dt;
-        if (left < 0.3 || !town.free(x, z)) (goal = null), (rest = 1 + Math.random() * 4);
+        const crowded = bodies.some((o) => o !== walker.position && Math.hypot(o.x - x, o.z - z) < 2.2 && o.distanceTo(walker.position) > Math.hypot(o.x - x, o.z - z));
+        if (left < 0.3 || crowded || !town.free(x, z)) (goal = null), (rest = 1 + Math.random() * 4);
         else {
-          walker.position.set(x, walker.position.y, z);
+          walker.position.set(x, town.floor(x, z), z);
           walker.rotation.y = Math.atan2(spot.x, spot.z);
           walking = true;
         }
@@ -103,6 +114,7 @@ export function visitors(api: string, town: {
         const swing = Math.sin((step * Math.PI) / 4) * 0.7;
         figure.legs.forEach((leg, i) => (leg.rotation.x = i ? -swing : swing));
         figure.arms.forEach((arm, i) => (arm.rotation.x = i ? swing * 0.8 : -swing * 0.8));
+        if (greet > 0) figure.arms[1].rotation.x = -2.5 + (greet-- % 4 < 2 ? 0.25 : -0.25);
       }
 
       spot.copy(walker.position).setY(walker.position.y + 6).project(town.camera);

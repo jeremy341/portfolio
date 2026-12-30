@@ -11,12 +11,14 @@ export type Brick = {
   slope?: "-z" | "+z" | "ridge";
   /** A fitting inside an opening or on a face (glass, frames, signs): drawn, not load-bearing. */
   fit?: boolean;
+  /** Part of a house's front door, which swings open. */
+  door?: boolean;
   /** The LEGO part number, where the size alone doesn't say it. A fitting's extra boxes have none. */
   part?: string;
 };
 export type House = { id: string; x: number; z: number; w: number; d: number; top: number };
 
-export const SIZE = { x: 36, z: 30 };
+export const SIZE = { x: 60, z: 48 };
 
 /**
  * Fills a stretch of wall the way a builder would: as few bricks as possible, no single stud
@@ -32,12 +34,15 @@ export function split(from: number, to: number, below: ReadonlySet<number> = new
     }
   return best[Math.max(0, to - from)].bricks;
 }
-export const TREES = [[-34, 12], [29, 14], [-23, 18], [19, 19], [-33, -20], [29, -20]] as const;
+export const TREES = [
+  [-34, 12], [29, 14], [-23, 16], [19, 16], [-33, -20], [29, -20],
+  [-52, -30], [46, -28], [-48, -4], [48, 4], [-50, 30], [44, 32], [-26, 36], [22, 36], [-8, -40], [12, -42], [-40, -38], [34, -36],
+] as const;
 /** Bricks lying about, to pick up: x, z, width, depth, colour. */
 export const LOOSE: [number, number, number, number, string][] = [
   [-12, 14, 4, 2, "red"], [-9, 18, 2, 2, "yellow"], [8, 13, 4, 2, "blue"], [12, 17, 2, 2, "green"],
-  [6, 20, 4, 2, "white"], [-6, 22, 2, 2, "red"], [-20, 12, 4, 2, "yellow"], [27, 2, 2, 2, "blue"],
-  [-31, 3, 4, 2, "green"], [13, 22, 2, 2, "black"],
+  [6, 20, 4, 2, "white"], [-6, 19, 2, 2, "red"], [-20, 12, 4, 2, "yellow"], [27, 2, 2, 2, "blue"],
+  [-31, 3, 4, 2, "green"], [13, 20, 2, 2, "black"],
 ];
 // LEGO part numbers by size (short side x long side), for bricks, plates, tiles and roof slopes.
 const SIZES: Record<string, Record<string, string>> = {
@@ -87,6 +92,12 @@ export function layout() {
   path(-3, -1, 6, 6);
   path(-25, 1, 6, 4);
   path(19, 1, 6, 4);
+  // The new ground: a street across the front and a square where visitors can gather.
+  path(-45, 22, 42, 6);
+  path(3, 22, 42, 6);
+  path(-13, 28, 10, 12);
+  path(3, 28, 10, 12);
+  path(-3, 27, 6, 12);
 
   // One row of bricks from a list of colours, each run of a colour filled like a wall.
   const row = (x: number, y: number, z: number, colours: string[], depth: number, below: Set<number>) => {
@@ -157,12 +168,15 @@ export function layout() {
       );
     }
     const left = x + door;
+    const hung = bricks.length;
     [[0, 0.3, 0, H * 6], [3.7, 0.3, 0, H * 6], [0, 4, H * 6 - 0.3, 0.3]].forEach(([fx, fw, fy, fh], i) =>
       box(i ? undefined : "60596", left + fx, PLATE + fy, front - 0.8, fw, fh, 0.7, "white"),
     );
     box("60623", left + 0.3, PLATE, front - 0.7, 3.4, H * 6 - 0.3, 0.3, "brown");
     for (const [px, py] of [[0.7, 3.6], [2.1, 3.6], [0.7, 5.2], [2.1, 5.2]]) box(undefined, left + px, PLATE + py, front - 0.42, 1.2, 1.3, 0.08, "glass");
     box(undefined, left + 3, PLATE + 2.6, front - 0.4, 0.4, 0.4, 0.2, "brown");
+    // Everything from the door panel on swings; the frame stays.
+    for (const b of bricks.slice(hung + 3)) b.door = true;
     // The sign is a 1 x 8 tile on the side studs; town.ts draws it with its lettering.
     box("4162", left - 2, PLATE + H * 6 + 0.1, front, 8, 1, PLATE, "black");
     return PLATE + courses * H;
@@ -237,7 +251,11 @@ export function layout() {
     for (const at of [0, 2]) add(x + at, H * 4, z, 2, H, 4, "green");
     add(x + 1, H * 5, z + 1, 2, H, 2, "green");
   }
-  for (const [x, z, c] of [[-16, 15, "red"], [16, 14, "yellow"], [-30, 22, "white"], [30, 3, "white"], [11, 1, "yellow"], [-13, 1, "white"]] as const) {
+  for (const [x, z, c] of [
+    [-16, 15, "red"], [16, 14, "yellow"], [-30, 19, "white"], [30, 3, "white"], [11, 1, "yellow"], [-13, 1, "white"],
+    [-42, 10, "yellow"], [40, 10, "red"], [-18, 32, "white"], [17, 33, "red"], [-44, -16, "white"], [42, -14, "yellow"],
+    [-2, 43, "yellow"], [36, 40, "white"], [-38, 40, "red"], [52, -10, "yellow"], [-54, 16, "white"],
+  ] as const) {
     add(x, 0, z, 1, PLATE, 1, "green");
     add(x, PLATE, z, 1, PLATE, 1, c);
   }
