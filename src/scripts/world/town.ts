@@ -106,13 +106,13 @@ export type Title = (id: string) => string;
 /** A brick that can be carried about. x and z are its back left corner, y its bottom. */
 export type Loose = { group: THREE.Group; x: number; y: number; z: number; w: number; d: number };
 
-export function island(scene: THREE.Scene, titles: Title) {
-  const { ground, bricks, houses } = layout();
+export function island(scene: THREE.Scene, titles: Title, seed?: number) {
+  const { ground, bricks, houses } = layout(seed);
   draw(scene, ground);
   // Each house gets its own group, so that pointing at it can be told apart.
   const places: Place[] = [];
   const rest = new Set(bricks);
-  for (const { id, x, z, w, d, top } of houses) {
+  for (const { id, x, z, w, d, top, flip } of houses) {
     const own = bricks.filter((b) => b.x >= x - 1 && b.x + b.w <= x + w + 1 && b.z >= z - 1 && b.z + b.d <= z + d + 1);
     for (const b of own) rest.delete(b);
     const group = new THREE.Group();
@@ -125,9 +125,10 @@ export function island(scene: THREE.Scene, titles: Title) {
     draw(hinge, leaf, HOUSE_EDGE).position.copy(hinge.position).negate();
     group.add(hinge);
     const board = sign(titles(id).toUpperCase(), 8);
-    board.position.set(x + w / 2, PLATE + H * 6.5, z + d + PLATE / 2);
+    board.position.set(x + w / 2, PLATE + H * 6.5, flip ? z - PLATE / 2 : z + d + PLATE / 2);
+    board.rotation.y = flip ? Math.PI : 0;
     group.add(board);
-    const door = new THREE.Vector3(x + w / 2, 0, z + d + 2.5);
+    const door = new THREE.Vector3(x + w / 2, 0, flip ? z - 2.5 : z + d + 2.5);
     places.push({ id, group, door, hinge, box: new THREE.Box3(new THREE.Vector3(x - 0.5, 0, z - 0.5), new THREE.Vector3(x + w + 0.5, top, z + d + 0.5)) });
   }
   draw(scene, [...rest]);

@@ -9,8 +9,8 @@ import { navFor } from "../lib/site";
 const en = ui.en;
 const de = ui.de;
 const strings = {
-  en: { title: en.notFoundTitle, text: en.notFoundText, back: en.notFoundBack, home: "/", href: "/work/", offline: en.notFoundOffline, nav: navFor("en"), mainNav: en.mainNav, language: en.language, skip: en.skip, menu: en.menu, search: en.search },
-  de: { title: de.notFoundTitle, text: de.notFoundText, back: de.notFoundBack, home: "/de/", href: "/de/work/", offline: de.notFoundOffline, nav: navFor("de"), mainNav: de.mainNav, language: de.language, skip: de.skip, menu: de.menu, search: de.search },
+  en: { title: en.notFoundTitle, text: en.notFoundText, back: en.notFoundBack, home: "/", href: "/work/", offline: en.notFoundOffline, nav: navFor("en"), mainNav: en.mainNav, language: en.language, skip: en.skip, menu: en.menu },
+  de: { title: de.notFoundTitle, text: de.notFoundText, back: de.notFoundBack, home: "/de/", href: "/de/work/", offline: de.notFoundOffline, nav: navFor("de"), mainNav: de.mainNav, language: de.language, skip: de.skip, menu: de.menu },
 };
 ---
 
@@ -61,10 +61,6 @@ const strings = {
         document.querySelectorAll(".site-nav, .mobile-panel").forEach(function (nav) {
           nav.setAttribute("aria-label", t.mainNav);
         });
-        var mobileSearch = document.querySelector(".mobile-find");
-        mobileSearch.setAttribute("aria-label", t.search);
-        mobileSearch.title = t.search;
-        document.querySelector(".find-btn").firstChild.textContent = t.search + " ";
         var code = german ? "de" : "en";
         document.querySelectorAll(".lang").forEach(function (group) {
           group.setAttribute("data-on", code);

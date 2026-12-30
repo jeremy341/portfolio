@@ -26,10 +26,11 @@ const lines: Record<string, string[]> = {
   blog: posts.slice(0, 3).map((post) => post.title),
   about: [t.world.aboutLine],
   wardrobe: [t.world.wardrobeLine],
+  visitors: [t.world.visitorsLine],
 };
 ---
 
-<div class="hero" data-hero data-scene={scene} data-visitors={import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "")}>
+<div class="hero" data-hero data-scene={scene} data-chatter={JSON.stringify(t.chatter)} data-visitors={import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "")}>
   <div class="ground" data-ground></div>
   <div class="hero-text">
     <p class="hero-hi">{t.heroHi}</p>
@@ -58,13 +59,30 @@ const lines: Record<string, string[]> = {
     <button type="button" data-sound aria-pressed="true">{t.pileSound}</button>
   </p>
   <div class="world-ui" data-world-ui hidden>
-    {[...pieces, { id: "wardrobe", path: "/creator/", name: t.world.wardrobe }].map(({ id, path, name }) => (
+    {[...pieces, { id: "wardrobe", path: "/creator/", name: t.world.wardrobe }, { id: "visitors", path: "/creator/", name: t.world.visitors }].map(({ id, path, name }) => (
       <div class="world-card" data-card={id} data-name={name} hidden>
         <h2>{name}</h2>
         <ul>{lines[id].map((line) => <li>{line}</li>)}</ul>
         <a href={url(lang, path)}>{t.world.open} {name} →</a>
       </div>
     ))}
+    <button type="button" class="npc-tag" data-chat-open hidden><strong>Biscuit</strong> {t.biscuit.talk}</button>
+    <section class="npc-chat" data-chat aria-label="Biscuit" hidden>
+      <header><h2>Biscuit</h2><button type="button" data-chat-close>{t.biscuit.close}</button></header>
+      <div class="npc-log" data-chat-log role="log" data-hello={t.biscuit.hello} data-unknown={t.biscuit.unknown}></div>
+      <div class="npc-topics">
+        {t.biscuit.topics.map((topic, i) => (
+          <>
+            <button type="button" data-topic data-keys={topic.keys} data-answer={topic.a}>{topic.q}</button>
+            {topic.to && <span data-link={i} hidden><a href={url(lang, topic.to)}>{t.world.open} →</a></span>}
+          </>
+        ))}
+      </div>
+      <form>
+        <input type="text" maxlength="120" aria-label={t.biscuit.ask} placeholder={t.biscuit.ask} autocomplete="off" />
+        <button type="submit">{t.biscuit.send}</button>
+      </form>
+    </section>
     <span class="world-aim" aria-hidden="true"></span>
     <p class="world-keys"><span class="for-mouse">{t.world.firstHint}</span><span class="for-touch">{t.world.touchHint}</span></p>
     <div class="world-bar">

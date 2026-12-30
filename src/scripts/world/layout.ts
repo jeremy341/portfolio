@@ -16,7 +16,7 @@ export type Brick = {
   /** The LEGO part number, where the size alone doesn't say it. A fitting's extra boxes have none. */
   part?: string;
 };
-export type House = { id: string; x: number; z: number; w: number; d: number; top: number };
+export type House = { id: string; x: number; z: number; w: number; d: number; top: number; flip: boolean };
 
 export const SIZE = { x: 60, z: 48 };
 
@@ -35,8 +35,8 @@ export function split(from: number, to: number, below: ReadonlySet<number> = new
   return best[Math.max(0, to - from)].bricks;
 }
 export const TREES = [
-  [-34, 12], [29, 14], [-23, 16], [19, 16], [-33, -20], [29, -20],
-  [-52, -30], [46, -28], [-48, -4], [50, 14], [-50, 30], [44, 32], [-26, 36], [22, 36], [-8, -40], [12, -42], [-40, -38], [34, -36],
+  [-54, 8], [40, 14], [-18, 36], [13, 14], [-33, -20], [29, -20],
+  [-52, -30], [46, -28], [-57, -2], [50, 14], [-50, 30], [44, 32], [-26, 36], [22, 36], [-8, -40], [12, -42], [-40, -38], [34, -36],
 ] as const;
 /** Bricks lying about, to pick up: x, z, width, depth, colour. */
 export const LOOSE: [number, number, number, number, string][] = [
@@ -63,7 +63,28 @@ export function partOf(b: Brick) {
 /** The wall the name is set into: its front row of studs. */
 export const NAME_Z = -24;
 
-export function layout() {
+/** Small seeded dice, so one visit's plan is the same for everything that reads it. */
+function dice(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Where the four big houses can stand. Each door faces the middle of the island: the three north
+ *  of the street look south, the one below it looks north. The tiles lead from the door to the street. */
+const SLOTS: { x: number; z: number; flip: boolean; path: [number, number][] }[] = [
+  { x: -44, z: -10, flip: false, path: [[-35, 1], [-35, 3]] },
+  { x: 22, z: -10, flip: false, path: [[31, 1], [31, 3]] },
+  { x: -12, z: -13, flip: false, path: [] }, // the spine already reaches it
+  { x: -44, z: 18, flip: true, path: [[-35, 11], [-35, 13], [-35, 15]] },
+];
+const BIG = ["work", "blog", "about", "visitors"] as const;
+
+/** The town. Without a seed it is the standard plan; with one, the houses swap places and mirror. */
+export function layout(seed?: number) {
   const bricks: Brick[] = [];
   const add = (x: number, y: number, z: number, w: number, h: number, d: number, c: string, extra: Partial<Brick> = {}) =>
     void bricks.push({ x, y, z, w, h, d, c, studs: true, ...extra });
@@ -87,18 +108,18 @@ export function layout() {
       }
     }
   };
-  path(-26, 5, 52, 6);
-  path(-3, 11, 6, 16);
+  // The street and its side lanes, then paths from each door to the street.
+  const tile = (x: number, z: number, colour = "grey") => add(x, 0, z, 2, PLATE, 2, colour, { studs: false });
+  path(-36, 5, 72, 6); // the main street
+  path(-3, 11, 6, 16); // the spine up to the square
   path(-3, -1, 6, 6);
-  path(-25, 1, 6, 4);
-  path(19, 1, 6, 4);
-  // The new ground: a street across the front and a square where visitors can gather.
-  path(-45, 22, 42, 6);
-  path(3, 22, 40, 6);
+  path(3, 22, 42, 6); // an avenue east of the square
   path(-13, 28, 10, 12);
   path(3, 28, 10, 12);
   path(-3, 27, 6, 12);
-  path(43, 1, 6, 22); // to the Wardrobe
+  tile(26, 11, "dark"); // Wardrobe
+  // Stepping stones, the way island builders lay them, wandering off to the north-east.
+  for (let i = 0; i < 5; i++) tile(16 + 2 * i, -28 - 2 * i, i % 2 ? "dark" : "grey");
 
   // One row of bricks from a list of colours, each run of a colour filled like a wall.
   const row = (x: number, y: number, z: number, colours: string[], depth: number, below: Set<number>) => {
@@ -119,9 +140,11 @@ export function layout() {
   // openings leave two studs to each corner and between them; beside the windows the front wall
   // owns the corner, so no 1 x 1 is needed.
   const walls = (x: number, z: number, w: number, d: number, courses: number, c: string) => {
-    for (const [px, long] of [[0, 12], [12, 10]]) for (const pz of [0, 6]) add(x - 1 + px, 0, z - 1 + pz, long, PLATE, 6, "tan");
+    const small = w < 12; // a booth: one plate under it, and no windows
+    if (small) add(x, 0, z, 10, PLATE, 6, "tan");
+    else for (const [px, long] of [[0, 12], [12, 10]]) for (const pz of [0, 6]) add(x - 1 + px, 0, z - 1 + pz, long, PLATE, 6, "tan");
     const door = Math.floor(w / 2) - 2;
-    const windows = [2, w - 6];
+    const windows = small ? [] : [2, w - 6];
     // The joints of the course below, for each of the four walls.
     const joints = [new Set<number>(), new Set<number>(), new Set<number>(), new Set<number>()];
     const run = (wall: number, from: number, to: number, place: (at: number, long: number) => void, next: Set<number>) => {
@@ -133,7 +156,7 @@ export function layout() {
     for (let n = 0; n < courses; n++) {
       const y = PLATE + n * H;
       // The walls take turns at the corners, except beside the windows.
-      const turn = n >= 1 && n < 4 ? 0 : n % 2 === 0 ? 1 : 0;
+      const turn = windows.length && n >= 1 && n < 4 ? 0 : n % 2 === 0 ? 1 : 0;
       // Openings in the front wall, and the bricks that bridge them: [from, to, part].
       const open: [number, number][] = [];
       const lintels: [number, number, string?][] = [];
@@ -207,39 +230,76 @@ export function layout() {
   };
 
   const houses: House[] = [];
-  const house = (id: string, x: number, z: number, top: number) => houses.push({ id, x, z, w: 20, d: 10, top });
+  // A house built with its front on +z. Turned about its middle, it faces the back of the island
+  // instead; mirrored, its windows and door swap sides.
+  const house = (id: string, x: number, z: number, top: number, w = 20, d = 10, from = 0, flipZ = false, flipX = false) => {
+    const cx = x + w / 2;
+    const cz = z + d / 2;
+    for (const b of bricks.slice(from)) {
+      if (flipX) b.x = 2 * cx - (b.x + b.w);
+      if (flipZ) {
+        b.z = 2 * cz - (b.z + b.d);
+        if (b.slope === "-z") b.slope = "+z";
+        else if (b.slope === "+z") b.slope = "-z";
+      }
+    }
+    houses.push({ id, x, z, w, d, top, flip: flipZ });
+  };
 
-  // Work: a workshop with a flat roof of long plates and a screen built on top.
+  const big: Record<(typeof BIG)[number], (x: number, z: number) => () => number> = {
+    // A workshop with a flat roof of long plates and a screen built on top.
+    work: (x, z) => {
+      const top = walls(x, z, 20, 10, 7, "blue");
+      for (let at = 0; at < 20; at += 2) add(x + at, top, z, 2, PLATE, 10, "dark");
+      const code = ["KKKKKKKKKK", "KKNNNNCCKK", "KKYYYYYYKK", "KKCCCCRRKK", "KKNNNNNNKK", "KKKKKKKKKK"];
+      let below = new Set<number>();
+      const paint: Record<string, string> = { K: "black", N: "green", C: "sky", Y: "yellow", R: "red" };
+      [...code].reverse().forEach((line, i) => (below = row(x + 5, top + PLATE + i * H, z + 3, [...line].map((k) => paint[k]), 1, below)));
+      return () => top + PLATE + code.length * H;
+    },
+    // A little newsroom with a giant pencil beside it.
+    blog: (x, z) => {
+      const top = roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "yellow"), "dark", "yellow");
+      // The pencil goes up after the house is turned, so it stays on the same side.
+      return () => {
+        ["black", "tan", ...Array<string>(9).fill("yellow"), "grey", "red"].forEach((c, n) => add(x + 21, H * n, z + 4, 2, H, 2, c));
+        return top;
+      };
+    },
+    // My house.
+    about: (x, z) => {
+      const top = roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "white"), "red", "white");
+      return () => top;
+    },
+    // Where the figures that walked into the town live.
+    visitors: (x, z) => {
+      const top = roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "white"), "dark", "white");
+      return () => top;
+    },
+  };
+
+  // Who stands where, and which way round.
+  const roll = seed === undefined ? () => 1 : dice(seed);
+  const order = [...BIG];
+  if (seed !== undefined)
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(roll() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  SLOTS.forEach((slot, i) => {
+    const id = order[i];
+    const mirror = seed !== undefined && roll() < 0.5;
+    const from = bricks.length;
+    const finish = big[id](slot.x, slot.z);
+    house(id, slot.x, slot.z, 0, 20, 10, from, slot.flip, mirror);
+    houses[houses.length - 1].top = finish();
+    for (const [x, z] of slot.path) tile(x, z, "dark");
+  });
+  // The Wardrobe: a changing booth, much smaller than the houses, by the street.
   {
-    const top = walls(-32, -10, 20, 10, 7, "blue");
-    for (let at = 0; at < 20; at += 2) add(-32 + at, top, -10, 2, PLATE, 10, "dark");
-    const code = ["KKKKKKKKKK", "KKNNNNCCKK", "KKYYYYYYKK", "KKCCCCRRKK", "KKNNNNNNKK", "KKKKKKKKKK"];
-    let below = new Set<number>();
-    const paint: Record<string, string> = { K: "black", N: "green", C: "sky", Y: "yellow", R: "red" };
-    [...code].reverse().forEach((line, i) => (below = row(-27, top + PLATE + i * H, -7, [...line].map((k) => paint[k]), 1, below)));
-    house("work", -32, -10, top + PLATE + code.length * H);
+    const at = bricks.length;
+    house("wardrobe", 22, 14, roof(22, 14, 10, 6, walls(22, 14, 10, 6, 7, "blue"), "red", "blue"), 10, 6, at, true);
   }
-  // Blog: a little newsroom with a giant pencil beside it.
-  {
-    const top = roof(12, -10, 20, 10, walls(12, -10, 20, 10, 7, "yellow"), "dark", "yellow");
-    add(33, 0, -6, 2, H, 2, "black");
-    add(33, H, -6, 2, H, 2, "tan");
-    for (let n = 2; n < 11; n++) add(33, H * n, -6, 2, H, 2, "yellow");
-    add(33, H * 11, -6, 2, H, 2, "grey");
-    add(33, H * 12, -6, 2, H, 2, "red");
-    house("blog", 12, -10, top);
-  }
-  // The Wardrobe: where visitors dress a figure of their own, with a T-shirt built on the roof.
-  {
-    const top = walls(36, -10, 20, 10, 7, "white");
-    for (let at = 0; at < 20; at += 2) add(36 + at, top, -10, 2, PLATE, 10, "dark");
-    const shirt = ["WWRRWWRRWW", "RRRRRRRRRR", "RRRRRRRRRR", "WWRRRRRRWW", "WWRRRRRRWW", "WWRRRRRRWW"];
-    let below = new Set<number>();
-    [...shirt].reverse().forEach((line, i) => (below = row(41, top + PLATE + i * H, -7, [...line].map((k) => (k === "R" ? "red" : "white")), 1, below)));
-    house("wardrobe", 36, -10, top + PLATE + shirt.length * H);
-  }
-  // About: my house.
-  house("about", -10, -13, roof(-10, -13, 20, 10, walls(-10, -13, 20, 10, 7, "white"), "red", "white"));
 
   // The name is built into the wall at the back, brick by brick like the rest of it.
   const name: string[][] = Array.from({ length: 7 }, () => []);
@@ -262,7 +322,7 @@ export function layout() {
     add(x + 1, H * 5, z + 1, 2, H, 2, "green");
   }
   for (const [x, z, c] of [
-    [-16, 15, "red"], [16, 14, "yellow"], [-30, 19, "white"], [30, 3, "white"], [11, 1, "yellow"], [-13, 1, "white"],
+    [-16, 15, "red"], [16, 14, "yellow"], [-31, 35, "white"], [30, 3, "white"], [14, 1, "yellow"], [-13, 1, "white"],
     [-42, 10, "yellow"], [40, 10, "red"], [-18, 32, "white"], [17, 33, "red"], [-44, -16, "white"], [42, -14, "yellow"],
     [-2, 43, "yellow"], [36, 40, "white"], [-38, 40, "red"], [54, 6, "yellow"], [-54, 16, "white"],
   ] as const) {

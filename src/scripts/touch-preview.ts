@@ -42,7 +42,7 @@ function dismiss() {
 }
 
 close.addEventListener("click", dismiss);
-// Keep the search shortcut out of the modal's keyboard scope.
+// Keep page shortcuts out of the modal's keyboard scope.
 dialog.addEventListener("keydown", (event) => event.stopPropagation());
 dialog.addEventListener("cancel", (event) => { event.preventDefault(); dismiss(); });
 let backdropPress = false;

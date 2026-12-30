@@ -25,7 +25,6 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
 
   <nav class="site-nav" aria-label={t.mainNav}>
     {navigation.map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
-    <button type="button" class="find-btn" data-find>{t.search} <kbd>/</kbd></button>
     <button type="button" class="find-btn sound-btn" data-sound aria-pressed="true">{t.sound}</button>
     <div class="lang" role="group" aria-label={t.language} data-on={lang}>
       {langs.map((code) => (
@@ -35,9 +34,6 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
   </nav>
 
   <div class="mobile-controls">
-    <button type="button" class="mobile-find" data-find aria-label={t.search} title={t.search}>
-      <span class="search-glyph" aria-hidden="true"></span>
-    </button>
     <details class="mobile-nav">
       <summary class="mobile-toggle" aria-label={t.menu}>
         <span class="menu-glyph" aria-hidden="true"></span>

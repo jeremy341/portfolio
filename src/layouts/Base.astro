@@ -51,7 +51,7 @@ const footerLinks = [
 // Browsers that support it fetch a page's HTML when the pointer rests on a link to it, so the
 // click lands on a page that is already there. Prefetch only: nothing on a page runs early.
 const speculation = {
-  prefetch: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/*search.json" } }] }, eagerness: "moderate" }],
+  prefetch: [{ where: { href_matches: "/*" }, eagerness: "moderate" }],
 };
 ---
 
@@ -99,8 +99,7 @@ const speculation = {
       <script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": nodes }).replace(/</g, "\\u003c")} />
     )}
     <script is:inline>
-      // Scripts run here, so the header search button can show. It is in the first paint, not
-      // waiting for finder.ts, so a page change does not capture the header without it (site.css).
+      // Marks that scripts run here, before the first paint.
       document.documentElement.dataset.js = "";
     </script>
     <script type="speculationrules" set:html={JSON.stringify(speculation)} />
@@ -122,7 +121,6 @@ const speculation = {
 
     <script>
       import "../scripts/mobile-nav";
-      import "../scripts/finder";
       import "../scripts/smooth-scroll";
       import "../scripts/link-preview";
       import "../scripts/touch-preview";

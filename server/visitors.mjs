@@ -88,8 +88,11 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
       const times = (recent.get(address) ?? []).filter((time) => time > Date.now() - 3600_000);
       if (times.length >= perHour || all.filter((v) => !v.approved).length >= mostWaiting) return reply(429, { problem: "busy" });
       recent.set(address, [...times, Date.now()]);
+      // One figure per browser: a new one takes the old one's place, and waits for approval again.
+      const owner = /^[\w-]{16,64}$/.test(sent.token) ? hash(sent.token).toString("hex") : undefined;
+      if (owner) all = all.filter((v) => v.owner !== owner);
       const key = randomBytes(24).toString("base64url");
-      const entry = { id: randomUUID(), name, note, look, approved: false, at: new Date().toISOString(), key: hash(key).toString("hex") };
+      const entry = { id: randomUUID(), name, note, look, approved: false, at: new Date().toISOString(), key: hash(key).toString("hex"), owner };
       all.push(entry);
       save();
       return reply(201, { id: entry.id, key });

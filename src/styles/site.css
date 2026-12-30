@@ -199,7 +199,6 @@ main.frame {
 .site-nav > a,
 .find-btn,
 .lang,
-.mobile-find,
 .mobile-toggle {
   --brick: var(--sheet);
   position: relative;
@@ -283,10 +282,6 @@ main.frame {
   color: var(--fg);
 }
 
-.find-btn kbd {
-  font-size: 0.75rem;
-}
-
 .lang {
   display: flex;
   margin-left: 6px;
@@ -320,7 +315,6 @@ main.frame {
     gap: 6px;
   }
 
-  .mobile-find,
   .mobile-toggle {
     display: grid;
     place-items: center;
@@ -333,35 +327,6 @@ main.frame {
 
   .mobile-toggle::-webkit-details-marker {
     display: none;
-  }
-
-  .mobile-find {
-    display: none;
-  }
-
-  :root[data-js] .mobile-find {
-    display: grid;
-  }
-
-  .search-glyph {
-    width: 13px;
-    height: 13px;
-    border: 2px solid;
-    border-radius: 50%;
-    position: relative;
-    top: -2px;
-    left: -2px;
-  }
-
-  .search-glyph::after {
-    content: "";
-    position: absolute;
-    width: 2px;
-    height: 7px;
-    right: -3px;
-    bottom: -5px;
-    background: currentColor;
-    transform: rotate(-45deg);
   }
 
   .menu-glyph,
@@ -1766,166 +1731,6 @@ pre.shiki {
   text-decoration: none;
 }
 
-/* Search ----------------------------------------------------------------------- */
-
-.finder {
-  width: min(880px, calc(100vw - 24px));
-  max-width: none;
-  max-height: none;
-  margin: 10vh auto auto;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--sheet);
-  color: var(--fg);
-  box-shadow: 0 30px 80px -30px rgb(60 45 20 / 0.45);
-  font-size: 0.93rem;
-  line-height: 1.5;
-}
-
-.finder::backdrop {
-  background: rgb(29 27 34 / 0.35);
-}
-
-.f-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 18px;
-  border-bottom: 1px solid var(--line);
-}
-
-.f-bar:focus-within {
-  border-bottom-color: var(--accent);
-}
-
-.f-bar input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  font-size: 1.05rem;
-}
-
-.f-bar input::placeholder,
-.f-count {
-  color: var(--muted);
-}
-
-.f-close {
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--bg);
-  font-size: 1.2rem;
-}
-
-.f-main {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  height: min(420px, 56vh);
-}
-
-.f-list {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 8px;
-  border-right: 1px solid var(--line);
-}
-
-.f-row {
-  display: flex;
-  gap: 12px;
-  padding: 7px 10px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.f-row.on {
-  background: var(--butter);
-}
-
-.f-kind {
-  flex: none;
-  width: 44px;
-  color: var(--muted);
-}
-
-.f-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.finder b {
-  color: var(--accent);
-}
-
-.f-empty,
-.f-meta,
-.f-note {
-  color: var(--muted);
-}
-
-.f-empty {
-  padding: 12px;
-}
-
-.f-preview {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 20px 24px;
-}
-
-.f-title {
-  font-family: var(--font-head);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.f-sum,
-.f-tags,
-.f-note {
-  margin-top: 14px;
-}
-
-.f-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.f-keys {
-  padding: 8px 18px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-@media (max-width: 759px) {
-  .f-main {
-    grid-template-columns: minmax(0, 1fr);
-    height: min(360px, 60vh);
-  }
-
-  .f-list {
-    border-right: 0;
-  }
-
-  .f-preview,
-  .f-keys {
-    display: none;
-  }
-
-  .f-bar input {
-    font-size: 16px;
-  }
-}
-
 /* Not found ------------------------------------------------------------------- */
 
 .notfound {
@@ -2613,9 +2418,6 @@ body:has(.hero.is-world) .site-header .sound-btn {
     font-size: 0.85rem;
   }
 
-  .site-nav .find-btn kbd {
-    display: none;
-  }
 }
 
 /* Once zoomed in, the dot would only cover the part. */
@@ -2955,4 +2757,212 @@ body:has(.hero.is-world) .site-header .sound-btn {
   background: var(--yellow);
   font-size: 0.8em;
   vertical-align: middle;
+}
+
+/* Biscuit: its name over its head, and the chat. */
+.npc-tag,
+.npc-chat {
+  position: absolute;
+  z-index: 3;
+  background: var(--sheet);
+  color: var(--fg);
+  pointer-events: auto;
+}
+
+.npc-tag {
+  translate: -50% -100%;
+  padding: 3px 12px;
+  border: 2px solid var(--fg);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.npc-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  right: var(--pad);
+  bottom: 110px;
+  width: min(360px, calc(100vw - 2 * var(--pad)));
+  max-height: min(520px, calc(100% - 200px));
+  padding: 14px;
+  border: 3px solid var(--fg);
+  border-radius: 14px;
+}
+
+.npc-tag[hidden],
+.npc-chat[hidden] {
+  display: none;
+}
+
+.npc-chat header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.npc-chat h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.npc-chat button {
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.npc-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 60px;
+  overflow-y: auto;
+}
+
+.npc-log p {
+  max-width: 85%;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.npc-log .chat-me {
+  align-self: flex-start;
+  background: var(--bg);
+}
+
+.npc-log .chat-you {
+  align-self: flex-end;
+  background: var(--fg);
+  color: #fff;
+}
+
+.npc-log a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.npc-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.npc-chat form {
+  display: flex;
+  gap: 6px;
+}
+
+.npc-chat input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 12px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--sheet);
+  color: inherit;
+  font: inherit;
+}
+
+/* A flatter, plainer finish for everything except the top bar: square corners, one flat colour
+   per surface, a single ink line, and no soft shadows or gradients. */
+.card,
+.card:hover,
+[data-cards] .card,
+[data-cards] .card:hover,
+.entry,
+a.entry:hover,
+.world-card,
+.npc-chat,
+.npc-tag,
+.paper,
+.record,
+.chip,
+.block,
+.prose img,
+.card-art img,
+figure img {
+  border-radius: 0;
+  box-shadow: none;
+  translate: none;
+}
+
+[data-cards] .card,
+[data-cards] .card:hover {
+  border: 2px solid var(--fg);
+  background: var(--tint);
+}
+
+[data-cards] .card-art {
+  background: var(--sheet);
+  border-bottom: 2px solid var(--fg);
+}
+
+[data-cards] .card-art img {
+  box-shadow: none;
+}
+
+[data-cards] .card:hover {
+  background: var(--tint);
+  translate: none;
+}
+
+[data-cards] .card::after {
+  border-top: 2px solid var(--fg);
+}
+
+[data-cards] .card-status {
+  border-bottom: 2px solid var(--fg);
+}
+
+.chip,
+.world-card button,
+.npc-chat button,
+.npc-tag,
+.town-tag button {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.chip {
+  border: 2px solid var(--fg);
+  background: var(--sheet);
+  color: var(--fg);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--sheet);
+}
+
+.paper {
+  background: var(--sheet);
+  border: 2px solid var(--fg);
+}
+
+.entries > li {
+  border-color: var(--fg);
+}
+
+.project > .page-title,
+.project > .page-lead {
+  background: var(--yellow);
+}
+
+.project .rail .record {
+  border: 2px solid var(--fg);
+  background: var(--sheet);
 }

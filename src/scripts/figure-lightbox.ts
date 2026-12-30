@@ -84,7 +84,7 @@ if (links.length > 0 && typeof dialog.showModal === "function") {
     trigger = undefined;
   });
 
-  // Keep the search shortcut outside the viewer while leaving Escape to the native dialog.
+  // Keep page shortcuts outside the viewer while leaving Escape to the native dialog.
   dialog.addEventListener("keydown", (event) => event.stopPropagation());
 
   let pressedBackdrop = false;
