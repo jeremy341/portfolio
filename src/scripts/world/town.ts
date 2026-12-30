@@ -6,8 +6,10 @@ import { letters } from "../brick-builds";
 export const H = 1.2;
 const C: Record<string, string> = {
   black: "#27333a", grey: "#a6abae", dark: "#646e72", white: "#f6f5f0", red: "#cf2a1b", blue: "#0a62c9",
-  yellow: "#f7ce33", green: "#26894a", grass: "#54a85a", sky: "#8fd0f5", tan: "#d9bb7b", brown: "#6b4a32", road: "#80878a",
+  yellow: "#f7ce33", green: "#26894a", grass: "#54a85a", sky: "#8fd0f5", tan: "#d9bb7b", brown: "#6b4a32", road: "#80878a", glass: "#7fb4d8",
 };
+
+const WALL = ["red", "yellow", "white", "blue", "black"];
 
 type B = { x: number; y: number; z: number; w: number; h: number; d: number; c: string; studs: boolean };
 
@@ -17,12 +19,23 @@ export class Bricks {
     this.list.push({ x, y, z, w, h, d, c, studs });
     return this;
   }
-  /** A run along x or z, cut into bricks of at most four studs, staggered by course. */
-  run(x: number, y: number, z: number, length: number, axis: "x" | "z", c: string, course = 0) {
+  /**
+   * One course of a wall along x or z, as a bricklayer would: long bricks, with every other
+   * course shifted by half a brick so no joint sits above another. It skips the openings.
+   */
+  course(x: number, y: number, z: number, length: number, axis: "x" | "z", n: number, open: [number, number][] = [], paint?: string) {
+    const shift = n % 2 ? 2 : 0;
     for (let at = 0; at < length; ) {
-      const size = Math.min(at === 0 && course % 2 ? 2 : 4, length - at);
-      this.add(axis === "x" ? x + at : x, y, axis === "z" ? z + at : z, axis === "x" ? size : 1, H, axis === "z" ? size : 1, c);
-      at += size;
+      const hole = open.find(([from, to]) => at >= from && at < to);
+      if (hole) {
+        at = hole[1];
+        continue;
+      }
+      const joint = at + 4 - ((at + shift) % 4);
+      const end = Math.min(joint, length, ...open.map(([from]) => from).filter((from) => from > at));
+      const colour = paint ?? WALL[(n * 2 + Math.floor((at + shift) / 4) * 3 + Math.abs(x + z)) % WALL.length];
+      this.add(axis === "x" ? x + at : x, y, axis === "z" ? z + at : z, axis === "x" ? end - at : 1, H, axis === "z" ? end - at : 1, colour);
+      at = end;
     }
     return this;
   }
@@ -55,7 +68,7 @@ export class Bricks {
     };
     for (const [key, list] of kinds) {
       const { w, h, d, c } = list[0];
-      instanced(new RoundedBoxGeometry(w - 0.04, h, d - 0.04, 2, 0.06), c, list.map((b) => new THREE.Vector3(b.x + w / 2, b.y + h / 2, b.z + d / 2)));
+      instanced(new RoundedBoxGeometry(w - 0.07, h - 0.04, d - 0.07, 2, 0.08), c, list.map((b) => new THREE.Vector3(b.x + w / 2, b.y + h / 2, b.z + d / 2)));
     }
     const stud = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14);
     for (const [c, at] of studs) instanced(stud, c, at);
@@ -92,29 +105,52 @@ function sign(text: string, w: number) {
   return m;
 }
 
-/** Four walls with a doorway and windows in the front (towards +z). */
-function house(b: Bricks, x: number, z: number, w: number, d: number, courses: number, wall: string, trim: string) {
+/** Four walls with a doorway and two windows in the front (towards +z). */
+function house(b: Bricks, x: number, z: number, w: number, d: number, courses: number) {
   b.add(x - 1, 0, z - 1, w + 2, 0.4, d + 2, "tan");
   const door = Math.floor(w / 2) - 2;
+  const windows = [1, w - 4];
   for (let n = 0; n < courses; n++) {
     const y = 0.4 + n * H;
-    b.run(x, y, z, w, "x", wall, n);
-    b.run(x, y, z + 1, d - 2, "z", wall, n);
-    b.run(x + w - 1, y, z + 1, d - 2, "z", wall, n);
-    // The front: doorway in the middle, a window each side.
-    for (let i = 0; i < w; i++) {
-      const inDoor = i >= door && i < door + 4 && n < 5;
-      const inWindow = n >= 1 && n < 3 && ((i >= 1 && i < 3) || (i >= w - 3 && i < w - 1));
-      if (inDoor) continue;
-      b.add(x + i, y, z + d - 1, 1, H, 1, inWindow ? "sky" : n === courses - 1 ? trim : wall);
-    }
+    const open: [number, number][] = [];
+    if (n < 5) open.push([door, door + 4]);
+    if (n >= 1 && n < 4) for (const at of windows) open.push([at, at + 3]);
+    // At the corners the walls take turns, which locks them together.
+    const long = n % 2;
+    b.course(x + long, y, z + d - 1, w - 2 * long, "x", n, open.map(([from, to]) => [from - long, to - long] as [number, number]));
+    b.course(x + long, y, z, w - 2 * long, "x", n);
+    b.course(x, y, z + 1 - long, d - 2 + 2 * long, "z", n);
+    b.course(x + w - 1, y, z + 1 - long, d - 2 + 2 * long, "z", n);
   }
-  b.add(x + door, 0.4, z + d - 2, 4, H * 5, 1, "brown", false);
+  // Windows: a white frame with a bar across, and glass set back into the wall.
+  for (const at of windows) {
+    const [left, bottom, high, front] = [x + at, 0.4 + H, H * 3, z + d];
+    b.add(left, bottom, front - 0.75, 3, high, 0.1, "glass", false);
+    for (const [fx, fy, fw, fh] of [[0, 0, 3, 0.3], [0, high - 0.3, 3, 0.3], [0, 0, 0.3, high], [2.7, 0, 0.3, high], [1.4, 0, 0.2, high], [0, high / 2, 3, 0.2]])
+      b.add(left + fx, bottom + fy, front - 0.65, fw, fh, 0.5, "white", false);
+  }
+  // The door: a frame, the leaf set back, a small pane and a knob.
+  const [left, front] = [x + door, z + d];
+  for (const [fx, fw, fy, fh] of [[0, 0.35, 0, H * 5], [3.65, 0.35, 0, H * 5], [0, 4, H * 5 - 0.35, 0.35]])
+    b.add(left + fx, 0.4 + fy, front - 0.8, fw, fh, 0.7, "white", false);
+  b.add(left + 0.35, 0.4, front - 0.7, 3.3, H * 5 - 0.35, 0.3, "brown", false);
+  b.add(left + 1, 0.4 + H * 3, front - 0.42, 2, H, 0.08, "glass", false);
+  b.add(left + 2.9, 0.4 + H * 2.3, front - 0.45, 0.35, 0.35, 0.35, "yellow", false);
   return 0.4 + courses * H;
 }
 
+/** A stepped roof, laid in courses of long bricks that overlap. */
 function gable(b: Bricks, x: number, z: number, w: number, d: number, y: number, c: string) {
-  for (let n = 0; n * 2 < d + 2; n++) b.add(x - 1, y + n * H, z - 1 + n, w + 2, H, d + 2 - n * 2, c);
+  for (let n = 0; n * 2 < d + 2; n++) {
+    const deep = d + 2 - n * 2;
+    for (let row = 0; row < deep; row += 2) {
+      for (let at = 0; at < w + 2; ) {
+        const long = Math.min(at === 0 && (n + row / 2) % 2 ? 2 : 4, w + 2 - at);
+        b.add(x - 1 + at, y + n * H, z - 1 + n + row, long, H, Math.min(2, deep - row), c);
+        at += long;
+      }
+    }
+  }
 }
 
 function tree(b: Bricks, x: number, z: number) {
@@ -160,7 +196,7 @@ export function island(scene: THREE.Scene, titles: Title) {
   standing.position.set((-(cursor - 1) / 2) * 0.85, H * 5 + 0.2, -23);
   // A low wall under the letters, so the roofs don't hide them.
   const half = Math.ceil(((cursor - 1) / 2) * 0.85);
-  for (let n = 0; n < 5; n++) scenery.run(-half, n * H, -23, half * 2, "x", "tan", n);
+  for (let n = 0; n < 5; n++) scenery.course(-half, n * H, -23, half * 2, "x", n, [], "tan");
   scenery.build(scene);
 
   const places: Place[] = [];
@@ -179,10 +215,10 @@ export function island(scene: THREE.Scene, titles: Title) {
 
   // Work: a workshop with a big screen on the roof.
   place("work", -25, -10, 14, 9, (b) => {
-    const top = house(b, -25, -10, 14, 9, 6, "blue", "white");
+    const top = house(b, -25, -10, 14, 9, 6);
     b.add(-26, top, -11, 16, 0.5, 11, "dark");
     for (let n = 0; n < 6; n++) {
-      b.run(-23, top + 0.5 + n * H, -8, 10, "x", "black");
+      b.add(-23, top + 0.5 + n * H, -8, 4, H, 1, "black").add(-19, top + 0.5 + n * H, -8, 4, H, 1, "black").add(-15, top + 0.5 + n * H, -8, 2, H, 1, "black");
     }
     [[1, 4, 3, "green"], [5, 4, 2, "yellow"], [2, 3, 4, "sky"], [2, 2, 3, "yellow"], [6, 2, 2, "red"], [1, 1, 5, "green"]].forEach(([i, n, w, c]) =>
       b.add(-23 + +i, top + 0.5 + +n * H, -7, +w, H, 1, String(c)));
@@ -191,7 +227,7 @@ export function island(scene: THREE.Scene, titles: Title) {
 
   // Blog: a little newsroom with a giant pencil beside it.
   place("blog", 11, -10, 14, 9, (b) => {
-    const top = house(b, 11, -10, 14, 9, 6, "yellow", "white");
+    const top = house(b, 11, -10, 14, 9, 6);
     gable(b, 11, -10, 14, 9, top, "dark");
     b.add(28, 0, -6, 2, H, 2, "black").add(28, H, -6, 2, H, 2, "tan");
     b.add(28, H * 2, -6, 2, H * 9, 2, "yellow").add(28, H * 11, -6, 2, H, 2, "grey").add(28, H * 12, -6, 2, H, 2, "red");
@@ -200,7 +236,7 @@ export function island(scene: THREE.Scene, titles: Title) {
 
   // About: my house.
   place("about", -7, -13, 14, 9, (b) => {
-    const top = house(b, -7, -13, 14, 9, 6, "white", "sky");
+    const top = house(b, -7, -13, 14, 9, 6);
     gable(b, -7, -13, 14, 9, top, "red");
     b.add(2, top + H * 2, -10, 2, H * 5, 2, "dark");
     return top + H * 6;
@@ -225,6 +261,9 @@ export function stage(scene: THREE.Scene, holder: HTMLElement) {
   sun.shadow.bias = -0.0006;
   Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, far: 200 });
   scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.8);
+  fill.position.set(-10, 12, 60);
+  scene.add(fill);
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 800);
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = holder;

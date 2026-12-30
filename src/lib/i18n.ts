@@ -46,8 +46,10 @@ const en = {
   pileTidy: "Tidy up",
   pileSound: "Sound",
   world: {
-    hint: "Scroll or pinch to move the camera. Drag to look around. Tap the ground or use the arrow keys to walk.",
+    hint: "Scroll to zoom. Press the wheel and drag to turn, with Shift to move. Click the ground or use WASD to walk.",
+    reset: "Reset view",
     first: "First person",
+    firstHint: "Mouse to look, WASD to walk, Shift to run, E to open a door, Esc to leave.",
     open: "Open",
     aboutLine: "Who I am, and a brick figure you can take apart.",
   },
@@ -221,8 +223,10 @@ const de: Strings = {
   pileTidy: "Aufräumen",
   pileSound: "Ton",
   world: {
-    hint: "Scrollen oder mit zwei Fingern zoomen bewegt die Kamera. Ziehen zum Umsehen. Auf den Boden tippen oder Pfeiltasten zum Laufen.",
+    hint: "Scrollen zoomt. Mausrad drücken und ziehen dreht, mit Shift verschiebt. Auf den Boden klicken oder WASD zum Laufen.",
+    reset: "Ansicht zurücksetzen",
     first: "Ich-Perspektive",
+    firstHint: "Maus zum Umsehen, WASD zum Laufen, Shift zum Rennen, E öffnet eine Tür, Esc beendet.",
     open: "Öffnen:",
     aboutLine: "Wer ich bin, und eine Figur zum Auseinandernehmen.",
   },

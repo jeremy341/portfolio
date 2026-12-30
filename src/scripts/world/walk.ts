@@ -1,7 +1,10 @@
 // The walkable world: the brick figure walks a town where each building is a section.
 // It moves like a figure in a brick film: stiff limbs, poses held for two frames of 24, no
-// squash and no blur. The camera stays smooth, and runs from high above down to the figure's eyes.
+// squash and no blur. The camera works as in a CAD program: the wheel zooms to the pointer,
+// pressing the wheel (or dragging) turns the view, Shift or the right button moves it. It never
+// turns by itself; it only follows along when the figure nears the edge of the picture.
 import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { clack, soundSwitch } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { motionAllowed } from "../motion";
@@ -11,7 +14,9 @@ import { open } from "./ui";
 const POSE = 1 / 12; // seconds each pose is held
 const SPEED = 9; // studs a second
 const SCALE = 1.2; // of the figure, against the town
-const EYE = 4.9;
+const EYE = 5.2;
+const FOV_FIRST = 60; // vertical: about 90 degrees across on a wide screen
+const HOME = { target: [0, 6, -7], distance: 118, elevation: 50 };
 
 export async function start(hero: HTMLElement) {
   if (!document.createElement("canvas").getContext("webgl2")) return;
@@ -35,22 +40,58 @@ export async function start(hero: HTMLElement) {
   walker.position.set(0, 0.3, 16);
   scene.add(walker);
 
-  // Where the camera is: zoom 1 is high above the town, towards 0 comes down behind the figure.
-  let zoom = 0.82;
+  // Look direction in first person; otherwise the orbit controls own the camera.
   let yaw = 0;
   let pitch = 0;
   let first = false;
   let heading = Math.PI; // facing away from the starting camera
+
+  const controls = new OrbitControls(camera, canvas);
+  Object.assign(controls, {
+    enableDamping: true,
+    dampingFactor: 0.18,
+    rotateSpeed: 0.8,
+    zoomToCursor: true,
+    screenSpacePanning: false,
+    minDistance: 12,
+    maxDistance: 190,
+    minPolarAngle: 0.1,
+    maxPolarAngle: 1.45,
+  });
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  const home = () => {
+    const a = THREE.MathUtils.degToRad(HOME.elevation);
+    // A narrow screen needs to stand further back to see the same width.
+    const distance = Math.min(controls.maxDistance, HOME.distance * Math.max(1, 1.1 / (holder.clientWidth / holder.clientHeight)));
+    controls.target.fromArray(HOME.target);
+    camera.position.set(0, Math.sin(a), Math.cos(a)).multiplyScalar(distance).add(controls.target);
+    controls.update();
+  };
+  home();
+  controls.addEventListener("start", () => hero.classList.add("has-moved"));
+  // A pressed wheel would otherwise start the browser's own scrolling.
+  canvas.addEventListener("mousedown", (event) => event.button === 1 && event.preventDefault());
   try {
-    const saved = JSON.parse(sessionStorage.getItem("world-at") ?? "null");
+    const saved = JSON.parse(sessionStorage.getItem("town") ?? "null");
     if (saved) {
-      [walker.position.x, walker.position.z, yaw, zoom, heading] = saved;
+      walker.position.fromArray(saved.walker);
+      camera.position.fromArray(saved.camera);
+      controls.target.fromArray(saved.target);
+      heading = saved.heading;
+      controls.update();
       hero.classList.add("has-moved");
     }
   } catch {}
+  const orbit = { camera: new THREE.Vector3(), fov: camera.fov };
   addEventListener("pagehide", () => {
     try {
-      sessionStorage.setItem("world-at", JSON.stringify([walker.position.x, walker.position.z, yaw, zoom, heading]));
+      sessionStorage.setItem("town", JSON.stringify({
+        walker: walker.position.toArray(),
+        camera: (first ? orbit.camera : camera.position).toArray(),
+        target: controls.target.toArray(),
+        heading,
+      }));
     } catch {}
   });
 
@@ -59,33 +100,58 @@ export async function start(hero: HTMLElement) {
     if (on === first) return;
     first = on;
     firstButton.setAttribute("aria-pressed", String(on));
-    pitch = 0;
-    if (on) yaw = heading + Math.PI; // look where the figure was looking
-    else zoom = Math.max(zoom, 0.22);
-    hero.classList.add("has-moved");
+    controls.enabled = !on;
+    if (on) {
+      orbit.camera.copy(camera.position);
+      yaw = heading + Math.PI; // look where the figure was looking
+      pitch = 0;
+    } else {
+      camera.position.copy(orbit.camera);
+      controls.update();
+    }
+    camera.fov = on ? FOV_FIRST : orbit.fov;
+    camera.updateProjectionMatrix();
+    walker.visible = !on;
+    hero.classList.add("has-moved", ...(on ? ["is-first"] : []));
+    if (!on) {
+      hero.classList.remove("is-first");
+      if (document.pointerLockElement === canvas) document.exitPointerLock();
+    } else {
+      firstButton.blur();
+      lock();
+    }
   };
+  // With the mouse captured it looks around, as in first-person games; Esc gives it back.
+  const lock = () => {
+    if (matchMedia("(pointer: coarse)").matches) return;
+    try {
+      void Promise.resolve(canvas.requestPointerLock()).catch(() => {});
+    } catch {}
+  };
+  document.addEventListener("pointerlockchange", () => {
+    if (!document.pointerLockElement) setFirst(false);
+  });
+  const lookBy = (dx: number, dy: number, rate: number) => {
+    yaw -= dx * rate;
+    pitch = THREE.MathUtils.clamp(pitch - dy * rate, -1.2, 1.2);
+  };
+  document.addEventListener("mousemove", (event) => {
+    if (first && document.pointerLockElement === canvas) lookBy(event.movementX, event.movementY, 0.0022);
+  });
   firstButton.addEventListener("click", () => setFirst(!first));
+  world.ui.querySelector("[data-world-reset]")!.addEventListener("click", () => {
+    setFirst(false);
+    home();
+  });
   soundSwitch(world.ui.querySelector<HTMLButtonElement>("[data-world-sound]"));
 
-  const change = (amount: number) => {
-    if (first) {
-      if (amount > 0) setFirst(false);
-      return;
-    }
-    zoom = Math.min(1, zoom + amount);
-    if (zoom < 0.08) {
-      zoom = 0.22;
-      setFirst(true);
-    }
-    hero.classList.add("has-moved");
-  };
+  // Scrolling back leaves first person.
   canvas.addEventListener("wheel", (event) => {
     event.preventDefault();
-    const pixels = event.deltaY * (event.deltaMode ? 30 : 1);
-    change(THREE.MathUtils.clamp(pixels, -120, 120) * 0.0009);
+    if (first && event.deltaY > 0) setFirst(false);
   }, { passive: false });
 
-  // Keys: in first person the sideways keys turn, otherwise they walk.
+  // Keys walk, relative to the view. In first person the left and right arrows turn.
   const keys = new Set<string>();
   const moves: Record<string, [number, number]> = {
     arrowup: [0, 1], w: [0, 1], arrowdown: [0, -1], s: [0, -1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0],
@@ -101,48 +167,58 @@ export async function start(hero: HTMLElement) {
       keys.add(k);
       goal = null;
       event.preventDefault();
-    } else if (k === "+" || k === "=") change(-0.1);
-    else if (k === "-") change(0.1);
+    } else if (k === "shift") keys.add(k);
     else if (k === "v") setFirst(!first);
+    else if (k === "e" && first && near) world.link(near)?.click();
+    else if (k === "h") (setFirst(false), home());
     else if (k === "enter" && near && event.target === document.body) world.link(near)?.click();
   });
   addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
   addEventListener("blur", () => keys.clear());
 
-  // Pointer: drag looks around, a tap walks there, two fingers pinch.
+  // A click or tap walks there; a drag is the camera's. In first person a drag looks around.
   const ray = new THREE.Raycaster();
   const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3);
-  const fingers = new Map<number, { x: number; y: number }>();
-  let travelled = 0;
-  let span = 0;
+  let press: { x: number; y: number; id: number; far: boolean } | undefined;
+  let stick: { id: number; x: number; y: number; dx: number; dy: number } | undefined;
+  let gaze: { id: number; x: number; y: number } | undefined;
   canvas.addEventListener("pointerdown", (event) => {
-    if (event.button) return;
-    if (!fingers.size) travelled = 0;
-    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    canvas.setPointerCapture(event.pointerId);
-    span = 0;
+    if (first) {
+      // Touch: the left half walks like a thumb stick, the right half looks. A mouse that
+      // is not captured yet is captured by clicking, and can drag in the meantime.
+      canvas.setPointerCapture(event.pointerId);
+      const at = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      if (event.pointerType === "touch" && event.clientX < holder.clientWidth / 2) stick = { ...at, dx: 0, dy: 0 };
+      else gaze = at;
+      if (event.pointerType === "mouse" && !document.pointerLockElement) lock();
+      return;
+    }
+    if (!event.isPrimary) return void (press = undefined); // a second finger is a pinch
+    press = { x: event.clientX, y: event.clientY, id: event.pointerId, far: event.button !== 0 };
   });
   canvas.addEventListener("pointermove", (event) => {
-    const last = fingers.get(event.pointerId);
-    if (!last) return;
-    const dx = event.clientX - last.x;
-    const dy = event.clientY - last.y;
-    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    travelled += Math.hypot(dx, dy);
-    if (fingers.size === 2) {
-      const [a, b] = [...fingers.values()];
-      const wide = Math.hypot(a.x - b.x, a.y - b.y);
-      if (span) change((span - wide) * 0.003);
-      span = wide;
-      travelled = 99;
-    } else if (travelled > 8) {
-      yaw -= dx * 0.005;
-      if (first) pitch = THREE.MathUtils.clamp(pitch + dy * 0.004, -0.7, 0.9);
-      hero.classList.add("has-moved");
+    if (first) {
+      if (event.pointerId === stick?.id) {
+        stick.dx = THREE.MathUtils.clamp((event.clientX - stick.x) / 45, -1, 1);
+        stick.dy = THREE.MathUtils.clamp((event.clientY - stick.y) / 45, -1, 1);
+      } else if (event.pointerId === gaze?.id && !document.pointerLockElement) {
+        lookBy(event.clientX - gaze.x, event.clientY - gaze.y, 0.005);
+        Object.assign(gaze, { x: event.clientX, y: event.clientY });
+      }
+      return;
     }
+    if (press && event.pointerId === press.id && Math.hypot(event.clientX - press.x, event.clientY - press.y) >= 7) press.far = true;
   });
+  const release = (event: PointerEvent) => {
+    if (event.pointerId === stick?.id) stick = undefined;
+    if (event.pointerId === gaze?.id) gaze = undefined;
+  };
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
   const lift = (event: PointerEvent) => {
-    if (!fingers.delete(event.pointerId) || fingers.size || travelled > 8 || event.type !== "pointerup") return;
+    const was = press;
+    press = undefined;
+    if (!was || was.far || was.id !== event.pointerId || event.type !== "pointerup") return;
     const box = canvas.getBoundingClientRect();
     ray.setFromCamera(
       new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, -((event.clientY - box.top) / box.height) * 2 + 1),
@@ -150,8 +226,9 @@ export async function start(hero: HTMLElement) {
     );
     const hit = ray.intersectObjects(places.map((place) => place.group), true)[0];
     const place = hit && places.find((p) => p.group.getObjectById(hit.object.id));
-    // Tapping a building walks to its door.
+    // Clicking a building walks to its door.
     goal = place ? place.door.clone() : ray.ray.intersectPlane(floor, new THREE.Vector3());
+    hero.classList.add("has-moved");
   };
   canvas.addEventListener("pointerup", lift);
   canvas.addEventListener("pointercancel", lift);
@@ -172,7 +249,6 @@ export async function start(hero: HTMLElement) {
   let step = 0;
   let turning = heading;
   let walking = false;
-  let hop = 0;
   let wave = 0;
   let idle = 0;
   let glance = 0;
@@ -186,16 +262,10 @@ export async function start(hero: HTMLElement) {
     wave = walking ? 0 : Math.max(0, wave - 1);
     me.arms[0].rotation.x = -swing * 0.85;
     me.arms[1].rotation.x = wave ? -2.5 + (wave % 4 < 2 ? 0.25 : -0.25) : swing * 0.85;
-    // Turn an eighth at a time, with a little hop for an about-turn.
-    const off = Math.atan2(Math.sin(heading - turning), Math.cos(heading - turning));
-    if (!hop && !calm && Math.abs(off) > 2.2) hop = 3;
-    turning += THREE.MathUtils.clamp(off, -Math.PI / 4, Math.PI / 4);
-    walker.rotation.y = turning;
     // Stiff legs lower the hips as they spread, and the body rocks from foot to foot.
     const drop = (LEG / 20) * SCALE * (1 - Math.cos(swing));
-    body.position.y = calm ? 0 : -drop + [0, 0.35, 0.7, 0.5][hop];
-    body.rotation.z = calm ? 0 : Math.sin(phase) * 0.08;
-    hop = Math.max(0, hop - 1);
+    body.position.y = calm ? 0 : -drop;
+    body.rotation.z = calm ? 0 : Math.sin(phase) * 0.05;
     if (walking && step % 4 === 2) clack(260, 0.07);
     idle = walking ? 0 : idle + 1;
     if (idle % 30 === 29 && !calm) glance = [-0.7, 0, 0.7][Math.floor(Math.random() * 3)];
@@ -204,39 +274,49 @@ export async function start(hero: HTMLElement) {
   };
 
   const clock = new THREE.Clock();
-  const eye = new THREE.Vector3();
-  const look = new THREE.Vector3();
-  const wantEye = new THREE.Vector3();
-  const wantLook = new THREE.Vector3();
   const direction = new THREE.Vector3();
-  let settled = false;
+  const shift = new THREE.Vector3();
+  const pace = new THREE.Vector3();
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.05);
     let x = 0;
     let z = 0;
-    for (const k of keys) (x += moves[k][0]), (z += moves[k][1]);
+    for (const k of keys) if (moves[k]) (x += moves[k][0]), (z += moves[k][1]);
     if (first) {
-      yaw -= x * 2.2 * dt;
-      x = 0;
+      if (stick) (x += stick.dx), (z -= stick.dy);
+      const turn = (keys.has("arrowright") ? 1 : 0) - (keys.has("arrowleft") ? 1 : 0);
+      yaw -= turn * 2.2 * dt;
+      x -= turn;
+    } else {
+      yaw = controls.getAzimuthalAngle();
     }
     const forward = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
     direction.set(forward.x * z - forward.z * x, 0, forward.z * z + forward.x * x);
     if (!keys.size && goal) {
       direction.set(goal.x - walker.position.x, 0, goal.z - walker.position.z);
-      if (direction.length() < 0.5) (goal = null), direction.set(0, 0, 0);
+      if (direction.length() < 0.3) (goal = null), direction.set(0, 0, 0);
     }
     let moved = false;
-    if (direction.lengthSq() > 0.001) {
-      direction.normalize().multiplyScalar(dt * SPEED);
+    if (direction.lengthSq() > 1) direction.normalize();
+    else if (!first) direction.normalize();
+    // A short run-up and stop, so steps don't start and end with a jerk.
+    pace.lerp(direction, 1 - Math.exp(-dt * 12));
+    direction.copy(pace).multiplyScalar(dt * SPEED * (keys.has("shift") ? 1.7 : 1));
+    if (pace.lengthSq() > 0.02) {
       const at = walker.position;
       if (!blocked(at.x + direction.x, at.z)) (at.x += direction.x), (moved ||= Math.abs(direction.x) > 0.01);
       if (!blocked(at.x, at.z + direction.z)) (at.z += direction.z), (moved ||= Math.abs(direction.z) > 0.01);
       if (!moved) goal = null;
-      heading = Math.atan2(direction.x, direction.z);
+      if (!first) heading = Math.atan2(direction.x, direction.z);
       if (moved) hero.classList.add("has-moved");
-    } else if (first) {
-      heading = yaw + Math.PI;
+    } else {
+      pace.set(0, 0, 0);
     }
+    if (first) heading = yaw + Math.PI;
+    // Only the limbs are held in poses; turning is smooth, so steering feels direct.
+    const off = Math.atan2(Math.sin(heading - turning), Math.cos(heading - turning));
+    turning += off * (1 - Math.exp(-dt * 16));
+    walker.rotation.y = turning;
     walking = moved;
     held += dt;
     if (held >= POSE) {
@@ -254,43 +334,27 @@ export async function start(hero: HTMLElement) {
     }
 
     const at = walker.position;
-    let fov = 30;
     if (first) {
-      fov = 68;
-      wantEye.set(at.x, EYE, at.z);
-      wantLook.set(at.x + forward.x * Math.cos(pitch) * 10, EYE - Math.sin(pitch) * 10, at.z + forward.z * Math.cos(pitch) * 10);
+      camera.position.set(at.x, EYE, at.z);
+      camera.lookAt(at.x + forward.x * Math.cos(pitch) * 10, EYE + Math.sin(pitch) * 10, at.z + forward.z * Math.cos(pitch) * 10);
     } else {
-      const elevation = THREE.MathUtils.degToRad(10 + 62 * zoom);
-      // A narrow screen needs to stand further back to see the same width.
-      const distance = 14 * Math.pow(170 / 14, zoom) * (1 + (Math.max(1, 1.05 / camera.aspect) - 1) * zoom);
-      wantLook.set(at.x + forward.x * 10 * zoom, 5 - 2 * zoom, at.z + forward.z * 10 * zoom);
-      direction.set(-forward.x * Math.cos(elevation), Math.sin(elevation), -forward.z * Math.cos(elevation));
-      let reach = distance;
-      if (zoom < 0.45) {
-        // Keep buildings from coming between the camera and the figure.
-        ray.set(wantLook, direction);
-        ray.far = distance;
-        const wall = ray.intersectObjects(places.map((p) => p.group), true)[0];
-        if (wall) reach = Math.max(6, wall.distance - 1);
-        ray.far = Infinity;
+      // Follow only near the edge of the picture, and without turning the view.
+      const room = camera.position.distanceTo(controls.target) * 0.22;
+      shift.set(at.x - controls.target.x, 0, at.z - controls.target.z);
+      const out = shift.length() - room;
+      if (moved && out > 0) {
+        shift.setLength(Math.min(out, SPEED * 1.3 * dt));
+        camera.position.add(shift);
+        controls.target.add(shift);
       }
-      wantEye.copy(wantLook).addScaledVector(direction, reach);
+      controls.update(dt);
+      // Panning can't lose the town.
+      shift.copy(controls.target);
+      controls.target.set(
+        THREE.MathUtils.clamp(shift.x, -SIZE.x, SIZE.x), THREE.MathUtils.clamp(shift.y, 0, 12), THREE.MathUtils.clamp(shift.z, -SIZE.z, SIZE.z),
+      );
+      camera.position.add(shift.sub(controls.target).negate());
     }
-    const ease = settled ? 1 - Math.exp(-dt * (first ? 14 : 6)) : 1;
-    settled = true;
-    eye.lerp(wantEye, ease);
-    look.lerp(wantLook, ease);
-    camera.position.copy(eye);
-    camera.lookAt(look);
-    // Seen from high up, the picture sits lower, so the name clears the top bar.
-    const { clientWidth: width, clientHeight: height } = holder;
-    camera.setViewOffset(width, height, 0, first ? 0 : -height * 0.21 * zoom, width, height);
-    camera.updateProjectionMatrix();
-    if (Math.abs(camera.fov - fov) > 0.1) {
-      camera.fov += (fov - camera.fov) * ease;
-      camera.updateProjectionMatrix();
-    }
-    walker.visible = !(first && eye.distanceTo(wantEye) < 5);
     renderer.render(scene, camera);
   });
 }

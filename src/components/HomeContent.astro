@@ -63,9 +63,12 @@ const lines: Record<string, string[]> = {
         <a href={url(lang, path)}>{t.world.open} {name} →</a>
       </div>
     ))}
+    <span class="world-aim" aria-hidden="true"></span>
+    <p class="world-keys">{t.world.firstHint}</p>
     <div class="world-bar">
       <p>{t.world.hint}</p>
       <button type="button" data-world-first aria-pressed="false">{t.world.first}</button>
+      <button type="button" data-world-reset>{t.world.reset}</button>
       <button type="button" data-world-sound aria-pressed="true">{t.pileSound}</button>
     </div>
     <p class="world-credit">

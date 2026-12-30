@@ -2265,6 +2265,8 @@ pre.shiki {
 }
 
 .world-bar {
+  flex-wrap: wrap;
+  max-width: calc(100vw - 2 * var(--pad));
   left: var(--pad);
   right: var(--pad);
   bottom: 30px;
@@ -2340,6 +2342,46 @@ pre.shiki {
   }
 
   .hero.is-world:not(.has-moved) .hero-hi {
+    display: none;
+  }
+}
+
+/* First person: a dot to aim with, the keys, and nothing else in the way. */
+.world-aim,
+.world-keys {
+  display: none;
+}
+
+.hero.is-world.is-first .world-aim {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+
+@media (pointer: fine) {
+  .hero.is-world.is-first .world-keys {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    left: var(--pad);
+    bottom: 30px;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: var(--sheet);
+    font-size: 0.85rem;
+  }
+
+  .hero.is-world.is-first .world-bar {
     display: none;
   }
 }
