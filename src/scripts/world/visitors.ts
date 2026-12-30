@@ -105,7 +105,7 @@ export function visitors(api: string, town: {
         figure.arms.forEach((arm, i) => (arm.rotation.x = i ? swing * 0.8 : -swing * 0.8));
       }
 
-      spot.copy(walker.position).setY(walker.position.y + 7).project(town.camera);
+      spot.copy(walker.position).setY(walker.position.y + 6).project(town.camera);
       const away = town.camera.position.distanceTo(walker.position);
       tag.hidden = spot.z > 1 || Math.abs(spot.x) > 1.05 || Math.abs(spot.y) > 1.05 || away < 4;
       tag.style.left = `${((spot.x + 1) / 2) * town.holder.clientWidth}px`;
