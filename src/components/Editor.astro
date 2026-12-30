@@ -16,43 +16,41 @@ const slots = ["hair", "face", "top", "legs"] as const;
 <div class="editor" data-editor data-strings={JSON.stringify(t)}>
   <section class="ed-panel ed-left">
     <h1>{t.title}</h1>
-    <div class="ed-map" aria-hidden="true">
-      {slots.map((slot) => <button type="button" tabindex="-1" class={`map-${slot}`} data-slot={slot} />)}
-    </div>
     <ul class="ed-slots">
-      {slots.map((slot, i) => (
+      {slots.map((slot) => (
         <li>
           <button type="button" data-slot={slot} aria-pressed="false">
+            <i data-thumb={slot}></i>
             <span>{t.sections[slot]}</span>
             <small data-worn={slot}>&nbsp;</small>
-            <kbd>{i + 1}</kbd>
           </button>
         </li>
       ))}
     </ul>
+    <a class="ed-town" href={url(lang, "/")}>{t.town} →</a>
     <p class="ed-small">{t.keys}</p>
   </section>
 
   <section class="ed-stage" aria-label={t.title}>
+    <div class="ed-bar">
+      <button type="button" data-random>{t.random}</button>
+      <button type="button" data-reset>{t.reset}</button>
+      <button type="button" class="ed-push" data-share>{t.share}</button>
+      <button type="button" class="ed-main" data-photo>{t.photo}</button>
+    </div>
     <div class="ed-canvas" data-stage>
+      {slots.map((slot) => <button type="button" class="ed-tag" data-slot={slot}>{t.sections[slot]}</button>)}
       <button type="button" class="ed-arrow" data-step="-1" aria-label={t.previous}>‹</button>
       <button type="button" class="ed-arrow" data-step="1" aria-label={t.next}>›</button>
     </div>
-    <div class="ed-tools">
-      <button type="button" data-undo>{t.undo}</button>
-      <button type="button" data-redo>{t.redo}</button>
-      <button type="button" data-reset>{t.reset}</button>
-      <button type="button" class="ed-push" data-whole>{t.whole}</button>
-      <button type="button" data-turn aria-pressed="false">{t.turn}</button>
-    </div>
-    <p class="ed-step" data-name aria-live="polite">&nbsp;</p>
-    <div class="ed-actions">
-      <button type="button" data-random>{t.random}</button>
-      <button type="button" data-photo>{t.photo}</button>
-      <button type="button" data-share>{t.share}</button>
-      <a href={url(lang, "/")}>{t.town} →</a>
-    </div>
+    <p class="ed-name" data-name aria-live="polite">&nbsp;</p>
     <p class="ed-status" data-status role="status">{t.saved}</p>
+    <div class="ed-bar">
+      <button type="button" data-undo>↶ {t.undo}</button>
+      <button type="button" data-redo>↷ {t.redo}</button>
+      <button type="button" class="ed-push" data-whole>{t.whole}</button>
+      <button type="button" class="ed-turn" data-turn aria-pressed="false">⟳ {t.turn}</button>
+    </div>
   </section>
 
   <section class="ed-panel ed-right" aria-labelledby="ed-heading">

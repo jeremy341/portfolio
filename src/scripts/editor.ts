@@ -90,6 +90,7 @@ export async function start(editor: HTMLElement) {
   };
   stand();
   const rebuild = () => {
+    light((under = undefined));
     scene.remove(figure.root);
     figure.root.traverse((node) => {
       const material = (node as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined;
@@ -108,8 +109,11 @@ export async function start(editor: HTMLElement) {
   controls.target.set(0, height("all"), 0);
   camera.position.set(2.5, height("all") + 3, FRAME.all.distance);
   let framed: Slot | "all" = "all";
+  // The whole figure shows a label on every part; a close-up shows the arrows and neighbours.
+  editor.classList.add("is-whole");
   const aim = (frame: Slot | "all", azimuth: number | null = null) => {
     framed = frame;
+    editor.classList.toggle("is-whole", frame === "all");
     const fit = Math.max(1, 0.9 / (stage.clientWidth / stage.clientHeight || 1));
     goal = { height: height(frame), distance: FRAME[frame].distance * fit, azimuth, tilt: frame === "all" ? 1.32 : 1.45 };
   };
@@ -195,12 +199,22 @@ export async function start(editor: HTMLElement) {
   const right = new THREE.Vector3();
   const point = new THREE.Vector3();
   const arrows = [...editor.querySelectorAll<HTMLElement>("[data-step]")];
+  const tags = [...editor.querySelectorAll<HTMLElement>(".ed-tag")];
   function place() {
     right.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
     // Half the width of the picture at the figure, in world units.
     const wide = camera.position.distanceTo(controls.target) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    shelf.visible = framed !== "all";
     for (const side of shelf.children) {
       side.position.set(0, ground - side.userData.y * SCALE * (1 - SMALL), 0).addScaledVector(right, side.userData.by * wide * 0.76);
+    }
+    // Labels sit left of the figure, level with their part.
+    for (const tag of tags) {
+      point.set(0, height(tag.dataset.slot as Slot), 0).addScaledVector(right, -1.55).project(camera);
+      const [x, y] = [((point.x + 1) / 2) * stage.clientWidth, ((1 - point.y) / 2) * stage.clientHeight];
+      tag.hidden = y < 16 || y > stage.clientHeight - 16;
+      tag.style.left = `${Math.max(x, tag.offsetWidth + 26)}px`;
+      tag.style.top = `${y}px`;
     }
     for (const arrow of arrows) {
       point.set(0, height(slot), 0).addScaledVector(right, Number(arrow.dataset.step) * wide * 0.5).project(camera);
@@ -239,6 +253,29 @@ export async function start(editor: HTMLElement) {
     $("[data-count]").textContent = String(slot === "legs" ? choices.length : choices.filter((c) => c.at !== undefined).length);
   }
 
+  /** Shows one drawn part picture, placed in percent so the box can be any size. */
+  function picture(box: HTMLElement, of: "hair" | "face" | "top", which: number) {
+    const place = which % index.perSheet;
+    const sheet = Math.floor(which / index.perSheet);
+    const rows = Math.ceil(Math.min(index.perSheet, index.parts[of].length - sheet * index.perSheet) / index.columns);
+    box.style.backgroundImage = `url(/lego/catalog/${of}-${sheet}${back ? "-back" : ""}.webp)`;
+    box.style.backgroundSize = `${index.columns * 100}% ${rows * 100}%`;
+    box.style.backgroundPosition = `${((place % index.columns) / (index.columns - 1)) * 100}% ${rows > 1 ? (Math.floor(place / index.columns) / (rows - 1)) * 100 : 0}%`;
+  }
+  // Each section's row shows what is worn there.
+  function thumbs() {
+    for (const of of SLOTS) {
+      const box = $(`[data-thumb="${of}"]`);
+      box.removeAttribute("style");
+      if (of === "legs") box.style.background = `linear-gradient(90deg, ${look.legs} 47%, rgb(0 0 0 / 0.35) 47% 53%, ${look.legs} 53%) center / 56% 64% no-repeat #eceef0`;
+      else {
+        const which = index.parts[of].findIndex(([number]) => number === worn(of));
+        if (which >= 0) picture(box, of, which);
+        else if (of === "top") box.style.background = `linear-gradient(${look.torso}, ${look.torso}) center / 56% 64% no-repeat #eceef0`;
+      }
+    }
+  }
+
   function tile(choice: Choice) {
     const button = document.createElement("button");
     button.type = "button";
@@ -252,15 +289,7 @@ export async function start(editor: HTMLElement) {
     } else if (choice.at === undefined) {
       button.className = "ed-plain";
       button.textContent = choice.name;
-    } else {
-      // Pictures are placed in percent, so a tile can be any size.
-      const place = choice.at % index.perSheet;
-      const sheet = Math.floor(choice.at / index.perSheet);
-      const rows = Math.ceil(Math.min(index.perSheet, index.parts[slot].length - sheet * index.perSheet) / index.columns);
-      button.style.backgroundImage = `url(/lego/catalog/${slot}-${sheet}${back ? "-back" : ""}.webp)`;
-      button.style.backgroundSize = `${index.columns * 100}% ${rows * 100}%`;
-      button.style.backgroundPosition = `${((place % index.columns) / (index.columns - 1)) * 100}% ${rows > 1 ? (Math.floor(place / index.columns) / (rows - 1)) * 100 : 0}%`;
-    }
+    } else picture(button, slot, choice.at);
     return button;
   }
 
@@ -323,12 +352,9 @@ export async function start(editor: HTMLElement) {
   // --- what the page shows about the figure -----------------------------------
   function show() {
     for (const of of SLOTS) $(`[data-worn="${of}"]`).textContent = nameOf(of, worn(of));
-    const paint: Record<Slot, string> = { hair: look.hair === "none" ? "transparent" : look.hairColour, face: look.skin, top: look.torso, legs: look.legs };
-    editor.querySelectorAll<HTMLElement>("[data-slot]").forEach((button) => {
-      const of = button.dataset.slot as Slot;
-      button.setAttribute("aria-pressed", String(of === slot));
-      button.style.setProperty("--part", paint[of]);
-    });
+    editor.querySelectorAll<HTMLElement>("[data-slot]").forEach((button) =>
+      button.setAttribute("aria-pressed", String(button.dataset.slot === slot)));
+    thumbs();
     $("[data-heading]").textContent = t.sections[slot];
     $("[data-name]").textContent = nameOf(slot, worn(slot));
     grid.querySelectorAll<HTMLElement>("[data-value]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.value === worn(slot))));
@@ -496,15 +522,55 @@ export async function start(editor: HTMLElement) {
   const ray = new THREE.Raycaster();
   const down = new THREE.Vector2();
   renderer.domElement.addEventListener("pointerdown", (event) => down.set(event.clientX, event.clientY));
-  renderer.domElement.addEventListener("pointerup", (event) => {
-    if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6) return;
+  const aimAt = (event: PointerEvent) => {
     const box = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2), camera);
-    const ghost = shelf.children.find((side) => ray.intersectObject(side, true).some((h) => h.object.visible));
-    if (ghost) return step(ghost.userData.by);
+  };
+  const partUnder = () => {
     let hit: THREE.Object3D | null = ray.intersectObject(figure.root, true)[0]?.object ?? null;
     while (hit && !hit.userData.slot) hit = hit.parent;
-    if (hit) pick(hit.userData.slot as Slot);
+    return hit?.userData.slot as Slot | undefined;
+  };
+  // The part under the pointer lights up, so it is clear it can be clicked.
+  let lit: [THREE.Mesh, THREE.Material | THREE.Material[]][] = [];
+  const light = (of?: Slot) => {
+    for (const [piece, material] of lit) {
+      (piece.material as THREE.Material).dispose();
+      piece.material = material;
+    }
+    lit = [];
+    tags.forEach((tag) => tag.classList.toggle("is-hover", tag.dataset.slot === of));
+    if (!of) return;
+    figure.root.traverse((node) => {
+      const piece = node as THREE.Mesh;
+      let holder: THREE.Object3D | null = piece;
+      while (holder && !holder.userData.slot) holder = holder.parent;
+      if (!piece.isMesh || holder?.userData.slot !== of) return;
+      lit.push([piece, piece.material]);
+      const glowing = (piece.material as THREE.MeshPhysicalMaterial).clone();
+      glowing.emissive.set("#2b6ea8");
+      glowing.emissiveIntensity = 0.55;
+      piece.material = glowing;
+    });
+  };
+  let under: Slot | undefined;
+  renderer.domElement.addEventListener("pointermove", (event) => {
+    if (event.buttons || event.pointerType === "touch") return;
+    aimAt(event);
+    const of = partUnder();
+    renderer.domElement.style.cursor = of || (shelf.visible && shelf.children.some((side) => ray.intersectObject(side, true).length)) ? "pointer" : "";
+    if (of === under) return;
+    under = of;
+    light(of);
+  });
+  renderer.domElement.addEventListener("pointerleave", () => light((under = undefined)));
+  renderer.domElement.addEventListener("pointerup", (event) => {
+    if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6) return;
+    aimAt(event);
+    const ghost = shelf.visible && shelf.children.find((side) => ray.intersectObject(side, true).some((h) => h.object.visible));
+    if (ghost) return step(ghost.userData.by);
+    const of = partUnder();
+    if (of) pick(of);
     else aim("all", behind() ? Math.PI : 0);
   });
 
@@ -534,6 +600,7 @@ export async function start(editor: HTMLElement) {
       back = !back;
       $("[data-turn]").setAttribute("aria-pressed", String(back));
       fill(true);
+      thumbs();
     }
     place();
     renderer.render(scene, camera);

@@ -25,17 +25,30 @@ body:has(.editor) .site-footer {
   }
 }
 
+.editor {
+  --pick: #006cb7;
+  --pick-soft: #e3f1fb;
+  --rule: #d9dbde;
+}
+
 .editor button,
 .editor input {
   font: inherit;
-  color: var(--fg);
+  color: #141414;
+}
+
+.editor button:focus-visible,
+.editor a:focus-visible,
+.editor input:focus-visible {
+  outline: 3px solid var(--pick);
+  outline-offset: 2px;
 }
 
 .ed-panel,
 .ed-stage {
   min-height: 0;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
 }
 
 .ed-panel {
@@ -43,7 +56,8 @@ body:has(.editor) .site-footer {
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  background: var(--sheet);
+  background: #fff;
+  color: #141414;
 }
 
 .editor h1,
@@ -59,7 +73,7 @@ body:has(.editor) .site-footer {
 .ed-small {
   font-size: 0.72rem;
   line-height: 1.4;
-  opacity: 0.75;
+  color: #5b5f66;
 }
 
 .sr-only {
@@ -70,83 +84,69 @@ body:has(.editor) .site-footer {
   clip-path: inset(50%);
 }
 
-/* The little figure in the corner: click a part of it to edit that part. */
-.ed-map {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-}
-
-.ed-map button {
-  padding: 0;
-  border: 2px solid rgb(0 0 0 / 0.25);
-  background: var(--part, #ccc);
-  cursor: pointer;
-}
-
-.ed-map .map-hair {
-  width: 40px;
-  height: 18px;
-  border-radius: 20px 20px 4px 4px;
-}
-
-.ed-map .map-face {
-  width: 34px;
-  height: 30px;
-  border-radius: 9px;
-}
-
-.ed-map .map-top {
-  width: 72px;
-  height: 46px;
-  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
-}
-
-.ed-map .map-legs {
-  width: 60px;
-  height: 46px;
-  background: linear-gradient(90deg, var(--part, #ccc) 47%, rgb(0 0 0 / 0.35) 47% 53%, var(--part, #ccc) 53%);
-}
-
-.ed-map [aria-pressed="true"] {
-  outline: 3px solid var(--accent);
-  outline-offset: 1px;
-}
-
+/* One row per section, showing what the figure wears there. */
 .ed-slots {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
-  padding: 0;
+  padding: 3px;
   list-style: none;
   overflow-y: auto;
 }
 
 .ed-slots button {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 10px;
   width: 100%;
-  padding: 7px 10px;
-  border: 2px solid rgb(0 0 0 / 0.12);
-  border-radius: 6px;
-  background: transparent;
+  padding: 8px;
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  background: #fff;
   text-align: left;
-  font-weight: 700;
   cursor: pointer;
 }
 
+.ed-slots button:hover {
+  border-color: var(--pick);
+}
+
+.ed-slots i {
+  grid-row: 1 / 3;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background-color: #eceef0;
+  background-repeat: no-repeat;
+}
+
+.ed-slots span {
+  align-self: end;
+  font-weight: 700;
+}
+
 .ed-slots small {
-  grid-row: 2;
-  grid-column: 1 / -1;
+  align-self: start;
   overflow: hidden;
-  font-weight: 400;
+  color: #5b5f66;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .ed-slots button[aria-pressed="true"] {
-  border-color: var(--fg);
-  background: var(--butter);
+  border-color: var(--pick);
+  background: var(--pick-soft);
+  box-shadow: inset 5px 0 0 var(--pick);
+}
+
+.ed-town {
+  margin-top: auto;
+  color: var(--pick);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .ed-stage {
@@ -154,17 +154,29 @@ body:has(.editor) .site-footer {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 10px;
-  background: var(--sky);
+  padding: 12px;
+  background: #ededee;
+  color: #141414;
+}
+
+.ed-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.ed-push {
+  margin-left: auto;
 }
 
 .ed-canvas {
   position: relative;
   flex: 1;
   width: 100%;
-  min-height: 320px;
+  min-height: 300px;
+  overflow: hidden;
   cursor: grab;
-  order: 1;
 }
 
 .ed-canvas canvas {
@@ -172,85 +184,142 @@ body:has(.editor) .site-footer {
   inset: 0;
   width: 100%;
   height: 100%;
+  /* The neighbouring parts fade out towards the edges. */
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
 }
 
-.ed-tools,
-.ed-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.ed-tools {
-  width: 100%;
-  justify-content: flex-start;
-}
-
-.ed-push {
-  margin-left: auto;
-}
-
-.ed-step,
-.ed-actions,
-.ed-status {
-  order: 2;
-}
-
-.editor .ed-tools button,
-.editor .ed-actions button,
-.ed-actions a,
-.editor .ed-arrow,
+.ed-bar button,
 .ed-quick button {
-  padding: 7px 12px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--sheet);
-  box-shadow: 0 3px 0 rgb(0 0 0 / 0.16);
-  color: var(--fg);
+  padding: 7px 14px;
+  border: 2px solid var(--rule);
+  border-radius: 999px;
+  background: #fff;
   font-size: 0.85rem;
   font-weight: 700;
-  text-decoration: none;
   cursor: pointer;
 }
 
+.ed-bar button:hover,
+.ed-quick button:hover {
+  border-color: var(--pick);
+}
+
+.editor .ed-bar .ed-main {
+  border-color: var(--pick);
+  background: var(--pick);
+  color: #fff;
+}
+
+.editor .ed-turn {
+  border-color: var(--pick);
+  color: var(--pick);
+}
+
 .editor button:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: default;
 }
 
 .editor [data-turn][aria-pressed="true"],
 .editor .ed-quick button[aria-pressed="true"] {
-  background: var(--fg);
+  border-color: var(--pick);
+  background: var(--pick);
   color: #fff;
 }
 
-.ed-step {
-  width: 100%;
-  overflow: hidden;
-  text-align: center;
+/* A label on each part that isn't being edited: the obvious place to click. */
+.ed-tag {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border: 2px solid var(--pick);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
-  text-overflow: ellipsis;
+  translate: calc(-100% - 22px) -50%;
+  cursor: pointer;
+}
+
+.ed-tag::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pick);
+  color: #fff;
+  line-height: 1;
+}
+
+/* The line from the label to its part. */
+.ed-tag::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  width: 22px;
+  height: 2px;
+  background: var(--pick);
+}
+
+.ed-tag:hover,
+.ed-tag.is-hover {
+  background: var(--pick);
+  color: #fff !important;
+}
+
+.ed-tag:hover::before,
+.ed-tag.is-hover::before {
+  background: #fff;
+  color: var(--pick);
+}
+
+.editor:not(.is-whole) .ed-tag[aria-pressed="true"],
+.editor .ed-tag[hidden],
+.editor.is-whole .ed-arrow {
+  display: none;
 }
 
 .editor .ed-arrow {
   position: absolute;
   z-index: 1;
-  width: 44px;
-  height: 44px;
-  padding: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0 0 5px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--pick);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
   translate: -50% -50%;
-  font-size: 1.5rem;
+  cursor: pointer;
 }
 
-/* The neighbouring parts fade out towards the edges. */
-.ed-canvas canvas {
-  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+.editor .ed-arrow:hover {
+  scale: 1.12;
+}
+
+.ed-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .ed-status {
   font-size: 0.75rem;
+  color: #5b5f66;
 }
 
 .ed-head {
@@ -261,10 +330,10 @@ body:has(.editor) .site-footer {
 
 .ed-right input {
   width: 100%;
-  padding: 9px 12px;
-  border: 2px solid rgb(0 0 0 / 0.2);
-  border-radius: 6px;
-  background: var(--sheet);
+  padding: 10px 16px;
+  border: 2px solid var(--rule);
+  border-radius: 999px;
+  background: #fff;
 }
 
 .ed-quick,
@@ -275,9 +344,7 @@ body:has(.editor) .site-footer {
 }
 
 .editor .ed-quick button {
-  padding: 4px 10px;
-  border: 1px solid rgb(0 0 0 / 0.2);
-  box-shadow: none;
+  padding: 3px 11px;
   font-weight: 500;
 }
 
@@ -328,20 +395,20 @@ body:has(.editor) .site-footer {
 .ed-grid button {
   aspect-ratio: 1;
   padding: 0;
-  border: 2px solid rgb(0 0 0 / 0.1);
-  border-radius: 8px;
-  background-color: #f2f3f0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background-color: #f1f2f3;
   background-repeat: no-repeat;
   cursor: pointer;
 }
 
 .ed-grid button:hover {
-  border-color: rgb(0 0 0 / 0.4);
+  border-color: var(--pick);
 }
 
 .ed-grid button[aria-pressed="true"] {
-  border-color: var(--fg);
-  background-color: var(--butter);
+  border: 3px solid var(--pick);
+  background-color: var(--pick-soft);
 }
 
 .ed-grid .ed-plain {
@@ -350,7 +417,7 @@ body:has(.editor) .site-footer {
 }
 
 .ed-grid .ed-leg {
-  background: linear-gradient(90deg, var(--swatch) 47%, rgb(0 0 0 / 0.35) 47% 53%, var(--swatch) 53%) center / 56% 64% no-repeat #f2f3f0;
+  background: linear-gradient(90deg, var(--swatch) 47%, rgb(0 0 0 / 0.35) 47% 53%, var(--swatch) 53%) center / 56% 64% no-repeat #f1f2f3;
 }
 
 /* A phone is second best: the three columns simply stack. */
@@ -359,7 +426,7 @@ body:has(.editor) .site-footer {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ed-map,
+  .ed-tag,
   .ed-left .ed-small {
     display: none;
   }
