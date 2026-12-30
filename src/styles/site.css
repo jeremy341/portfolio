@@ -2312,28 +2312,90 @@ pre.shiki {
   color: var(--fg);
 }
 
+.hero-tap,
+.world-keys .for-touch {
+  display: none;
+}
+
+/* A phone: two big buttons by the right thumb, the view's own buttons small under the header,
+   and the intro at the bottom where it leaves the town in sight. */
 @media (max-width: 759px) {
+  .world-bar {
+    inset: 0;
+    display: block;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    pointer-events: none;
+  }
+
+  .world-bar::before,
+  .world-bar::after,
   .world-bar p {
     display: none;
   }
 
-  .world-bar {
-    bottom: 70px;
+  .world-bar button {
+    position: absolute;
+    right: var(--pad);
+    pointer-events: auto;
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.2);
+  }
+
+  .world-bar [data-world-jump],
+  .world-bar [data-world-grab] {
+    bottom: 42px;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    font-size: 0.8rem;
+  }
+
+  .world-bar [data-world-grab] {
+    right: calc(var(--pad) + 86px);
+  }
+
+  .world-bar [data-world-first],
+  .world-bar [data-world-reset],
+  .world-bar [data-world-sound] {
+    top: 76px;
+    min-height: 36px;
+    font-size: 0.75rem;
+  }
+
+  .world-bar [data-world-sound] {
+    right: var(--pad);
+  }
+
+  .world-bar [data-world-reset] {
+    right: calc(var(--pad) + 68px);
+  }
+
+  .world-bar [data-world-first] {
+    right: calc(var(--pad) + 162px);
+  }
+
+  .world-credit {
+    bottom: 2px;
+    font-size: 0.55rem;
+    line-height: 1.3;
   }
 
   .world-card {
-    bottom: 126px;
+    bottom: 130px;
   }
 
-  /* On a phone the intro goes on top, smaller, so the figure stays in sight. */
   .hero.is-world:not(.has-moved) .hero-text {
-    top: 78px;
+    top: 122px;
     bottom: auto;
     padding: 10px 14px;
   }
 
   .hero.is-world:not(.has-moved) .hero-text h1 {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
   }
 
   .hero.is-world:not(.has-moved) .hero-story {
@@ -2343,6 +2405,39 @@ pre.shiki {
 
   .hero.is-world:not(.has-moved) .hero-hi {
     display: none;
+  }
+
+  .hero.is-world:not(.has-moved) .hero-tap {
+    display: block;
+    margin: 6px 0 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+}
+
+@media (pointer: coarse) {
+  .hero.is-world.is-first .world-keys {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 130px;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: var(--sheet);
+    font-size: 0.75rem;
+    pointer-events: none;
+  }
+
+  .world-keys .for-mouse {
+    display: none;
+  }
+
+  .world-keys .for-touch {
+    display: inline;
   }
 }
 

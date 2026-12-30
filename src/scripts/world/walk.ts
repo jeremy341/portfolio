@@ -59,7 +59,7 @@ export async function start(hero: HTMLElement) {
     draggingSmoothTime: 0.05, // dragging stays close to the hand
     dollyToCursor: true,
     minDistance: 14,
-    maxDistance: 190,
+    maxDistance: 270, // a tall narrow screen stands far back to see the whole town
     minPolarAngle: 0.1,
     maxPolarAngle: 1.45,
   });
@@ -77,11 +77,15 @@ export async function start(hero: HTMLElement) {
   const aim = new THREE.Vector3();
   const look = (eye: THREE.Vector3, target: THREE.Vector3, ease: boolean) =>
     void controls.setLookAt(eye.x, eye.y, eye.z, target.x, target.y, target.z, ease);
+  const narrow = () => holder.clientWidth / holder.clientHeight < 0.8;
+  let closer = false; // whether a phone has already moved in for walking
   const home = (ease = motionAllowed()) => {
-    const a = THREE.MathUtils.degToRad(HOME.elevation);
+    closer = false;
+    const a = THREE.MathUtils.degToRad(HOME.elevation + (narrow() ? 12 : 0));
     // A narrow screen needs to stand further back to see the same width.
     const distance = Math.min(controls.maxDistance, HOME.distance * Math.max(1, 1.1 / (holder.clientWidth / holder.clientHeight)));
     aim.fromArray(HOME.target);
+    if (narrow()) aim.z -= 14; // the town sits lower, under the intro
     from.set(0, Math.sin(a), Math.cos(a)).multiplyScalar(distance).add(aim);
     controls.normalizeRotations();
     look(from, aim, ease);
@@ -441,8 +445,6 @@ export async function start(hero: HTMLElement) {
   const direction = new THREE.Vector3();
   const before = new THREE.Vector3();
   const eye = new THREE.Vector3();
-  const facing = new THREE.Quaternion();
-  const matrix = new THREE.Matrix4();
   const gaze3 = new THREE.Vector3();
   let blend = 0; // 0 outside, 1 behind the figure's eyes
   const pace = new THREE.Vector3();
@@ -536,6 +538,8 @@ export async function start(hero: HTMLElement) {
     const at = walker.position;
     // Glide along while walking: move with the figure and ease it back towards the middle.
     if (moved && !first) {
+      // On a phone the whole town is tiny, so the camera moves in once the walking starts.
+      if (!closer && narrow()) (closer = true), void controls.dollyTo(Math.min(controls.distance, 110), true);
       controls.getTarget(aim).add(from.copy(at).sub(before).setY(0));
       aim.lerp(spot.copy(at).setY(3), 1 - Math.exp(-dt * 1.5));
       void controls.moveTo(aim.x, aim.y, aim.z, true);
@@ -547,9 +551,8 @@ export async function start(hero: HTMLElement) {
     if (mix > 0) {
       eye.set(at.x, at.y - 0.3 + EYE, at.z);
       gaze3.set(at.x + forward.x * Math.cos(pitch) * 10, eye.y + Math.sin(pitch) * 10, at.z + forward.z * Math.cos(pitch) * 10);
-      facing.setFromRotationMatrix(matrix.lookAt(eye, gaze3, camera.up));
       camera.position.lerp(eye, mix);
-      camera.quaternion.slerp(facing, mix);
+      camera.lookAt(controls.getTarget(aim, false).lerp(gaze3, mix));
     }
     const fov = THREE.MathUtils.lerp(orbitFov, FOV_FIRST, mix);
     if (camera.fov !== fov) (camera.fov = fov), camera.updateProjectionMatrix();

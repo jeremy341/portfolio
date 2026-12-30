@@ -48,7 +48,9 @@ const en = {
   world: {
     hint: "WASD walk, Space jump (twice to flip), E pick up, C sit, G wave, B fall apart. Scroll into me for first person.",
     jump: "Jump",
-    grab: "Pick up / put down",
+    grab: "Pick up",
+    tap: "Tap the ground to walk. Pinch to zoom, swipe to turn.",
+    touchHint: "Left thumb walks, right thumb looks around.",
     reset: "Reset view",
     first: "First person",
     firstHint: "Mouse to look, WASD to walk, Shift to run, Space to jump, E to pick up or open a door, Esc to leave.",
@@ -227,7 +229,9 @@ const de: Strings = {
   world: {
     hint: "WASD laufen, Leertaste springen (doppelt: Salto), E aufheben, C hinsetzen, G winken, B zerfallen. In mich hineinscrollen: Ich-Perspektive.",
     jump: "Springen",
-    grab: "Aufheben / ablegen",
+    grab: "Aufheben",
+    tap: "Auf den Boden tippen zum Laufen. Mit zwei Fingern zoomen, wischen dreht.",
+    touchHint: "Linker Daumen läuft, rechter Daumen schaut sich um.",
     reset: "Ansicht zurücksetzen",
     first: "Ich-Perspektive",
     firstHint: "Maus zum Umsehen, WASD laufen, Shift rennen, Leertaste springen, E aufheben oder Tür öffnen, Esc beendet.",
