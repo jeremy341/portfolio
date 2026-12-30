@@ -9,10 +9,29 @@ interface Props {
 }
 
 const t = ui[Astro.props.lang].brick;
+const slots = [
+  { id: "hair", name: t.hair },
+  { id: "face", name: t.face },
+  { id: "top", name: t.torso },
+  { id: "legs", name: t.legs },
+];
 ---
 
 <figure class="brick" data-brick hidden>
-  <div class="brick-stage" role="img" aria-label={t.label}></div>
+  <div class="brick-view">
+    <div class="brick-stage" role="img" aria-label={t.label}></div>
+    <div class="brick-spots" data-brick-spots hidden>
+      {slots.map(({ id, name }) => (
+        <div class="spot-row" data-spot={id}>
+          <button type="button" class="spot-arrow" data-step="-1" aria-label={`${t.previous}: ${name}`}>‹</button>
+          <button type="button" class="spot-dot" data-pick aria-label={name} aria-pressed="false" />
+          <button type="button" class="spot-arrow" data-step="1" aria-label={`${t.next}: ${name}`}>›</button>
+        </div>
+      ))}
+      <p class="spot-name" data-spot-name aria-live="polite" hidden></p>
+      <button type="button" class="spot-back" data-spot-back hidden>{t.zoomOut}</button>
+    </div>
+  </div>
   <figcaption>
     <p data-brick-hint data-mine={t.hint} data-yours={t.yours}>{t.hint}</p>
     <div class="brick-actions">
@@ -22,26 +41,38 @@ const t = ui[Astro.props.lang].brick;
       <button type="button" class="chip brick-build" data-brick-build aria-expanded="false">{t.build}</button>
     </div>
     <div class="creator" data-brick-creator hidden>
-      <fieldset>
-        <legend>{t.skin}</legend>
-        {swatches.skin.map(([name, colour]) => <button type="button" class="swatch" style={`--swatch:${colour}`} data-choose="skin" data-value={colour} aria-label={name} title={name} />)}
-      </fieldset>
-      <fieldset>
-        <legend>{t.face}</legend>
-        {FACES.map((face, i) => <button type="button" class="chip" data-choose="face" data-value={face}>{t.faces[i]}</button>)}
-        <button type="button" class="chip" data-choose="glasses" data-value="true">{t.glasses}</button>
-      </fieldset>
-      <fieldset>
+      <form class="code" data-code role="search">
+        <label for="brick-code">{t.code}</label>
+        <input id="brick-code" type="search" autocomplete="off" spellcheck="false" maxlength="40" placeholder={t.search} />
+        <p data-code-said aria-live="polite" data-loading={t.codeLoading} data-unknown={t.codeUnknown} data-other={t.codeOther} data-offline={t.codeOffline}></p>
+        <div data-catalog hidden>
+          <div class="brick-actions">
+            {(["hair", "face", "top"] as const).map((tab, i) => <button type="button" class="chip" data-tab={tab} aria-pressed="false">{t.tabs[i]}</button>)}
+          </div>
+          <div class="brick-actions quick" data-quick></div>
+          <p class="brick-credit"><span data-count></span> {t.found}</p>
+          <div class="tiles" data-grid></div>
+          <button type="button" class="chip" data-more hidden>{t.more}</button>
+        </div>
+        <p class="brick-credit">{t.codeHelp}</p>
+      </form>
+      <p data-slot-none>{t.pick}</p>
+      <fieldset data-slot-panel="hair" data-name={t.hair} data-names={t.hairs.join("|")} hidden>
         <legend>{t.hair}</legend>
-        {HAIRS.map((hair, i) => <button type="button" class="chip" data-choose="hair" data-value={hair}>{t.hairs[i]}</button>)}
+        <div class="swatches" data-typed-colours hidden></div>
         {Object.entries(swatches.hair).map(([hair, list]) => (
           <div class="swatches" data-hair-colours={hair} hidden>
             {list.map(([name, colour]) => <button type="button" class="swatch" style={`--swatch:${colour}`} data-choose="hairColour" data-value={colour} aria-label={name} title={name} />)}
           </div>
         ))}
       </fieldset>
+      <fieldset data-slot-panel="face" data-name={t.face} data-names={t.faces.join("|")} hidden>
+        <legend>{t.skin}</legend>
+        {swatches.skin.map(([name, colour]) => <button type="button" class="swatch" style={`--swatch:${colour}`} data-choose="skin" data-value={colour} aria-label={name} title={name} />)}
+        <button type="button" class="chip" data-choose="glasses" data-value="true">{t.glasses}</button>
+      </fieldset>
       {(["torso", "legs"] as const).map((part) => (
-        <fieldset>
+        <fieldset data-slot-panel={part === "torso" ? "top" : part} data-name={t[part]} data-names={swatches[part].map(([name]) => name).join("|")} hidden>
           <legend>{t[part]}</legend>
           {swatches[part].map(([name, colour]) => <button type="button" class="swatch" style={`--swatch:${colour}`} data-choose={part} data-value={colour} aria-label={name} title={name} />)}
         </fieldset>

@@ -118,14 +118,14 @@ export async function loadShapes(creator = false) {
 }
 
 /** LDraw's colour numbers used in the printed faces. */
-const PRINT: Record<string, string> = { "0": "#141416", "6": "#583927", "15": "#f4f4f4", "70": "#582a12" };
+export const PRINT: Record<string, string> = { "0": "#141416", "6": "#583927", "15": "#f4f4f4", "70": "#582a12" };
 
 /** The figure, with the groups that can be moved: me, or with a look a visitor's own.
  *  The caller turns it upright and scales it. */
 export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom: Look | null = null) {
   const plastic = (color: string) =>
     new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
-  const skin = plastic(custom?.skin ?? "#755945");
+  const skin = plastic(custom?.skin ?? "#aa7d55");
   // LEGO's own colours, as LDraw lists them.
   const black = plastic("#141416");
   const jacket = plastic(custom?.torso ?? "#43454a");
@@ -158,7 +158,18 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
   const decal = (texture: THREE.Texture) =>
     new THREE.MeshPhysicalMaterial({ map: texture, transparent: true, roughness: 0.3, clearcoat: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
   const torso = part(0, 0, 0, 0, -18, 0);
-  mesh(torso, shapes["973"], jacket);
+  const chest = custom?.print && shapes[custom.print] ? custom.print : "973";
+  mesh(torso, shapes[chest], jacket);
+  /** The other colours of a part, as printed on it. */
+  const printed = (parent: THREE.Object3D, part: string) => {
+    for (const [id, geometry] of Object.entries(shapes)) {
+      if (!id.startsWith(`${part}:`)) continue;
+      const ink = plastic(PRINT[id.split(":")[1]] ?? "#141416");
+      ink.polygonOffset = true;
+      ink.polygonOffsetFactor = -1;
+      mesh(parent, geometry, ink);
+    }
+  };
   if (!custom) {
     const front = mesh(torso, new THREE.PlaneGeometry(37, 31), decal(canvasTexture(380, 320, drawJacket)));
     front.castShadow = false;
@@ -176,13 +187,8 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
   const face = custom?.face ?? "3626bpsf";
   mesh(neck, shapes[face], skin);
   // The face is a print LEGO makes itself; each colour of it is a shape of its own.
-  for (const [id, geometry] of Object.entries(shapes)) {
-    if (!id.startsWith(`${face}:`)) continue;
-    const ink = plastic(PRINT[id.split(":")[1]] ?? "#141416");
-    ink.polygonOffset = true;
-    ink.polygonOffsetFactor = -1;
-    mesh(neck, geometry, ink);
-  }
+  printed(neck, face);
+  if (chest !== "973") printed(torso, chest);
   const specs = group(part(0, -24, 0, 0, -44, -22));
   if (!custom || custom.glasses) specs.add(glasses(frames));
   const hair = group(part(0, -24, 0, 0, -74, 0));
@@ -191,7 +197,10 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
     const [top, sides] = splitAt(shapes["79688"], 5);
     mesh(hair, top, hairPlastic);
     mesh(hair, sides, plastic("#24140c"));
-  } else if (custom.hair !== "none") mesh(hair, shapes[custom.hair], hairPlastic);
+  } else if (shapes[custom.hair]) {
+    mesh(hair, shapes[custom.hair], hairPlastic);
+    printed(hair, custom.hair);
+  }
 
   const arms: THREE.Group[] = [];
   const hands: THREE.Mesh[] = [];
@@ -225,6 +234,13 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
     const sole = mesh(leg, new THREE.BoxGeometry(max.x - min.x + 0.8, 2.4, max.z - min.z + 0.8), white);
     sole.position.set((min.x + max.x) / 2, 22.8, (min.z + max.z) / 2);
   }
+
+  // What can be picked in the creator: a click on any of these selects that slot.
+  for (const piece of [hair]) piece.userData.slot = "hair";
+  for (const piece of [head, specs]) piece.userData.slot = "face";
+  torso.userData.slot = "top";
+  for (const arm of arms) arm.userData.slot = "top";
+  for (const { group: piece } of parts.slice(-3)) piece.userData.slot = "legs";
 
   return { root: me, parts, arms, hands, legs, look: [neck, hair, specs], plastic, mesh, group };
 }

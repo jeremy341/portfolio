@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import CameraControls from "camera-controls";
 import { savedLook } from "../../lib/figure-look";
+import { fetchFor } from "../codes";
 import { clack, soundSwitch } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { motionAllowed } from "../motion";
@@ -31,7 +32,7 @@ export async function start(hero: HTMLElement) {
   const { places, loose } = island(scene, world.title);
   const canvas = renderer.domElement;
 
-  const me = makeFigure(shapes, savedLook());
+  const me = makeFigure(shapes, await fetchFor(shapes, savedLook()));
   me.root.rotation.x = Math.PI;
   me.root.scale.setScalar(1 / 20);
   me.root.position.y = FEET / 20;
