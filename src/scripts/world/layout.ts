@@ -36,7 +36,7 @@ export function split(from: number, to: number, below: ReadonlySet<number> = new
 }
 export const TREES = [
   [-34, 12], [29, 14], [-23, 16], [19, 16], [-33, -20], [29, -20],
-  [-52, -30], [46, -28], [-48, -4], [48, 4], [-50, 30], [44, 32], [-26, 36], [22, 36], [-8, -40], [12, -42], [-40, -38], [34, -36],
+  [-52, -30], [46, -28], [-48, -4], [50, 14], [-50, 30], [44, 32], [-26, 36], [22, 36], [-8, -40], [12, -42], [-40, -38], [34, -36],
 ] as const;
 /** Bricks lying about, to pick up: x, z, width, depth, colour. */
 export const LOOSE: [number, number, number, number, string][] = [
@@ -94,10 +94,11 @@ export function layout() {
   path(19, 1, 6, 4);
   // The new ground: a street across the front and a square where visitors can gather.
   path(-45, 22, 42, 6);
-  path(3, 22, 42, 6);
+  path(3, 22, 40, 6);
   path(-13, 28, 10, 12);
   path(3, 28, 10, 12);
   path(-3, 27, 6, 12);
+  path(43, 1, 6, 22); // to the Wardrobe
 
   // One row of bricks from a list of colours, each run of a colour filled like a wall.
   const row = (x: number, y: number, z: number, colours: string[], depth: number, below: Set<number>) => {
@@ -228,6 +229,15 @@ export function layout() {
     add(33, H * 12, -6, 2, H, 2, "red");
     house("blog", 12, -10, top);
   }
+  // The Wardrobe: where visitors dress a figure of their own, with a T-shirt built on the roof.
+  {
+    const top = walls(36, -10, 20, 10, 7, "white");
+    for (let at = 0; at < 20; at += 2) add(36 + at, top, -10, 2, PLATE, 10, "dark");
+    const shirt = ["WWRRWWRRWW", "RRRRRRRRRR", "RRRRRRRRRR", "WWRRRRRRWW", "WWRRRRRRWW", "WWRRRRRRWW"];
+    let below = new Set<number>();
+    [...shirt].reverse().forEach((line, i) => (below = row(41, top + PLATE + i * H, -7, [...line].map((k) => (k === "R" ? "red" : "white")), 1, below)));
+    house("wardrobe", 36, -10, top + PLATE + shirt.length * H);
+  }
   // About: my house.
   house("about", -10, -13, roof(-10, -13, 20, 10, walls(-10, -13, 20, 10, 7, "white"), "red", "white"));
 
@@ -254,7 +264,7 @@ export function layout() {
   for (const [x, z, c] of [
     [-16, 15, "red"], [16, 14, "yellow"], [-30, 19, "white"], [30, 3, "white"], [11, 1, "yellow"], [-13, 1, "white"],
     [-42, 10, "yellow"], [40, 10, "red"], [-18, 32, "white"], [17, 33, "red"], [-44, -16, "white"], [42, -14, "yellow"],
-    [-2, 43, "yellow"], [36, 40, "white"], [-38, 40, "red"], [52, -10, "yellow"], [-54, 16, "white"],
+    [-2, 43, "yellow"], [36, 40, "white"], [-38, 40, "red"], [54, 6, "yellow"], [-54, 16, "white"],
   ] as const) {
     add(x, 0, z, 1, PLATE, 1, "green");
     add(x, PLATE, z, 1, PLATE, 1, c);

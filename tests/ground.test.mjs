@@ -20,7 +20,7 @@ test("from the start, every door can be walked to", () => {
       seen.add(`${next}`);
       queue.push(next);
     }
-  for (const door of ["-22,2", "22,2", "0,-1"]) assert.ok(seen.has(door), door);
+  for (const door of ["-22,2", "22,2", "0,-1", "46,2"]) assert.ok(seen.has(door), door);
   assert.ok(seen.has("0,40"), "the square at the front");
 });
 

@@ -16,8 +16,10 @@ import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
 
-const POSE = 1 / 12; // seconds each pose is held
-const SPEED = 9; // studs a second
+const POSE = 1 / 15; // seconds each pose is held, as in a brick film
+const SWING = 0.82; // how far a leg swings, in radians
+const STRIDE = 2 * (LEG / 20) * Math.sin(SWING); // ground covered by one step
+const SPEED = 7; // studs a second
 const SCALE = 1; // of the figure: true to the town, so its legs are one stud each
 CameraControls.install({ THREE });
 
@@ -441,21 +443,28 @@ export async function start(hero: HTMLElement) {
 
   // The pose changes on a slower clock than the picture: that is the brick-film look.
   let held = 0;
-  let step = 0;
   let turning = heading;
   let walking = false;
   let wave = 0;
   let idle = 0;
   let glance = 0;
+  let phase = 0; // where in its stride the figure is
+  let walked = 0; // ground covered since the last pose
+  let landing = 0; // poses left of taking a landing
   const pose = () => {
     const calm = !motionAllowed();
     const stride = walking && !jumps && !sitting;
-    step = stride ? step + 1 : 0;
-    const phase = (step * Math.PI) / 4; // four poses to a step
-    const swing = Math.sin(phase) * 0.75;
+    // The stride is measured along the ground, so the feet keep up with it instead of sliding.
+    const was = phase;
+    phase = stride ? phase + (Math.min(walked, STRIDE * 0.45) / STRIDE) * Math.PI : 0;
+    walked = 0;
+    const swing = Math.sin(phase) * SWING;
+    // Coming down from a jump, the legs kick forward for a moment to take the landing.
+    const crouch = !jumps && !sitting && landing > 0;
+    landing = Math.max(0, landing - 1);
     wave = walking ? 0 : Math.max(0, wave - 1);
     // Negative turns a limb forwards. Legs: walking, tucked up in the air, or out when sitting.
-    const legs = sitting ? [-Math.PI / 2, -Math.PI / 2] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : [swing, -swing];
+    const legs = sitting ? [-Math.PI / 2, -Math.PI / 2] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : crouch ? [-0.65, -0.65] : [swing, -swing];
     const arms = carried ? [CARRY, CARRY] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
     if (wave && !carried) arms[1] = -2.5 + (wave % 4 < 2 ? 0.25 : -0.25);
     me.legs.forEach((leg, i) => (leg.rotation.x = legs[i]));
@@ -464,14 +473,17 @@ export async function start(hero: HTMLElement) {
     flipper.rotation.x = flip > 0 ? (Math.ceil((1 - flip / FLIP) * 7) / 7) * Math.PI * 2 : 0;
     // Stiff legs lower the hips as they spread, and the body rocks from foot to foot.
     // Sitting lowers the hip axle until the backs of the legs rest on the surface.
-    const drop = sitting ? (LEG / 20) * SCALE - UNDER : (LEG / 20) * SCALE * (1 - Math.cos(stride ? swing : 0));
+    const drop = sitting ? (LEG / 20) * SCALE - UNDER : (LEG / 20) * SCALE * (1 - Math.cos(crouch ? 0.65 : stride ? swing : 0));
     body.position.y = -MIDDLE - (calm && !sitting ? 0 : drop);
-    body.rotation.z = calm || !stride ? 0 : Math.sin(phase) * 0.05;
-    if (stride && step % 4 === 2) clack(260, 0.07);
+    // The hips turn with each step while the head stays on course, and a run leans in.
+    const twist = calm || !stride ? 0 : Math.sin(phase) * 0.09;
+    body.rotation.set(calm || !stride || !keys.has("shift") ? 0 : 0.12, twist, calm || !stride ? 0 : Math.sin(phase) * 0.035);
+    // A footstep each time a leg reaches the end of its swing.
+    if (stride && Math.floor(phase / Math.PI + 0.5) !== Math.floor(was / Math.PI + 0.5)) clack(260, 0.07);
     idle = walking ? 0 : idle + 1;
     if (idle % 30 === 29 && !calm) glance = [-0.7, 0, 0.7][Math.floor(Math.random() * 3)];
     if (walking) glance = 0;
-    for (const turned of me.look) turned.rotation.y = glance;
+    for (const turned of me.look) turned.rotation.y = glance - twist;
     // Doors swing open in held steps as someone walks up.
     for (const p of places) {
       const to = p.id === near ? 1.9 : 0;
@@ -542,6 +554,7 @@ export async function start(hero: HTMLElement) {
     turning += off * (1 - Math.exp(-dt * 16));
     walker.rotation.y = turning;
     walking = moved;
+    if (moved) walked += Math.hypot(walker.position.x - before.x, walker.position.z - before.z);
     // Gravity, and landing on whatever is below.
     const under = floorAt(walker.position.x, walker.position.z);
     if (sitting && seat) {
@@ -555,6 +568,7 @@ export async function start(hero: HTMLElement) {
       if (walker.position.y <= under && rise <= 0) {
         walker.position.y = under;
         rise = jumps = flip = 0;
+        landing = motionAllowed() ? 2 : 0;
         clack(300, 0.3);
       }
     } else if (!stand) walker.position.y = under;

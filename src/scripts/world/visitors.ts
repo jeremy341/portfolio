@@ -110,8 +110,8 @@ export function visitors(api: string, town: {
       held += dt;
       if (held >= POSE) {
         held %= POSE;
-        step = walking ? step + 1 : 0;
-        const swing = Math.sin((step * Math.PI) / 4) * 0.7;
+        step = walking ? step + (SPEED * POSE) / 1.6 : 0; // 1.6 studs to a step
+        const swing = Math.sin(step * Math.PI) * 0.6;
         figure.legs.forEach((leg, i) => (leg.rotation.x = i ? -swing : swing));
         figure.arms.forEach((arm, i) => (arm.rotation.x = i ? swing * 0.8 : -swing * 0.8));
         if (greet > 0) figure.arms[1].rotation.x = -2.5 + (greet-- % 4 < 2 ? 0.25 : -0.25);
