@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Town guest book</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+  li { border: 1px solid #ccc; border-radius: 8px; padding: .75rem; margin: .5rem 0; list-style: none; }
+  i { display: inline-block; width: 1rem; height: 1rem; border: 1px solid #0004; margin-right: 2px; }
+  button, input { font: inherit; padding: .3rem .8rem; }
+</style>
+<h1>Town guest book</h1>
+<form><input type="password" placeholder="Admin token" autocomplete="current-password"> <button>Show</button></form>
+<p role="status"></p>
+<ul></ul>
+<script>
+  const form = document.querySelector("form"), input = form.querySelector("input");
+  const status = document.querySelector("[role=status]"), list = document.querySelector("ul");
+  const ask = (path, method = "GET") => fetch(path, { method, headers: { authorization: "Bearer " + input.value } });
+  const add = (parent, tag, text) => parent.appendChild(Object.assign(document.createElement(tag), { textContent: text ?? "" }));
+  async function load() {
+    const response = await ask("admin/list");
+    if (!response.ok) return (status.textContent = "Wrong token.");
+    const entries = (await response.json()).sort((a, b) => a.approved - b.approved);
+    status.textContent = entries.filter((v) => !v.approved).length + " waiting, " + entries.filter((v) => v.approved).length + " in town.";
+    list.replaceChildren();
+    for (const v of entries) {
+      const item = add(list, "li");
+      add(item, "strong", v.name + (v.approved ? " (in town)" : " (waiting)"));
+      add(item, "p", v.note);
+      const look = add(item, "p");
+      for (const key of ["skin", "hairColour", "torso", "legs"]) add(look, "i").style.background = v.look[key];
+      add(look, "span", " face " + v.look.face + ", hair " + v.look.hair + (v.look.print ? ", print " + v.look.print : ""));
+      for (const [label, action] of v.approved ? [["Remove", "remove"]] : [["Approve", "approve"], ["Reject", "remove"]]) {
+        add(item, "button", label).onclick = async () => (await ask("admin/" + v.id + "/" + action, "POST"), load());
+      }
+    }
+  }
+  form.onsubmit = (event) => (event.preventDefault(), load());
+</script>

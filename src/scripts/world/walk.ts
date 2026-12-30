@@ -12,13 +12,16 @@ import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { motionAllowed } from "../motion";
 import { H, NAME_Z, SIZE, TREES, island, stage, type Loose } from "./town";
 import { open } from "./ui";
+import { seatNear, UNDER, type Seat } from "./seat";
+import { layout, PLATE } from "./layout";
+import { visitors } from "./visitors";
 
 const POSE = 1 / 12; // seconds each pose is held
 const SPEED = 9; // studs a second
-const SCALE = 1.2; // of the figure, against the town
+const SCALE = 1; // of the figure: true to the town, so its legs are one stud each
 CameraControls.install({ THREE });
 
-const EYE = 5.2;
+const EYE = 4.4;
 const FOV_FIRST = 60; // vertical: about 90 degrees across on a wide screen
 const HOME = { target: [0, 4, -5], distance: 132, elevation: 50 };
 
@@ -39,7 +42,7 @@ export async function start(hero: HTMLElement) {
   const body = new THREE.Group();
   body.add(me.root);
   body.scale.setScalar(SCALE);
-  const MIDDLE = 3; // height the figure turns about in a flip
+  const MIDDLE = 2.5; // height the figure turns about in a flip
   const flipper = new THREE.Group();
   flipper.position.y = MIDDLE;
   body.position.y = -MIDDLE;
@@ -306,6 +309,16 @@ export async function start(hero: HTMLElement) {
   /** The height of whatever is under a point: the ground, or the top of loose bricks. */
   const floorAt = (x: number, z: number) =>
     loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), 0.3);
+  // For sitting: the plates and bricks themselves, not the tops of their studs.
+  const low = layout();
+  const flat = [...low.ground, ...low.bricks].filter((b) => b.y >= 0 && b.y + b.h <= 1);
+  const surfaceAt = (x: number, z: number) => {
+    let top = 0;
+    for (const b of flat) if (over(b as unknown as Loose, x, z, 0)) top = Math.max(top, b.y + PLATE);
+    for (const b of loose) if (b !== carried && over(b, x, z, 0)) top = Math.max(top, b.y + H);
+    return top;
+  };
+  let seat: Seat | null = null;
   const place = (b: Loose) => b.group.position.set(b.x + b.w / 2, b.y, b.z + b.d / 2);
   const overlap = (a: Loose, b: Loose) =>
     Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.z + a.d, b.z + b.d) - Math.max(a.z, b.z) > 0.5;
@@ -378,8 +391,20 @@ export async function start(hero: HTMLElement) {
     else if (jumps === 1 && !first) (rise = 11), (jumps = 2), (flip = motionAllowed() ? FLIP : 0), clack(560, 0.25);
     hero.classList.add("has-moved");
   };
+  // Sitting clicks the leg holes onto studs, so the figure shuffles to the nearest place that fits.
   const sit = () => {
-    if (!jumps && !apart) (sitting = !sitting), (goal = null), clack(360, 0.25);
+    if (jumps || apart) return;
+    if (sitting) sitting = false;
+    else {
+      seat = seatNear(surfaceAt, blocked, walker.position, first ? yaw + Math.PI : heading);
+      if (!seat) return;
+      sitting = true;
+      heading = seat.heading;
+      pace.set(0, 0, 0);
+      hero.classList.add("has-moved");
+    }
+    goal = null;
+    clack(360, 0.25);
   };
   const cheer = () => {
     if (!jumps && !apart) wave = 18;
@@ -409,6 +434,11 @@ export async function start(hero: HTMLElement) {
     (z > NAME_Z - 1.5 && z < NAME_Z + 3.5 && Math.abs(x) < 36) ||
     TREES.some(([tx, tz]) => Math.hypot(x - tx - 2, z - tz - 2) < 3);
 
+  // Other visitors, if the site has a guest book.
+  const guests = hero.dataset.visitors
+    ? visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6 })
+    : null;
+
   // The pose changes on a slower clock than the picture: that is the brick-film look.
   let held = 0;
   let step = 0;
@@ -425,7 +455,7 @@ export async function start(hero: HTMLElement) {
     const swing = Math.sin(phase) * 0.75;
     wave = walking ? 0 : Math.max(0, wave - 1);
     // Negative turns a limb forwards. Legs: walking, tucked up in the air, or out when sitting.
-    const legs = sitting ? [-1.55, -1.55] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : [swing, -swing];
+    const legs = sitting ? [-Math.PI / 2, -Math.PI / 2] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : [swing, -swing];
     const arms = carried ? [CARRY, CARRY] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
     if (wave && !carried) arms[1] = -2.5 + (wave % 4 < 2 ? 0.25 : -0.25);
     me.legs.forEach((leg, i) => (leg.rotation.x = legs[i]));
@@ -433,7 +463,8 @@ export async function start(hero: HTMLElement) {
     // A flip turns in held steps too.
     flipper.rotation.x = flip > 0 ? (Math.ceil((1 - flip / FLIP) * 7) / 7) * Math.PI * 2 : 0;
     // Stiff legs lower the hips as they spread, and the body rocks from foot to foot.
-    const drop = (LEG / 20) * SCALE * (sitting ? 1 : 1 - Math.cos(stride ? swing : 0));
+    // Sitting lowers the hip axle until the backs of the legs rest on the surface.
+    const drop = sitting ? (LEG / 20) * SCALE - UNDER : (LEG / 20) * SCALE * (1 - Math.cos(stride ? swing : 0));
     body.position.y = -MIDDLE - (calm && !sitting ? 0 : drop);
     body.rotation.z = calm || !stride ? 0 : Math.sin(phase) * 0.05;
     if (stride && step % 4 === 2) clack(260, 0.07);
@@ -496,7 +527,7 @@ export async function start(hero: HTMLElement) {
     } else {
       pace.set(0, 0, 0);
     }
-    if (first) heading = yaw + Math.PI;
+    if (first && !sitting) heading = yaw + Math.PI;
     // Only the limbs are held in poses; turning is smooth, so steering feels direct.
     const off = Math.atan2(Math.sin(heading - turning), Math.cos(heading - turning));
     turning += off * (1 - Math.exp(-dt * 16));
@@ -504,7 +535,11 @@ export async function start(hero: HTMLElement) {
     walking = moved;
     // Gravity, and landing on whatever is below.
     const under = floorAt(walker.position.x, walker.position.z);
-    if (jumps || walker.position.y > under) {
+    if (sitting && seat) {
+      const glide = motionAllowed() ? 1 - Math.exp(-dt * 16) : 1;
+      walker.position.lerp(spot.set(seat.x, seat.y, seat.z), glide);
+      if (walker.position.distanceTo(spot) < 0.01) walker.position.copy(spot);
+    } else if (jumps || walker.position.y > under) {
       rise -= 40 * dt;
       walker.position.y += rise * dt;
       if (!jumps) jumps = 1; // walked off an edge
@@ -559,6 +594,7 @@ export async function start(hero: HTMLElement) {
     const fov = THREE.MathUtils.lerp(orbitFov, FOV_FIRST, mix);
     if (camera.fov !== fov) (camera.fov = fov), camera.updateProjectionMatrix();
     walker.visible = mix < 0.7;
+    guests?.(dt);
     renderer.render(scene, camera);
   });
 }

@@ -6,6 +6,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { FEET, loadShapes, makeFigure } from "./figure";
 import { coloursOf, ensure, fetchFor, find, partName } from "./codes";
 import { clack, soundSwitch } from "./brick-sound";
+import { moveIn } from "./move-in";
 import { motionAllowed } from "./motion";
 import { START, savedLook, saveLook, swatches, valid, type Look } from "../lib/figure-look";
 
@@ -497,6 +498,7 @@ export async function start(editor: HTMLElement) {
       location.hash = `me=${btoa(JSON.stringify(look))}`;
     }
   });
+  moveIn(editor.dataset.visitors ?? "", editor, () => look);
   soundSwitch(document.querySelector<HTMLButtonElement>(".site-header [data-sound]"));
 
   addEventListener("keydown", (event) => {

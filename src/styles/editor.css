@@ -142,6 +142,62 @@ body:has(.editor) .site-footer {
   box-shadow: inset 5px 0 0 var(--pick);
 }
 
+.editor .ed-movein {
+  margin-top: auto;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pick);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor .ed-movein + .ed-town {
+  margin-top: 0;
+}
+
+.ed-dialog {
+  margin: auto;
+  width: min(440px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: #fff;
+  color: #141414;
+}
+
+.ed-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.ed-dialog form {
+  display: grid;
+  gap: 10px;
+}
+
+.ed-dialog label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.ed-dialog label input,
+.ed-dialog textarea {
+  padding: 8px 12px;
+  border: 2px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+  color: #141414;
+  resize: vertical;
+}
+
+.ed-dialog [data-movein-said] {
+  font-weight: 700;
+}
+
 .ed-town {
   margin-top: auto;
   color: var(--pick);
