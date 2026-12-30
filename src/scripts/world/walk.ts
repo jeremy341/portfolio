@@ -8,7 +8,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { clack, soundSwitch } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { motionAllowed } from "../motion";
-import { island, stage, SIZE, TREES } from "./town";
+import { H, NAME_Z, SIZE, TREES, island, stage, type Loose } from "./town";
 import { open } from "./ui";
 
 const POSE = 1 / 12; // seconds each pose is held
@@ -16,7 +16,7 @@ const SPEED = 9; // studs a second
 const SCALE = 1.2; // of the figure, against the town
 const EYE = 5.2;
 const FOV_FIRST = 60; // vertical: about 90 degrees across on a wide screen
-const HOME = { target: [0, 6, -7], distance: 118, elevation: 50 };
+const HOME = { target: [0, 4, -5], distance: 132, elevation: 50 };
 
 export async function start(hero: HTMLElement) {
   if (!document.createElement("canvas").getContext("webgl2")) return;
@@ -25,7 +25,7 @@ export async function start(hero: HTMLElement) {
   const holder = hero.querySelector<HTMLElement>("[data-ground]")!;
   const scene = new THREE.Scene();
   const { renderer, camera } = stage(scene, holder);
-  const places = island(scene, world.title);
+  const { places, loose } = island(scene, world.title);
   const canvas = renderer.domElement;
 
   const me = makeFigure(shapes);
@@ -35,8 +35,13 @@ export async function start(hero: HTMLElement) {
   const body = new THREE.Group();
   body.add(me.root);
   body.scale.setScalar(SCALE);
+  const MIDDLE = 3; // height the figure turns about in a flip
+  const flipper = new THREE.Group();
+  flipper.position.y = MIDDLE;
+  body.position.y = -MIDDLE;
+  flipper.add(body);
   const walker = new THREE.Group();
-  walker.add(body);
+  walker.add(flipper);
   walker.position.set(0, 0.3, 16);
   scene.add(walker);
 
@@ -107,6 +112,9 @@ export async function start(hero: HTMLElement) {
       pitch = 0;
     } else {
       camera.position.copy(orbit.camera);
+      // Come out far enough that the next scroll doesn't go straight back in.
+      const out = camera.position.clone().sub(controls.target);
+      if (out.length() < 34) camera.position.copy(controls.target).add(out.setLength(34));
       controls.update();
     }
     camera.fov = on ? FOV_FIRST : orbit.fov;
@@ -145,10 +153,31 @@ export async function start(hero: HTMLElement) {
   });
   soundSwitch(world.ui.querySelector<HTMLButtonElement>("[data-world-sound]"));
 
-  // Scrolling back leaves first person.
+  // Scrolling into the figure goes first person; scrolling back leaves it.
+  let diving = 0; // seconds during which a close camera counts as scrolling in
+  const spot = new THREE.Vector3();
+  // With the pointer on the figure, the wheel flies at the figure itself.
+  holder.addEventListener("wheel", (event) => {
+    if (first || event.deltaY >= 0) return;
+    spot.copy(walker.position).setY(walker.position.y + 3).project(camera);
+    const box = canvas.getBoundingClientRect();
+    const px = box.left + ((spot.x + 1) / 2) * box.width;
+    const py = box.top + ((1 - spot.y) / 2) * box.height;
+    const reach = Math.max(45, (box.height * 5) / camera.position.distanceTo(walker.position));
+    if (Math.hypot(event.clientX - px, event.clientY - py) > reach) return;
+    event.preventDefault();
+    event.stopPropagation();
+    hero.classList.add("has-moved");
+    // Scale the view about the figure, so it stays under the pointer while closing in.
+    spot.copy(walker.position).setY(walker.position.y + 3);
+    camera.position.sub(spot).multiplyScalar(0.72).add(spot);
+    controls.target.sub(spot).multiplyScalar(0.72).add(spot);
+    if (camera.position.distanceTo(spot) < 22) setFirst(true);
+  }, { capture: true, passive: false });
   canvas.addEventListener("wheel", (event) => {
     event.preventDefault();
     if (first && event.deltaY > 0) setFirst(false);
+    if (!first) diving = event.deltaY < 0 ? 0.6 : 0;
   }, { passive: false });
 
   // Keys walk, relative to the view. In first person the left and right arrows turn.
@@ -163,14 +192,25 @@ export async function start(hero: HTMLElement) {
     if (event.target instanceof HTMLElement && event.target.matches("input, textarea, [role=combobox]")) return;
     if (document.querySelector("dialog[open]")) return;
     const k = event.key.toLowerCase();
+    // Space and letters belong to a focused button or link, not to the figure.
+    const onControl = event.target instanceof HTMLElement && event.target.matches("button, a");
     if (moves[k]) {
       keys.add(k);
       goal = null;
+      wanted = undefined;
+      sitting = false;
       event.preventDefault();
+    } else if (k === " " && !onControl) {
+      event.preventDefault();
+      if (!event.repeat) jump();
     } else if (k === "shift") keys.add(k);
     else if (k === "v") setFirst(!first);
-    else if (k === "e" && first && near) world.link(near)?.click();
+    else if (k === "e" && !event.repeat) (grab(), hero.classList.add("has-moved"));
+    else if (k === "c") (sit(), hero.classList.add("has-moved"));
+    else if (k === "g") (cheer(), hero.classList.add("has-moved"));
+    else if (k === "b") (breakApart(), hero.classList.add("has-moved"));
     else if (k === "h") (setFirst(false), home());
+    else if (k === "escape") setFirst(false);
     else if (k === "enter" && near && event.target === document.body) world.link(near)?.click();
   });
   addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
@@ -224,14 +264,94 @@ export async function start(hero: HTMLElement) {
       new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, -((event.clientY - box.top) / box.height) * 2 + 1),
       camera,
     );
+    const brick = ray.intersectObjects(loose.map((b) => b.group), true)[0];
+    const target = brick && loose.find((b) => b.group.getObjectById(brick.object.id));
     const hit = ray.intersectObjects(places.map((place) => place.group), true)[0];
-    const place = hit && places.find((p) => p.group.getObjectById(hit.object.id));
-    // Clicking a building walks to its door.
-    goal = place ? place.door.clone() : ray.ray.intersectPlane(floor, new THREE.Vector3());
+    const house = hit && places.find((p) => p.group.getObjectById(hit.object.id));
+    sitting = false;
+    wanted = target && target !== carried && !carried && topmost(target) ? target : undefined;
+    // A click on a brick fetches it, on a building walks to its door.
+    goal = wanted
+      ? new THREE.Vector3(wanted.x + wanted.w / 2, 0, wanted.z + wanted.d / 2)
+      : house ? house.door.clone() : ray.ray.intersectPlane(floor, new THREE.Vector3());
     hero.classList.add("has-moved");
   };
   canvas.addEventListener("pointerup", lift);
   canvas.addEventListener("pointercancel", lift);
+
+  // --- what the figure can do besides walking --------------------------------
+  let carried: Loose | undefined;
+  let wanted: Loose | undefined; // a brick clicked on, to fetch
+  let sitting = false;
+  let rise = 0; // vertical speed
+  let jumps = 0;
+  let flip = 0; // seconds of a flip left
+  let apart = 0; // seconds of falling apart left
+  const FLIP = 0.6;
+  const APART = 1.8;
+  const over = (b: Loose, x: number, z: number, margin = 0.5) =>
+    x > b.x - margin && x < b.x + b.w + margin && z > b.z - margin && z < b.z + b.d + margin;
+  /** The height of whatever is under a point: the ground, or the top of loose bricks. */
+  const floorAt = (x: number, z: number) =>
+    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), 0.3);
+  const place = (b: Loose) => b.group.position.set(b.x + b.w / 2, b.y, b.z + b.d / 2);
+  const overlap = (a: Loose, b: Loose) =>
+    Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.z + a.d, b.z + b.d) - Math.max(a.z, b.z) > 0.5;
+  const topmost = (b: Loose) => !loose.some((o) => o !== b && o.y > b.y && overlap(o, b));
+  const reachable = () =>
+    loose
+      .filter((b) => topmost(b) && Math.hypot(b.x + b.w / 2 - walker.position.x, b.z + b.d / 2 - walker.position.z) < 4.5)
+      .sort((a, b) => b.y - a.y)[0];
+  const take = (b: Loose) => {
+    carried = b;
+    wanted = undefined;
+    sitting = false;
+    clack(720, 0.45);
+  };
+  // Put down just ahead, snapped to the studs, on top of whatever is there.
+  const put = () => {
+    const b = carried!;
+    const x = Math.round(walker.position.x + Math.sin(heading) * 3.2 - b.w / 2);
+    const z = Math.round(walker.position.z + Math.cos(heading) * 3.2 - b.d / 2);
+    if (blocked(x + b.w / 2, z + b.d / 2)) return;
+    Object.assign(b, { x, z });
+    b.y = loose.reduce((top, o) => (o !== b && overlap(o, b) ? Math.max(top, o.y + H) : top), 0);
+    place(b);
+    carried = undefined;
+    clack(b.y ? 880 : 640, 0.6);
+  };
+  const grab = () => {
+    if (apart) return;
+    if (carried) return put();
+    const found = reachable();
+    if (found) take(found);
+    else if (near) world.link(near)?.click();
+  };
+  const jump = () => {
+    if (apart) return;
+    if (sitting) return void (sitting = false);
+    if (jumps === 0) (rise = 15), (jumps = 1), clack(420, 0.2);
+    else if (jumps === 1 && !first) (rise = 11), (jumps = 2), (flip = motionAllowed() ? FLIP : 0), clack(560, 0.25);
+    hero.classList.add("has-moved");
+  };
+  const sit = () => {
+    if (!jumps && !apart) (sitting = !sitting), (goal = null), clack(360, 0.25);
+  };
+  const cheer = () => {
+    if (!jumps && !apart) wave = 18;
+  };
+  // Falls into its parts, the way a figure does, and clicks back together.
+  const breakApart = () => {
+    if (apart || jumps || first) return;
+    if (carried) put();
+    apart = APART;
+    sitting = false;
+    for (const part of me.parts)
+      part.out.set(part.home.x + (Math.random() - 0.5) * 110, FEET - 6, part.home.z + (Math.random() - 0.5) * 110);
+    [0, 0.06, 0.13].forEach((t, i) => clack(500 + i * 130, 0.4, t));
+  };
+  world.ui.querySelector("[data-world-jump]")!.addEventListener("click", jump);
+  world.ui.querySelector("[data-world-grab]")!.addEventListener("click", grab);
 
   const marker = new THREE.Mesh(new THREE.TorusGeometry(1, 0.18, 8, 32), new THREE.MeshBasicMaterial({ color: "#f7ce33" }));
   marker.rotation.x = Math.PI / 2;
@@ -241,7 +361,7 @@ export async function start(hero: HTMLElement) {
     Math.abs(x) > SIZE.x - 2 ||
     Math.abs(z) > SIZE.z - 2 ||
     places.some((p) => x > p.box.min.x - 0.8 && x < p.box.max.x + 0.8 && z > p.box.min.z - 0.8 && z < p.box.max.z + 0.8) ||
-    (z > -25 && z < -19.5 && Math.abs(x) < 31) ||
+    (z > NAME_Z - 1.5 && z < NAME_Z + 3.5 && Math.abs(x) < 36) ||
     TREES.some(([tx, tz]) => Math.hypot(x - tx - 2, z - tz - 2) < 3);
 
   // The pose changes on a slower clock than the picture: that is the brick-film look.
@@ -254,19 +374,24 @@ export async function start(hero: HTMLElement) {
   let glance = 0;
   const pose = () => {
     const calm = !motionAllowed();
-    step = walking ? step + 1 : 0;
+    const stride = walking && !jumps && !sitting;
+    step = stride ? step + 1 : 0;
     const phase = (step * Math.PI) / 4; // four poses to a step
     const swing = Math.sin(phase) * 0.75;
-    me.legs[0].rotation.x = swing;
-    me.legs[1].rotation.x = -swing;
     wave = walking ? 0 : Math.max(0, wave - 1);
-    me.arms[0].rotation.x = -swing * 0.85;
-    me.arms[1].rotation.x = wave ? -2.5 + (wave % 4 < 2 ? 0.25 : -0.25) : swing * 0.85;
+    // Negative turns a limb forwards. Legs: walking, tucked up in the air, or out when sitting.
+    const legs = sitting ? [-1.55, -1.55] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : [swing, -swing];
+    const arms = carried ? [-1.25, -1.25] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
+    if (wave && !carried) arms[1] = -2.5 + (wave % 4 < 2 ? 0.25 : -0.25);
+    me.legs.forEach((leg, i) => (leg.rotation.x = legs[i]));
+    me.arms.forEach((arm, i) => (arm.rotation.x = arms[i]));
+    // A flip turns in held steps too.
+    flipper.rotation.x = flip > 0 ? (Math.ceil((1 - flip / FLIP) * 7) / 7) * Math.PI * 2 : 0;
     // Stiff legs lower the hips as they spread, and the body rocks from foot to foot.
-    const drop = (LEG / 20) * SCALE * (1 - Math.cos(swing));
-    body.position.y = calm ? 0 : -drop;
-    body.rotation.z = calm ? 0 : Math.sin(phase) * 0.05;
-    if (walking && step % 4 === 2) clack(260, 0.07);
+    const drop = (LEG / 20) * SCALE * (sitting ? 1 : 1 - Math.cos(stride ? swing : 0));
+    body.position.y = -MIDDLE - (calm && !sitting ? 0 : drop);
+    body.rotation.z = calm || !stride ? 0 : Math.sin(phase) * 0.05;
+    if (stride && step % 4 === 2) clack(260, 0.07);
     idle = walking ? 0 : idle + 1;
     if (idle % 30 === 29 && !calm) glance = [-0.7, 0, 0.7][Math.floor(Math.random() * 3)];
     if (walking) glance = 0;
@@ -294,8 +419,16 @@ export async function start(hero: HTMLElement) {
     direction.set(forward.x * z - forward.z * x, 0, forward.z * z + forward.x * x);
     if (!keys.size && goal) {
       direction.set(goal.x - walker.position.x, 0, goal.z - walker.position.z);
-      if (direction.length() < 0.3) (goal = null), direction.set(0, 0, 0);
+      if (direction.length() < (wanted ? 3.2 : 0.3)) {
+        if (wanted && topmost(wanted) && !carried) {
+          heading = Math.atan2(direction.x, direction.z);
+          take(wanted);
+        }
+        goal = null;
+        direction.set(0, 0, 0);
+      }
     }
+    if (apart || sitting) direction.set(0, 0, 0);
     let moved = false;
     if (direction.lengthSq() > 1) direction.normalize();
     else if (!first) direction.normalize();
@@ -304,8 +437,10 @@ export async function start(hero: HTMLElement) {
     direction.copy(pace).multiplyScalar(dt * SPEED * (keys.has("shift") ? 1.7 : 1));
     if (pace.lengthSq() > 0.02) {
       const at = walker.position;
-      if (!blocked(at.x + direction.x, at.z)) (at.x += direction.x), (moved ||= Math.abs(direction.x) > 0.01);
-      if (!blocked(at.x, at.z + direction.z)) (at.z += direction.z), (moved ||= Math.abs(direction.z) > 0.01);
+      // A brick higher than a small step has to be jumped onto.
+      const free = (x: number, z: number) => !blocked(x, z) && floorAt(x, z) <= at.y + 0.6;
+      if (free(at.x + direction.x, at.z)) (at.x += direction.x), (moved ||= Math.abs(direction.x) > 0.01);
+      if (free(at.x, at.z + direction.z)) (at.z += direction.z), (moved ||= Math.abs(direction.z) > 0.01);
       if (!moved) goal = null;
       if (!first) heading = Math.atan2(direction.x, direction.z);
       if (moved) hero.classList.add("has-moved");
@@ -318,6 +453,25 @@ export async function start(hero: HTMLElement) {
     turning += off * (1 - Math.exp(-dt * 16));
     walker.rotation.y = turning;
     walking = moved;
+    // Gravity, and landing on whatever is below.
+    const under = floorAt(walker.position.x, walker.position.z);
+    if (jumps || walker.position.y > under) {
+      rise -= 40 * dt;
+      walker.position.y += rise * dt;
+      if (!jumps) jumps = 1; // walked off an edge
+      if (walker.position.y <= under && rise <= 0) {
+        walker.position.y = under;
+        rise = jumps = flip = 0;
+        clack(300, 0.3);
+      }
+    } else walker.position.y = under;
+    flip = Math.max(0, flip - dt);
+    if (apart) {
+      apart = Math.max(0, apart - dt);
+      const broken = apart > APART * 0.35;
+      for (const part of me.parts) part.group.position.lerp(broken ? part.out : part.home, 1 - Math.exp(-dt * (broken ? 9 : 14)));
+      if (!apart) for (const part of me.parts) part.group.position.copy(part.home);
+    }
     held += dt;
     if (held >= POSE) {
       held %= POSE;
@@ -325,6 +479,23 @@ export async function start(hero: HTMLElement) {
     }
     marker.visible = !!goal;
     if (goal) marker.position.set(goal.x, 0.45, goal.z);
+
+    if (carried) {
+      // In the hands, or held low in view in first person.
+      const reach = first ? 4.2 : 2;
+      carried.group.position.set(
+        walker.position.x + Math.sin(heading) * reach,
+        walker.position.y + (first ? EYE - 3 : 2.6),
+        walker.position.z + Math.cos(heading) * reach,
+      );
+    }
+    if (diving > 0 && !first) {
+      diving -= dt;
+      if (Math.hypot(camera.position.x - walker.position.x, camera.position.y - walker.position.y - 4, camera.position.z - walker.position.z) < 19) {
+        diving = 0;
+        setFirst(true);
+      }
+    }
 
     const here = places.find((p) => Math.hypot(walker.position.x - p.door.x, walker.position.z - p.door.z) < 3.5)?.id;
     if (here !== near) {
@@ -335,8 +506,8 @@ export async function start(hero: HTMLElement) {
 
     const at = walker.position;
     if (first) {
-      camera.position.set(at.x, EYE, at.z);
-      camera.lookAt(at.x + forward.x * Math.cos(pitch) * 10, EYE + Math.sin(pitch) * 10, at.z + forward.z * Math.cos(pitch) * 10);
+      camera.position.set(at.x, at.y - 0.3 + EYE, at.z);
+      camera.lookAt(at.x + forward.x * Math.cos(pitch) * 10, at.y - 0.3 + EYE + Math.sin(pitch) * 10, at.z + forward.z * Math.cos(pitch) * 10);
     } else {
       // Follow only near the edge of the picture, and without turning the view.
       const room = camera.position.distanceTo(controls.target) * 0.22;

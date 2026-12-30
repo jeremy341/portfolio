@@ -2403,3 +2403,28 @@ pre.shiki {
     font-size: 0.85rem;
   }
 }
+
+/* A small window: the intro stands small over the sky, clear of the figure. */
+@media (min-width: 700px) and (max-width: 1099.98px) {
+  .hero.is-world:not(.has-moved) .hero-text {
+    top: 84px;
+    bottom: auto;
+    width: min(560px, calc(100vw - 2 * var(--pad)));
+    padding: 10px 16px;
+  }
+
+  .hero.is-world:not(.has-moved) .hero-text h1 {
+    font-size: 1.3rem;
+  }
+
+  .hero.is-world:not(.has-moved) .hero-story {
+    font-size: 0.82rem;
+  }
+}
+
+/* A short window has no room for the key list above the buttons. */
+@media (max-height: 700px) and (min-width: 700px) {
+  .world-bar p {
+    display: none;
+  }
+}
