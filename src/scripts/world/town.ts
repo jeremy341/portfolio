@@ -2,13 +2,13 @@
 // and the diorama. Where the bricks go is in layout.ts.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { H, LOOSE, SIZE, layout, studRows, type Brick } from "./layout";
+import { H, PLATE, LOOSE, SIZE, layout, studRows, type Brick } from "./layout";
 
 export { H, LOOSE, SIZE, TREES, NAME_Z } from "./layout";
 
 const C: Record<string, string> = {
   black: "#27333a", grey: "#a6abae", dark: "#646e72", white: "#f6f5f0", red: "#cf2a1b", blue: "#0a62c9",
-  yellow: "#f7ce33", green: "#26894a", grass: "#54a85a", sky: "#8fd0f5", tan: "#d9bb7b", brown: "#6b4a32", road: "#80878a", glass: "#7fb4d8",
+  yellow: "#f7ce33", green: "#26894a", grass: "#4b9f4a", sky: "#8fd0f5", tan: "#d9bb7b", brown: "#6b4a32", glass: "#aee3ec",
 };
 
 /** A sloped roof brick: the back row is flat, with studs, and the front row falls away. */
@@ -38,6 +38,7 @@ function draw(parent: THREE.Object3D, list: Brick[]) {
   const group = new THREE.Group();
   parent.add(group);
   const taken = new Set<string>();
+  list = list.filter((b) => b.part !== "4162"); // the signs are drawn with their lettering
   for (const b of list)
     for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) taken.add(`${b.x + i},${b.y.toFixed(1)},${b.z + j}`);
   const kinds = new Map<string, Brick[]>();
@@ -76,21 +77,21 @@ export function plastic(c: string) {
 function sign(text: string, w: number) {
   const canvas = document.createElement("canvas");
   canvas.width = w * 80;
-  canvas.height = 1.5 * 80;
+  canvas.height = 80;
   const g = canvas.getContext("2d")!;
   g.fillStyle = "#1b2a34";
   g.fillRect(0, 0, canvas.width, canvas.height);
   g.fillStyle = "#fff";
-  g.font = "800 88px system-ui, sans-serif";
+  g.font = "800 60px system-ui, sans-serif";
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.fillText(text, canvas.width / 2, 64);
+  g.fillText(text, canvas.width / 2, 43);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
   const face = new THREE.MeshStandardMaterial({ map });
   const side = plastic("black");
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1.5, 0.2), [side, side, side, side, face, side]);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w - 0.07, 0.98, PLATE), [side, side, side, side, face, side]);
   m.castShadow = true;
   return m;
 }
@@ -112,8 +113,8 @@ export function island(scene: THREE.Scene, titles: Title) {
     const group = new THREE.Group();
     scene.add(group);
     draw(group, own);
-    const board = sign(titles(id).toUpperCase(), 9);
-    board.position.set(x + w / 2, 0.4 + H * 5.5, z + d + 0.12);
+    const board = sign(titles(id).toUpperCase(), 8);
+    board.position.set(x + w / 2, PLATE + H * 6.5, z + d + PLATE / 2);
     group.add(board);
     const door = new THREE.Vector3(x + w / 2, 0, z + d + 2.5);
     places.push({ id, group, door, box: new THREE.Box3(new THREE.Vector3(x - 0.5, 0, z - 0.5), new THREE.Vector3(x + w + 0.5, top, z + d + 0.5)) });
