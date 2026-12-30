@@ -129,6 +129,15 @@ const en = {
   inspectCertificate: "Inspect the certificate",
   hideCertificate: "Hide the certificate",
 
+  brick: {
+    label: "A 3D brick figure of Jeremy in a blue hoodie",
+    hint: "That's me. Drag to turn me around.",
+    turn: "Turn around",
+    apart: "Take me apart",
+    wave: "Wave",
+    shapes: "Part shapes from",
+    trademark: "LEGO is a trademark of the LEGO Group, which does not sponsor or endorse this site.",
+  },
   aboutTitle: "About",
   aboutStoryTitle: "The longer story",
   aboutStoryLink: "Read the longer story →",
@@ -283,6 +292,15 @@ const de: Strings = {
   inspectCertificate: "Zertifikat ansehen",
   hideCertificate: "Zertifikat ausblenden",
 
+  brick: {
+    label: "Eine 3D-Klemmbausteinfigur von Jeremy im blauen Hoodie",
+    hint: "Das bin ich. Zieh mit der Maus oder dem Finger, um mich zu drehen.",
+    turn: "Umdrehen",
+    apart: "Auseinandernehmen",
+    wave: "Winken",
+    shapes: "Teileformen von",
+    trademark: "LEGO ist eine Marke der LEGO Gruppe, die diese Website weder sponsert noch unterstützt.",
+  },
   aboutTitle: "Über mich",
   aboutStoryTitle: "Die ganze Geschichte",
   aboutStoryLink: "Die ganze Geschichte lesen →",

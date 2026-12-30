@@ -1509,6 +1509,79 @@ pre.shiki {
   display: none;
 }
 
+/* About: the biography beside the brick figure -------------------------------- */
+
+.about-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 32px;
+}
+
+.about-top > .index {
+  margin-top: 0;
+}
+
+.brick {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--sky);
+  box-shadow: var(--shadow);
+}
+
+.brick-stage {
+  position: relative;
+  height: 420px;
+  cursor: grab;
+}
+
+.brick-stage:active {
+  cursor: grabbing;
+}
+
+.brick-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.brick figcaption {
+  padding: 0 20px 18px;
+}
+
+.brick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.brick-actions [aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--sheet);
+}
+
+.brick-credit {
+  margin-top: 12px;
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 900px) {
+  .about-top {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /* Without the figure the biography keeps the whole width. */
+  .about-top:has(.brick[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* About: 88x31 buttons ------------------------------------------------------- */
 
 .buttons {

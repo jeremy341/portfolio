@@ -1,0 +1,44 @@
+---
+// Jeremy as a brick figure, on the About page. The 3D engine and the part shapes are only
+// fetched when the figure is about to scroll into view; without scripts or WebGL it stays hidden.
+import { ui, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const t = ui[Astro.props.lang].brick;
+---
+
+<figure class="brick" data-brick hidden>
+  <div class="brick-stage" role="img" aria-label={t.label}></div>
+  <figcaption>
+    <p>{t.hint}</p>
+    <div class="brick-actions">
+      <button type="button" class="chip" data-brick-turn>{t.turn}</button>
+      <button type="button" class="chip" data-brick-apart aria-pressed="false">{t.apart}</button>
+      <button type="button" class="chip" data-brick-wave>{t.wave}</button>
+    </div>
+    <p class="brick-credit">
+      {t.shapes} <a href="https://www.ldraw.org/">LDraw.org</a> (<a href="/lego/NOTICE.txt">CC BY 4.0</a>). {t.trademark}
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  const figure = document.querySelector<HTMLElement>("[data-brick]");
+  if (figure && "IntersectionObserver" in window && document.createElement("canvas").getContext("webgl2")) {
+    figure.hidden = false;
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        near.disconnect();
+        import("../scripts/brick-jerry")
+          .then(({ build }) => build(figure))
+          .catch(() => (figure.hidden = true));
+      },
+      { rootMargin: "300px" },
+    );
+    near.observe(figure);
+  }
+</script>
