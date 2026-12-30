@@ -23,55 +23,6 @@ function canvasTexture(width: number, height: number, draw: Draw) {
   return texture;
 }
 
-/** My face: thick brows, heavy-lidded eyes and a clean-shaven chin. The glasses are 3D. */
-const drawFace: Draw = (g) => {
-  g.lineCap = g.lineJoin = "round";
-  const ink = "#120c0a";
-  for (const x of [184, 328]) {
-    g.fillStyle = "#f3ece6";
-    g.beginPath();
-    g.ellipse(x, 110, 25, 14, 0, 0, 7);
-    g.fill();
-    g.fillStyle = ink;
-    g.beginPath();
-    g.arc(x, 111, 13, 0, 7);
-    g.fill();
-    g.fillStyle = "#fff";
-    g.beginPath();
-    g.arc(x + 5, 107, 4, 0, 7);
-    g.fill();
-    // The lid sits a little low.
-    g.strokeStyle = ink;
-    g.lineWidth = 7;
-    g.beginPath();
-    g.moveTo(x - 26, 102);
-    g.quadraticCurveTo(x, 94, x + 26, 102);
-    g.stroke();
-  }
-  g.strokeStyle = ink;
-  g.lineWidth = 15;
-  for (const [x, side] of [[184, -1], [328, 1]]) {
-    g.beginPath();
-    g.moveTo(x - side * 32, 60);
-    g.quadraticCurveTo(x, 46, x + side * 38, 62);
-    g.stroke();
-  }
-  g.fillStyle = "#a0534c";
-  g.beginPath();
-  g.moveTo(224, 188);
-  g.quadraticCurveTo(240, 178, 256, 183);
-  g.quadraticCurveTo(272, 178, 288, 188);
-  g.quadraticCurveTo(278, 212, 256, 212);
-  g.quadraticCurveTo(234, 212, 224, 188);
-  g.fill();
-  g.strokeStyle = "#5a2620";
-  g.lineWidth = 3;
-  g.beginPath();
-  g.moveTo(224, 188);
-  g.quadraticCurveTo(256, 195, 288, 188);
-  g.stroke();
-};
-
 /** My puffer jacket, hanging open over a black hoodie. */
 const drawJacket: Draw = (g) => {
   g.lineCap = g.lineJoin = "round";
@@ -240,11 +191,12 @@ export async function build(figure: HTMLElement) {
   mesh(torso, shapes["15428"], cloth);
   const head = part(0, -24, 0, 0, -44, 0);
   const neck = group(head);
-  mesh(neck, shapes["3626c"], skin);
-  const face = mesh(neck, new THREE.CylinderGeometry(13.08, 13.08, 17, 48, 1, true, -1.25, 2.5), decal(canvasTexture(512, 256, drawFace)));
-  face.castShadow = false;
-  face.position.y = 10.5;
-  face.rotation.x = Math.PI;
+  mesh(neck, shapes["3626bpsf"], skin);
+  // The face is a print LEGO makes itself.
+  const ink = plastic("#141416");
+  ink.polygonOffset = true;
+  ink.polygonOffsetFactor = -1;
+  mesh(neck, shapes["3626bpsf:0"], ink);
   const specs = group(part(0, -24, 0, 0, -44, -22));
   specs.add(glasses(frames));
   const hair = group(part(0, -24, 0, 0, -74, 0));
