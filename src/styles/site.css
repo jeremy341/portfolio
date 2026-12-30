@@ -2812,3 +2812,35 @@ body:has(.hero.is-world) .site-header .sound-btn {
     aspect-ratio: auto;
   }
 }
+
+/* The neighbouring parts fade out towards the edges of the stage. */
+.brick:has(.creator:not([hidden])) .brick-stage canvas {
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+.code label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.code div {
+  display: flex;
+  gap: 8px;
+}
+
+.code input {
+  width: 9rem;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid rgb(0 0 0 / 0.35);
+  border-radius: 4px;
+  background: var(--sheet);
+  color: var(--fg);
+  font: inherit;
+}
+
+.code p {
+  margin: 4px 0 0;
+}

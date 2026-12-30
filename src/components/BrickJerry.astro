@@ -42,8 +42,18 @@ const slots = [
     </div>
     <div class="creator" data-brick-creator hidden>
       <p data-slot-none>{t.pick}</p>
+      <form class="code" data-code>
+        <label for="brick-code">{t.code}</label>
+        <div>
+          <input id="brick-code" type="text" autocomplete="off" spellcheck="false" maxlength="16" placeholder="3833" />
+          <button type="submit" class="chip">{t.add}</button>
+        </div>
+        <p data-code-said aria-live="polite" data-loading={t.codeLoading} data-unknown={t.codeUnknown} data-other={t.codeOther} data-offline={t.codeOffline}></p>
+        <p class="brick-credit">{t.codeHelp}</p>
+      </form>
       <fieldset data-slot-panel="hair" data-name={t.hair} data-names={t.hairs.join("|")} hidden>
         <legend>{t.hair}</legend>
+        <div class="swatches" data-typed-colours hidden></div>
         {Object.entries(swatches.hair).map(([hair, list]) => (
           <div class="swatches" data-hair-colours={hair} hidden>
             {list.map(([name, colour]) => <button type="button" class="swatch" style={`--swatch:${colour}`} data-choose="hairColour" data-value={colour} aria-label={name} title={name} />)}

@@ -6,6 +6,7 @@ import { FEET, loadShapes, makeFigure } from "./figure";
 import { FACES, HAIRS, START, savedLook, saveLook, swatches, valid, type Look } from "../lib/figure-look";
 import { clack } from "./brick-sound";
 import { motionAllowed } from "./motion";
+import { coloursOf, fetchFor, find, partName } from "./codes";
 
 const SCALE = 1 / 24;
 
@@ -13,6 +14,7 @@ export async function build(figure: HTMLElement) {
   const stage = figure.querySelector<HTMLElement>(".brick-stage")!;
   let look = savedLook();
   const shapes = await loadShapes(true);
+  look = await fetchFor(shapes, look);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -71,6 +73,9 @@ export async function build(figure: HTMLElement) {
   let pointer = 0;
   controls.target.set(0, height, 0);
   camera.position.set(0, height + 2.4, distance);
+  // The neighbouring parts, faded, either side of the picked one.
+  const shelf = new THREE.Group();
+  scene.add(shelf);
   controls.addEventListener("start", () => {
     controls.autoRotate = false;
     turnTo = tilt = null;
@@ -160,17 +165,19 @@ export async function build(figure: HTMLElement) {
     const made = look ?? START;
     const section = panel.querySelector<HTMLElement>(`[data-slot-panel="${picked}"]`)!;
     const index = {
-      hair: HAIRS.indexOf(made.hair),
-      face: FACES.indexOf(made.face),
+      hair: (HAIRS as readonly string[]).indexOf(made.hair),
+      face: (FACES as readonly string[]).indexOf(made.face),
       top: swatches.torso.findIndex(([, c]) => c === made.torso),
       legs: swatches.legs.findIndex(([, c]) => c === made.legs),
     }[picked];
-    named.textContent = `${section.dataset.name}: ${section.dataset.names!.split("|")[index]}`;
+    const typed = picked === "hair" ? made.hair : picked === "face" ? made.face : picked === "top" ? made.print : "";
+    const label = (picked === "top" && typed ? undefined : section.dataset.names!.split("|")[index]) ?? partName(typed);
+    named.textContent = `${section.dataset.name}: ${label.replace(/^Minifig (?:(?:Hair|Head|Torso) )?(?:with )?/, "")}`;
   };
   const pick = (slot: Slot | null) => {
     picked = slot;
     controls.autoRotate = false;
-    distance = slot ? SLOTS[slot].distance : 15;
+    distance = slot ? SLOTS[slot].distance * Math.max(1, 1.25 / (stage.clientWidth / stage.clientHeight)) : 15;
     height = slot ? heightOf(slot) : 2.1;
     tilt = slot ? 1.45 : 1.38;
     if (slot) turnTo = 0; // face the part
@@ -182,6 +189,7 @@ export async function build(figure: HTMLElement) {
       row.querySelector("[data-pick]")!.setAttribute("aria-pressed", String(row.dataset.spot === slot));
     });
     name();
+    stock();
   };
 
   // The arrows and dots follow their parts on screen.
@@ -192,24 +200,69 @@ export async function build(figure: HTMLElement) {
     if (spots.hidden) return;
     const { clientWidth, clientHeight } = stage;
     right.setFromMatrixColumn(camera.matrixWorld, 0);
+    // Half the width of the picture at the figure, in world units.
+    const wide = camera.position.distanceTo(controls.target) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+    shelf.rotation.y = controls.getAzimuthalAngle();
+    if (picked) {
+      for (const side of shelf.children) {
+        side.position.set(side.userData.by * wide * 0.8, heightOf(picked) + SLOTS[picked].y * SCALE * SMALL, -0.6);
+      }
+    }
     for (const row of rows) {
       at.set(0, heightOf(row.dataset.spot as Slot), 0.4).project(camera);
       const x = ((at.x + 1) / 2) * clientWidth;
       const y = ((1 - at.y) / 2) * clientHeight;
-      at.set(0, heightOf(row.dataset.spot as Slot), 0.4).addScaledVector(right, 1.35).project(camera);
-      const reach = THREE.MathUtils.clamp(((at.x + 1) / 2) * clientWidth - x, 62, clientWidth / 2 - 26);
+      at.set(0, heightOf(row.dataset.spot as Slot), 0.4).addScaledVector(right, picked ? wide * 0.5 : 2.3).project(camera);
+      const reach = THREE.MathUtils.clamp(((at.x + 1) / 2) * clientWidth - x, 90, clientWidth / 2 - 28);
       row.style.transform = `translate(${x}px, ${y}px)`;
       row.style.setProperty("--reach", `${reach}px`);
     }
   }
 
+  /** The next or previous choice of a slot, going round. */
+  const neighbour = (slot: Slot, by: number): Partial<Look> => {
+    const made = look ?? START;
+    const next = <T,>(list: readonly T[], from: number) => list[(Math.max(from, by > 0 ? -1 : 0) + by + list.length) % list.length];
+    if (slot === "hair") return { hair: next(HAIRS, (HAIRS as readonly string[]).indexOf(made.hair)) };
+    if (slot === "face") return { face: next(FACES, (FACES as readonly string[]).indexOf(made.face)) };
+    const key = slot === "top" ? "torso" : "legs";
+    const colour = next(swatches[key], swatches[key].findIndex(([, c]) => c === made[key]))[1];
+    return key === "torso" ? { torso: colour, print: "" } : { legs: colour };
+  };
+  const step = (slot: Slot, by: number) => choose(neighbour(slot, by));
+  const release = (object: THREE.Object3D) => object.traverse((node) => {
+    const material = (node as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined;
+    material?.map?.dispose();
+    material?.dispose();
+  });
+  const SMALL = 0.7;
+  function stock() {
+    release(shelf);
+    shelf.clear();
+    if (!picked || panel.hidden) return;
+    for (const by of [-1, 1]) {
+      const { root } = makeFigure(shapes, valid({ ...(look ?? START), ...neighbour(picked, by) }));
+      root.traverse((node) => {
+        const piece = node as THREE.Mesh;
+        if (!piece.isMesh) return;
+        let holder: THREE.Object3D | null = piece;
+        while (holder && !holder.userData.slot) holder = holder.parent;
+        piece.visible = holder?.userData.slot === picked;
+        piece.castShadow = piece.receiveShadow = false;
+        const material = piece.material as THREE.Material;
+        material.transparent = true;
+        material.opacity = 0.32;
+      });
+      root.rotation.x = Math.PI;
+      root.scale.setScalar(SCALE * SMALL);
+      root.userData.by = by;
+      shelf.add(root);
+    }
+  }
+
   const rebuild = () => {
     scene.remove(me);
-    me.traverse((node) => {
-      const material = (node as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined;
-      material?.map?.dispose();
-      material?.dispose();
-    });
+    release(me);
     ({ root: me, parts, arms, look: heads } = makeFigure(shapes, look));
     stand();
     if (apart) for (const { group: piece, out } of parts) piece.position.copy(out);
@@ -220,7 +273,9 @@ export async function build(figure: HTMLElement) {
     });
     // Each hair only comes in the colours it was made in.
     panel.querySelectorAll<HTMLElement>("[data-hair-colours]").forEach((row) => (row.hidden = row.dataset.hairColours !== (look ?? START).hair));
+    if (swatches.hair[(look ?? START).hair]) panel.querySelector<HTMLElement>("[data-typed-colours]")!.hidden = true;
     name();
+    stock();
   };
   const choose = (change: Partial<Look>) => {
     look = valid({ ...(look ?? START), ...change });
@@ -235,17 +290,6 @@ export async function build(figure: HTMLElement) {
     const key = choice.dataset.choose as keyof Look;
     choose({ [key]: key === "glasses" ? choice.getAttribute("aria-pressed") !== "true" : choice.dataset.value });
   });
-  /** The next or previous part of a slot, going round. */
-  const step = (slot: Slot, by: number) => {
-    const made = look ?? START;
-    const next = <T,>(list: readonly T[], from: number) => list[(from + by + list.length) % list.length];
-    if (slot === "hair") choose({ hair: next(HAIRS, HAIRS.indexOf(made.hair)) });
-    else if (slot === "face") choose({ face: next(FACES, FACES.indexOf(made.face)) });
-    else {
-      const key = slot === "top" ? "torso" : "legs";
-      choose({ [key]: next(swatches[key], swatches[key].findIndex(([, c]) => c === made[key]))[1] });
-    }
-  };
   spots.addEventListener("click", (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>("button");
     if (!button) return;
@@ -264,6 +308,13 @@ export async function build(figure: HTMLElement) {
     if (panel.hidden || Math.hypot(event.clientX - down.x, event.clientY - down.y) > 6) return;
     const box = renderer.domElement.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2), camera);
+    const side = picked && ray.intersectObject(shelf, true).find(({ object }) => object.visible)?.object;
+    if (side && picked) {
+      let top: THREE.Object3D = side;
+      while (top.parent && top.parent !== shelf) top = top.parent;
+      step(picked, top.userData.by);
+      return;
+    }
     let hit: THREE.Object3D | null = ray.intersectObject(me, true)[0]?.object ?? null;
     while (hit && !hit.userData.slot) hit = hit.parent;
     if (!hit && !picked) return;
@@ -271,7 +322,50 @@ export async function build(figure: HTMLElement) {
     pick((hit?.userData.slot as Slot | undefined) ?? null);
   });
   figure.addEventListener("keydown", (event) => {
+    if ((event.target as Element).matches("input")) return;
     if (event.key === "Escape" && picked) pick(null);
+    else if (picked && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      event.preventDefault();
+      step(picked, event.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
+
+  // A typed code: the part is fetched, put on and shown up close.
+  const form = panel.querySelector<HTMLFormElement>("[data-code]")!;
+  const said = panel.querySelector<HTMLElement>("[data-code-said]")!;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const typed = form.querySelector("input")!.value;
+    if (!typed.trim()) return;
+    said.textContent = said.dataset.loading!;
+    try {
+      const found = await find(shapes, typed);
+      if ("problem" in found) {
+        said.textContent = said.dataset[found.problem]!;
+        return;
+      }
+      const made = found.change;
+      // A typed hair offers the colours it was really made in.
+      if (made.hair && !swatches.hair[made.hair]) {
+        const colours = await coloursOf(made.hair);
+        const row = panel.querySelector<HTMLElement>("[data-typed-colours]")!;
+        row.replaceChildren(...colours.map((colour) => {
+          const swatch = document.createElement("button");
+          Object.assign(swatch, { type: "button", className: "swatch", title: colour });
+          swatch.setAttribute("aria-label", colour);
+          Object.assign(swatch.dataset, { choose: "hairColour", value: colour });
+          swatch.style.setProperty("--swatch", colour);
+          return swatch;
+        }));
+        row.hidden = false;
+        if (!made.hairColour && colours.length && !colours.includes((look ?? START).hairColour)) made.hairColour = colours[0];
+      }
+      choose(made);
+      pick(found.slot);
+      said.textContent = `✓ ${found.name}`;
+    } catch {
+      said.textContent = said.dataset.offline!;
+    }
   });
   const any = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
   button("random").addEventListener("click", () => {
