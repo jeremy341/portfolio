@@ -2675,3 +2675,20 @@ body:has(.hero.is-world) .site-header .sound-btn {
     display: none;
   }
 }
+
+/* On a phone the figure stays in sight while you pick its parts. */
+@media (max-width: 759px) {
+  .brick:has(.creator:not([hidden])) {
+    overflow: visible;
+  }
+
+  .brick:has(.creator:not([hidden])) .brick-stage {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 38vh;
+    min-height: 0;
+    aspect-ratio: auto;
+    background: #a9d1f7;
+  }
+}
