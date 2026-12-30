@@ -2385,3 +2385,21 @@ pre.shiki {
     display: none;
   }
 }
+
+/* On a wide screen there is sky to the left of the town: the intro stands there, narrow. */
+@media (min-width: 1100px) {
+  .hero.is-world:not(.has-moved) .hero-text {
+    top: 92px;
+    bottom: auto;
+    width: 232px;
+    padding: 14px 16px;
+  }
+
+  .hero.is-world:not(.has-moved) .hero-text h1 {
+    font-size: 1.5rem;
+  }
+
+  .hero.is-world:not(.has-moved) .hero-story {
+    font-size: 0.85rem;
+  }
+}
