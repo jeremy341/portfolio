@@ -12,7 +12,7 @@ export async function start(hero: HTMLElement) {
   world.ui.querySelector<HTMLElement>(".world-bar")!.hidden = true;
   const scene = new THREE.Scene();
   const { renderer, camera } = stage(scene, hero.querySelector<HTMLElement>("[data-ground]")!);
-  const places = island(scene, world.title);
+  const { places } = island(scene, world.title);
   const canvas = renderer.domElement;
   const angle = THREE.MathUtils.degToRad(57);
   let turn = 0.35;
