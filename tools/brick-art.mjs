@@ -84,8 +84,8 @@ window.render = (spec, turn) => {
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
-  const camera = new THREE.PerspectiveCamera(24, 720 / 620, 1, 200);
-  const reach = Math.max(cols, rows * 1.15) * 2.75;
+  const camera = new THREE.PerspectiveCamera(9, 720 / 620, 1, 400);
+  const reach = Math.max(cols, rows * 1.15) * 7.4;
   camera.position.set(0, reach * 0.82, reach * 0.57);
   camera.lookAt(0, 0, 0);
   renderer.render(scene, camera);
@@ -112,9 +112,9 @@ await page.route("https://l/**", (route) => {
 });
 await page.goto("https://l/");
 await page.waitForFunction(() => window.render);
-const turns = { mira: -0.14, torchvk: 0.1, poorup: 0.32, fluidic: -0.2, writing: 0.12 };
+// No turn and a long lens, so the builds line up with the baseplate behind them.
 for (const [name, spec] of Object.entries(builds)) {
-  const [data, width, height] = await page.evaluate(([s, t]) => window.render(s, t), [spec, turns[name]]);
+  const [data, width, height] = await page.evaluate((s) => window.render(s, 0), spec);
   writeFileSync(new URL(`public/previews/bricks/${name}.webp`, root), Buffer.from(data.split(",")[1], "base64"));
   console.log(name, width, height);
 }

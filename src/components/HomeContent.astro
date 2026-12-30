@@ -15,11 +15,13 @@ const [latest, ...older] = posts;
 const [first, ...last] = site.name.split(" ");
 const projectFor = { mira: "mira", torchvk: "torchvk", poorup: "poorup", fluidic: "fluidicstudio" };
 const pieces = [
-  { id: "mira", width: 596, height: 375, slug: "mira", name: "MIRA" },
-  { id: "torchvk", width: 568, height: 294, slug: "torchvk", name: "TorchVK" },
-  { id: "fluidic", width: 492, height: 411, slug: "fluidicstudio", name: "FluidicStudio" },
-  { id: "poorup", width: 607, height: 506, slug: "poorup", name: "Poorup" },
+  { id: "mira", width: 565, height: 330, slug: "mira", name: "MIRA" },
+  { id: "torchvk", width: 556, height: 262, slug: "torchvk", name: "TorchVK" },
+  { id: "fluidic", width: 471, height: 385, slug: "fluidicstudio", name: "FluidicStudio" },
+  { id: "poorup", width: 499, height: 402, slug: "poorup", name: "Poorup" },
 ] as const;
+// Loose bricks to stack: width and height in studs, and colour.
+const loose = [[4, 2, "red"], [2, 2, "yellow"], [4, 2, "blue"], [2, 2, "green"], [4, 1, "fg"], [2, 2, "red"]] as const;
 ---
 
 <div class="hero">
@@ -44,11 +46,19 @@ const pieces = [
     ))}
     <li class="piece piece-writing">
       <a class="note-card" href={url(lang, `/blog/${latest.slug}/`)} draggable="false">
-        <img src="/previews/bricks/writing.webp" width="499" height="397" alt="" draggable="false" />
+        <img src="/previews/bricks/writing.webp" width="522" height="355" alt="" draggable="false" />
         <span class="build-name"><span class="note-kicker">{t.homeLatest}</span> <span class="note-title">{latest.title}</span></span>
       </a>
     </li>
+    {loose.map(([w, h, color], index) => (
+      <li class={`piece loose loose-${index}`} style={`--w:${w};--h:${h};--c:var(--${color})`} aria-hidden="true"></li>
+    ))}
   </ul>
+  <p class="pile-tools">
+    <span>{t.pileHint}</span>
+    <button type="button" data-tidy>{t.pileTidy}</button>
+    <button type="button" data-sound aria-pressed="true">{t.pileSound}</button>
+  </p>
 </div>
 
 <script>
