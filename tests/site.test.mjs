@@ -341,10 +341,21 @@ test("pictures are only the portfolio's own, on the pages that show them", () =>
     const rel = file.slice(dist.length + 1).split("\\").join("/");
     const route = rel.replace(/^de\//, "");
     assert.doesNotMatch(html, /<svg|<canvas|<picture/, `${file} contains unexpected graphics`);
+    assert.equal(html.includes("data-brick"), route === "about/index.html", `${rel}: the brick figure lives on About only`);
     if (/<img [^>]*\bsrc=/.test(html)) {
       assert.match(route, /^(index\.html|work\/index\.html|(work\/[\w-]+|certificates|about)\/index\.html)$/, `${rel} should not carry pictures`);
     }
   }
+});
+
+test("the brick figure ships its part shapes and credits them", () => {
+  const shapes = JSON.parse(page("lego/parts.json"));
+  assert.deepEqual(Object.keys(shapes).sort(), ["15428", "3626bpsf", "3626bpsf:0", "3815", "3816", "3817", "3818", "3819", "3820", "79688", "973"]);
+  for (const path of ["about/index.html", "de/about/index.html"]) {
+    assert.match(page(path), /LDraw\.org/);
+    assert.match(page(path), /LEGO® (is a trademark|ist eine Marke)/);
+  }
+  assert.match(page("lego/NOTICE.txt"), /CC BY 4\.0/);
 });
 
 test("old /#id project links still resolve", () => {

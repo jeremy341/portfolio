@@ -39,7 +39,7 @@ His own line: "Curiosity takes me from software down to the hardware underneath.
 - Light, warm and friendly, not corporate: dotted paper, white sheets, one soft colour per project.
 - Projects, posts and certificates are the content. Pictures on project cards and pages are real (the software, the project's own charts, certificates) and carry a caption that says what they show.
 - Light theme only.
-- Planned: a 3D brick figure of Jeremy on the About page, and nowhere else.
+- A 3D brick figure of Jeremy on the About page, and nowhere else.
 - No "JD" logo.
 
 ## Evidence on Hand

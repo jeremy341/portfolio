@@ -1,5 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import BrickJerry from "../../../components/BrickJerry.astro";
 import { getContent, renderMarkdown } from "../../../lib/content";
 import { langOf, langParams, ui, url } from "../../../lib/i18n";
 import { breadcrumbs, personNode } from "../../../lib/seo";
@@ -30,12 +31,15 @@ const schema = [
   <h1 class="page-title">{t.aboutTitle}</h1>
   <p class="page-lead">{about.profile}</p>
 
-  <section class="index" aria-label={t.aboutTitle}>
-    <div class="prose wide">
-      <Fragment set:html={renderMarkdown(about.biography, lang)} />
-      <p><a href={url(lang, "/about/story/")}>{t.aboutStoryLink}</a></p>
-    </div>
-  </section>
+  <div class="about-top">
+    <section class="index" aria-label={t.aboutTitle}>
+      <div class="prose wide">
+        <Fragment set:html={renderMarkdown(about.biography, lang)} />
+        <p><a href={url(lang, "/about/story/")}>{t.aboutStoryLink}</a></p>
+      </div>
+    </section>
+    <BrickJerry lang={lang} />
+  </div>
 
   <section class="index" aria-labelledby="buttons-title">
     <div class="buttons block">
