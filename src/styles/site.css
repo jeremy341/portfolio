@@ -512,24 +512,14 @@ main.frame {
 
 .piece {
   position: absolute;
-  touch-action: none;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 .piece {
   width: calc(var(--studs) * var(--stud));
 }
 
-/* The higher a brick is stacked, the longer its shadow. */
 .piece img {
   width: 100%;
-  filter: drop-shadow(-1px calc(var(--level, 0) * 4px + 2px) calc(var(--level, 0) * 3px + 1px) rgb(27 42 52 / 0.3));
-}
-
-.loose.held img {
-  filter: drop-shadow(-2px 14px 8px rgb(27 42 52 / 0.3));
 }
 
 .pile-tools {
@@ -541,6 +531,10 @@ main.frame {
   gap: 8px 12px;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.pile-tools {
+  display: none;
 }
 
 .pile-tools button {
@@ -580,15 +574,6 @@ main.frame {
   scale: 1.04;
 }
 
-.piece.held {
-  cursor: grabbing;
-}
-
-.piece.held img {
-  translate: 0 -12px;
-  scale: 1.08;
-}
-
 .build-name {
   display: inline-block;
   margin-top: 6px;
@@ -611,12 +596,6 @@ main.frame {
 .piece-fluidic { left: 0; top: 60%; }
 .piece-poorup { left: 66%; top: 59%; }
 
-.loose-0 { left: 1%; top: 36%; }
-.loose-1 { left: 5%; top: 48%; }
-.loose-2 { left: 79%; top: 39%; }
-.loose-3 { left: 77%; top: 50%; }
-.loose-4 { left: 43%; top: 91%; }
-.loose-5 { left: 45%; top: 77%; }
 
 @media (min-width: 760px) and (max-width: 1150px) {
   :root { --stud: 14px; --stud-y: calc(14px * 0.78); }
@@ -844,12 +823,6 @@ main.frame {
   .piece-fluidic { left: 0; top: 57%; }
   .piece-poorup { left: 66%; top: 56%; }
 
-  .loose-0 { left: 0; top: 33%; }
-  .loose-1 { left: 4%; top: 44%; }
-  .loose-2 { left: 76%; top: 36%; }
-  .loose-3 { left: 80%; top: 46%; }
-  .loose-4 { left: 40%; top: 90%; }
-  .loose-5 { left: 44%; top: 76%; }
 
   .piece-writing span.note-title {
     position: absolute;
@@ -2122,5 +2095,97 @@ pre.shiki {
 }
 
 .card-art img {
+  border-radius: 4px 4px 0 0;
+}
+
+/* The 3D ground: it takes the whole width, and the HTML hero steps aside for it. */
+.ground {
+  display: none;
+}
+
+.hero.is-3d {
+  display: block;
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  min-height: 0;
+  margin: -64px 0 0 -50vw;
+  padding: 0;
+}
+
+.is-3d .ground {
+  display: block;
+}
+
+.ground canvas {
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Still there for screen readers, and shown when a keyboard reaches into it. */
+.is-3d .hero-text,
+.is-3d .pile {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.is-3d .hero-text:focus-within,
+.is-3d .pile:focus-within {
+  z-index: 3;
+  top: 80px;
+  left: var(--pad);
+  width: min(460px, 90vw);
+  height: auto;
+  padding: 20px;
+  overflow: visible;
+  clip-path: none;
+  background: var(--sheet);
+}
+
+.is-3d .pile:focus-within .piece {
+  position: static;
+  width: auto;
+}
+
+.is-3d .pile:focus-within img {
+  display: none;
+}
+
+.is-3d .pile-tools {
+  display: flex;
+  position: absolute;
+  right: var(--pad);
+  bottom: 14px;
+}
+
+.is-3d .pile-tools span {
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: var(--sheet);
+}
+
+@media (max-width: 759px) {
+  .is-3d .pile-tools {
+    position: static;
+    justify-content: center;
+    padding: 10px var(--pad) 0;
+  }
+}
+
+/* Titles sit on their own white tile, clear of the studs. */
+.page-title,
+.page-lead,
+.article-meta {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 14px;
+  background: var(--sheet);
+}
+
+.page-title {
   border-radius: 4px 4px 0 0;
 }

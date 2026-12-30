@@ -7,34 +7,8 @@ const root = new URL("..", import.meta.url);
 
 // Each letter is one stud: K black, D dark grey, G grey, W white, R red, B blue, Y yellow,
 // N green, C light blue, O gold. A dot is empty. "top" is a second layer of plates.
-const builds = {
-  mira: {
-    base: ["....KKKK......", "...KKKKKK.....", "KKKKKKKKKKKKKK", "KDDDKKKKKKDRRK", "KKKKKKKKKKKKKK", "KKKKKKKKKKKKKK", "KKKKKKKKKKKKKK", "KKKKKKKKKKKKKK", "KKKKKKKKKKKKKK", "KKKKKKKKKKKKKK"],
-    top: ["..............", "..............", "..............", "....GGGGGG....", "...GBBBBBBG...", "...GBCCBBBG...", "...GBCBBBBG...", "...GBBBBBBG...", "....GGGGGG....", ".............."],
-  },
-  torchvk: {
-    base: ["DDDDDDDDDDDDDDDD", "DKKKKKKKKKKKKKKG", "DKKKKKKKKKKKKKKG", "DKKKKKKKKKKKKKKG", "DKKKKKKKKKKKKKKG", "DKKKKKKKKKKKKKKG", "DKKKKKKKKKKKKKKG", "DDDDDDDDDDDDDDDD", "...OOOOOOO.OO..."],
-    top: ["................", "..GGGG....GGGG..", ".GKKKKG..GKKKKG.", ".GKRRKG..GKRRKG.", ".GKRRKG..GKRRKG.", ".GKKKKG..GKKKKG.", "..GGGG....GGGG..", "................", "................"],
-  },
-  poorup: {
-    base: ["RRRRRRRRRR", "RRRRRRRRRR", "RRRRRRRRRR", "RRRRRRRRRR", "RRRRRRRRRR", "RRRRRRRRRR", "RRRRRRRRRR", "RRRRRRRRRR", "RRRRRRRRRR", "RRRRRRRRRR"],
-    top: ["..........", ".WW....WW.", ".WW....WW.", "..........", "....WW....", "....WW....", "..........", ".WW....WW.", ".WW....WW.", ".........."],
-  },
-  fluidic: {
-    base: [".....BB.....", "....BBBB....", "....BBBB....", "...BBBBBB...", "..BBBBBBBB..", ".BBBBBBBBBB.", ".BBBBBBBBBB.", ".BBBBBBBBBB.", "..BBBBBBBB..", "...BBBBBB..."],
-    top: ["............", "............", ".....C......", "....C.......", "...CC.......", "..CC........", "..C.........", "..C.........", "...C........", "............"],
-  },
-  writing: {
-    base: ["YYYYYYYYYY...", "YWWWWWWWWY...", "YWWWWWWWWY...", "YWWWWWWWWY...", "YWWWWWWWWY...", "YWWWWWWWWY...", "YWWWWWWWWY...", "YWWWWWWWWY...", "YWWWWWWWWY...", "YYYYYYYYYY..."],
-    top: [".............", "..KKKKKK...R.", "..........RR.", "..GGGGG..YY..", "........YY...", "..GGGG.YY....", "......YY.....", "..GG.OO......", "....KO.......", "............."],
-  },
-};
-
-// Loose bricks to stack, one stud letter per colour.
-const loose = { "brick-red-4x2": ["R", 4, 2], "brick-yellow-2x2": ["Y", 2, 2], "brick-blue-4x2": ["B", 4, 2], "brick-green-2x2": ["N", 2, 2], "brick-black-4x1": ["K", 4, 1], "brick-red-2x2": ["R", 2, 2] };
-for (const [name, [c, w, d]] of Object.entries(loose)) {
-  builds[name] = { base: Array(d).fill(c.repeat(w)), top: Array(d).fill(".".repeat(w)) };
-}
+const source = readFileSync(new URL("src/scripts/brick-builds.ts", root), "utf8");
+const builds = new Function(`return ${source.slice(source.indexOf("= {", source.indexOf("const builds")) + 2, source.indexOf("\n};") + 2)}`)();
 
 // Every picture is drawn with the same oblique view: the floor stays a straight grid, squashed
 // from back to front, and height moves a point up and to the right. S is pixels per stud.
