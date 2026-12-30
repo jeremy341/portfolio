@@ -10,20 +10,22 @@ import { fetchFor } from "../codes";
 import { clack, soundSwitch } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { motionAllowed } from "../motion";
-import { H, NAME_Z, SIZE, TREES, island, stage, type Loose } from "./town";
+import { H, SIZE, island, stage, type Loose } from "./town";
+import { terrain } from "./ground";
 import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
-import { layout, PLATE } from "./layout";
 import { visitors } from "./visitors";
 
-const POSE = 1 / 12; // seconds each pose is held
-const SPEED = 9; // studs a second
+const POSE = 1 / 15; // seconds each pose is held, as in a brick film
+const SWING = 0.82; // how far a leg swings, in radians
+const STRIDE = 2 * (LEG / 20) * Math.sin(SWING); // ground covered by one step
+const SPEED = 7; // studs a second
 const SCALE = 1; // of the figure: true to the town, so its legs are one stud each
 CameraControls.install({ THREE });
 
 const EYE = 4.4;
 const FOV_FIRST = 60; // vertical: about 90 degrees across on a wide screen
-const HOME = { target: [0, 4, -5], distance: 132, elevation: 50 };
+const HOME = { target: [0, 4, -5], distance: 156, elevation: 50 };
 
 export async function start(hero: HTMLElement) {
   if (!document.createElement("canvas").getContext("webgl2")) return;
@@ -306,19 +308,21 @@ export async function start(hero: HTMLElement) {
   const APART = 1.8;
   const over = (b: Loose, x: number, z: number, margin = 0.5) =>
     x > b.x - margin && x < b.x + b.w + margin && z > b.z - margin && z < b.z + b.d + margin;
-  /** The height of whatever is under a point: the ground, or the top of loose bricks. */
+  /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
   const floorAt = (x: number, z: number) =>
-    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), 0.3);
-  // For sitting: the plates and bricks themselves, not the tops of their studs.
-  const low = layout();
-  const flat = [...low.ground, ...low.bricks].filter((b) => b.y >= 0 && b.y + b.h <= 1);
+    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0));
+  const land = terrain();
+  /** The top of a plate, tile or loose brick at a point, without its studs. */
   const surfaceAt = (x: number, z: number) => {
-    let top = 0;
-    for (const b of flat) if (over(b as unknown as Loose, x, z, 0)) top = Math.max(top, b.y + PLATE);
+    let top = land.surface(x, z);
     for (const b of loose) if (b !== carried && over(b, x, z, 0)) top = Math.max(top, b.y + H);
     return top;
   };
+  const blocked = land.blocked;
   let seat: Seat | null = null;
+  let stand: Seat | null = null; // where the feet click onto studs
+  let still = 0; // seconds without moving
+  let falling: { brick: Loose; time: number } | null = null; // one just put down
   const place = (b: Loose) => b.group.position.set(b.x + b.w / 2, b.y, b.z + b.d / 2);
   const overlap = (a: Loose, b: Loose) =>
     Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0.5 && Math.min(a.z + a.d, b.z + b.d) - Math.max(a.z, b.z) > 0.5;
@@ -367,19 +371,24 @@ export async function start(hero: HTMLElement) {
     const b = carried!;
     const x = Math.round(walker.position.x + Math.sin(heading) * 3.2 - b.w / 2);
     const z = Math.round(walker.position.z + Math.cos(heading) * 3.2 - b.d / 2);
-    if (blocked(x + b.w / 2, z + b.d / 2)) return;
-    Object.assign(b, { x, z });
-    b.y = loose.reduce((top, o) => (o !== b && overlap(o, b) ? Math.max(top, o.y + H) : top), 0);
+    // It rests on the highest thing under it, studs or tiles, and never passes through the town.
+    let y = loose.reduce((top, o) => (o !== b && overlap(o, { ...b, x, z }) ? Math.max(top, o.y + H) : top), 0);
+    for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) y = Math.max(y, land.surface(x + i + 0.5, z + j + 0.5));
+    if (land.taken(x, y, z, b.w, b.d)) return;
+    Object.assign(b, { x, y, z });
     scene.add(b.group);
     b.group.scale.setScalar(1);
     b.group.rotation.set(0, 0, 0);
     place(b);
     carried = undefined;
-    clack(b.y ? 880 : 640, 0.6);
+    // It drops the last bit and clicks on.
+    if (motionAllowed()) falling = { brick: b, time: 0 };
+    else clack(640, 0.6);
   };
   const grab = () => {
     if (apart) return;
     if (carried) return put();
+    falling = null;
     const found = reachable();
     if (found) take(found);
     else if (near) world.link(near)?.click();
@@ -427,35 +436,35 @@ export async function start(hero: HTMLElement) {
   marker.rotation.x = Math.PI / 2;
   scene.add(marker);
 
-  const blocked = (x: number, z: number) =>
-    Math.abs(x) > SIZE.x - 2 ||
-    Math.abs(z) > SIZE.z - 2 ||
-    places.some((p) => x > p.box.min.x - 0.8 && x < p.box.max.x + 0.8 && z > p.box.min.z - 0.8 && z < p.box.max.z + 0.8) ||
-    (z > NAME_Z - 1.5 && z < NAME_Z + 3.5 && Math.abs(x) < 36) ||
-    TREES.some(([tx, tz]) => Math.hypot(x - tx - 2, z - tz - 2) < 3);
-
   // Other visitors, if the site has a guest book.
   const guests = hero.dataset.visitors
-    ? visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6 })
+    ? visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt })
     : null;
 
   // The pose changes on a slower clock than the picture: that is the brick-film look.
   let held = 0;
-  let step = 0;
   let turning = heading;
   let walking = false;
   let wave = 0;
   let idle = 0;
   let glance = 0;
+  let phase = 0; // where in its stride the figure is
+  let walked = 0; // ground covered since the last pose
+  let landing = 0; // poses left of taking a landing
   const pose = () => {
     const calm = !motionAllowed();
     const stride = walking && !jumps && !sitting;
-    step = stride ? step + 1 : 0;
-    const phase = (step * Math.PI) / 4; // four poses to a step
-    const swing = Math.sin(phase) * 0.75;
+    // The stride is measured along the ground, so the feet keep up with it instead of sliding.
+    const was = phase;
+    phase = stride ? phase + (Math.min(walked, STRIDE * 0.45) / STRIDE) * Math.PI : 0;
+    walked = 0;
+    const swing = Math.sin(phase) * SWING;
+    // Coming down from a jump, the legs kick forward for a moment to take the landing.
+    const crouch = !jumps && !sitting && landing > 0;
+    landing = Math.max(0, landing - 1);
     wave = walking ? 0 : Math.max(0, wave - 1);
     // Negative turns a limb forwards. Legs: walking, tucked up in the air, or out when sitting.
-    const legs = sitting ? [-Math.PI / 2, -Math.PI / 2] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : [swing, -swing];
+    const legs = sitting ? [-Math.PI / 2, -Math.PI / 2] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : crouch ? [-0.65, -0.65] : [swing, -swing];
     const arms = carried ? [CARRY, CARRY] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
     if (wave && !carried) arms[1] = -2.5 + (wave % 4 < 2 ? 0.25 : -0.25);
     me.legs.forEach((leg, i) => (leg.rotation.x = legs[i]));
@@ -464,19 +473,31 @@ export async function start(hero: HTMLElement) {
     flipper.rotation.x = flip > 0 ? (Math.ceil((1 - flip / FLIP) * 7) / 7) * Math.PI * 2 : 0;
     // Stiff legs lower the hips as they spread, and the body rocks from foot to foot.
     // Sitting lowers the hip axle until the backs of the legs rest on the surface.
-    const drop = sitting ? (LEG / 20) * SCALE - UNDER : (LEG / 20) * SCALE * (1 - Math.cos(stride ? swing : 0));
+    const drop = sitting ? (LEG / 20) * SCALE - UNDER : (LEG / 20) * SCALE * (1 - Math.cos(crouch ? 0.65 : stride ? swing : 0));
     body.position.y = -MIDDLE - (calm && !sitting ? 0 : drop);
-    body.rotation.z = calm || !stride ? 0 : Math.sin(phase) * 0.05;
-    if (stride && step % 4 === 2) clack(260, 0.07);
+    // The hips turn with each step while the head stays on course, and a run leans in.
+    const twist = calm || !stride ? 0 : Math.sin(phase) * 0.09;
+    body.rotation.set(calm || !stride || !keys.has("shift") ? 0 : 0.12, twist, calm || !stride ? 0 : Math.sin(phase) * 0.035);
+    // A footstep each time a leg reaches the end of its swing.
+    if (stride && Math.floor(phase / Math.PI + 0.5) !== Math.floor(was / Math.PI + 0.5)) clack(260, 0.07);
     idle = walking ? 0 : idle + 1;
     if (idle % 30 === 29 && !calm) glance = [-0.7, 0, 0.7][Math.floor(Math.random() * 3)];
     if (walking) glance = 0;
-    for (const turned of me.look) turned.rotation.y = glance;
+    for (const turned of me.look) turned.rotation.y = glance - twist;
+    // Doors swing open in held steps as someone walks up.
+    for (const p of places) {
+      const to = p.id === near ? 1.9 : 0;
+      const gap = to - p.hinge.rotation.y;
+      if (!gap) continue;
+      if (p.hinge.rotation.y === 0) clack(340, 0.2);
+      p.hinge.rotation.y = calm || Math.abs(gap) < 0.4 ? to : p.hinge.rotation.y + Math.sign(gap) * 0.4;
+    }
   };
 
   const clock = new THREE.Clock();
   const direction = new THREE.Vector3();
   const before = new THREE.Vector3();
+  const at0 = new THREE.Vector3();
   const eye = new THREE.Vector3();
   const gaze3 = new THREE.Vector3();
   let blend = 0; // 0 outside, 1 behind the figure's eyes
@@ -533,6 +554,7 @@ export async function start(hero: HTMLElement) {
     turning += off * (1 - Math.exp(-dt * 16));
     walker.rotation.y = turning;
     walking = moved;
+    if (moved) walked += Math.hypot(walker.position.x - before.x, walker.position.z - before.z);
     // Gravity, and landing on whatever is below.
     const under = floorAt(walker.position.x, walker.position.z);
     if (sitting && seat) {
@@ -546,9 +568,24 @@ export async function start(hero: HTMLElement) {
       if (walker.position.y <= under && rise <= 0) {
         walker.position.y = under;
         rise = jumps = flip = 0;
+        landing = motionAllowed() ? 2 : 0;
         clack(300, 0.3);
       }
-    } else walker.position.y = under;
+    } else if (!stand) walker.position.y = under;
+    // Standing still on studs, the feet click onto them, the way a real figure stands.
+    still = moved || goal || keys.size || jumps || sitting || apart || first || carried ? 0 : still + dt;
+    if (!still) stand = null;
+    else if (still > 0.25 && !stand) {
+      const spot = seatNear(surfaceAt, blocked, at0.copy(walker.position).setY(walker.position.y - 0.2), heading, 0);
+      if (spot && land.studded(spot.x, spot.z)) (stand = spot), (heading = spot.heading), clack(520, 0.12);
+    }
+    if (stand) walker.position.lerp(spot.set(stand.x, stand.y, stand.z), motionAllowed() ? 1 - Math.exp(-dt * 12) : 1);
+    if (falling) {
+      const { brick } = falling;
+      falling.time += dt / 0.18;
+      brick.group.position.y = brick.y + 1.4 * Math.max(0, 1 - falling.time ** 2);
+      if (falling.time >= 1) (falling = null), clack(brick.y ? 880 : 640, 0.6);
+    }
     flip = Math.max(0, flip - dt);
     if (apart) {
       apart = Math.max(0, apart - dt);

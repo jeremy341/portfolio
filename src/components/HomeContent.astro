@@ -25,6 +25,7 @@ const lines: Record<string, string[]> = {
   work: projects.map((project) => project.name),
   blog: posts.slice(0, 3).map((post) => post.title),
   about: [t.world.aboutLine],
+  wardrobe: [t.world.wardrobeLine],
 };
 ---
 
@@ -57,7 +58,7 @@ const lines: Record<string, string[]> = {
     <button type="button" data-sound aria-pressed="true">{t.pileSound}</button>
   </p>
   <div class="world-ui" data-world-ui hidden>
-    {pieces.map(({ id, path, name }) => (
+    {[...pieces, { id: "wardrobe", path: "/creator/", name: t.world.wardrobe }].map(({ id, path, name }) => (
       <div class="world-card" data-card={id} data-name={name} hidden>
         <h2>{name}</h2>
         <ul>{lines[id].map((line) => <li>{line}</li>)}</ul>

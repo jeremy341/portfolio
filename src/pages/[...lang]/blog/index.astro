@@ -29,7 +29,11 @@ const schema = [
 
 <Base title={t.writingTitle} description={t.writingDescription(site.name)} schema={schema} lang={lang}>
   <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
-  <h1 class="page-title">{t.writingTitle}</h1>
+  <div class="paper paper-front">
+  <header class="masthead">
+    <h1 class="page-title">{t.writingTitle}</h1>
+    <p class="masthead-line"><span>{site.name}</span><time datetime={isoDate(posts[0].publishedAt)}>{formatDate(posts[0].publishedAt, lang)}</time></p>
+  </header>
 
   <section class="index" aria-label={t.articlesAria}>
     <ol class="entries">
@@ -45,4 +49,5 @@ const schema = [
       ))}
     </ol>
   </section>
+  </div>
 </Base>

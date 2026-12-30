@@ -101,7 +101,7 @@ function sign(text: string, w: number) {
   return m;
 }
 
-export type Place = { id: string; box: THREE.Box3; group: THREE.Group; door: THREE.Vector3 };
+export type Place = { id: string; box: THREE.Box3; group: THREE.Group; door: THREE.Vector3; hinge: THREE.Group };
 export type Title = (id: string) => string;
 /** A brick that can be carried about. x and z are its back left corner, y its bottom. */
 export type Loose = { group: THREE.Group; x: number; y: number; z: number; w: number; d: number };
@@ -117,12 +117,18 @@ export function island(scene: THREE.Scene, titles: Title) {
     for (const b of own) rest.delete(b);
     const group = new THREE.Group();
     scene.add(group);
-    draw(group, own, HOUSE_EDGE);
+    draw(group, own.filter((b) => !b.door), HOUSE_EDGE);
+    // The door swings about its left edge.
+    const leaf = own.filter((b) => b.door);
+    const hinge = new THREE.Group();
+    hinge.position.set(Math.min(...leaf.map((b) => b.x)), 0, Math.min(...leaf.map((b) => b.z)));
+    draw(hinge, leaf, HOUSE_EDGE).position.copy(hinge.position).negate();
+    group.add(hinge);
     const board = sign(titles(id).toUpperCase(), 8);
     board.position.set(x + w / 2, PLATE + H * 6.5, z + d + PLATE / 2);
     group.add(board);
     const door = new THREE.Vector3(x + w / 2, 0, z + d + 2.5);
-    places.push({ id, group, door, box: new THREE.Box3(new THREE.Vector3(x - 0.5, 0, z - 0.5), new THREE.Vector3(x + w + 0.5, top, z + d + 0.5)) });
+    places.push({ id, group, door, hinge, box: new THREE.Box3(new THREE.Vector3(x - 0.5, 0, z - 0.5), new THREE.Vector3(x + w + 0.5, top, z + d + 0.5)) });
   }
   draw(scene, [...rest]);
 
@@ -147,9 +153,9 @@ export function stage(scene: THREE.Scene, holder: HTMLElement) {
   const sun = new THREE.DirectionalLight(0xffffff, 1.7);
   sun.position.set(30, 60, 35);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(3072, 3072);
   sun.shadow.bias = -0.0006;
-  Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, far: 200 });
+  Object.assign(sun.shadow.camera, { left: -85, right: 85, top: 85, bottom: -85, far: 250 });
   scene.add(sun);
   const fill = new THREE.DirectionalLight(0xffffff, 0.8);
   fill.position.set(-10, 12, 60);

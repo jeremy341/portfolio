@@ -2666,3 +2666,293 @@ body:has(.hero.is-world) .site-header .sound-btn {
 .town-tag p[hidden] {
   display: none;
 }
+
+/* The inner pages follow the town: the blog is the newsroom's paper, each project is a boxed
+   set, and a project page reads like its building booklet. */
+
+/* ---- Newspaper ---- */
+.paper {
+  --paper: #fbf9f2;
+  --serif: Georgia, "Times New Roman", serif;
+  max-width: 1040px;
+  margin: 0 auto 40px;
+  padding: clamp(20px, 5vw, 56px);
+  background: var(--paper);
+  box-shadow: 0 1px 0 #d9d5c8, 0 18px 40px rgb(27 42 52 / 0.12);
+}
+
+.blog-article.paper {
+  max-width: 820px;
+}
+
+.paper .page-title,
+.paper .page-lead,
+.paper .article-meta {
+  width: auto;
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--serif);
+}
+
+.paper .back-link {
+  margin-bottom: 20px;
+}
+
+.masthead {
+  text-align: center;
+  border-bottom: 6px double var(--fg);
+  margin-bottom: 8px;
+}
+
+.paper .masthead .page-title {
+  margin: 0;
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  line-height: 1.05;
+}
+
+.masthead-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 8px 0 0;
+  padding: 6px 0;
+  border-top: 1px solid var(--fg);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.paper .entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 0 32px;
+  max-width: none;
+  margin: 0;
+}
+
+.paper .entries > li {
+  margin: 0;
+  padding: 24px 0;
+  border-bottom: 1px solid #cfcabb;
+}
+
+/* The newest story runs across the top of the page. */
+.paper .entries > li:first-child {
+  grid-column: 1 / -1;
+  border-bottom: 3px solid var(--fg);
+}
+
+.paper .entries > li > .entry,
+.paper .entries > li > a.entry:hover {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  translate: none;
+  transform: none;
+}
+
+.paper .entry-name {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.paper .entries > li:first-child .entry-name {
+  font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+  line-height: 1.12;
+}
+
+.paper .entry:hover .entry-name {
+  color: var(--accent);
+}
+
+.paper .entry-aside {
+  order: -1;
+  text-align: left;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.paper > header {
+  margin-bottom: 24px;
+}
+
+.blog-article.paper > header {
+  border-bottom: 3px solid var(--fg);
+}
+
+.paper .article-meta {
+  padding-block: 8px;
+  font-family: var(--font-body);
+}
+
+.paper > .article-body {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.paper > .article-body > p:first-child::first-letter {
+  float: left;
+  margin: 0.08em 0.1em 0 0;
+  font-family: var(--serif);
+  font-size: 3.3em;
+  line-height: 0.85;
+}
+
+/* ---- Boxed sets ---- */
+[data-cards] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 32px 28px;
+  counter-reset: set;
+}
+
+.cards[data-cards] > li:nth-child(n) {
+  grid-column: auto;
+  counter-increment: set;
+}
+
+/* A box standing on a shelf: its picture on the front, its number on a strip underneath,
+   and the side of the carton showing. */
+[data-cards] .card,
+[data-cards] .card:hover {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: var(--tint);
+  box-shadow: 8px 8px 0 color-mix(in srgb, var(--tint), #1b2a34 34%);
+}
+
+[data-cards] .card:hover {
+  translate: -2px -6px;
+}
+
+[data-cards] .card-art {
+  order: -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin: 0;
+  padding: 18px;
+  background: radial-gradient(circle at 50% 40%, #fff, color-mix(in srgb, var(--tint), #fff 55%));
+}
+
+[data-cards] .card-art img {
+  position: static;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 2px;
+  box-shadow: 0 6px 16px rgb(27 42 52 / 0.22);
+}
+
+[data-cards] .card-chips {
+  justify-content: center;
+}
+
+[data-cards] .card-status {
+  order: -2;
+  align-self: stretch;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 0;
+  background: var(--fg);
+  color: #fff;
+}
+
+[data-cards] .card-name {
+  margin: 0;
+  padding: 16px 16px 4px;
+  font-size: 1.6rem;
+}
+
+[data-cards] .card-text {
+  margin: 0;
+  padding: 0 16px 16px;
+}
+
+[data-cards] .card::after {
+  content: "No. " counter(set, decimal-leading-zero);
+  margin-top: auto;
+  padding: 8px 16px;
+  border-top: 2px dashed rgb(27 42 52 / 0.3);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+/* ---- Building booklet ---- */
+.project > .page-title,
+.project > .page-lead {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 24px clamp(20px, 4vw, 40px);
+  background: var(--yellow);
+  box-shadow: none;
+  color: var(--fg);
+}
+
+.project > .page-title {
+  padding-bottom: 0;
+  border-top: 10px solid var(--red);
+  font-size: clamp(2.6rem, 7vw, 4.6rem);
+}
+
+.project > .page-lead {
+  padding-top: 8px;
+  margin-bottom: 28px;
+}
+
+.project .rail .record {
+  border: 3px solid var(--blue);
+  border-radius: 10px;
+  background: #e5f1fb;
+  box-shadow: none;
+}
+
+.project .work-story,
+.project .project-body {
+  counter-reset: step;
+}
+
+.project .work-chapter,
+.project .project-body > .block,
+.project .work-story > .block {
+  counter-increment: step;
+}
+
+.project .work-chapter h2::before,
+.project .project-body .block h2::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  margin-right: 0.5em;
+  border: 2px solid var(--fg);
+  border-radius: 6px;
+  background: var(--yellow);
+  font-size: 0.8em;
+  vertical-align: middle;
+}
