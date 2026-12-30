@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { loadPart, palette } from "../src/scripts/ldraw";
 
-const SIZE = 112;
+const SIZE = 144;
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setSize(SIZE, SIZE);
 const scene = new THREE.Scene();
@@ -14,7 +14,7 @@ const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 4000);
 const MAIN = { face: "#f2cd37", top: "#c9ccd1", hair: "#4a4a50" };
 let colours: Record<string, string> | undefined;
 
-async function draw(numbers: string[], category: keyof typeof MAIN, columns: number) {
+async function draw(numbers: string[], category: keyof typeof MAIN, columns: number, back = false) {
   colours ??= await palette();
   const sheet = document.createElement("canvas");
   sheet.width = columns * SIZE;
@@ -33,7 +33,7 @@ async function draw(numbers: string[], category: keyof typeof MAIN, columns: num
     }
     model.rotation.x = Math.PI;
     const turned = new THREE.Group().add(model);
-    turned.rotation.y = category === "hair" ? -0.55 : -0.25;
+    turned.rotation.y = (category === "hair" ? -0.55 : -0.25) + (back ? Math.PI : 0);
     const box = new THREE.Box3().setFromObject(turned);
     const centre = box.getCenter(new THREE.Vector3());
     const half = Math.max(...box.getSize(new THREE.Vector3()).toArray().slice(0, 2)) / 2 * 1.06;

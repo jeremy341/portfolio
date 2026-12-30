@@ -1,0 +1,378 @@
+/* A wide screen holds the whole editor without scrolling: only the part grid scrolls. */
+body:has(.editor) .site-footer {
+  display: none;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) minmax(360px, 32vw);
+  gap: 16px;
+  padding: 8px 16px 16px;
+  text-align: left;
+}
+
+@media (min-width: 960px) {
+  body:has(.editor) main {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .editor {
+    height: calc(100dvh - 96px);
+    min-height: 560px;
+  }
+}
+
+.editor button,
+.editor input {
+  font: inherit;
+  color: var(--fg);
+}
+
+.ed-panel,
+.ed-stage {
+  min-height: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.ed-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--sheet);
+}
+
+.editor h1,
+.editor h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.editor p {
+  margin: 0;
+}
+
+.ed-small {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  opacity: 0.75;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The little figure in the corner: click a part of it to edit that part. */
+.ed-map {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.ed-map button {
+  padding: 0;
+  border: 2px solid rgb(0 0 0 / 0.25);
+  background: var(--part, #ccc);
+  cursor: pointer;
+}
+
+.ed-map .map-hair {
+  width: 40px;
+  height: 18px;
+  border-radius: 20px 20px 4px 4px;
+}
+
+.ed-map .map-face {
+  width: 34px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.ed-map .map-top {
+  width: 72px;
+  height: 46px;
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+}
+
+.ed-map .map-legs {
+  width: 60px;
+  height: 46px;
+  background: linear-gradient(90deg, var(--part, #ccc) 47%, rgb(0 0 0 / 0.35) 47% 53%, var(--part, #ccc) 53%);
+}
+
+.ed-map [aria-pressed="true"] {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ed-slots {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.ed-slots button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 100%;
+  padding: 7px 10px;
+  border: 2px solid rgb(0 0 0 / 0.12);
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ed-slots small {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-weight: 400;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ed-slots button[aria-pressed="true"] {
+  border-color: var(--fg);
+  background: var(--butter);
+}
+
+.ed-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: var(--sky);
+}
+
+.ed-canvas {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 320px;
+  cursor: grab;
+  order: 1;
+}
+
+.ed-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ed-tools,
+.ed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ed-tools {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.ed-push {
+  margin-left: auto;
+}
+
+.ed-step,
+.ed-actions,
+.ed-status {
+  order: 2;
+}
+
+.editor .ed-tools button,
+.editor .ed-actions button,
+.ed-actions a,
+.ed-step button,
+.ed-quick button {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--sheet);
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.16);
+  color: var(--fg);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.editor button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.editor [data-turn][aria-pressed="true"],
+.editor .ed-quick button[aria-pressed="true"] {
+  background: var(--fg);
+  color: #fff;
+}
+
+.ed-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(460px, 100%);
+}
+
+.editor .ed-step button {
+  flex: none;
+  width: 44px;
+  height: 40px;
+  font-size: 1.4rem;
+}
+
+.ed-step p {
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ed-status {
+  font-size: 0.75rem;
+}
+
+.ed-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.ed-right input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 2px solid rgb(0 0 0 / 0.2);
+  border-radius: 6px;
+  background: var(--sheet);
+}
+
+.ed-quick,
+.ed-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.editor .ed-quick button {
+  padding: 4px 10px;
+  border: 1px solid rgb(0 0 0 / 0.2);
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.ed-colours:empty,
+.ed-quick:empty {
+  display: none;
+}
+
+.ed-colours b {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+}
+
+.ed-colours button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 0.35);
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.ed-colours button.ed-toggle {
+  width: auto;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: transparent;
+  font-size: 0.8rem;
+}
+
+.ed-colours [aria-pressed="true"] {
+  outline: 3px solid var(--fg);
+  outline-offset: 1px;
+}
+
+.ed-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  align-content: start;
+  gap: 8px;
+  min-height: 240px;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+.ed-grid button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid rgb(0 0 0 / 0.1);
+  border-radius: 8px;
+  background-color: #f2f3f0;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.ed-grid button:hover {
+  border-color: rgb(0 0 0 / 0.4);
+}
+
+.ed-grid button[aria-pressed="true"] {
+  border-color: var(--fg);
+  background-color: var(--butter);
+}
+
+.ed-grid .ed-plain {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ed-grid .ed-leg {
+  background: linear-gradient(90deg, var(--swatch) 47%, rgb(0 0 0 / 0.35) 47% 53%, var(--swatch) 53%) center / 56% 64% no-repeat #f2f3f0;
+}
+
+/* A phone is second best: the three columns simply stack. */
+@media (max-width: 959.98px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ed-map,
+  .ed-left .ed-small {
+    display: none;
+  }
+
+  .ed-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ed-canvas {
+    height: 48vh;
+    flex: none;
+  }
+
+  .ed-grid {
+    max-height: 60vh;
+  }
+}

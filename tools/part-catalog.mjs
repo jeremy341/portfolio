@@ -29,8 +29,10 @@ for (const category of ["hair", "face", "top"]) {
   out.parts[category] = parts.map(([number, name]) => [number, name]);
   for (let sheet = 0; sheet * PER_SHEET < parts.length; sheet++) {
     const numbers = parts.slice(sheet * PER_SHEET, (sheet + 1) * PER_SHEET).map((part) => part[0]);
-    const url = await page.evaluate(([n, c, k]) => window.draw(n, c, k), [numbers, category, COLUMNS]);
-    writeFileSync(`public/lego/catalog/${category}-${sheet}.webp`, Buffer.from(url.split(",")[1], "base64"));
+    for (const back of [false, true]) {
+      const url = await page.evaluate(([n, c, k, b]) => window.draw(n, c, k, b), [numbers, category, COLUMNS, back]);
+      writeFileSync(`public/lego/catalog/${category}-${sheet}${back ? "-back" : ""}.webp`, Buffer.from(url.split(",")[1], "base64"));
+    }
     console.log(category, sheet);
   }
 }

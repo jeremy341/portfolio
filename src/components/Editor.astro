@@ -1,0 +1,79 @@
+---
+// The figure editor: the figure's parts on the left, the figure in the middle, everything that
+// fits the chosen part on the right. All of it is drawn by scripts/editor.ts.
+import "../styles/editor.css";
+import { ui, url, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].editor;
+const slots = ["hair", "face", "top", "legs"] as const;
+---
+
+<div class="editor" data-editor data-strings={JSON.stringify(t)}>
+  <section class="ed-panel ed-left">
+    <h1>{t.title}</h1>
+    <div class="ed-map" aria-hidden="true">
+      {slots.map((slot) => <button type="button" tabindex="-1" class={`map-${slot}`} data-slot={slot} />)}
+    </div>
+    <ul class="ed-slots">
+      {slots.map((slot, i) => (
+        <li>
+          <button type="button" data-slot={slot} aria-pressed="false">
+            <span>{t.sections[slot]}</span>
+            <small data-worn={slot}>&nbsp;</small>
+            <kbd>{i + 1}</kbd>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <p class="ed-small">{t.keys}</p>
+  </section>
+
+  <section class="ed-stage" aria-label={t.title}>
+    <div class="ed-canvas" data-stage></div>
+    <div class="ed-tools">
+      <button type="button" data-undo>{t.undo}</button>
+      <button type="button" data-redo>{t.redo}</button>
+      <button type="button" data-reset>{t.reset}</button>
+      <button type="button" class="ed-push" data-whole>{t.whole}</button>
+      <button type="button" data-turn aria-pressed="false">{t.turn}</button>
+    </div>
+    <div class="ed-step">
+      <button type="button" data-step="-1" aria-label={t.previous}>‹</button>
+      <p data-name aria-live="polite">&nbsp;</p>
+      <button type="button" data-step="1" aria-label={t.next}>›</button>
+    </div>
+    <div class="ed-actions">
+      <button type="button" data-random>{t.random}</button>
+      <button type="button" data-photo>{t.photo}</button>
+      <button type="button" data-share>{t.share}</button>
+      <a href={url(lang, "/")}>{t.town} →</a>
+    </div>
+    <p class="ed-status" data-status role="status">{t.saved}</p>
+  </section>
+
+  <section class="ed-panel ed-right" aria-labelledby="ed-heading">
+    <div class="ed-head">
+      <h2 id="ed-heading" data-heading>{t.sections.hair}</h2>
+      <p><span data-count>0</span> {t.found}</p>
+    </div>
+    <form data-search role="search">
+      <label class="sr-only" for="ed-q">{t.searchLabel}</label>
+      <input id="ed-q" type="search" autocomplete="off" spellcheck="false" maxlength="40" placeholder={t.search} />
+    </form>
+    <div class="ed-quick" data-quick></div>
+    <div class="ed-colours" data-colours></div>
+    <div class="ed-grid" data-grid></div>
+    <p class="ed-small">{t.note}</p>
+  </section>
+
+  <noscript><p>{t.noScript}</p></noscript>
+</div>
+
+<script>
+  import("../scripts/editor").then(({ start }) => start(document.querySelector<HTMLElement>("[data-editor]")!));
+</script>
