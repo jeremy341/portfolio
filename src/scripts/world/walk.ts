@@ -1,10 +1,11 @@
 // The walkable world: the brick figure walks a town where each building is a section.
 // It moves like a figure in a brick film: stiff limbs, poses held for two frames of 24, no
 // squash and no blur. The camera works as in a CAD program: the wheel zooms to the pointer,
-// pressing the wheel (or dragging) turns the view, Shift or the right button moves it. It never
-// turns by itself; it only follows along when the figure nears the edge of the picture.
+// pressing the wheel (or dragging) turns the view, Shift or the right button moves it. Every
+// move is eased. It never turns by itself; while the figure walks it glides along behind.
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import CameraControls from "camera-controls";
+import { savedLook } from "../../lib/figure-look";
 import { clack, soundSwitch } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { motionAllowed } from "../motion";
@@ -14,13 +15,15 @@ import { open } from "./ui";
 const POSE = 1 / 12; // seconds each pose is held
 const SPEED = 9; // studs a second
 const SCALE = 1.2; // of the figure, against the town
+CameraControls.install({ THREE });
+
 const EYE = 5.2;
 const FOV_FIRST = 60; // vertical: about 90 degrees across on a wide screen
 const HOME = { target: [0, 4, -5], distance: 132, elevation: 50 };
 
 export async function start(hero: HTMLElement) {
   if (!document.createElement("canvas").getContext("webgl2")) return;
-  const [shapes] = await Promise.all([loadShapes(), document.fonts.load('800 32px "Figtree Variable"').catch(() => [])]);
+  const [shapes] = await Promise.all([loadShapes(savedLook() !== null), document.fonts.load('800 32px "Figtree Variable"').catch(() => [])]);
   const world = open(hero);
   const holder = hero.querySelector<HTMLElement>("[data-ground]")!;
   const scene = new THREE.Scene();
@@ -28,7 +31,7 @@ export async function start(hero: HTMLElement) {
   const { places, loose } = island(scene, world.title);
   const canvas = renderer.domElement;
 
-  const me = makeFigure(shapes);
+  const me = makeFigure(shapes, savedLook());
   me.root.rotation.x = Math.PI;
   me.root.scale.setScalar(1 / 20);
   me.root.position.y = FEET / 20;
@@ -51,50 +54,63 @@ export async function start(hero: HTMLElement) {
   let first = false;
   let heading = Math.PI; // facing away from the starting camera
 
-  const controls = new OrbitControls(camera, canvas);
+  const controls = new CameraControls(camera, canvas);
   Object.assign(controls, {
-    enableDamping: true,
-    dampingFactor: 0.18,
-    rotateSpeed: 0.8,
-    zoomToCursor: true,
-    screenSpacePanning: false,
-    minDistance: 12,
-    maxDistance: 190,
+    smoothTime: 0.22, // zoom, reset and following glide
+    draggingSmoothTime: 0.05, // dragging stays close to the hand
+    dollyToCursor: true,
+    minDistance: 14,
+    maxDistance: 270, // a tall narrow screen stands far back to see the whole town
     minPolarAngle: 0.1,
     maxPolarAngle: 1.45,
   });
-  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
-  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-  const home = () => {
-    const a = THREE.MathUtils.degToRad(HOME.elevation);
+  controls.setBoundary(new THREE.Box3(new THREE.Vector3(-SIZE.x, 0, -SIZE.z), new THREE.Vector3(SIZE.x, 12, SIZE.z)));
+  const { ACTION } = CameraControls;
+  controls.mouseButtons.left = controls.mouseButtons.middle = ACTION.ROTATE;
+  controls.mouseButtons.right = ACTION.TRUCK;
+  controls.touches.one = ACTION.TOUCH_ROTATE;
+  controls.touches.two = ACTION.TOUCH_DOLLY_TRUCK;
+  controls.touches.three = ACTION.TOUCH_TRUCK;
+  holder.addEventListener("pointerdown", (event) => {
+    controls.mouseButtons.middle = event.shiftKey ? ACTION.TRUCK : ACTION.ROTATE;
+  }, { capture: true });
+  const from = new THREE.Vector3();
+  const aim = new THREE.Vector3();
+  const look = (eye: THREE.Vector3, target: THREE.Vector3, ease: boolean) =>
+    void controls.setLookAt(eye.x, eye.y, eye.z, target.x, target.y, target.z, ease);
+  const narrow = () => holder.clientWidth / holder.clientHeight < 0.8;
+  let closer = false; // whether a phone has already moved in for walking
+  const home = (ease = motionAllowed()) => {
+    closer = false;
+    const a = THREE.MathUtils.degToRad(HOME.elevation + (narrow() ? 12 : 0));
     // A narrow screen needs to stand further back to see the same width.
     const distance = Math.min(controls.maxDistance, HOME.distance * Math.max(1, 1.1 / (holder.clientWidth / holder.clientHeight)));
-    controls.target.fromArray(HOME.target);
-    camera.position.set(0, Math.sin(a), Math.cos(a)).multiplyScalar(distance).add(controls.target);
-    controls.update();
+    aim.fromArray(HOME.target);
+    if (narrow()) aim.z -= 14; // the town sits lower, under the intro
+    from.set(0, Math.sin(a), Math.cos(a)).multiplyScalar(distance).add(aim);
+    controls.normalizeRotations();
+    look(from, aim, ease);
   };
-  home();
-  controls.addEventListener("start", () => hero.classList.add("has-moved"));
+  home(false);
+  controls.addEventListener("controlstart", () => hero.classList.add("has-moved"));
   // A pressed wheel would otherwise start the browser's own scrolling.
   canvas.addEventListener("mousedown", (event) => event.button === 1 && event.preventDefault());
   try {
     const saved = JSON.parse(sessionStorage.getItem("town") ?? "null");
     if (saved) {
       walker.position.fromArray(saved.walker);
-      camera.position.fromArray(saved.camera);
-      controls.target.fromArray(saved.target);
+      look(from.fromArray(saved.camera), aim.fromArray(saved.target), false);
       heading = saved.heading;
-      controls.update();
       hero.classList.add("has-moved");
     }
   } catch {}
-  const orbit = { camera: new THREE.Vector3(), fov: camera.fov };
+  const orbitFov = camera.fov;
   addEventListener("pagehide", () => {
     try {
       sessionStorage.setItem("town", JSON.stringify({
         walker: walker.position.toArray(),
-        camera: (first ? orbit.camera : camera.position).toArray(),
-        target: controls.target.toArray(),
+        camera: controls.getPosition(from).toArray(),
+        target: controls.getTarget(aim).toArray(),
         heading,
       }));
     } catch {}
@@ -107,19 +123,16 @@ export async function start(hero: HTMLElement) {
     firstButton.setAttribute("aria-pressed", String(on));
     controls.enabled = !on;
     if (on) {
-      orbit.camera.copy(camera.position);
       yaw = heading + Math.PI; // look where the figure was looking
       pitch = 0;
     } else {
-      camera.position.copy(orbit.camera);
       // Come out far enough that the next scroll doesn't go straight back in.
-      const out = camera.position.clone().sub(controls.target);
-      if (out.length() < 34) camera.position.copy(controls.target).add(out.setLength(34));
-      controls.update();
+      controls.getPosition(from);
+      controls.getTarget(aim);
+      from.sub(aim);
+      if (from.length() < 34) from.setLength(34);
+      look(from.add(aim), aim, false);
     }
-    camera.fov = on ? FOV_FIRST : orbit.fov;
-    camera.updateProjectionMatrix();
-    walker.visible = !on;
     hero.classList.add("has-moved", ...(on ? ["is-first"] : []));
     if (!on) {
       hero.classList.remove("is-first");
@@ -154,31 +167,29 @@ export async function start(hero: HTMLElement) {
   soundSwitch(world.ui.querySelector<HTMLButtonElement>("[data-world-sound]"));
 
   // Scrolling into the figure goes first person; scrolling back leaves it.
-  let diving = 0; // seconds during which a close camera counts as scrolling in
   const spot = new THREE.Vector3();
-  // With the pointer on the figure, the wheel flies at the figure itself.
   holder.addEventListener("wheel", (event) => {
-    if (first || event.deltaY >= 0) return;
+    event.preventDefault();
+    if (first) {
+      if (event.deltaY > 0) setFirst(false);
+      return;
+    }
+    if (event.deltaY >= 0) return;
     spot.copy(walker.position).setY(walker.position.y + 3).project(camera);
     const box = canvas.getBoundingClientRect();
     const px = box.left + ((spot.x + 1) / 2) * box.width;
     const py = box.top + ((1 - spot.y) / 2) * box.height;
-    const reach = Math.max(45, (box.height * 5) / camera.position.distanceTo(walker.position));
+    const reach = Math.max(60, (box.height * 6) / camera.position.distanceTo(walker.position));
     if (Math.hypot(event.clientX - px, event.clientY - py) > reach) return;
-    event.preventDefault();
+    // With the pointer on the figure, the wheel flies at the figure itself, so it stays put.
     event.stopPropagation();
     hero.classList.add("has-moved");
-    // Scale the view about the figure, so it stays under the pointer while closing in.
     spot.copy(walker.position).setY(walker.position.y + 3);
-    camera.position.sub(spot).multiplyScalar(0.72).add(spot);
-    controls.target.sub(spot).multiplyScalar(0.72).add(spot);
-    if (camera.position.distanceTo(spot) < 22) setFirst(true);
+    controls.getPosition(from).sub(spot).multiplyScalar(0.78).add(spot);
+    controls.getTarget(aim).sub(spot).multiplyScalar(0.78).add(spot);
+    if (from.distanceTo(spot) < 22) setFirst(true);
+    else look(from, aim, motionAllowed());
   }, { capture: true, passive: false });
-  canvas.addEventListener("wheel", (event) => {
-    event.preventDefault();
-    if (first && event.deltaY > 0) setFirst(false);
-    if (!first) diving = event.deltaY < 0 ? 0.6 : 0;
-  }, { passive: false });
 
   // Keys walk, relative to the view. In first person the left and right arrows turn.
   const keys = new Set<string>();
@@ -302,6 +313,35 @@ export async function start(hero: HTMLElement) {
     loose
       .filter((b) => topmost(b) && Math.hypot(b.x + b.w / 2 - walker.position.x, b.z + b.d / 2 - walker.position.z) < 4.5)
       .sort((a, b) => b.y - a.y)[0];
+  // A carried brick is part of the figure, resting on its hands, so it walks, jumps and flips
+  // with it. In first person the figure is hidden, so the brick is held in view instead.
+  const CARRY = -0.85; // how far the arms reach forward
+  const hold = () => {
+    const brick = carried!.group;
+    if (first) {
+      if (brick.parent !== scene) scene.add(brick), brick.scale.setScalar(1);
+      brick.rotation.set(0, heading, 0);
+      brick.position.set(
+        walker.position.x + Math.sin(heading) * 4.2,
+        walker.position.y + EYE - 3,
+        walker.position.z + Math.cos(heading) * 4.2,
+      );
+      return;
+    }
+    if (brick.parent === body) return;
+    for (const arm of me.arms) arm.rotation.x = CARRY;
+    walker.updateWorldMatrix(true, true);
+    const grip = new THREE.Box3();
+    for (const hand of me.hands) grip.expandByObject(hand);
+    const size = grip.getSize(new THREE.Vector3());
+    const at = body.worldToLocal(grip.getCenter(new THREE.Vector3()));
+    // Two studs wide fits between the hands; anything wider rests on top of them.
+    const lift = carried!.w > 2 ? size.y / (2 * SCALE) - 0.15 : -H / (2 * SCALE);
+    body.add(brick);
+    brick.scale.setScalar(1 / SCALE);
+    brick.rotation.set(0, 0, 0);
+    brick.position.set(at.x, at.y + lift, Math.max(at.z + 0.15, 1.4)); // clear of the chest
+  };
   const take = (b: Loose) => {
     carried = b;
     wanted = undefined;
@@ -316,6 +356,9 @@ export async function start(hero: HTMLElement) {
     if (blocked(x + b.w / 2, z + b.d / 2)) return;
     Object.assign(b, { x, z });
     b.y = loose.reduce((top, o) => (o !== b && overlap(o, b) ? Math.max(top, o.y + H) : top), 0);
+    scene.add(b.group);
+    b.group.scale.setScalar(1);
+    b.group.rotation.set(0, 0, 0);
     place(b);
     carried = undefined;
     clack(b.y ? 880 : 640, 0.6);
@@ -344,6 +387,7 @@ export async function start(hero: HTMLElement) {
   const breakApart = () => {
     if (apart || jumps || first) return;
     if (carried) put();
+    if (carried) return; // nowhere to set the brick down
     apart = APART;
     sitting = false;
     for (const part of me.parts)
@@ -381,7 +425,7 @@ export async function start(hero: HTMLElement) {
     wave = walking ? 0 : Math.max(0, wave - 1);
     // Negative turns a limb forwards. Legs: walking, tucked up in the air, or out when sitting.
     const legs = sitting ? [-1.55, -1.55] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : [swing, -swing];
-    const arms = carried ? [-1.25, -1.25] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
+    const arms = carried ? [CARRY, CARRY] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
     if (wave && !carried) arms[1] = -2.5 + (wave % 4 < 2 ? 0.25 : -0.25);
     me.legs.forEach((leg, i) => (leg.rotation.x = legs[i]));
     me.arms.forEach((arm, i) => (arm.rotation.x = arms[i]));
@@ -400,7 +444,10 @@ export async function start(hero: HTMLElement) {
 
   const clock = new THREE.Clock();
   const direction = new THREE.Vector3();
-  const shift = new THREE.Vector3();
+  const before = new THREE.Vector3();
+  const eye = new THREE.Vector3();
+  const gaze3 = new THREE.Vector3();
+  let blend = 0; // 0 outside, 1 behind the figure's eyes
   const pace = new THREE.Vector3();
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.05);
@@ -413,7 +460,7 @@ export async function start(hero: HTMLElement) {
       yaw -= turn * 2.2 * dt;
       x -= turn;
     } else {
-      yaw = controls.getAzimuthalAngle();
+      yaw = controls.azimuthAngle;
     }
     const forward = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
     direction.set(forward.x * z - forward.z * x, 0, forward.z * z + forward.x * x);
@@ -430,6 +477,7 @@ export async function start(hero: HTMLElement) {
     }
     if (apart || sitting) direction.set(0, 0, 0);
     let moved = false;
+    before.copy(walker.position);
     if (direction.lengthSq() > 1) direction.normalize();
     else if (!first) direction.normalize();
     // A short run-up and stop, so steps don't start and end with a jerk.
@@ -480,23 +528,7 @@ export async function start(hero: HTMLElement) {
     marker.visible = !!goal;
     if (goal) marker.position.set(goal.x, 0.45, goal.z);
 
-    if (carried) {
-      // In the hands, or held low in view in first person.
-      const reach = first ? 4.2 : 2;
-      carried.group.position.set(
-        walker.position.x + Math.sin(heading) * reach,
-        walker.position.y + (first ? EYE - 3 : 2.6),
-        walker.position.z + Math.cos(heading) * reach,
-      );
-    }
-    if (diving > 0 && !first) {
-      diving -= dt;
-      if (Math.hypot(camera.position.x - walker.position.x, camera.position.y - walker.position.y - 4, camera.position.z - walker.position.z) < 19) {
-        diving = 0;
-        setFirst(true);
-      }
-    }
-
+    if (carried) hold();
     const here = places.find((p) => Math.hypot(walker.position.x - p.door.x, walker.position.z - p.door.z) < 3.5)?.id;
     if (here !== near) {
       near = here;
@@ -505,27 +537,27 @@ export async function start(hero: HTMLElement) {
     }
 
     const at = walker.position;
-    if (first) {
-      camera.position.set(at.x, at.y - 0.3 + EYE, at.z);
-      camera.lookAt(at.x + forward.x * Math.cos(pitch) * 10, at.y - 0.3 + EYE + Math.sin(pitch) * 10, at.z + forward.z * Math.cos(pitch) * 10);
-    } else {
-      // Follow only near the edge of the picture, and without turning the view.
-      const room = camera.position.distanceTo(controls.target) * 0.22;
-      shift.set(at.x - controls.target.x, 0, at.z - controls.target.z);
-      const out = shift.length() - room;
-      if (moved && out > 0) {
-        shift.setLength(Math.min(out, SPEED * 1.3 * dt));
-        camera.position.add(shift);
-        controls.target.add(shift);
-      }
-      controls.update(dt);
-      // Panning can't lose the town.
-      shift.copy(controls.target);
-      controls.target.set(
-        THREE.MathUtils.clamp(shift.x, -SIZE.x, SIZE.x), THREE.MathUtils.clamp(shift.y, 0, 12), THREE.MathUtils.clamp(shift.z, -SIZE.z, SIZE.z),
-      );
-      camera.position.add(shift.sub(controls.target).negate());
+    // Glide along while walking: move with the figure and ease it back towards the middle.
+    if (moved && !first) {
+      // On a phone the whole town is tiny, so the camera moves in once the walking starts.
+      if (!closer && narrow()) (closer = true), void controls.dollyTo(Math.min(controls.distance, 110), true);
+      controls.getTarget(aim).add(from.copy(at).sub(before).setY(0));
+      aim.lerp(spot.copy(at).setY(3), 1 - Math.exp(-dt * 1.5));
+      void controls.moveTo(aim.x, aim.y, aim.z, true);
     }
+    controls.update(dt);
+    // Going into first person and back is a short flight, not a cut.
+    blend = motionAllowed() ? THREE.MathUtils.clamp(blend + (first ? dt : -dt) / 0.4, 0, 1) : first ? 1 : 0;
+    const mix = blend * blend * (3 - 2 * blend);
+    if (mix > 0) {
+      eye.set(at.x, at.y - 0.3 + EYE, at.z);
+      gaze3.set(at.x + forward.x * Math.cos(pitch) * 10, eye.y + Math.sin(pitch) * 10, at.z + forward.z * Math.cos(pitch) * 10);
+      camera.position.lerp(eye, mix);
+      camera.lookAt(controls.getTarget(aim, false).lerp(gaze3, mix));
+    }
+    const fov = THREE.MathUtils.lerp(orbitFov, FOV_FIRST, mix);
+    if (camera.fov !== fov) (camera.fov = fov), camera.updateProjectionMatrix();
+    walker.visible = mix < 0.7;
     renderer.render(scene, camera);
   });
 }

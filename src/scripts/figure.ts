@@ -3,6 +3,7 @@
 // Used on the About page and in the world on the home page.
 import * as THREE from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import type { Look } from "../lib/figure-look";
 
 /** Height of the feet below the torso's origin, in LDraw units. */
 export const FEET = 72;
@@ -96,11 +97,16 @@ function glasses(material: THREE.Material) {
   return made;
 }
 
-export async function loadShapes() {
-  const response = await fetch("/lego/parts.json");
-  if (!response.ok) throw new Error(String(response.status));
+/** The shapes of my figure, or with "creator" the extra hairs and faces too. */
+export async function loadShapes(creator = false) {
   const shapes: Record<string, THREE.BufferGeometry> = {};
-  for (const [id, packed] of Object.entries((await response.json()) as Record<string, string>)) {
+  const files = creator ? ["parts", "creator"] : ["parts"];
+  const packs = await Promise.all(files.map(async (file) => {
+    const response = await fetch(`/lego/${file}.json`);
+    if (!response.ok) throw new Error(String(response.status));
+    return (await response.json()) as Record<string, string>;
+  }));
+  for (const [id, packed] of packs.flatMap(Object.entries)) {
     // Each shape is base64 of 16-bit coordinates in fiftieths of a unit.
     const ints = new Int16Array(Uint8Array.from(atob(packed), (c) => c.charCodeAt(0)).buffer);
     const geometry = new THREE.BufferGeometry();
@@ -111,18 +117,22 @@ export async function loadShapes() {
   return shapes;
 }
 
-/** The figure, with the groups that can be moved. The caller turns it upright and scales it. */
-export function makeFigure(shapes: Record<string, THREE.BufferGeometry>) {
+/** LDraw's colour numbers used in the printed faces. */
+const PRINT: Record<string, string> = { "0": "#141416", "6": "#583927", "15": "#f4f4f4", "70": "#582a12" };
+
+/** The figure, with the groups that can be moved: me, or with a look a visitor's own.
+ *  The caller turns it upright and scales it. */
+export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom: Look | null = null) {
   const plastic = (color: string) =>
     new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
-  const skin = plastic("#755945");
+  const skin = plastic(custom?.skin ?? "#755945");
   // LEGO's own colours, as LDraw lists them.
   const black = plastic("#141416");
-  const jacket = plastic("#43454a");
-  const jeans = plastic("#141416");
+  const jacket = plastic(custom?.torso ?? "#43454a");
+  const jeans = plastic(custom?.legs ?? "#141416");
   const white = plastic("#f4f4f4");
   const frames = plastic("#0b0b0c");
-  const hairPlastic = new THREE.MeshPhysicalMaterial({ color: "#141211", roughness: 0.55, clearcoat: 0.15, side: THREE.DoubleSide });
+  const hairPlastic = new THREE.MeshPhysicalMaterial({ color: custom?.hairColour ?? "#141211", roughness: 0.55, clearcoat: 0.15, side: THREE.DoubleSide });
 
   const group = (parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
     const made = new THREE.Group();
@@ -149,33 +159,42 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>) {
     new THREE.MeshPhysicalMaterial({ map: texture, transparent: true, roughness: 0.3, clearcoat: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
   const torso = part(0, 0, 0, 0, -18, 0);
   mesh(torso, shapes["973"], jacket);
-  const front = mesh(torso, new THREE.PlaneGeometry(37, 31), decal(canvasTexture(380, 320, drawJacket)));
-  front.castShadow = false;
-  front.position.set(0, 16, -10.15);
-  front.rotation.x = Math.PI;
-  // Cloth is less shiny than the rest, which keeps the black from reading as blue.
-  const cloth = black.clone();
-  cloth.roughness = 0.6;
-  cloth.clearcoat = 0.1;
-  cloth.envMapIntensity = 0.5;
-  mesh(torso, shapes["15428"], cloth);
+  if (!custom) {
+    const front = mesh(torso, new THREE.PlaneGeometry(37, 31), decal(canvasTexture(380, 320, drawJacket)));
+    front.castShadow = false;
+    front.position.set(0, 16, -10.15);
+    front.rotation.x = Math.PI;
+    // Cloth is less shiny than the rest, which keeps the black from reading as blue.
+    const cloth = black.clone();
+    cloth.roughness = 0.6;
+    cloth.clearcoat = 0.1;
+    cloth.envMapIntensity = 0.5;
+    mesh(torso, shapes["15428"], cloth);
+  }
   const head = part(0, -24, 0, 0, -44, 0);
   const neck = group(head);
-  mesh(neck, shapes["3626bpsf"], skin);
-  // The face is a print LEGO makes itself.
-  const ink = plastic("#141416");
-  ink.polygonOffset = true;
-  ink.polygonOffsetFactor = -1;
-  mesh(neck, shapes["3626bpsf:0"], ink);
+  const face = custom?.face ?? "3626bpsf";
+  mesh(neck, shapes[face], skin);
+  // The face is a print LEGO makes itself; each colour of it is a shape of its own.
+  for (const [id, geometry] of Object.entries(shapes)) {
+    if (!id.startsWith(`${face}:`)) continue;
+    const ink = plastic(PRINT[id.split(":")[1]] ?? "#141416");
+    ink.polygonOffset = true;
+    ink.polygonOffsetFactor = -1;
+    mesh(neck, geometry, ink);
+  }
   const specs = group(part(0, -24, 0, 0, -44, -22));
-  specs.add(glasses(frames));
+  if (!custom || custom.glasses) specs.add(glasses(frames));
   const hair = group(part(0, -24, 0, 0, -74, 0));
-  // The sides are faded: skin shows through under the longer hair on top.
-  const [top, sides] = splitAt(shapes["79688"], 5);
-  mesh(hair, top, hairPlastic);
-  mesh(hair, sides, plastic("#24140c"));
+  if (!custom) {
+    // The sides are faded: skin shows through under the longer hair on top.
+    const [top, sides] = splitAt(shapes["79688"], 5);
+    mesh(hair, top, hairPlastic);
+    mesh(hair, sides, plastic("#24140c"));
+  } else if (custom.hair !== "none") mesh(hair, shapes[custom.hair], hairPlastic);
 
   const arms: THREE.Group[] = [];
+  const hands: THREE.Mesh[] = [];
   for (const side of [-1, 1]) {
     const swing = group(part(side * 15.55, 8, 0, side * 30, -18, 0));
     arms.push(swing);
@@ -186,11 +205,16 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>) {
       new THREE.Matrix4().set(0.985, 0.123 * k, -0.12 * k, 0, -0.17 * k, 0.71, -0.696, 0, 0, 0.707, 0.707, 0, 0, 0, 0, 1),
     );
     hand.position.set(side * 8.15, 17.8, -10);
+    hands.push(hand);
   }
   mesh(part(0, 32, 0, 0, -4, 0), shapes["3815"], jeans);
   for (const side of [-1, 1]) {
     const leg = part(0, 44, 0, side * 20, 8, 0);
     legs.push(leg);
+    if (custom) {
+      mesh(leg, shapes[side < 0 ? "3816" : "3817"], jeans);
+      continue;
+    }
     // Black sneakers moulded onto the legs, on a white sole.
     const [trousers, foot] = splitAt(shapes[side < 0 ? "3816" : "3817"], 18);
     mesh(leg, trousers, jeans);
@@ -202,5 +226,5 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>) {
     sole.position.set((min.x + max.x) / 2, 22.8, (min.z + max.z) / 2);
   }
 
-  return { root: me, parts, arms, legs, look: [neck, hair, specs], plastic, mesh, group };
+  return { root: me, parts, arms, hands, legs, look: [neck, hair, specs], plastic, mesh, group };
 }

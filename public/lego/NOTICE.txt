@@ -3,6 +3,9 @@ parts.json holds the shapes of minifigure parts 973 (torso), 15428 (hood), 79688
 (https://library.ldraw.org/), which is licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Each part file there names its author.
 
+creator.json holds hairs 87995, 3901, 62810, 4530 (as 6093), 62711 and 92081 and the printed heads
+3626bp0d, 3626bp83 and 3626cpnj, from the same library under the same licence.
+
 Part 79688 is from the unofficial part library (not yet certified by LDraw), also CC BY 4.0.
 
 LEGO(R) is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse

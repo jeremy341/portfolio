@@ -38,6 +38,7 @@ const lines: Record<string, string[]> = {
         ? part
         : <a class={`mark mark-${part.to}`} href={url(lang, part.to === "writing" ? "/blog/" : `/work/${projectFor[part.to]}/`)}>{part.text}</a>)}
     </p>
+    <p class="hero-tap">{t.world.tap}</p>
     <p class="hero-focus"><span class="hero-focus-line">{t.homeFocus[0]}</span><span>, </span><span class="hero-focus-line">{t.homeFocus[1]}</span></p>
   </div>
   <ul class="pile" data-pile>
@@ -64,7 +65,7 @@ const lines: Record<string, string[]> = {
       </div>
     ))}
     <span class="world-aim" aria-hidden="true"></span>
-    <p class="world-keys">{t.world.firstHint}</p>
+    <p class="world-keys"><span class="for-mouse">{t.world.firstHint}</span><span class="for-touch">{t.world.touchHint}</span></p>
     <div class="world-bar">
       <p>{t.world.hint}</p>
       <button type="button" data-world-jump>{t.world.jump}</button>
