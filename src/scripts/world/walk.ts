@@ -17,6 +17,7 @@ import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
 import { pile } from "./abilities";
 import { secret } from "./secret";
+import { showcase } from "./showcase";
 import { skateboard, stance as onBoard, DECK, type Trick } from "./skate";
 import { drive, still as standing, MAX } from "./skate-drive";
 import { biscuit } from "./biscuit";
@@ -173,10 +174,6 @@ export async function start(hero: HTMLElement) {
     if (first && document.pointerLockElement === canvas) lookBy(event.movementX, event.movementY, 0.0022);
   });
   firstButton.addEventListener("click", () => setFirst(!first));
-  world.ui.querySelector("[data-world-reset]")!.addEventListener("click", () => {
-    setFirst(false);
-    home();
-  });
   soundSwitch(world.ui.querySelector<HTMLButtonElement>("[data-world-sound]"));
 
   freeButton.addEventListener("click", () => {
@@ -540,7 +537,6 @@ export async function start(hero: HTMLElement) {
   };
   // Finding it: the celebration plays, and the board ends up in your hands.
   const banner = world.ui.querySelector<HTMLElement>("[data-secret]")!;
-  const count = banner.querySelector("b")!;
   const unlock = () => {
     goal = null;
     dancing = sitting = false;
@@ -553,14 +549,8 @@ export async function start(hero: HTMLElement) {
       pickUp();
     });
     banner.hidden = false;
-    const begun = performance.now();
-    const tally = () => {
-      const part = Math.min(1, (performance.now() - begun) / 1800);
-      count.textContent = (Math.round(part * 100) * 100).toLocaleString();
-      if (part < 1) requestAnimationFrame(tally);
-    };
-    tally();
-    setTimeout(() => (banner.hidden = true), 4500);
+    const close = showcase(banner.querySelector<HTMLElement>("[data-diorama]")!, board.group);
+    setTimeout(() => ((banner.hidden = true), close()), 5500);
   };
   const dance = () => {
     if (apart || jumps || riding || carried || holding) return;
