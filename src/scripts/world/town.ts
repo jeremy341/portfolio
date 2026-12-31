@@ -153,6 +153,7 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<str
       if (of && refs) push(refs, of, { mesh: m, index: i, matrix: matrix.clone() });
     });
     m.receiveShadow = true;
+    m.userData.still = true;
     return m;
   };
   for (const [, same] of kinds) {
@@ -164,6 +165,7 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<str
   for (const [, shapes] of fixed) {
     const m = new THREE.Mesh(mergeGeometries(shapes), painted);
     m.castShadow = m.receiveShadow = true;
+    m.userData.still = true;
     group.add(m);
     for (const shape of shapes) shape.dispose();
   }
@@ -266,7 +268,9 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
     const low = (at: "x" | "z") => Math.min(...leaf.map((b) => b[at]));
     const high = (at: "x" | "z") => Math.max(...leaf.map((b) => b[at] + (at === "x" ? b.w : b.d)));
     hinge.position.set(face === "-x" ? high("x") : low("x"), 0, face === "+x" ? high("z") : low("z"));
-    draw(hinge, leaf, HOUSE_EDGE, refs).position.copy(hinge.position).negate();
+    const swinging = draw(hinge, leaf, HOUSE_EDGE, refs);
+    swinging.position.copy(hinge.position).negate();
+    swinging.traverse((o) => (o.userData.still = false)); // it swings
     group.add(hinge);
     const board = sign(titles(id).toUpperCase(), 8);
     // Which way is out, and the middle of the front face.
@@ -291,6 +295,7 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
         mesh.setMatrixAt(index, whole ? matrix : nothing);
         mesh.instanceMatrix.needsUpdate = true;
       }
+      scene.userData.stale = true; // its shadow is part of the still ones
     };
     things.set(id, {
       x0: Math.min(...mine.map((b) => b.x)), x1: Math.max(...mine.map((b) => b.x + b.w)),

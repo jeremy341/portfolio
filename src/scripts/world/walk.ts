@@ -18,6 +18,7 @@ import { visitors } from "./visitors";
 import { REBUILD, smashing, type Thing } from "./smash";
 import { hands } from "./master";
 import { LEVELS, governor } from "./quality";
+import { cachedShadows } from "./shadows";
 import { builder } from "./build";
 import { pc } from "./pc";
 import { secret } from "./secret";
@@ -1003,9 +1004,10 @@ export async function start(hero: HTMLElement) {
     const { ratio, shadows, near } = LEVELS[level];
     studsWithin(near);
     renderer.setPixelRatio(Math.min(devicePixelRatio, ratio));
-    if (sun.shadow.mapSize.x !== shadows) sun.shadow.mapSize.set(shadows, shadows), sun.shadow.map?.dispose(), (sun.shadow.map = null);
+    sun.shadow.mapSize.set(shadows, shadows);
     resize();
   };
+  const castShadows = cachedShadows(renderer, scene, sun);
   const watch = governor();
   sharpness(0);
   let drawn = 0; // when the last frame was
@@ -1243,7 +1245,7 @@ export async function start(hero: HTMLElement) {
     guests.update(dt);
     dino.update(dt);
     shaded += dt;
-    if (shaded >= 1 / 30) (shaded = 0), (renderer.shadowMap.needsUpdate = true);
+    if (shaded >= 1 / 30 || !sun.shadow.map) (shaded = 0), castShadows();
     renderer.render(scene, camera);
   });
 }
