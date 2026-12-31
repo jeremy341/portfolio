@@ -80,6 +80,12 @@ const en = {
   },
   speech: {
     replies: ["Hey! Nice to meet you.", "Have you been inside the houses yet?", "Try pressing B. It tickles.", "Jerry built all of this.", "Pick up a brick, I dare you."],
+    madeUp: "A made-up neighbour",
+    neighbours: [
+      { age: 16, pronouns: "she/her", phrase: "One more brick." },
+      { age: 17, pronouns: "he/him", phrase: "It worked yesterday." },
+      { age: 18, pronouns: "they/them", phrase: "Read the instructions later." },
+    ],
     bump: "Hey, watch it!",
   },
   chatter: ["Have you seen the name wall?", "Every brick of it!", "The houses moved again.", "They do that.", "Nice outfit.", "Thanks, I got it at the Wardrobe.", "Going to the Blog?", "If there's something new.", "Mind the loose bricks.", "I always do."],
@@ -227,7 +233,7 @@ const en = {
       age: "Age",
       pronouns: "Pronouns",
       pronounList: ["she/her", "he/him", "they/them"],
-      phrase: "Favourite phrase",
+      phrase: "A quote you say often",
       optional: "optional",
       privacy: "Everyone can see what you write here. Leave out your surname and contact details. Under 16? Ask a parent first. You can remove it again here, in this browser.",
       send: "Move into town",
@@ -364,6 +370,12 @@ const de: Strings = {
   },
   speech: {
     replies: ["Hey! Schön, dich zu sehen.", "Warst du schon in den Häusern?", "Drück mal B. Das kitzelt.", "Jerry hat das alles gebaut.", "Heb ruhig einen Stein auf."],
+    madeUp: "Erfundene Nachbarschaft",
+    neighbours: [
+      { age: 16, pronouns: "sie/ihr", phrase: "Noch ein Stein." },
+      { age: 17, pronouns: "er/ihm", phrase: "Gestern ging es noch." },
+      { age: 18, pronouns: "they/them", phrase: "Anleitung lese ich später." },
+    ],
     bump: "He, pass auf!",
   },
   chatter: ["Hast du die Namenswand gesehen?", "Jeden einzelnen Stein!", "Die Häuser stehen schon wieder anders.", "Machen sie immer.", "Schickes Outfit.", "Danke, aus dem Kleiderschrank.", "Gehst du zum Blog?", "Wenn es was Neues gibt.", "Pass auf die losen Steine auf.", "Immer."],
@@ -510,7 +522,7 @@ const de: Strings = {
       age: "Alter",
       pronouns: "Pronomen",
       pronounList: ["sie/ihr", "er/ihm", "they/them"],
-      phrase: "Lieblingsspruch",
+      phrase: "Ein Spruch, den du oft sagst",
       optional: "freiwillig",
       privacy: "Was du hier schreibst, ist für alle sichtbar. Lass Nachnamen und Kontaktdaten weg. Unter 16? Frag vorher deine Eltern. In diesem Browser kannst du den Eintrag hier wieder entfernen.",
       send: "In die Stadt ziehen",
