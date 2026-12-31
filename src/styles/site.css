@@ -4417,3 +4417,20 @@ html.is-photo .site-header {
 .notfound-smash[hidden] {
   display: none;
 }
+.notfound-hint {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
+.notfound-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.notfound-actions .notfound-smash {
+  margin: 8px 0 0;
+  text-decoration: none;
+}
+.notfound-stage {
+  touch-action: pan-y;
+}

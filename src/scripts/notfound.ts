@@ -1,5 +1,5 @@
-// The 404 page: the number built from bricks, with me beside it. Knock it over and it builds
-// itself again. Without 3D the plain number stays.
+// The 404 page: the number built from bricks, one piece short, with me looking for it. Put the
+// piece back and it is whole; knock it over and it builds itself again. Without 3D the plain number stays.
 import * as THREE from "three";
 import { play } from "./brick-sound";
 import { FEET, loadShapes, makeFigure } from "./figure";
@@ -49,13 +49,29 @@ async function start(stage: HTMLElement) {
         }
     });
 
+  // The top of the nought is missing: it lies out in front, and its place is marked.
+  const missing = pieces.find((p) => p.row === 6 && p.home.x > -3 && p.home.x < 5)!;
+  const slot = missing.home.clone();
+  const lying = new THREE.Vector3(-7, 0, 4);
+  missing.mesh.position.copy(lying);
+  missing.mesh.rotation.y = 0.5;
+  const ghost = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(4, H, 2).translate(0, H / 2, 0)),
+    new THREE.LineDashedMaterial({ color: "#1b2a34", dashSize: 0.35, gapSize: 0.25 }),
+  );
+  ghost.computeLineDistances();
+  ghost.position.copy(slot);
+  world.add(ghost);
+  let placed = false;
+  let flying = -1; // since the piece set off for its gap
+
   const figure = makeFigure(await loadShapes());
   figure.root.rotation.x = Math.PI;
   figure.root.scale.setScalar(1 / 20);
   figure.root.position.y = FEET / 20;
   const me = new THREE.Group();
   me.add(figure.root);
-  me.position.set(14, 0, 2);
+  me.position.set(14, 0, 3);
   me.rotation.y = -0.35;
   world.add(me);
 
@@ -63,26 +79,92 @@ async function start(stage: HTMLElement) {
   stage.append(renderer.domElement);
   stage.classList.add("is-built");
 
+  const words = JSON.parse(document.getElementById("nf-strings")!.textContent!)[document.documentElement.lang === "de" ? "de" : "en"];
+  const hint = document.getElementById("nf-hint")!;
+  const button = (id: string) => document.getElementById(id)!;
+  hint.textContent = words.hint;
+  hint.hidden = false;
+  button("nf-place").hidden = false;
+
   let time = -1; // since it was knocked over
   let turn = 0;
   let held = 0;
+  let cheer = 0; // seconds of celebrating left
   const smash = () => {
-    if (time >= 0 || !motionAllowed()) return;
+    if (time >= 0 || flying >= 0 || !motionAllowed()) return;
     time = 0;
     held = 0;
     play("break");
     for (const p of pieces) {
+      if (p === missing && !placed) continue;
       p.speed.set((p.home.x / 14) * 6 + (Math.random() - 0.5) * 8, 6 + Math.random() * 12, 2 + Math.random() * 9);
       p.spin.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(14);
     }
   };
-  stage.addEventListener("click", smash);
-  document.getElementById("nf-smash")?.addEventListener("click", smash);
-  if (motionAllowed()) document.getElementById("nf-smash")?.removeAttribute("hidden");
+  const fixed = () => {
+    placed = true;
+    flying = -1;
+    cheer = 3;
+    missing.mesh.position.copy(slot);
+    missing.mesh.rotation.set(0, 0, 0);
+    ghost.visible = false;
+    play("snap");
+    for (let i = 0; i < 6; i++) play("snap", 0.4, 0.2 + i * 0.12, 1 + i * 0.1);
+    hint.textContent = words.fixed;
+    button("nf-place").hidden = true;
+    button("nf-home").hidden = false;
+    if (motionAllowed()) button("nf-smash").hidden = false;
+  };
+  const from = new THREE.Vector3();
+  const place = () => {
+    if (placed || flying >= 0) return;
+    from.copy(missing.mesh.position);
+    flying = 0;
+    if (!motionAllowed()) fixed();
+  };
+  button("nf-place").addEventListener("click", place);
+  button("nf-smash").addEventListener("click", smash);
+  if (motionAllowed()) button("nf-smash").hidden = false;
+
+  // The loose brick can be dragged along the face of the number; anywhere else knocks it over.
+  const ray = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const face = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const spot = new THREE.Vector3();
+  let dragged: { x: number; y: number } | null = null;
+  const aim = (event: PointerEvent) => {
+    const box = stage.getBoundingClientRect();
+    pointer.set(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
+    ray.setFromCamera(pointer, camera);
+  };
+  stage.addEventListener("pointerdown", (event) => {
+    aim(event);
+    if (!placed && flying < 0 && ray.intersectObject(missing.mesh, true).length) {
+      dragged = { x: event.clientX, y: event.clientY };
+      stage.setPointerCapture(event.pointerId);
+      play("pick", 0.8);
+    } else smash();
+  });
   stage.addEventListener("pointermove", (event) => {
     const box = stage.getBoundingClientRect();
     turn = (event.clientX - box.left) / box.width - 0.5;
+    if (!dragged) return;
+    aim(event);
+    if (ray.ray.intersectPlane(face, spot)) {
+      missing.mesh.position.set(spot.x, Math.max(0, spot.y - H / 2), 0);
+      missing.mesh.rotation.y = 0;
+    }
   });
+  const drop = (event: PointerEvent) => {
+    if (!dragged) return;
+    const moved = Math.hypot(event.clientX - dragged.x, event.clientY - dragged.y);
+    dragged = null;
+    // A click sends it home by itself; a drag has to end near the gap.
+    if (moved < 6 || missing.mesh.position.distanceTo(slot) < 2.6) place();
+    else (missing.mesh.position.copy(lying), (missing.mesh.rotation.y = 0.5));
+  };
+  stage.addEventListener("pointerup", drop);
+  stage.addEventListener("pointercancel", drop);
 
   new ResizeObserver(() => {
     const { clientWidth: width, clientHeight: height } = stage;
@@ -101,31 +183,53 @@ async function start(stage: HTMLElement) {
     world.rotation.y += (turn * 0.35 - world.rotation.y) * Math.min(1, dt * 5);
     figure.look[0].rotation.y += (turn * 0.9 - figure.look[0].rotation.y) * Math.min(1, dt * 5);
     for (const part of [figure.look[1], figure.look[2]]) part.rotation.y = figure.look[0].rotation.y;
-    figure.face.show(time >= 0 && time < AWAY ? "surprised" : "rest", false, performance.now() / 1000);
+    const now = performance.now() / 1000;
+    cheer = Math.max(0, cheer - dt);
+    figure.face.show(time >= 0 && time < AWAY ? "surprised" : cheer > 0 ? "happy" : placed ? "rest" : "focused", false, now);
+    // While the piece is missing I pace about looking for it; once it is back, I cheer.
+    const calm = !motionAllowed();
+    const pacing = !placed && !calm && time < 0;
+    const step = Math.floor(now * 12) / 12;
+    const goal = pacing ? 14 - (1 - Math.cos(step * 0.7)) * 5 : 14;
+    const walking = Math.abs(goal - me.position.x) > 0.02;
+    const swing = walking ? Math.sin(step * 9) * 0.5 : 0;
+    figure.legs.forEach((leg, i) => (leg.rotation.x = i ? -swing : swing));
+    figure.arms.forEach((arm, i) => (arm.rotation.x = cheer > 0 ? -2.6 + (Math.floor(now * 6) % 2 === i ? 0.3 : 0) : i ? swing : -swing));
+    me.rotation.y = walking ? (goal < me.position.x ? -1.3 : 1.3) : -0.35;
+    me.position.x = walking ? me.position.x + THREE.MathUtils.clamp(goal - me.position.x, -dt * 4, dt * 4) : goal;
+    if (flying >= 0) {
+      flying += dt;
+      const part = Math.min(1, Math.floor(flying * 15) / 15 / 0.7);
+      missing.mesh.position.lerpVectors(from, slot, part);
+      missing.mesh.position.y += Math.sin(part * Math.PI) * 5;
+      missing.mesh.rotation.set(0, (1 - part) * 0.5, part * Math.PI * 2);
+      if (part === 1) fixed();
+    }
     // Bricks move in held steps, the way a brick film does.
     held += dt;
     if (time >= 0 && held >= 1 / 15) {
-      const step = held;
+      const tick = held;
       held = 0;
-      time += step;
+      time += tick;
       let settled = true;
       for (const p of pieces) {
+        if (p === missing && !placed) continue;
         if (time < AWAY) {
           settled = false;
-          p.speed.y -= 34 * step;
-          p.mesh.position.addScaledVector(p.speed, step);
+          p.speed.y -= 34 * tick;
+          p.mesh.position.addScaledVector(p.speed, tick);
           if (p.mesh.position.y < 0) {
             p.mesh.position.y = 0;
             p.speed.multiplyScalar(0.35).setY(Math.abs(p.speed.y) * 0.25);
             p.spin.multiplyScalar(0.4);
           }
-          p.mesh.rotation.x += p.spin.x * step;
-          p.mesh.rotation.y += p.spin.y * step;
-          p.mesh.rotation.z += p.spin.z * step;
+          p.mesh.rotation.x += p.spin.x * tick;
+          p.mesh.rotation.y += p.spin.y * tick;
+          p.mesh.rotation.z += p.spin.z * tick;
         } else if (time < AWAY + p.row * 0.18) settled = false;
         else {
           // Back up from the bottom row.
-          p.mesh.position.lerp(p.home, Math.min(1, step * 9));
+          p.mesh.position.lerp(p.home, Math.min(1, tick * 9));
           p.mesh.rotation.set(p.mesh.rotation.x * 0.45, p.mesh.rotation.y * 0.45, p.mesh.rotation.z * 0.45);
           if (p.mesh.position.distanceTo(p.home) > 0.05) settled = false;
           else if (p.mesh.position.distanceTo(p.home) > 0) (p.mesh.position.copy(p.home), p.mesh.rotation.set(0, 0, 0), play("snap", 0.25, 0, 0.9 + p.row * 0.06));

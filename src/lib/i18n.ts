@@ -327,6 +327,10 @@ const en = {
   notFoundText: "The link may be old, or the page has moved.",
   notFoundBack: "Back to the work",
   notFoundSmash: "Knock it over",
+  notFoundPlace: "Put the piece back",
+  notFoundHome: "Go home",
+  notFoundHint: "A piece is missing. Drag the yellow brick back into the gap.",
+  notFoundFixed: "Fixed! At least this 404 is complete now.",
   backTo: (name: string) => `Back to ${name}`,
   notFoundOffline: "The connection is unavailable, and this page isn’t saved on this device.",
 
@@ -632,6 +636,10 @@ const de: Strings = {
   notFoundText: "Vielleicht ist der Link veraltet oder die Seite ist umgezogen.",
   notFoundBack: "Zurück zu den Projekten",
   notFoundSmash: "Umwerfen",
+  notFoundPlace: "Stein einsetzen",
+  notFoundHome: "Zur Startseite",
+  notFoundHint: "Ein Teil fehlt. Zieh den gelben Stein zurück in die Lücke.",
+  notFoundFixed: "Repariert! Wenigstens diese 404 ist jetzt vollständig.",
   backTo: (name: string) => `Zurück zu ${name}`,
   notFoundOffline: "Die Verbindung ist unterbrochen, und diese Seite ist nicht auf deinem Gerät gespeichert.",
 

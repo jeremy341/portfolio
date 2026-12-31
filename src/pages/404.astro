@@ -9,8 +9,8 @@ import { navFor } from "../lib/site";
 const en = ui.en;
 const de = ui.de;
 const strings = {
-  en: { title: en.notFoundTitle, text: en.notFoundText, back: en.notFoundBack, smash: en.notFoundSmash, home: "/", href: "/work/", offline: en.notFoundOffline, nav: [...navFor("en"), { href: "/creator/", label: en.makeFigure }], mainNav: en.mainNav, language: en.language, skip: en.skip, menu: en.menu },
-  de: { title: de.notFoundTitle, text: de.notFoundText, back: de.notFoundBack, smash: de.notFoundSmash, home: "/de/", href: "/de/work/", offline: de.notFoundOffline, nav: [...navFor("de"), { href: "/de/creator/", label: de.makeFigure }], mainNav: de.mainNav, language: de.language, skip: de.skip, menu: de.menu },
+  en: { title: en.notFoundTitle, text: en.notFoundText, back: en.notFoundBack, smash: en.notFoundSmash, place: en.notFoundPlace, goHome: en.notFoundHome, hint: en.notFoundHint, fixed: en.notFoundFixed, home: "/", href: "/work/", offline: en.notFoundOffline, nav: [...navFor("en"), { href: "/creator/", label: en.makeFigure }], mainNav: en.mainNav, language: en.language, skip: en.skip, menu: en.menu },
+  de: { title: de.notFoundTitle, text: de.notFoundText, back: de.notFoundBack, smash: de.notFoundSmash, place: de.notFoundPlace, goHome: de.notFoundHome, hint: de.notFoundHint, fixed: de.notFoundFixed, home: "/de/", href: "/de/work/", offline: de.notFoundOffline, nav: [...navFor("de"), { href: "/de/creator/", label: de.makeFigure }], mainNav: de.mainNav, language: de.language, skip: de.skip, menu: de.menu },
 };
 ---
 
@@ -20,7 +20,12 @@ const strings = {
     <h1 class="page-title" id="nf-title">{en.notFoundTitle}</h1>
     <p class="page-lead" id="nf-offline" hidden>{en.notFoundOffline}</p>
     <p class="page-lead" id="nf-text">{en.notFoundText} <a href="/work/" id="nf-back">{en.notFoundBack}</a>.</p>
-    <button type="button" class="notfound-smash" id="nf-smash" hidden>{en.notFoundSmash}</button>
+    <p class="notfound-hint" id="nf-hint" role="status" hidden></p>
+    <div class="notfound-actions">
+      <button type="button" class="notfound-smash" id="nf-place" hidden>{en.notFoundPlace}</button>
+      <button type="button" class="notfound-smash" id="nf-smash" hidden>{en.notFoundSmash}</button>
+      <a class="notfound-smash" id="nf-home" href="/" hidden>{en.notFoundHome}</a>
+    </div>
   </section>
 
   <script>
@@ -51,6 +56,9 @@ const strings = {
         line.append(link, ".");
         document.getElementById("nf-offline").textContent = t.offline;
         document.getElementById("nf-smash").textContent = t.smash;
+        document.getElementById("nf-place").textContent = t.place;
+        document.getElementById("nf-home").textContent = t.goHome;
+        document.getElementById("nf-home").href = t.home;
         var desktopLinks = document.querySelectorAll(".site-nav > a");
         var mobileLinks = document.querySelectorAll(".mobile-panel > a");
         t.nav.forEach(function (item, index) {
