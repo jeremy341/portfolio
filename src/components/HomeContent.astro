@@ -84,7 +84,7 @@ const lines: Record<string, string[]> = {
       </form>
     </section>
     <span class="world-aim" aria-hidden="true"></span>
-    <p class="skate-trick" data-skate-trick hidden></p>
+    <p class="skate-trick" data-skate-trick data-found={t.world.boardFound} data-held={t.world.boardHeld} hidden></p>
     <p class="skate-hint">{t.world.skateKeys}</p>
     <p class="world-keys"><span class="for-mouse">{t.world.firstHint}</span><span class="for-touch">{t.world.touchHint}</span></p>
     <div class="world-bar">
@@ -95,7 +95,7 @@ const lines: Record<string, string[]> = {
       <details class="world-actions">
         <summary>{t.world.actions.title}</summary>
         <div>
-          {(["smash", "dance", "five", "ride", "photo"] as const).map((act) => <button type="button" data-act={act}>{t.world.actions[act]}</button>)}
+          {(["smash", "dance", "five", "photo"] as const).map((act) => <button type="button" data-act={act}>{t.world.actions[act]}</button>)}
         </div>
       </details>
       <button type="button" data-world-free aria-pressed="false">{t.world.free}</button>

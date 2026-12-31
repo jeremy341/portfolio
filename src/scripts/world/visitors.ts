@@ -159,6 +159,7 @@ export function visitors(api: string | undefined, town: {
     let heard = 0; // seconds the answer stays up
     let next = 0;
     let dancing = 0;
+    let shocked = 0;
     let musing = 8 + Math.random() * 20; // seconds until the quote comes out again
     voices.push({
       at: walker.position,
@@ -173,7 +174,7 @@ export function visitors(api: string | undefined, town: {
         (said = lines[next++ % lines.length]), (heard = 4), (greet = 8), (goal = null), (rest = 4);
       },
       grumble() {
-        if (heard <= 0) (said = town.speech.bump), (heard = 1.5), (goal = null), (rest = 2);
+        if (heard <= 0) (said = town.speech.bump), (heard = 1.5), (shocked = 1.5), (goal = null), (rest = 2);
       },
     });
     folk.push((dt) => {
@@ -181,6 +182,7 @@ export function visitors(api: string | undefined, town: {
       const near = walker.position.distanceTo(town.player) < 8;
       let walking = false;
       dancing = Math.max(0, dancing - dt);
+      shocked = Math.max(0, shocked - dt);
       // Now and then, unasked, they say the thing they always say.
       if (entry.phrase && !near && !me.face && heard <= 0 && (musing -= dt) <= 0) (said = entry.phrase), (heard = 3.5), (musing = 18 + Math.random() * 30);
       // A wave for whoever walks up, and one back whenever they wave.
@@ -227,6 +229,7 @@ export function visitors(api: string | undefined, town: {
           figure.arms.forEach((arm, i) => (arm.rotation.x = beat % 2 === i ? -2.7 : -0.6));
           figure.root.rotation.y = [0.35, 0, -0.35, 0][beat];
         } else figure.root.rotation.y = 0;
+        figure.face.show(shocked > 0 ? "surprised" : greet > 0 || dancing > 0 ? "happy" : "rest", shown !== "" && shocked <= 0, performance.now() / 1000);
       }
 
       spot.copy(walker.position).setY(walker.position.y + 6).project(town.camera);
@@ -257,6 +260,12 @@ export function visitors(api: string | undefined, town: {
       const who = voices.filter((v) => away(v) < 4.5).sort((a, b) => away(a) - away(b))[0];
       who?.speak();
       return !!who;
+    },
+    /** Whether someone stands within reach of a point that is being moved towards. */
+    hit(x: number, z: number, reach: number, fromX: number, fromZ: number) {
+      const who = bodies.findIndex((o) => Math.hypot(o.x - x, o.z - z) < reach && Math.hypot(o.x - x, o.z - z) < Math.hypot(o.x - fromX, o.z - fromZ));
+      if (who >= 0) voices[who].grumble();
+      return who >= 0;
     },
     /** Opens the profile of whoever is nearest. */
     profile() {

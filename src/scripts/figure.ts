@@ -2,6 +2,7 @@
 // same offsets as the real pieces. Units are LDraw units: 20 to a stud, -y is up, -z is front.
 // Used on the About page and in the world on the home page.
 import * as THREE from "three";
+import { makeFace } from "./face";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Look } from "../lib/figure-look";
 
@@ -186,8 +187,14 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
   const neck = group(head);
   const face = custom?.face ?? "3626bpsf";
   mesh(neck, shapes[face], skin);
-  // The face is a print LEGO makes itself; each colour of it is a shape of its own.
-  printed(neck, face);
+  // The face is a print LEGO makes itself; each colour of it is a shape of its own, and its
+  // brows, eyes and mouth can each be moved.
+  const expression = makeFace(neck, shapes, face, (code) => {
+    const ink = plastic(PRINT[code] ?? "#141416");
+    ink.polygonOffset = true;
+    ink.polygonOffsetFactor = -1;
+    return ink;
+  });
   if (chest !== "973") printed(torso, chest);
   const specs = group(part(0, -24, 0, 0, -44, -22));
   if (!custom || custom.glasses) specs.add(glasses(frames));
@@ -248,5 +255,5 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
   for (const arm of arms) arm.userData.slot = "top";
   for (const { group: piece } of parts.slice(-3)) piece.userData.slot = "legs";
 
-  return { root: me, parts, arms, hands, legs, look: [neck, hair, specs], plastic, mesh, group };
+  return { root: me, parts, arms, hands, legs, look: [neck, hair, specs], face: expression, plastic, mesh, group };
 }
