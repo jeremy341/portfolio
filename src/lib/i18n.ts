@@ -269,7 +269,8 @@ const en = {
   aboutTitle: "About",
   aboutStoryTitle: "The longer story",
   aboutStoryLink: "Read the longer story →",
-  myButton: "My button, if you want to link me:",
+  coolPeople: "Cool people",
+  myButton: "Mine",
   aboutDescription: (name: string) => `About ${name}: ${summary.en}`,
   notes: {
     now: { title: "Now", description: "Dated notes on what Jeremy Darko is working on and writing about." },
@@ -534,7 +535,8 @@ const de: Strings = {
   aboutTitle: "Über mich",
   aboutStoryTitle: "Die ganze Geschichte",
   aboutStoryLink: "Die ganze Geschichte lesen →",
-  myButton: "Mein Button zum Verlinken:",
+  coolPeople: "Coole Leute",
+  myButton: "Meiner",
   aboutDescription: (name) => `Über ${name}: ${summary.de}`,
   notes: {
     now: { title: "Aktuell", description: "Notizen dazu, woran Jeremy Darko gerade arbeitet und worüber er schreibt." },

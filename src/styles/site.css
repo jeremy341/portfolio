@@ -3721,20 +3721,28 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
   box-shadow: 39px 0 0 var(--brick);
 }
 
-.my-button {
+.buttons-88 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  width: fit-content;
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 5px;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 10px 14px;
+  border-radius: 6px;
   background: #fff;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
-.my-button img {
+.buttons-88 p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.buttons-88 img {
   display: block;
   image-rendering: pixelated;
 }

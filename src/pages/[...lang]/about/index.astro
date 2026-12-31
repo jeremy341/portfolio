@@ -17,7 +17,12 @@ const hello = [...contact.direct, ...contact.profiles].map((row) => ({
   icon: row.href.startsWith("mailto:") ? "email" : (icons[row.host.replace(/^www\./, "")] ?? "cv"),
 }));
 
-// My 88x31 button, for anyone who wants to link here.
+// 88x31 buttons. Other people's are loaded from their own sites, so they stay up to date.
+const coolPeople = [
+  { name: "stelle.codes", href: "https://stelle.codes/", image: "https://stelle.codes/button.png" },
+  { name: "3kh0.net", href: "https://3kh0.net/", image: "https://3kh0.net/button.png" },
+];
+// My button, for anyone who wants to link here.
 const mine = "/buttons/yoshi-jeremy.gif";
 
 const schema = [
@@ -51,10 +56,18 @@ const schema = [
         </ul>
       </section>
 
-      <p class="my-button">
-        <span>{t.myButton}</span>
-        <a href={mine}><img src={mine} width="88" height="31" alt={site.name} /></a>
-      </p>
+      <div class="buttons-88">
+        <p>
+          <span>{t.coolPeople}</span>
+          {coolPeople.map((person) => (
+            <a href={person.href}><img src={person.image} width="88" height="31" alt={person.name} loading="lazy" referrerpolicy="no-referrer" /></a>
+          ))}
+        </p>
+        <p>
+          <span>{t.myButton}</span>
+          <a href={mine}><img src={mine} width="88" height="31" alt={site.name} /></a>
+        </p>
+      </div>
     </div>
 
     <BrickJerry lang={lang} />
