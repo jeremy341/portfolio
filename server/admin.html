@@ -25,7 +25,7 @@
     list.replaceChildren();
     for (const v of entries) {
       const item = add(list, "li");
-      add(item, "strong", v.name + (v.approved ? " (in town)" : " (waiting)"));
+      add(item, "strong", "#" + v.number + " " + v.name + (v.approved ? " (in town)" : " (waiting)"));
       add(item, "p", [v.age && "age " + v.age, v.pronouns].filter(Boolean).join(", "));
       add(item, "p", v.knows && "knows Jeremy as: " + v.knows);
       add(item, "p", v.phrase);

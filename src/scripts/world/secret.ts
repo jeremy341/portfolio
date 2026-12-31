@@ -1,5 +1,5 @@
 // The skateboard's hiding place, a bush built over it, and what happens on finding it, the way
-// LEGO's games celebrate: the bush bursts, studs fly into you, a gold brick spins, a banner drops.
+// LEGO's games celebrate: the bush bursts, studs fly into you and a banner shows the find.
 import * as THREE from "three";
 import { play } from "../brick-sound";
 import { motionAllowed } from "../motion";
@@ -14,7 +14,6 @@ const BUSH: [number, number, number, number, number][] = [
   [-2, 3, -2, 4, 2], [-2, 3, 0, 2, 2], [0, 3, 0, 2, 2], [-1, 4, -1, 2, 2],
 ];
 const BURST = 2.4; // seconds the whole thing lasts
-const GOLD = () => new THREE.MeshStandardMaterial({ color: "#d9a520", metalness: 0.85, roughness: 0.25, emissive: "#3a2a00" });
 
 interface Flying {
   mesh: THREE.Object3D;
@@ -43,7 +42,6 @@ export function secret(scene: THREE.Scene) {
   let after = () => {};
   let flying: Flying[] = [];
   let studs: Flying[] = [];
-  let trophy: THREE.Object3D | null = null;
   const stud = new THREE.CylinderGeometry(0.42, 0.42, 0.22, 16);
   const colours = ["#d9a520", "#c9ced3", "#d9a520", "#2a6fd1"].map(
     (color) => new THREE.MeshStandardMaterial({ color, metalness: 0.7, roughness: 0.3 }),
@@ -52,10 +50,8 @@ export function secret(scene: THREE.Scene) {
 
   const finish = () => {
     for (const { mesh } of [...flying, ...studs]) mesh.removeFromParent();
-    trophy?.removeFromParent();
     cover.removeFromParent();
     flying = studs = [];
-    trophy = null;
     time = -1;
     after();
   };
@@ -100,8 +96,6 @@ export function secret(scene: THREE.Scene) {
         const far = 4 + Math.random() * 6;
         return { mesh, speed: new THREE.Vector3(Math.sin(turn) * far, 10 + Math.random() * 10, Math.cos(turn) * far), spin: 6 + Math.random() * 8 };
       });
-      trophy = brickMesh(scene, 2, 4, "yellow");
-      trophy.traverse((node) => (node as THREE.Mesh).isMesh && ((node as THREE.Mesh).material = GOLD()));
       // A chime of little clicks, each higher than the last.
       for (let i = 0; i < 10; i++) play("snap", 0.5, 0.5 + i * 0.1, 0.9 + i * 0.09);
     },
@@ -141,12 +135,6 @@ export function secret(scene: THREE.Scene) {
           if (mesh.position.distanceTo(from) < 0.8) mesh.visible = false;
         }
       });
-      if (trophy) {
-        const up = Math.min(1, time / 0.6);
-        trophy.position.set(at.x, floor + 3 + up * 7, at.z);
-        trophy.rotation.y = time * 6;
-        trophy.scale.setScalar(time > 2 ? Math.max(0.01, 1 - (time - 2) / 0.4) : up);
-      }
       // The prize lifts out spinning, then comes to you.
       const lift = Math.min(1, time / 0.7);
       board.position.y = floor + 0.2 + lift * 4;

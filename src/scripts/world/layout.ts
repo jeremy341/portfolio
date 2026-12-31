@@ -265,8 +265,19 @@ export function layout(seed = 1) {
         return top;
       },
     },
-    // Where the figures that walked into the town live.
-    visitors: { w: 20, d: 10, build: (x, z) => roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "white"), "dark", "white") },
+    // The showcase of everyone who has moved in: a flat roof with a trophy built on it.
+    visitors: {
+      w: 20,
+      d: 10,
+      build(x, z) {
+        const top = walls(x, z, 20, 10, 7, "white");
+        for (let at = 0; at < 20; at += 2) add(x + at, top, z, 2, PLATE, 10, "dark");
+        const cup = ["KKYYYYYYKK", "KKYYYYYYKK", "KKKKYYKKKK", "KKKKYYKKKK", "KKYYYYYYKK"];
+        let below = new Set<number>();
+        [...cup].reverse().forEach((line, i) => (below = row(x + 5, top + PLATE + i * H, z + 3, [...line].map((k) => (k === "Y" ? "yellow" : "black")), 1, below)));
+        return top + PLATE + cup.length * H;
+      },
+    },
     // A changing booth, much smaller than the houses.
     wardrobe: { w: 10, d: 6, build: (x, z) => roof(x, z, 10, 6, walls(x, z, 10, 6, 7, "blue"), "red", "blue") },
   };

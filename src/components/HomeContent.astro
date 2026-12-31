@@ -63,7 +63,11 @@ const lines: Record<string, string[]> = {
       <div class="world-card" data-card={id} data-name={name} hidden>
         <h2>{name}</h2>
         <ul>{lines[id].map((line) => <li>{line}</li>)}</ul>
-        <a href={url(lang, path)}>{t.world.open} {name} →</a>
+        {id === "visitors" ? (
+          <button type="button" data-open-hall>{t.world.hallOpen} →</button>
+        ) : (
+          <a href={url(lang, path)}>{t.world.open} {name} →</a>
+        )}
       </div>
     ))}
     <button type="button" class="npc-tag" data-chat-open hidden><strong>Biscuit</strong> {t.biscuit.talk}</button>
@@ -86,8 +90,8 @@ const lines: Record<string, string[]> = {
     <span class="world-aim" aria-hidden="true"></span>
     <p class="skate-trick" data-skate-trick data-found={t.world.boardFound} data-held={t.world.boardHeld} hidden></p>
     <div class="secret-banner" data-secret role="status" hidden>
-      <span class="gold" aria-hidden="true"></span>
-      <p><small>{t.world.secret}</small><strong>{t.world.secretName}</strong><span>+<b>0</b></span></p>
+      <div class="diorama" data-diorama aria-hidden="true"></div>
+      <p><small>{t.world.secret}</small><strong>{t.world.secretName}</strong></p>
     </div>
     <p class="skate-hint">{t.world.skateKeys}</p>
     <p class="world-keys"><span class="for-mouse">{t.world.firstHint}</span><span class="for-touch">{t.world.touchHint}</span></p>
@@ -103,7 +107,6 @@ const lines: Record<string, string[]> = {
         </div>
       </details>
       <button type="button" data-world-free aria-pressed="false">{t.world.free}</button>
-      <button type="button" data-world-reset>{t.world.reset}</button>
       <button type="button" data-world-sound aria-pressed="true" aria-label={t.pileSound} title={t.pileSound}></button>
     </div>
     <div class="world-photo">

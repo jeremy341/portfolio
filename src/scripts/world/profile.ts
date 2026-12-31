@@ -5,6 +5,8 @@ import type { Look } from "../../lib/figure-look";
 import { brickMesh, H } from "./town";
 
 export interface Profile {
+  /** The order they arrived in; neighbours have none. */
+  number?: number;
   name: string;
   age?: number;
   pronouns?: string;
@@ -71,7 +73,7 @@ export function profileSheet(after: HTMLElement, shapes: () => Record<string, TH
   return (who: Profile, look: Look) => {
     const name = make("h2", who.name);
     const tags = make("p", "", "tags");
-    for (const text of [who.pronouns, who.age && `${words.age} ${who.age}`]) if (text) tags.append(make("span", String(text)));
+    for (const text of [who.number && `#${who.number}`, who.pronouns, who.age && `${words.age} ${who.age}`]) if (text) tags.append(make("span", String(text)));
     const parts: HTMLElement[] = [name, tags];
     if (who.knows) {
       const knows = make("dl");

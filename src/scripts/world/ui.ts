@@ -12,6 +12,6 @@ export function open(hero: HTMLElement) {
     show(id: string | undefined) {
       for (const card of cards) card.hidden = card.dataset.card !== id;
     },
-    link: (id: string) => cards.find((card) => card.dataset.card === id)?.querySelector("a"),
+    link: (id: string) => cards.find((card) => card.dataset.card === id)?.querySelector<HTMLElement>("a, [data-open-hall]"),
   };
 }

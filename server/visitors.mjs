@@ -49,13 +49,23 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
   } catch (error) {
     if (error.code !== "ENOENT") throw error; // never write over a file that can't be read
   }
+  // Numbers go in order of arrival and are never handed out twice, so the last one is kept apart.
+  let last = 0;
+  try {
+    last = Number(readFileSync(`${file}.number`, "utf8")) || 0;
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  last = Math.max(last, ...all.map((v) => v.number ?? 0));
+  for (const v of all) v.number ??= ++last;
   const save = () => {
     mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(`${file}.number`, String(last));
     writeFileSync(`${file}.tmp`, JSON.stringify(all));
     renameSync(`${file}.tmp`, file);
   };
   const recent = new Map(); // address -> times of recent entries; kept in memory only
-  const shown = ({ id, name, age, pronouns, knows, phrase, link, look }) => ({ id, name, age, pronouns, knows: knows || undefined, phrase, link: link || undefined, look });
+  const shown = ({ id, number, name, age, pronouns, knows, phrase, link, look }) => ({ id, number, name, age, pronouns, knows: knows || undefined, phrase, link: link || undefined, look });
   const isOwner = (request) =>
     token.length >= 16 && timingSafeEqual(hash(request.headers.authorization ?? ""), hash(`Bearer ${token}`));
 
@@ -90,6 +100,9 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
     if (request.method === "OPTIONS") return reply(204);
     if (request.method === "GET" && pathname === "/visitors")
       return reply(200, all.filter((v) => v.approved).slice(-60).map(shown));
+    // Everyone, in order of arrival, for the showcase.
+    if (request.method === "GET" && pathname === "/visitors/all")
+      return reply(200, all.filter((v) => v.approved).sort((a, b) => a.number - b.number).map(shown));
 
     if (request.method === "POST" && pathname === "/visitors") {
       if (!origins.includes(origin)) return reply(403, { problem: "origin" });
@@ -110,12 +123,13 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
       recent.set(address, [...times, Date.now()]);
       // One figure per browser: a new one takes the old one's place, and waits for approval again.
       const owner = /^[\w-]{16,64}$/.test(sent.token) ? hash(sent.token).toString("hex") : undefined;
+      const number = (owner && all.find((v) => v.owner === owner)?.number) || ++last; // a new figure keeps its number
       if (owner) all = all.filter((v) => v.owner !== owner);
       const key = randomBytes(24).toString("base64url");
-      const entry = { id: randomUUID(), name, age, pronouns, knows, phrase, link, look, approved: false, at: new Date().toISOString(), key: hash(key).toString("hex"), owner };
+      const entry = { id: randomUUID(), number, name, age, pronouns, knows, phrase, link, look, approved: false, at: new Date().toISOString(), key: hash(key).toString("hex"), owner };
       all.push(entry);
       save();
-      return reply(201, { id: entry.id, key });
+      return reply(201, { id: entry.id, key, number });
     }
 
     // The sender takes their own figure back with the key they were given.
