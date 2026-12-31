@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { hollow, studded, STUD } from "../bricks";
-import { H, PLATE, SIZE, layout, studCells, type Brick } from "./layout";
+import { H, PLATE, SIZE, layout, studCells, type Brick, partOf } from "./layout";
 import { fromDistances, SIDES } from "./stud-detail";
 import { buried, sealedStuds, studKey, type Side } from "./hidden";
 import type { Thing } from "./smash";
@@ -121,6 +121,7 @@ function pieceOf(b: Brick, edge: number) {
   const piece = new THREE.Mesh(shape(b, edge), material);
   piece.position.set(b.x + b.w / 2, b.y + b.h / 2, b.z + b.d / 2);
   piece.castShadow = piece.receiveShadow = true;
+  piece.userData.part = partOf(b); // the number LEGO gives it
   const cells = studCells(b);
   if (cells.length) {
     const tops = new THREE.InstancedMesh(stud, studded(material)[1], cells.length);

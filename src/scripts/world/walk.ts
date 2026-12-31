@@ -15,7 +15,7 @@ import { terrain } from "./ground";
 import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
-import { REBUILD, smashing, type Thing } from "./smash";
+import { REBUILD, smashing, type Thing, VISION } from "./smash";
 import { hands } from "./master";
 import { LEVELS, governor } from "./quality";
 import { cachedShadows } from "./shadows";
@@ -362,7 +362,8 @@ export async function start(hero: HTMLElement) {
   /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
   const floorAt = (x: number, z: number) =>
     loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), stash.top(x, z), rig400.top(x, z)));
-  const smasher = smashing(scene, things, (x, z) => land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0));
+  const smasher = smashing(scene, things, (x, z) => land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), (x, z) => land.blocked(x, z));
+  let retreat: { x: number; z: number } | null = null; // out of the way of what is about to be built
   const land = terrain(seed, smasher.gone);
   /** A brick too high to step onto, where a figure standing here would be in it. */
   const inBrick = (x: number, z: number, feet: number) =>
@@ -670,7 +671,7 @@ export async function start(hero: HTMLElement) {
     if (!pending) return;
     pending.wait -= dt;
     if (pending.wait > 0 || apart || riding || jumps) return;
-    const { x, z } = walker.position;
+    let { x, z } = walker.position;
     const heap = smasher.rebuild(x, z);
     pending = null;
     if (!heap || !motionAllowed()) return;
@@ -680,11 +681,18 @@ export async function start(hero: HTMLElement) {
     wanted = undefined;
     dancing = sitting = false;
     keys.clear();
+    // A step back, if the figure is where it is going to stand.
+    const room = 2.4;
+    if (x > thing.x0 - room && x < thing.x1 + room && z > thing.z0 - room && z < thing.z1 + room) {
+      const ways = [[thing.x0 - room, z], [thing.x1 + room, z], [x, thing.z0 - room], [x, thing.z1 + room]];
+      const way = ways.sort((a, b) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(b[0] - x, b[1] - z)).find((p) => !land.blocked(p[0], p[1]));
+      if (way) retreat = { x: (x = way[0]), z: (z = way[1]) };
+    }
     heading = Math.atan2((thing.x0 + thing.x1) / 2 - x, (thing.z0 + thing.z1) / 2 - z);
     // The blur is in the colours of the arms and of what is being built.
     const own: THREE.Color[] = [];
     for (const arm of me.arms) arm.traverse((part) => part instanceof THREE.Mesh && !Array.isArray(part.material) && own.push((part.material as THREE.MeshStandardMaterial).color));
-    master.start(REBUILD, colours.flatMap((c, i) => (own.length ? [c, own[i % own.length]] : [c])));
+    master.start(REBUILD, colours.flatMap((c, i) => (own.length ? [c, own[i % own.length]] : [c])), VISION);
   };
   /** Over the figure's usual pose: hands flying, hips bobbing, and a hop when it is done. */
   const work = (dt: number) => {
@@ -1070,6 +1078,14 @@ export async function start(hero: HTMLElement) {
     smasher.update(dt, walker.position);
     rebuild(dt);
     if (master.on) (goal = null), keys.clear(), pace.set(0, 0, 0), (rise = jumps = 0);
+    if (retreat) {
+      const [dx, dz] = [retreat.x - walker.position.x, retreat.z - walker.position.z];
+      const far = Math.hypot(dx, dz);
+      const stepped = Math.min(1, (dt * 14) / (far || 1));
+      walker.position.x += dx * stepped;
+      walker.position.z += dz * stepped;
+      if (stepped === 1 || !master.on) retreat = null;
+    }
     if (yard.on && first && document.pointerLockElement) yard.aim(0, 0);
     let moved = false;
     before.copy(walker.position);
