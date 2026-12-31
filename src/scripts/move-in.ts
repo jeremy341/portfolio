@@ -48,7 +48,7 @@ export function moveIn(api: string, editor: HTMLElement, look: () => Look) {
     send.disabled = true;
     say("sending");
     try {
-      const response = await post("/visitors", { name: typed.get("name"), age: typed.get("age"), pronouns: typed.get("pronouns"), phrase: typed.get("phrase"), link: typed.get("link"), website: typed.get("website"), token: browserToken(), look: look() });
+      const response = await post("/visitors", { name: typed.get("name"), age: typed.get("age"), pronouns: typed.get("pronouns"), knows: typed.get("knows"), phrase: typed.get("phrase"), link: typed.get("link"), website: typed.get("website"), token: browserToken(), look: look() });
       if (response.status === 201) {
         localStorage.setItem(KEY, JSON.stringify([await response.json()]));
         form.reset();

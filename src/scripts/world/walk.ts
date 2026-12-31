@@ -222,6 +222,7 @@ export async function start(hero: HTMLElement) {
       if (!event.repeat) jump();
     } else if (k === "shift") keys.add(k);
     else if (k === "v") setFirst(!first);
+    else if (k === "i" && !event.repeat) guests.profile();
     else if (k === "e" && !event.repeat) (grab(), hero.classList.add("has-moved"));
     else if (k === "c") (sit(), hero.classList.add("has-moved"));
     else if (k === "g") (cheer(), hero.classList.add("has-moved"));
@@ -603,7 +604,7 @@ export async function start(hero: HTMLElement) {
 
   // Neighbours and, if the site has a guest book, the figures visitors moved in.
   const gathering = places.find((p) => p.id === "visitors")!.door;
-  const guests = visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, home: gathering, chatter: JSON.parse(hero.dataset.chatter ?? "[]"), speech: JSON.parse(hero.dataset.speech ?? '{"replies":[],"bump":"","madeUp":"","profile":"","close":"","neighbours":[]}'), waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
+  const guests = visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, home: gathering, chatter: JSON.parse(hero.dataset.chatter ?? "[]"), speech: JSON.parse(hero.dataset.speech ?? '{"replies":[],"bump":"","profile":{},"neighbours":[]}'), waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
 
   // Biscuit is parked: its code stays in biscuit.ts, and the switch brings it back.
   const BISCUIT = false;

@@ -6,21 +6,14 @@ import { FEET, loadShapes, makeFigure } from "../figure";
 import { START, swatches, valid, type Look } from "../../lib/figure-look";
 import { motionAllowed } from "../motion";
 import { bumpsInto, ELBOW_ROOM } from "./crowd";
+import { profileSheet, type Profile, type ProfileWords } from "./profile";
 
 const MOST = 24; // figures walking at once, to keep the town quick
 const POSE = 1 / 12;
 const SPEED = 3.5;
 
-interface Entry {
-  name: string;
-  age?: number;
-  pronouns?: string;
-  phrase?: string;
-  /** One https link to their portfolio or a profile. */
-  link?: string;
+interface Entry extends Profile {
   look: Look;
-  /** One of the made-up neighbours, not a visitor. */
-  invented?: boolean;
 }
 
 // Who lives here anyway. Their clothes are picked afresh on every visit.
@@ -47,7 +40,7 @@ export function visitors(api: string | undefined, town: {
   /** Lines said when two figures meet, in pairs: one says, the other answers. */
   chatter: string[];
   /** What a figure says when spoken to, and when walked into. */
-  speech: { replies: string[]; bump: string; madeUp: string; profile: string; close: string; neighbours: Pick<Entry, "age" | "pronouns" | "phrase">[] };
+  speech: { replies: string[]; bump: string; profile: ProfileWords; neighbours: Pick<Entry, "age" | "pronouns" | "knows" | "phrase">[] };
   /** Whether the player is waving, so a neighbour can wave back. */
   waving: () => boolean;
   scale: number;
@@ -56,6 +49,7 @@ export function visitors(api: string | undefined, town: {
   const bodies: THREE.Vector3[] = []; // where each one is, so they keep apart
   const voices: {
     at: THREE.Vector3;
+    show: () => void;
     speak: () => void;
     grumble: () => void;
     face: (x: number, z: number) => void;
@@ -68,28 +62,8 @@ export function visitors(api: string | undefined, town: {
     quiet: number; // seconds before it will chat again
   }
   const talkers: Talker[] = [];
-  // Whose profile is open: one sheet, filled in for whoever was picked.
-  const sheet = Object.assign(document.createElement("dialog"), { className: "town-profile" });
-  town.holder.after(sheet);
-  sheet.addEventListener("click", (event) => event.target === sheet && sheet.close());
-  function profile(entry: Entry) {
-    const line = (tag: "h2" | "p" | "q" | "small", text: string) => Object.assign(document.createElement(tag), { textContent: text });
-    const about = [entry.age, entry.pronouns].filter(Boolean).join(" · ");
-    const parts: HTMLElement[] = [line("h2", entry.name)];
-    if (about) parts.push(line("p", about));
-    if (entry.phrase) parts.push(line("q", entry.phrase));
-    // Only ever a plain https link, whatever the guest book sends.
-    if (entry.link?.startsWith("https://")) {
-      const text = entry.link.slice(8).replace(/\/$/, "");
-      parts.push(Object.assign(document.createElement("a"), { href: entry.link, textContent: text, target: "_blank", rel: "noopener noreferrer nofollow ugc" }));
-    }
-    if (entry.invented) parts.push(line("small", town.speech.madeUp));
-    const close = Object.assign(document.createElement("button"), { type: "button", textContent: town.speech.close });
-    close.addEventListener("click", () => sheet.close());
-    sheet.replaceChildren(...parts, close);
-    if (document.pointerLockElement) document.exitPointerLock();
-    sheet.showModal();
-  }
+  let parts: Record<string, THREE.BufferGeometry>;
+  const openProfile = profileSheet(town.holder, () => parts, town.speech.profile, town.scale);
   let talk: { pair: [Talker, Talker]; lines: string[]; time: number } | null = null;
   function chat(dt: number) {
     for (const t of talkers) t.quiet = Math.max(0, t.quiet - dt);
@@ -132,16 +106,16 @@ export function visitors(api: string | undefined, town: {
     if (entries.length < NEIGHBOURS.length)
       entries = [
         ...entries,
-        ...NEIGHBOURS.slice(entries.length).map((name) => ({ name, look: neighbour(), ...town.speech.neighbours[NEIGHBOURS.indexOf(name)], invented: true })),
+        ...NEIGHBOURS.slice(entries.length).map((name) => ({ name, look: neighbour(), ...town.speech.neighbours[NEIGHBOURS.indexOf(name)] })),
       ];
-    const shapes = await loadShapes(true);
+    const shapes = (parts = await loadShapes(true));
     for (const [i, entry] of entries.entries()) {
       // The first few wait by the visitors' house; everyone else turns up anywhere.
       const at = (i < 3 ? anywhere(town.home) : null) ?? anywhere();
       if (!at) continue;
       try {
-        const figure = makeFigure(shapes, await fetchFor(shapes, valid(entry.look)));
-        add(figure, entry, at);
+        const look = await fetchFor(shapes, valid(entry.look));
+        add(makeFigure(shapes, look), { ...entry, look: look ?? START }, at);
       } catch {} // a figure whose parts can't be fetched stays away
     }
   }
@@ -160,19 +134,13 @@ export function visitors(api: string | undefined, town: {
     const tag = document.createElement("div");
     tag.className = "town-tag";
     const note = Object.assign(document.createElement("p"), { hidden: true });
-    // The card: who they are, then their favourite phrase. A made-up neighbour says so.
-    const line = (tag: "strong" | "span" | "q" | "small", text: string) => Object.assign(document.createElement(tag), { textContent: text });
-    const about = [entry.age, entry.pronouns].filter(Boolean).join(" · ");
-    const card = [
-      line("strong", entry.name),
-      ...(about ? [line("span", about)] : []),
-      ...(entry.phrase ? [line("q", entry.phrase)] : []),
-      ...(entry.invented ? [line("small", town.speech.madeUp)] : []),
-      Object.assign(document.createElement("button"), { type: "button", textContent: town.speech.profile, onclick: () => profile(entry) }),
-    ];
+    // Over their head, only who they are; the rest is in the profile.
+    const show = () => openProfile(entry, entry.look);
+    const name = Object.assign(document.createElement("button"), { type: "button" });
+    name.append(Object.assign(document.createElement("strong"), { textContent: entry.name }));
+    if (entry.pronouns) name.append(Object.assign(document.createElement("span"), { textContent: entry.pronouns }));
+    name.addEventListener("click", show);
     let shown = "";
-    const name = Object.assign(document.createElement("button"), { type: "button", textContent: entry.name });
-    name.addEventListener("click", () => profile(entry));
     tag.append(note, name);
     town.holder.append(tag);
 
@@ -194,6 +162,7 @@ export function visitors(api: string | undefined, town: {
     let musing = 8 + Math.random() * 20; // seconds until the quote comes out again
     voices.push({
       at: walker.position,
+      show,
       face(x: number, z: number) {
         walker.rotation.y = Math.atan2(x - walker.position.x, z - walker.position.z);
       },
@@ -263,16 +232,14 @@ export function visitors(api: string | undefined, town: {
       spot.copy(walker.position).setY(walker.position.y + 6).project(town.camera);
       const away = town.camera.position.distanceTo(walker.position);
       tag.hidden = spot.z > 1 || Math.abs(spot.x) > 1.05 || Math.abs(spot.y) > 1.05 || away < 4;
-      // An open card is kept on screen and clear of the top bar.
+      // Kept on screen and clear of the top bar.
       const half = tag.offsetWidth / 2 + 8;
       tag.style.left = `${THREE.MathUtils.clamp(((spot.x + 1) / 2) * town.holder.clientWidth, half, town.holder.clientWidth - half)}px`;
       tag.style.top = `${Math.max(((1 - spot.y) / 2) * town.holder.clientHeight, tag.offsetHeight + 84)}px`;
-      // Something being said comes first; otherwise the card, for whoever is standing near.
-      const words = heard > 0 ? said : near ? "card" : me.line;
+      const words = heard > 0 ? said : me.line;
       if (words !== shown) {
         shown = words;
-        note.classList.toggle("is-card", words === "card");
-        note.replaceChildren(...(words === "card" ? card : [words]));
+        note.textContent = words;
         note.hidden = !words;
       }
     });
@@ -290,6 +257,11 @@ export function visitors(api: string | undefined, town: {
       const who = voices.filter((v) => away(v) < 4.5).sort((a, b) => away(a) - away(b))[0];
       who?.speak();
       return !!who;
+    },
+    /** Opens the profile of whoever is nearest. */
+    profile() {
+      const away = (v: (typeof voices)[number]) => v.at.distanceTo(town.player);
+      voices.filter((v) => away(v) < 8).sort((a, b) => away(a) - away(b))[0]?.show();
     },
     /** Everyone close by joins the dance, or stops with it. */
     dance(on: boolean) {
