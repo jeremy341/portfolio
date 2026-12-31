@@ -35,7 +35,9 @@ export async function start(hero: HTMLElement) {
   const holder = hero.querySelector<HTMLElement>("[data-ground]")!;
   const scene = new THREE.Scene();
   const { renderer, camera } = stage(scene, holder);
-  const { places, loose } = island(scene, world.title);
+  // Every visit shuffles the town: the houses swap places, always facing inwards.
+  const seed = Math.floor(Math.random() * 1e9);
+  const { places, loose } = island(scene, world.title, seed);
   const canvas = renderer.domElement;
 
   const me = makeFigure(shapes, await fetchFor(shapes, savedLook()));
@@ -102,26 +104,7 @@ export async function start(hero: HTMLElement) {
   controls.addEventListener("controlstart", () => hero.classList.add("has-moved"));
   // A pressed wheel would otherwise start the browser's own scrolling.
   canvas.addEventListener("mousedown", (event) => event.button === 1 && event.preventDefault());
-  try {
-    const saved = JSON.parse(sessionStorage.getItem("town") ?? "null");
-    if (saved) {
-      walker.position.fromArray(saved.walker);
-      look(from.fromArray(saved.camera), aim.fromArray(saved.target), false);
-      heading = saved.heading;
-      hero.classList.add("has-moved");
-    }
-  } catch {}
   const orbitFov = camera.fov;
-  addEventListener("pagehide", () => {
-    try {
-      sessionStorage.setItem("town", JSON.stringify({
-        walker: walker.position.toArray(),
-        camera: controls.getPosition(from).toArray(),
-        target: controls.getTarget(aim).toArray(),
-        heading,
-      }));
-    } catch {}
-  });
 
   const firstButton = world.ui.querySelector<HTMLButtonElement>("[data-world-first]")!;
   const setFirst = (on: boolean) => {
@@ -312,7 +295,7 @@ export async function start(hero: HTMLElement) {
   /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
   const floorAt = (x: number, z: number) =>
     loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0));
-  const land = terrain();
+  const land = terrain(seed);
   /** The top of a plate, tile or loose brick at a point, without its studs. */
   const surfaceAt = (x: number, z: number) => {
     let top = land.surface(x, z);
@@ -438,10 +421,9 @@ export async function start(hero: HTMLElement) {
   marker.rotation.x = Math.PI / 2;
   scene.add(marker);
 
-  // Other visitors, if the site has a guest book.
-  const guests = hero.dataset.visitors
-    ? visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt })
-    : null;
+  // Neighbours and, if the site has a guest book, the figures visitors moved in.
+  const gathering = places.find((p) => p.id === "visitors")!.door;
+  const guests = visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, home: gathering, chatter: JSON.parse(hero.dataset.chatter ?? "[]"), waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
 
   // Biscuit is parked: its code stays in biscuit.ts, and the switch brings it back.
   const BISCUIT = false;
@@ -639,7 +621,7 @@ export async function start(hero: HTMLElement) {
     const fov = THREE.MathUtils.lerp(orbitFov, FOV_FIRST, mix);
     if (camera.fov !== fov) (camera.fov = fov), camera.updateProjectionMatrix();
     walker.visible = mix < 0.7;
-    guests?.(dt);
+    guests(dt);
     dino.update(dt);
     renderer.render(scene, camera);
   });

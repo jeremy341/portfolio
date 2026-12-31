@@ -36,3 +36,16 @@ test("a figure waits for approval, then walks the town, and its sender can take 
   assert.equal((await post(`/visitors/${id}/remove`, { key })).status, 200);
   assert.deepEqual(await town(), []);
 });
+
+test("a browser has one figure: sending again replaces it", async (t) => {
+  const server = guestbook({ file: join(mkdtempSync(join(tmpdir(), "guests-")), "v.json"), token });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const send = (name) =>
+    fetch(`${base}/visitors`, { method: "POST", headers: { origin: site }, body: JSON.stringify({ name, note: "", look, token: "one-browser-0123456789" }) });
+  await send("First");
+  await send("Second");
+  const all = await (await fetch(`${base}/admin/list`, { headers: { authorization: `Bearer ${token}` } })).json();
+  assert.deepEqual(all.map((v) => v.name), ["Second"]);
+});

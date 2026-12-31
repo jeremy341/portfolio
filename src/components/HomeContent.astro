@@ -26,10 +26,11 @@ const lines: Record<string, string[]> = {
   blog: posts.slice(0, 3).map((post) => post.title),
   about: [t.world.aboutLine],
   wardrobe: [t.world.wardrobeLine],
+  visitors: [t.world.visitorsLine],
 };
 ---
 
-<div class="hero" data-hero data-scene={scene} data-visitors={import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "")}>
+<div class="hero" data-hero data-scene={scene} data-chatter={JSON.stringify(t.chatter)} data-visitors={import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "")}>
   <div class="ground" data-ground></div>
   <div class="hero-text">
     <p class="hero-hi">{t.heroHi}</p>
@@ -58,7 +59,7 @@ const lines: Record<string, string[]> = {
     <button type="button" data-sound aria-pressed="true">{t.pileSound}</button>
   </p>
   <div class="world-ui" data-world-ui hidden>
-    {[...pieces, { id: "wardrobe", path: "/creator/", name: t.world.wardrobe }].map(({ id, path, name }) => (
+    {[...pieces, { id: "wardrobe", path: "/creator/", name: t.world.wardrobe }, { id: "visitors", path: "/creator/", name: t.world.visitors }].map(({ id, path, name }) => (
       <div class="world-card" data-card={id} data-name={name} hidden>
         <h2>{name}</h2>
         <ul>{lines[id].map((line) => <li>{line}</li>)}</ul>

@@ -4,8 +4,8 @@ import { H, PLATE, SIZE, layout, type Brick } from "./layout.ts";
 
 const HEAD = 5.5; // bricks starting higher than this pass over a figure
 
-export function terrain() {
-  const { ground, bricks } = layout();
+export function terrain(seed?: number) {
+  const { ground, bricks } = layout(seed);
   const flat = new Map<string, { top: number; studs: boolean }>();
   const solid: Brick[] = [];
   const key = (x: number, z: number) => `${Math.floor(x)},${Math.floor(z)}`;

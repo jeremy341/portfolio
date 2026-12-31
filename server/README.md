@@ -21,5 +21,6 @@ Put it behind HTTPS (for example with Caddy or nginx), then set the repository v
 Approve entries at `<address>/admin`.
 
 Addresses of visitors are only held in memory, for the hourly limit. Entries hold the name,
-note and figure. Publishing other people's text makes you responsible for it, so read before
+note and figure, plus a hash of a random token from the sender's browser, so that each browser has
+one figure at a time. Publishing other people's text makes you responsible for it, so read before
 you approve, and say what is stored in the site's privacy notice.

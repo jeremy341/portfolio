@@ -2,6 +2,14 @@
 import type { Look } from "../lib/figure-look";
 
 const KEY = "brick-town";
+const TOKEN = "brick-token";
+
+/** A random name for this browser, so sending again replaces its figure instead of adding one. */
+function browserToken() {
+  let token = localStorage.getItem(TOKEN);
+  if (!token) localStorage.setItem(TOKEN, (token = crypto.randomUUID()));
+  return token;
+}
 
 export function moveIn(api: string, editor: HTMLElement, look: () => Look) {
   const dialog = editor.querySelector<HTMLDialogElement>("[data-movein]");
@@ -33,9 +41,9 @@ export function moveIn(api: string, editor: HTMLElement, look: () => Look) {
     send.disabled = true;
     say("sending");
     try {
-      const response = await post("/visitors", { name: typed.get("name"), note: typed.get("note"), website: typed.get("website"), look: look() });
+      const response = await post("/visitors", { name: typed.get("name"), note: typed.get("note"), website: typed.get("website"), token: browserToken(), look: look() });
       if (response.status === 201) {
-        localStorage.setItem(KEY, JSON.stringify([...mine(), await response.json()]));
+        localStorage.setItem(KEY, JSON.stringify([await response.json()]));
         form.reset();
         remove.hidden = false;
         say("sent");

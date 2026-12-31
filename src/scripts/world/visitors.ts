@@ -1,9 +1,9 @@
-// Visitors' figures from the guest book: each wanders the town with a name tag, and says its
-// note when the player comes near.
+// The other figures in town: visitors from the guest book, each with a name tag and its note, and
+// a few neighbours while there are not many of those. Two that meet stop for a chat.
 import * as THREE from "three";
 import { fetchFor } from "../codes";
 import { FEET, loadShapes, makeFigure } from "../figure";
-import { valid, type Look } from "../../lib/figure-look";
+import { START, swatches, valid, type Look } from "../../lib/figure-look";
 import { motionAllowed } from "../motion";
 
 const MOST = 24; // figures walking at once, to keep the town quick
@@ -16,19 +16,66 @@ interface Entry {
   look: Look;
 }
 
-export function visitors(api: string, town: {
+// Who lives here anyway. Their clothes are picked afresh on every visit.
+const NEIGHBOURS = ["Ada", "Ben", "Cleo"];
+const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+const neighbour = (): Look =>
+  valid({
+    ...START,
+    skin: any(swatches.skin)[1],
+    torso: any(swatches.torso)[1],
+    legs: any(swatches.legs)[1],
+    hair: any(["3901", "87995", "62810", "92081"]),
+  });
+
+export function visitors(api: string | undefined, town: {
   scene: THREE.Scene;
   holder: HTMLElement;
   camera: THREE.PerspectiveCamera;
   player: THREE.Vector3;
   free: (x: number, z: number) => boolean;
   floor: (x: number, z: number) => number;
+  /** The door of the visitors' house, where they gather at first. */
+  home: THREE.Vector3;
+  /** Lines said when two figures meet, in pairs: one says, the other answers. */
+  chatter: string[];
   /** Whether the player is waving, so a neighbour can wave back. */
   waving: () => boolean;
   scale: number;
 }) {
   const folk: ((dt: number) => void)[] = [];
   const bodies: THREE.Vector3[] = []; // where each one is, so they keep apart
+  interface Talker {
+    at: THREE.Vector3;
+    line: string;
+    face: THREE.Vector3 | null; // who it is talking to
+    quiet: number; // seconds before it will chat again
+  }
+  const talkers: Talker[] = [];
+  let talk: { pair: [Talker, Talker]; lines: string[]; time: number } | null = null;
+  function chat(dt: number) {
+    for (const t of talkers) t.quiet = Math.max(0, t.quiet - dt);
+    if (talk) {
+      talk.time += dt;
+      const turn = Math.floor(talk.time / 2.6);
+      talk.pair.forEach((t, i) => (t.line = turn < talk!.lines.length && turn % 2 === i ? talk!.lines[turn] : ""));
+      if (turn >= talk.lines.length) {
+        for (const t of talk.pair) (t.face = null), (t.quiet = 20);
+        talk = null;
+      }
+      return;
+    }
+    const free = talkers.filter((t) => !t.quiet && t.at.distanceTo(town.player) > 8);
+    for (const a of free)
+      for (const b of free)
+        if (a !== b && a.at.distanceTo(b.at) < 5 && town.chatter.length > 1) {
+          const i = 2 * Math.floor(Math.random() * Math.floor(town.chatter.length / 2));
+          talk = { pair: [a, b], lines: town.chatter.slice(i, i + 2), time: 0 };
+          a.face = b.at;
+          b.face = a.at;
+          return;
+        }
+  }
   const anywhere = (near?: THREE.Vector3) => {
     for (let i = 0; i < 40; i++) {
       const x = near ? near.x + (Math.random() - 0.5) * 16 : (Math.random() - 0.5) * 104;
@@ -39,13 +86,17 @@ export function visitors(api: string, town: {
   };
 
   async function arrive() {
-    const response = await fetch(`${api}/visitors`);
-    if (!response.ok) return;
-    const entries = ((await response.json()) as Entry[]).sort(() => Math.random() - 0.5).slice(0, MOST);
-    if (!entries.length) return;
+    let entries: Entry[] = [];
+    try {
+      const response = api ? await fetch(`${api}/visitors`) : null;
+      if (response?.ok) entries = ((await response.json()) as Entry[]).sort(() => Math.random() - 0.5).slice(0, MOST);
+    } catch {} // the neighbours come either way
+    if (entries.length < NEIGHBOURS.length)
+      entries = [...entries, ...NEIGHBOURS.slice(entries.length).map((name) => ({ name, note: "", look: neighbour() }))];
     const shapes = await loadShapes(true);
-    for (const entry of entries) {
-      const at = anywhere();
+    for (const [i, entry] of entries.entries()) {
+      // The first few wait by the visitors' house; everyone else turns up anywhere.
+      const at = (i < 3 ? anywhere(town.home) : null) ?? anywhere();
       if (!at) continue;
       try {
         const figure = makeFigure(shapes, await fetchFor(shapes, valid(entry.look)));
@@ -80,6 +131,8 @@ export function visitors(api: string, town: {
     let step = 0;
     let greet = 0; // poses left of a wave
     let met = false;
+    const me: Talker = { at: walker.position, line: "", face: null, quiet: Math.random() * 6 };
+    talkers.push(me);
     const spot = new THREE.Vector3();
     folk.push((dt) => {
       const near = walker.position.distanceTo(town.player) < 8;
@@ -90,6 +143,9 @@ export function visitors(api: string, town: {
       if (near) {
         // Stop and face whoever came over.
         walker.rotation.y = Math.atan2(town.player.x - walker.position.x, town.player.z - walker.position.z);
+      } else if (me.face) {
+        goal = null;
+        walker.rotation.y = Math.atan2(me.face.x - walker.position.x, me.face.z - walker.position.z);
       } else if (!motionAllowed()) {
         goal = null;
       } else if (goal) {
@@ -105,7 +161,11 @@ export function visitors(api: string, town: {
           walker.rotation.y = Math.atan2(spot.x, spot.z);
           walking = true;
         }
-      } else if ((rest -= dt) <= 0) goal = anywhere(walker.position);
+      } else if ((rest -= dt) <= 0) {
+        // Often to someone else, so that they meet and talk.
+        const others = bodies.filter((o) => o !== walker.position);
+        goal = anywhere(others.length && Math.random() < 0.6 ? any(others) : walker.position);
+      }
 
       held += dt;
       if (held >= POSE) {
@@ -122,10 +182,15 @@ export function visitors(api: string, town: {
       tag.hidden = spot.z > 1 || Math.abs(spot.x) > 1.05 || Math.abs(spot.y) > 1.05 || away < 4;
       tag.style.left = `${((spot.x + 1) / 2) * town.holder.clientWidth}px`;
       tag.style.top = `${((1 - spot.y) / 2) * town.holder.clientHeight}px`;
-      note.hidden = !entry.note || !(near || pinned);
+      const words = near || pinned ? entry.note || me.line : me.line;
+      note.textContent = words;
+      note.hidden = !words;
     });
   }
 
   void arrive().catch(() => {}); // the town works without its guests
-  return (dt: number) => folk.forEach((move) => move(dt));
+  return (dt: number) => {
+    chat(dt);
+    folk.forEach((move) => move(dt));
+  };
 }
