@@ -50,7 +50,6 @@ export const GET: APIRoute = () => {
     `- [About](${link("/about/")}): biography, what he is exploring, and the questions behind the projects.`,
     `- [Certificates](${link("/certificates/")}): certificates and references, each with its issuer.`,
     `- [CV](${link("/cv/")}): experience, education, skills and personal projects.`,
-    `- [Contact](${link("/contact/")}): email and the approved public profiles.`,
     "",
     "## Full text",
     `- [llms-full.txt](${link("/llms-full.txt")}): every project and article in full, as plain text.`,

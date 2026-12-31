@@ -30,7 +30,7 @@ I'm still figuring out exactly where all of this leads. Computer engineering is 
 
 I don't really care about knowing one technology just for the sake of putting it on a list. I like reaching the point in a project where something stops making sense, because that's usually where I end up learning the most.
 
-I'm also actively looking for opportunities to work with other people. So if you're building something interesting, working on a project, or just think we could make something cool together, please [reach out](/contact/). I'm especially looking for an internship during my Easter school holidays in spring 2027, preferably involving computer engineering, machine learning or hardware. Though I'm always open to something outside those areas too.
+I'm also actively looking for opportunities to work with other people. So if you're building something interesting, working on a project, or just think we could make something cool together, please [reach out](/about/#contact). I'm especially looking for an internship during my Easter school holidays in spring 2027, preferably involving computer engineering, machine learning or hardware. Though I'm always open to something outside those areas too.
 
 And despite what the rest of this page might suggest, I occasionally do things that don't involve a computer.
 

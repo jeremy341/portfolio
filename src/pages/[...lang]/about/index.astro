@@ -10,7 +10,12 @@ export const getStaticPaths = langParams;
 
 const lang = langOf(Astro.params.lang);
 const t = ui[lang];
-const { about } = getContent(lang);
+const { about, contact } = getContent(lang);
+const icons: Record<string, string> = { "linkedin.com": "linkedin", "github.com": "github", "huggingface.co": "huggingface" };
+const hello = [...contact.direct, ...contact.profiles].map((row) => ({
+  ...row,
+  icon: row.href.startsWith("mailto:") ? "email" : (icons[row.host.replace(/^www\./, "")] ?? "cv"),
+}));
 
 // 88x31 buttons. Other people's are loaded from their own sites, so they stay up to date.
 const coolPeople = [
@@ -40,6 +45,20 @@ const schema = [
     </section>
     <BrickJerry lang={lang} />
   </div>
+
+  <section class="index hello" id="contact" aria-labelledby="hello-title">
+    <h2 id="hello-title">{t.sayHi}</h2>
+    <ul>
+      {hello.map((row) => (
+        <li>
+          <a class={`hello-${row.icon}`} href={row.href} rel={row.href.startsWith("http") ? "noreferrer" : undefined}>
+            <span class="hello-icon" aria-hidden="true">{row.icon === "linkedin" ? "in" : ""}</span>
+            <span>{row.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <section class="index" aria-labelledby="buttons-title">
     <div class="buttons block">

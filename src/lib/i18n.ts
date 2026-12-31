@@ -24,7 +24,6 @@ export const sections = [
   { id: "writing", path: "/blog/" },
   { id: "certificates", path: "/certificates/" },
   { id: "about", path: "/about/" },
-  { id: "contact", path: "/contact/" },
 ] as const;
 
 // One sentence about the person, used after "Jeremy Darko is" and after "About Jeremy Darko:".
@@ -75,7 +74,7 @@ const en = {
       { q: "And the old GPU?", keys: "gpu amd vulkan torch graphics", a: "That's TorchVK: he's finding out whether PyTorch can train on his old AMD card. It doesn't train yet.", to: "/work/torchvk/" },
       { q: "What does he write?", keys: "write blog post read article", a: "He writes about what he builds and what breaks.", to: "/blog/" },
       { q: "How do I move?", keys: "move walk jump sit control keys play how town", a: "WASD to walk, Space to jump, C to sit, E to pick up bricks. The blue booth by the street dresses your own figure." },
-      { q: "How do I reach him?", keys: "contact email mail reach hire intern", a: "His contact page has his email and profiles.", to: "/contact/" },
+      { q: "How do I reach him?", keys: "contact email mail reach hire intern", a: "His About page has his email and profiles.", to: "/about/#contact" },
     ],
   },
   chatter: ["Have you seen the name wall?", "Every brick of it!", "The houses moved again.", "They do that.", "Nice outfit.", "Thanks, I got it at the Wardrobe.", "Going to the Blog?", "If there's something new.", "Mind the loose bricks.", "I always do."],
@@ -96,6 +95,7 @@ const en = {
     "Where to find me",
   ],
   makeFigure: "Build yourself",
+  sayHi: "Say hi",
   sections: "Sections",
   homeWork: "See my work",
   homeHello: "Say hello",
@@ -341,7 +341,7 @@ const de: Strings = {
       { q: "Und die alte GPU?", keys: "gpu amd vulkan torch grafik", a: "Das ist TorchVK: Er testet, ob PyTorch auf seiner alten AMD-Karte trainieren kann. Noch geht es nicht.", to: "/work/torchvk/" },
       { q: "Worüber schreibt er?", keys: "schreib blog beitrag lesen artikel", a: "Er schreibt über das, was er baut, und das, was kaputtgeht.", to: "/blog/" },
       { q: "Wie bewege ich mich?", keys: "beweg lauf spring sitz steuer taste spiel wie stadt", a: "WASD zum Laufen, Leertaste springt, C setzt dich, E hebt Steine auf. Im blauen Häuschen an der Straße ziehst du deine eigene Figur an." },
-      { q: "Wie erreiche ich ihn?", keys: "kontakt email mail erreich praktikum", a: "Auf seiner Kontaktseite stehen E-Mail und Profile.", to: "/contact/" },
+      { q: "Wie erreiche ich ihn?", keys: "kontakt email mail erreich praktikum", a: "Auf seiner Über-mich-Seite stehen E-Mail und Profile.", to: "/about/#contact" },
     ],
   },
   chatter: ["Hast du die Namenswand gesehen?", "Jeden einzelnen Stein!", "Die Häuser stehen schon wieder anders.", "Machen sie immer.", "Schickes Outfit.", "Danke, aus dem Kleiderschrank.", "Gehst du zum Blog?", "Wenn es was Neues gibt.", "Pass auf die losen Steine auf.", "Immer."],
@@ -362,6 +362,7 @@ const de: Strings = {
     "So erreichst du mich",
   ],
   makeFigure: "Bau dich",
+  sayHi: "Sag Hallo",
   sections: "Bereiche",
   homeWork: "Meine Projekte",
   homeHello: "Schreib mir",

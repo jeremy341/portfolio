@@ -14,7 +14,7 @@ I'm part of [Hack Club](https://hackclub.com/), and I'm hoping to run my own YSW
 
 My all-time hobbies are playing with LEGO, building things and just being creative.
 
-[Say hi](/contact/), or see what I'm up to [now](/now/).
+[Say hi](#contact), or see what I'm up to [now](/now/).
 
 ## What I keep exploring
 

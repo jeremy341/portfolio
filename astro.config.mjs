@@ -69,6 +69,8 @@ const redirects = {
   "/de/less-serious/": "/de/",
   "/jerrys-world/": "/",
   "/de/jerrys-world/": "/de/",
+  "/contact/": "/about/#contact",
+  "/de/contact/": "/de/about/#contact",
   "/start/": "/",
   "/de/start/": "/de/",
   "/blog/am-i-a-vibe-coder/": "/blog/the-vibe-coding-dilemma/",

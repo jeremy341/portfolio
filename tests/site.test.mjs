@@ -47,7 +47,6 @@ test("the site is a home page, project pages and articles", () => {
     "work/index.html",
     "about/index.html",
     "now/index.html",
-    "contact/index.html",
     "certificates/index.html",
     "cv/index.html",
     "blog/index.html",
@@ -64,17 +63,17 @@ test("the site is a home page, project pages and articles", () => {
   for (const path of expected) assert.ok(existsSync(join(dist, path)), `missing ${path}`);
 });
 
-test("About and Contact are their own pages with the approved email and profiles only", () => {
+test("About holds the approved email and profiles only, and Contact forwards to it", () => {
   const about = page("about/index.html");
   assert.match(about, /<h1[^>]*>About<\/h1>/);
   assert.ok(about.includes("love hardware"));
   const aboutDe = page("de/about/index.html");
   assert.ok(aboutDe.includes("Hardware liebe ich"));
-  assert.ok(about.includes('href="/contact/"'));
+  assert.ok(about.includes('href="#contact"'));
   assert.ok(about.includes('href="/now/"'));
   assert.ok(!about.includes("Fun facts"));
-  const contact = page("contact/index.html");
-  assert.match(contact, /<h1[^>]*>Contact<\/h1>/);
+  assert.ok(page("contact/index.html").includes("/about/#contact"), "old links still arrive");
+  const contact = about;
   for (const url of [
     "https://www.linkedin.com/in/jeremy-darko/",
     "https://github.com/jeremy341",
@@ -109,14 +108,14 @@ test("the CV page exists in English and German and keeps the phone number, home 
 
 test("home links to all five sections", () => {
   const html = page("index.html");
-  for (const href of ["/work/", "/blog/", "/certificates/", "/about/", "/contact/"]) {
+  for (const href of ["/work/", "/blog/", "/certificates/", "/about/"]) {
     assert.match(html, new RegExp(`href="${href}"`), `nav lacks ${href}`);
   }
 });
 
 test("the German home links to the five German sections", () => {
   const html = page("de/index.html");
-  for (const href of ["/de/work/", "/de/blog/", "/de/certificates/", "/de/about/", "/de/contact/"]) {
+  for (const href of ["/de/work/", "/de/blog/", "/de/certificates/", "/de/about/"]) {
     assert.match(html, new RegExp(`href="${href}"`), `German nav lacks ${href}`);
   }
   assert.match(html, /<html lang="de">/);
@@ -230,7 +229,7 @@ test("the extended biography is linked only from the professional About pages", 
     const doc = dom.window.document;
     assert.ok(doc.querySelector("main").textContent.includes(excerpt));
     assert.ok(doc.querySelector(`a[href="${about}"]`));
-    assert.ok(doc.querySelector(`main a[href="/${locale}contact/"]`));
+    assert.ok(doc.querySelector(`main a[href="/${locale}about/#contact"]`));
     assert.equal(doc.querySelector('meta[name="robots"]')?.content, "noindex");
     assert.equal(doc.querySelector('meta[http-equiv="refresh"]'), null);
     assert.ok(page(locale + "about/index.html").includes(`href="${story}"`));
@@ -270,7 +269,7 @@ test("the German pages carry German text and link only to German pages", () => {
   assert.ok(projectsPage.includes("6 Projekte"));
   const about = page("de/about/index.html");
   assert.ok(about.includes("Hardware liebe ich"));
-  assert.ok(about.includes('href="/de/contact/"'));
+  assert.ok(about.includes('href="#contact"'));
   assert.ok(about.includes('href="/de/now/"'));
   assert.equal(jsonLd(page("de/blog/index.html"))[0]["@graph"].find((node) => node["@type"] === "Blog").blogPost.length, posts.length);
   for (const file of htmlFiles(join(dist, "de"))) {
@@ -706,7 +705,7 @@ test("the site is light only", () => {
 test("mobile header offers an accessible menu on both languages", () => {
   for (const locale of ["", "de/"]) {
     const html = page(locale + "blog/index.html");
-    const labels = locale ? ["Projekte", "Blog", "Zertifikate", "Über mich", "Kontakt"] : ["Work", "Blog", "Certificates", "About", "Contact"];
+    const labels = locale ? ["Projekte", "Blog", "Zertifikate", "Über mich"] : ["Work", "Blog", "Certificates", "About"];
     assert.match(html, /<details class="mobile-nav">/);
     assert.match(html, /<summary class="mobile-toggle" aria-label="(?:Menu|Menü)">/);
     assert.doesNotMatch(html, /data-find/);
@@ -745,7 +744,7 @@ test("the static 404 localizes both header navigations and home link for German 
     assert.equal(document.documentElement.lang, prefix ? "de" : "en");
     for (const selector of [".site-nav > a", ".mobile-panel > a"]) {
       assert.deepEqual([...document.querySelectorAll(selector)].map((link) => link.getAttribute("href")),
-        ["/work/", "/blog/", "/certificates/", "/about/", "/contact/", "/creator/"].map((path) => prefix + path));
+        ["/work/", "/blog/", "/certificates/", "/about/", "/creator/"].map((path) => prefix + path));
     }
     assert.equal(document.querySelector(".brand").getAttribute("href"), prefix + "/");
     assert.equal(document.querySelector("#nf-back").getAttribute("href"), prefix + "/work/");

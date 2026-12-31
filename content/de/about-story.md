@@ -30,7 +30,7 @@ Wo das alles genau hinführt, finde ich noch heraus. Computer Engineering trifft
 
 Ich will Technologien nicht nur kennen, damit sie irgendwo auf einer Liste stehen. Ich mag den Moment in einem Projekt, in dem etwas plötzlich keinen Sinn mehr ergibt, weil ich dabei meistens am meisten lerne.
 
-Ich suche auch aktiv nach Möglichkeiten, mit anderen zusammenzuarbeiten. Falls du also gerade etwas Interessantes baust, an einem Projekt arbeitest oder einfach denkst, dass wir zusammen etwas Cooles machen könnten, [melde dich gerne](/contact/). Konkret suche ich gerade ein Praktikum für die Osterferien 2027, am liebsten im Bereich Computer Engineering, Machine Learning oder Hardware. Für andere Richtungen bin ich aber auch offen.
+Ich suche auch aktiv nach Möglichkeiten, mit anderen zusammenzuarbeiten. Falls du also gerade etwas Interessantes baust, an einem Projekt arbeitest oder einfach denkst, dass wir zusammen etwas Cooles machen könnten, [melde dich gerne](/about/#contact). Konkret suche ich gerade ein Praktikum für die Osterferien 2027, am liebsten im Bereich Computer Engineering, Machine Learning oder Hardware. Für andere Richtungen bin ich aber auch offen.
 
 Und anders als der Rest dieser Seite vielleicht vermuten lässt, mache ich gelegentlich sogar Dinge, die nichts mit Computern zu tun haben.
 
