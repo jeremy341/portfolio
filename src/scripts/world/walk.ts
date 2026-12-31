@@ -48,7 +48,7 @@ export async function start(hero: HTMLElement) {
   const { renderer, camera, resize } = stage(scene, holder);
   // Every visit shuffles the town: the houses swap places, always facing inwards.
   const seed = Math.floor(Math.random() * 1e9);
-  const { places, loose, things } = island(scene, world.title, seed);
+  const { places, loose, things, studsWithin } = island(scene, world.title, seed);
   const canvas = renderer.domElement;
 
   const me = makeFigure(shapes, await fetchFor(shapes, savedLook()), true);
@@ -1000,7 +1000,8 @@ export async function start(hero: HTMLElement) {
   renderer.shadowMap.autoUpdate = false;
   const sun = scene.children.find((c): c is THREE.DirectionalLight => c instanceof THREE.DirectionalLight && c.castShadow)!;
   const sharpness = (level: number) => {
-    const { ratio, shadows } = LEVELS[level];
+    const { ratio, shadows, studs } = LEVELS[level];
+    studsWithin(studs);
     renderer.setPixelRatio(Math.min(devicePixelRatio, ratio));
     sun.castShadow = shadows > 0;
     if (shadows && sun.shadow.mapSize.x !== shadows) sun.shadow.mapSize.set(shadows, shadows), sun.shadow.map?.dispose(), (sun.shadow.map = null);
@@ -1009,6 +1010,12 @@ export async function start(hero: HTMLElement) {
   const watch = governor();
   sharpness(0);
   let drawn = 0; // when the last frame was
+  let active = 0; // when something last happened: a touch, a key, or the camera moving
+  const lastSeen = new THREE.Vector3();
+  for (const type of ["pointerdown", "pointermove", "wheel", "keydown", "keyup"])
+    addEventListener(type, () => (active = performance.now()), { capture: true, passive: true });
+  let away = false; // scrolled out of sight
+  new IntersectionObserver(([entry]) => (away = !entry.isIntersecting)).observe(holder);
   let shaded = 0; // seconds since the shadows were redone
   const clock = new THREE.Clock();
   const direction = new THREE.Vector3();
@@ -1020,10 +1027,15 @@ export async function start(hero: HTMLElement) {
   const pace = new THREE.Vector3();
   renderer.setAnimationLoop((time) => {
     // A 120 Hz screen needs no more than 60, and nothing moves behind an open window.
-    if (time - drawn < 1000 / 66 || document.querySelector("dialog[open]")) return;
+    // Left alone, it redraws half as often: only the neighbours and blinks are moving then.
+    if (camera.position.distanceToSquared(lastSeen) > 1e-4) active = time;
+    const resting = time - active > 2000;
+    if (away || time - drawn < 1000 / (resting ? 32 : 66) || document.querySelector("dialog[open]")) return;
+    lastSeen.copy(camera.position);
     drawn = time;
     const since = clock.getDelta();
-    const slower = watch(since);
+    // The slower pace at rest says nothing about the machine.
+    const slower = resting ? null : watch(since);
     if (slower !== null) sharpness(slower);
     const dt = Math.min(since, 0.05);
     let x = 0;

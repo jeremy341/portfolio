@@ -5,6 +5,7 @@ import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { hollow, roundCap, roundStud, STUD } from "../bricks";
 import { H, PLATE, SIZE, layout, studCells, type Brick } from "./layout";
+import { LEVELS } from "./quality";
 import type { Thing } from "./smash";
 
 export { H, SIZE, NAME_Z } from "./layout";
@@ -96,7 +97,7 @@ function pieceOf(b: Brick, edge: number) {
 
 /** Draws each colour and shape once, and leaves out studs that something sits on. `refs` notes
  *  which drawn copies belong to what, so that one thing can be taken out again. */
-function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<string, Ref[]>, cover: Brick[] = []) {
+function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<string, Ref[]>, cover: Brick[] = [], patches?: THREE.LOD[]) {
   const group = new THREE.Group();
   parent.add(group);
   const taken = new Set<string>();
@@ -145,7 +146,20 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<str
   }
   // Studs cast no shadows: at this size they are barely seen, and there are thousands.
   for (const [, at] of studs) {
-    group.add(instanced(stud, roundCap(white), at));
+    const real = instanced(stud, roundCap(white), at);
+    if (!patches) {
+      group.add(real);
+      continue;
+    }
+    // On the ground, far patches leave theirs out and show what is painted underneath.
+    const centre = at.reduce((sum, s) => sum.add(s.at), new THREE.Vector3()).divideScalar(at.length);
+    const patch = new THREE.LOD();
+    patch.position.copy(centre);
+    real.position.copy(centre).negate();
+    patch.addLevel(real, 0);
+    patch.addLevel(new THREE.Object3D(), LEVELS[0].studs, 0.05);
+    patches.push(patch);
+    group.add(patch);
   }
   return group;
 }
@@ -201,12 +215,48 @@ export function brickMesh(parent: THREE.Object3D, w: number, d: number, c: strin
   return group;
 }
 
+/** Studs painted flat on the baseplate: each is its round top with a little of its side below,
+ *  as one looks from where the camera stands. Real ones stand over these close by. */
+function painting(plate: Brick) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const g = canvas.getContext("2d")!;
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, 64, 64);
+  const r = STUD.radius * 64;
+  g.fillStyle = "#b4b4b4";
+  g.beginPath();
+  g.arc(32, 40, r, 0, Math.PI * 2);
+  g.rect(32 - r, 32, r * 2, 8);
+  g.fill();
+  g.fillStyle = "#ececec";
+  g.beginPath();
+  g.arc(32, 32, r, 0, Math.PI * 2);
+  g.fill();
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(plate.w, plate.d);
+  map.anisotropy = 8;
+  const top = new THREE.Mesh(
+    new THREE.PlaneGeometry(plate.w - EDGE * 2, plate.d - EDGE * 2).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: C[plate.c] ?? plate.c, map, roughness: 0.42 }),
+  );
+  top.position.set(plate.x + plate.w / 2, plate.y + plate.h + 0.002, plate.z + plate.d / 2);
+  top.receiveShadow = true;
+  return top;
+}
+
 export function island(scene: THREE.Scene, titles: Title, seed?: number) {
   const { ground, bricks, houses, loose: lying } = layout(seed);
   // The ground is drawn as one baseplate, with no joins. Its studs under paths and floors are
   // never seen. (The plates in `ground` are what the layout's checks build on.)
   const baseplate: Brick = { x: -SIZE.x, y: -PLATE, z: -SIZE.z, w: SIZE.x * 2, h: PLATE, d: SIZE.z * 2, c: ground[0].c, studs: true };
-  draw(scene, [baseplate], EDGE, undefined, bricks.filter((b) => !b.of && b.y === 0 && !b.fit));
+  const patches: THREE.LOD[] = [];
+  draw(scene, [baseplate], EDGE, undefined, bricks.filter((b) => !b.of && b.y === 0 && !b.fit), patches);
+  scene.add(painting(baseplate));
+  /** How close to the camera the ground's studs have to be to be real ones. */
+  const studsWithin = (near: number) => patches.forEach((patch) => (patch.levels[1].distance = near));
   // Each house gets its own group, so that pointing at it can be told apart.
   const places: Place[] = [];
   const refs = new Map<string, Ref[]>();
@@ -265,7 +315,7 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
     group.position.set(x + w / 2, 0, z + d / 2);
     return { group, x, y: 0, z, w, d };
   });
-  return { places, loose, things };
+  return { places, loose, things, studsWithin };
 }
 
 export function stage(scene: THREE.Scene, holder: HTMLElement) {
