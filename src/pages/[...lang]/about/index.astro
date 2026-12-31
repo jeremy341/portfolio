@@ -17,12 +17,7 @@ const hello = [...contact.direct, ...contact.profiles].map((row) => ({
   icon: row.href.startsWith("mailto:") ? "email" : (icons[row.host.replace(/^www\./, "")] ?? "cv"),
 }));
 
-// 88x31 buttons. Other people's are loaded from their own sites, so they stay up to date.
-const coolPeople = [
-  { name: "stelle.codes", href: "https://stelle.codes/", image: "https://stelle.codes/button.png" },
-  { name: "3kh0.net", href: "https://3kh0.net/", image: "https://3kh0.net/button.png" },
-];
-// My button.
+// My 88x31 button, for anyone who wants to link here.
 const mine = "/buttons/yoshi-jeremy.gif";
 
 const schema = [
@@ -32,54 +27,36 @@ const schema = [
 ---
 
 <Base title={t.aboutTitle} description={t.aboutDescription(site.name)} schema={schema} lang={lang}>
-  <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
-  <h1 class="page-title">{t.aboutTitle}</h1>
-  <p class="page-lead">{about.profile}</p>
+  <div class="about">
+    <div class="about-me">
+      <h1 class="page-title">{t.aboutTitle}</h1>
 
-  <div class="about-top">
-    <section class="index" aria-label={t.aboutTitle}>
-      <div class="prose wide">
+      <section class="about-card prose" aria-label={t.aboutTitle}>
+        <p class="about-hello">{about.profile}</p>
         <Fragment set:html={renderMarkdown(about.biography, lang)} />
         <p><a href={url(lang, "/about/story/")}>{t.aboutStoryLink}</a></p>
-      </div>
-    </section>
+      </section>
+
+      <section class="hello" id="contact" aria-labelledby="hello-title">
+        <h2 id="hello-title" class="sr-only">{t.sayHi}</h2>
+        <ul>
+          {hello.map((row) => (
+            <li>
+              <a class={`hello-${row.icon}`} href={row.href} rel={row.href.startsWith("http") ? "noreferrer" : undefined}>
+                <span class="hello-icon" aria-hidden="true">{row.icon === "linkedin" ? "in" : ""}</span>
+                <span>{row.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p class="my-button">
+        <span>{t.myButton}</span>
+        <a href={mine}><img src={mine} width="88" height="31" alt={site.name} /></a>
+      </p>
+    </div>
+
     <BrickJerry lang={lang} />
   </div>
-
-  <section class="index hello" id="contact" aria-labelledby="hello-title">
-    <h2 id="hello-title">{t.sayHi}</h2>
-    <ul>
-      {hello.map((row) => (
-        <li>
-          <a class={`hello-${row.icon}`} href={row.href} rel={row.href.startsWith("http") ? "noreferrer" : undefined}>
-            <span class="hello-icon" aria-hidden="true">{row.icon === "linkedin" ? "in" : ""}</span>
-            <span>{row.label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="index" aria-labelledby="buttons-title">
-    <div class="buttons block">
-      <h2 id="buttons-title">{t.coolPeopleTitle}</h2>
-      <ul class="button-wall">
-        {coolPeople.map((person) => (
-          <li>
-            <a href={person.href}>
-              <img src={person.image} width="88" height="31" alt={person.name} loading="lazy" referrerpolicy="no-referrer" />
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p>{t.addMine}</p>
-      <ul class="button-wall">
-        <li>
-          <a href={mine}>
-            <img src={mine} width="88" height="31" alt={site.name} />
-          </a>
-        </li>
-      </ul>
-    </div>
-  </section>
 </Base>
