@@ -29,7 +29,7 @@ const api = import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "");
         </li>
       ))}
     </ul>
-    {api && <button type="button" class="ed-movein" data-movein-open>{t.moveIn.open}</button>}
+    {api && <button type="button" class="ed-movein" data-movein-open>{t.moveIn.next} →</button>}
     <a class="ed-town" href={url(lang, "/")}>{t.town} →</a>
     <p class="ed-small">{t.keys}</p>
   </section>
@@ -72,23 +72,31 @@ const api = import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "");
   </section>
 
   {api && (
-    <dialog class="ed-dialog" data-movein aria-labelledby="movein-title">
-      <form>
-        <h2 id="movein-title">{t.moveIn.open}</h2>
+    <section class="ed-panel ed-right ed-sign" data-movein aria-labelledby="movein-title" hidden>
+      <header>
+        <p class="ed-step">{t.moveIn.step}</p>
+        <h2 id="movein-title">{t.moveIn.title}</h2>
         <p>{t.moveIn.intro}</p>
+      </header>
+      <form>
         <label>{t.moveIn.name}<input name="name" required maxlength="20" autocomplete="off" /></label>
-        <label>{t.moveIn.note}<textarea name="note" maxlength="140" rows="3"></textarea></label>
+        <div class="ed-pair">
+          <label><span>{t.moveIn.age} <small>{t.moveIn.optional}</small></span><input name="age" type="number" inputmode="numeric" min="5" max="120" /></label>
+          <label><span>{t.moveIn.pronouns} <small>{t.moveIn.optional}</small></span><input name="pronouns" maxlength="20" autocomplete="off" list="ed-pronouns" /></label>
+        </div>
+        <datalist id="ed-pronouns">{t.moveIn.pronounList.map((p) => <option value={p} />)}</datalist>
+        <label><span>{t.moveIn.phrase} <small>{t.moveIn.optional}</small></span><textarea name="phrase" maxlength="140" rows="2"></textarea></label>
         <input class="sr-only" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <p class="ed-small">{t.moveIn.privacy}</p>
         <p data-movein-said role="status" data-sending={t.moveIn.sending} data-sent={t.moveIn.sent} data-busy={t.moveIn.busy}
           data-link={t.moveIn.link} data-invalid={t.moveIn.invalid} data-offline={t.moveIn.offline} data-removed={t.moveIn.removed}></p>
+        <button type="submit" class="ed-main">{t.moveIn.send}</button>
         <div class="ed-bar">
-          <button type="button" data-movein-remove hidden>{t.moveIn.remove}</button>
-          <button type="button" class="ed-push" data-movein-close>{t.moveIn.close}</button>
-          <button type="submit" class="ed-main">{t.moveIn.send}</button>
+          <button type="button" data-movein-close>← {t.moveIn.back}</button>
+          <button type="button" class="ed-push" data-movein-remove hidden>{t.moveIn.remove}</button>
         </div>
       </form>
-    </dialog>
+    </section>
   )}
 
   <noscript><p>{t.noScript}</p></noscript>

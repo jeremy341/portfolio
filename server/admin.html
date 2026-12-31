@@ -26,7 +26,8 @@
     for (const v of entries) {
       const item = add(list, "li");
       add(item, "strong", v.name + (v.approved ? " (in town)" : " (waiting)"));
-      add(item, "p", v.note);
+      add(item, "p", [v.age && "age " + v.age, v.pronouns].filter(Boolean).join(", "));
+      add(item, "p", v.phrase);
       const look = add(item, "p");
       for (const key of ["skin", "hairColour", "torso", "legs"]) add(look, "i").style.background = v.look[key];
       add(look, "span", " face " + v.look.face + ", hair " + v.look.hair + (v.look.print ? ", print " + v.look.print : ""));

@@ -1,4 +1,4 @@
-// The town's guest book: visitors send their figure and a note, the owner approves it, and only
+// The town's guest book: visitors send their figure and a few words about themselves, the owner approves it, and only
 // then does it walk the town. No dependencies; see server/README.md for how to run it.
 import { createServer } from "node:http";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
@@ -41,7 +41,7 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
     renameSync(`${file}.tmp`, file);
   };
   const recent = new Map(); // address -> times of recent entries; kept in memory only
-  const shown = ({ id, name, note, look }) => ({ id, name, note, look });
+  const shown = ({ id, name, age, pronouns, phrase, look }) => ({ id, name, age, pronouns, phrase, look });
   const isOwner = (request) =>
     token.length >= 16 && timingSafeEqual(hash(request.headers.authorization ?? ""), hash(`Bearer ${token}`));
 
@@ -80,9 +80,12 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
     if (request.method === "POST" && pathname === "/visitors") {
       if (!origins.includes(origin)) return reply(403, { problem: "origin" });
       const sent = await body(request);
-      const [name, note, look] = [tidy(sent.name, 20), tidy(sent.note, 140), lookOf(sent.look)];
+      const [name, pronouns, phrase, look] = [tidy(sent.name, 20), tidy(sent.pronouns, 20), tidy(sent.phrase, 140), lookOf(sent.look)];
+      // Optional; anything that isn't a plain age is left out.
+      const years = Number(sent.age);
+      const age = Number.isInteger(years) && years >= 5 && years <= 120 ? years : undefined;
       if (!name || !look || sent.website) return reply(400, { problem: "invalid" });
-      if (LINK.test(name) || LINK.test(note)) return reply(400, { problem: "link" });
+      if ([name, pronouns, phrase].some((text) => LINK.test(text))) return reply(400, { problem: "link" });
       const forwarded = trustProxy ? String(request.headers["x-forwarded-for"] ?? "").split(",").at(-1).trim() : "";
       const address = forwarded || request.socket.remoteAddress;
       const times = (recent.get(address) ?? []).filter((time) => time > Date.now() - 3600_000);
@@ -92,7 +95,7 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
       const owner = /^[\w-]{16,64}$/.test(sent.token) ? hash(sent.token).toString("hex") : undefined;
       if (owner) all = all.filter((v) => v.owner !== owner);
       const key = randomBytes(24).toString("base64url");
-      const entry = { id: randomUUID(), name, note, look, approved: false, at: new Date().toISOString(), key: hash(key).toString("hex"), owner };
+      const entry = { id: randomUUID(), name, age, pronouns, phrase, look, approved: false, at: new Date().toISOString(), key: hash(key).toString("hex"), owner };
       all.push(entry);
       save();
       return reply(201, { id: entry.id, key });

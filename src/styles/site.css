@@ -2453,6 +2453,7 @@ body:has(.hero.is-world) .site-header .sound-btn {
 
 .town-tag p {
   width: max-content;
+  white-space: pre-line;
   max-width: 220px;
   margin: 0;
   padding: 8px 12px;

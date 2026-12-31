@@ -1,4 +1,4 @@
-// The other figures in town: visitors from the guest book, each with a name tag and its note, and
+// The other figures in town: visitors from the guest book, each with a name tag and a few words, and
 // a few neighbours while there are not many of those. Two that meet stop for a chat.
 import * as THREE from "three";
 import { fetchFor } from "../codes";
@@ -12,7 +12,9 @@ const SPEED = 3.5;
 
 interface Entry {
   name: string;
-  note: string;
+  age?: number;
+  pronouns?: string;
+  phrase?: string;
   look: Look;
 }
 
@@ -92,7 +94,7 @@ export function visitors(api: string | undefined, town: {
       if (response?.ok) entries = ((await response.json()) as Entry[]).sort(() => Math.random() - 0.5).slice(0, MOST);
     } catch {} // the neighbours come either way
     if (entries.length < NEIGHBOURS.length)
-      entries = [...entries, ...NEIGHBOURS.slice(entries.length).map((name) => ({ name, note: "", look: neighbour() }))];
+      entries = [...entries, ...NEIGHBOURS.slice(entries.length).map((name) => ({ name, look: neighbour() }))];
     const shapes = await loadShapes(true);
     for (const [i, entry] of entries.entries()) {
       // The first few wait by the visitors' house; everyone else turns up anywhere.
@@ -118,7 +120,10 @@ export function visitors(api: string | undefined, town: {
 
     const tag = document.createElement("div");
     tag.className = "town-tag";
-    const note = Object.assign(document.createElement("p"), { textContent: entry.note, hidden: true });
+    const note = Object.assign(document.createElement("p"), { hidden: true });
+    // Who they are, then what they like to say.
+    const about = [entry.age, entry.pronouns].filter(Boolean).join(" · ");
+    const card = [about, entry.phrase && `“${entry.phrase}”`].filter(Boolean).join("\n");
     const name = Object.assign(document.createElement("button"), { type: "button", textContent: entry.name });
     let pinned = false;
     name.addEventListener("click", () => (pinned = !pinned));
@@ -182,7 +187,7 @@ export function visitors(api: string | undefined, town: {
       tag.hidden = spot.z > 1 || Math.abs(spot.x) > 1.05 || Math.abs(spot.y) > 1.05 || away < 4;
       tag.style.left = `${((spot.x + 1) / 2) * town.holder.clientWidth}px`;
       tag.style.top = `${((1 - spot.y) / 2) * town.holder.clientHeight}px`;
-      const words = near || pinned ? entry.note || me.line : me.line;
+      const words = near || pinned ? card || me.line : me.line;
       note.textContent = words;
       note.hidden = !words;
     });
