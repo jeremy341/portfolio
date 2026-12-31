@@ -46,17 +46,23 @@ export function smashing(scene: THREE.Scene, things: Map<string, Thing>, floor: 
     mesh.rotation.copy(was);
     return { size: box.getSize(new THREE.Vector3()), middle: box.getCenter(new THREE.Vector3()).sub(mesh.position) };
   };
-  /** Picks the place this piece will lie: the right way up, turned square to the studs. */
+  /** Picks how and where this piece will lie: flat or on its side, at the angle it fell. */
   const choose = (p: Piece) => {
-    const { x, y, z } = p.mesh.rotation;
+    const turn = p.mesh.rotation;
+    turn.reorder("YXZ"); // the heading last, after any tipping over
     const whole = (angle: number) => Math.round(angle / (Math.PI * 2)) * Math.PI * 2; // the same, without spinning back
-    const yaw = Math.round(y / QUARTER) * QUARTER;
-    const sideways = Math.round(yaw / QUARTER) % 2 !== 0;
-    const middle = p.middle.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw);
-    const lying = heaps.flatMap((h) => h.pieces.flatMap((other) => (other.rest ? [other.rest.box] : [])));
+    const { x: w, y: h, z: d } = p.size;
+    // Over onto a side, where that is a way it would stand: not a thin plate on its edge.
+    const over = [d <= h * 1.7 ? "x" : "", w <= h * 1.7 ? "z" : ""].filter(Boolean);
+    const tip = over.length && Math.random() < 0.45 ? over[Math.floor(Math.random() * over.length)] : "";
+    const way = Math.random() < 0.5 ? QUARTER : -QUARTER;
+    const lie = new THREE.Euler(tip === "x" ? way : whole(turn.x), turn.y, tip === "z" ? way : whole(turn.z), "YXZ");
+    const [wide, high, deep] = tip === "x" ? [w, d, h] : tip === "z" ? [h, w, d] : [w, h, d];
+    const middle = p.middle.clone().applyEuler(lie);
+    const lying = heaps.flatMap((heap) => heap.pieces.flatMap((other) => (other.rest ? [other.rest.box] : [])));
     const at = p.mesh.position;
-    const spot = settle(at.x + middle.x, at.z + middle.z, sideways ? p.size.z : p.size.x, p.size.y, sideways ? p.size.x : p.size.z, floor, lying);
-    p.rest = { at: new THREE.Vector3(spot.x, spot.y, spot.z).sub(middle), turn: new THREE.Euler(whole(x), yaw, whole(z)), box: spot.box };
+    const spot = settle(at.x + middle.x, at.z + middle.z, wide, high, deep, lie.y, floor, lying);
+    p.rest = { at: new THREE.Vector3(spot.x, spot.y, spot.z).sub(middle), turn: lie, box: spot.box };
   };
   const away = (t: Thing, x: number, z: number) => Math.hypot(Math.max(t.x0 - x, 0, x - t.x1), Math.max(t.z0 - z, 0, z - t.z1));
 
@@ -167,7 +173,8 @@ export function smashing(scene: THREE.Scene, things: Map<string, Thing>, floor: 
           const k = THREE.MathUtils.clamp((heap.rising - RATTLE - Math.sqrt(i / heap.pieces.length) * RISE) / HOP, 0, 1);
           p.mesh.position.lerpVectors(p.lay, p.home, k);
           p.mesh.position.y += Math.sin(Math.PI * k) * 2.5 + (k === 0 && (frame + i) % 3 === 0 ? 0.45 : 0);
-          p.mesh.rotation.set(p.lie.x + (p.turn.x - p.lie.x) * k, p.lie.y + (p.turn.y - p.lie.y) * k, p.lie.z + (p.turn.z - p.lie.z) * k);
+          if (k === 1) p.mesh.rotation.copy(p.turn);
+          else p.mesh.rotation.set(p.lie.x + (p.turn.x - p.lie.x) * k, p.lie.y + (p.turn.y - p.lie.y) * k, p.lie.z + (p.turn.z - p.lie.z) * k, p.lie.order);
           if (k === 1) done++;
         });
         if (done > heap.back) play("snap", 0.5, 0, 0.9 + (done / heap.pieces.length) * 0.5), (heap.back = done);
