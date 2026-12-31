@@ -17,13 +17,13 @@ test("every plan of the town holds together, with nothing inside anything else",
   }
 });
 
-test("three houses look to the front and two in from the sides, and the spots get shared out", () => {
+test("three houses look to the front and four in from the sides, and the spots get shared out", () => {
   const spots = new Set();
   for (const seed of SEEDS) {
     const { houses, trees, loose } = layout(seed);
-    assert.deepEqual(houses.map((h) => h.face), ["+z", "+z", "+z", "+x", "-x"]);
+    assert.deepEqual(houses.map((h) => h.face), ["+z", "+z", "+z", "+x", "-x", "+x", "-x"]);
     assert.ok(houses[3].x + houses[3].w < 0 && houses[4].x > 0, `seed ${seed}`);
-    assert.deepEqual(houses.map((h) => h.id).sort(), ["about", "blog", "visitors", "wardrobe", "work"]);
+    assert.deepEqual(houses.map((h) => h.id).sort(), ["about", "arcade", "blog", "certificates", "visitors", "wardrobe", "work"]);
     assert.ok(trees.length >= 20 && loose.length === 10, `seed ${seed}: ${trees.length} trees, ${loose.length} bricks`);
     const [left, middle, right] = houses;
     const deep = (h) => h.z + h.d / 2;

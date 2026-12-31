@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
-import { LOOSE, H, layout, partOf } from "../src/scripts/world/layout.ts";
+import { H, layout, partOf } from "../src/scripts/world/layout.ts";
 
 // What the town calls a colour, and what LEGO calls it.
 const COLOURS = {
@@ -27,8 +27,8 @@ for (const line of rows("inventory_parts")) {
   made.add(`${part} ${colourName.get(colour)}`);
 }
 
-const { ground, bricks } = layout();
-const loose = LOOSE.map(([x, z, w, d, c]) => ({ x, y: 0, z, w, h: H, d, c, studs: true }));
+const { ground, bricks, loose: lying } = layout();
+const loose = lying.map(([x, z, w, d, c]) => ({ x, y: 0, z, w, h: H, d, c, studs: true }));
 const all = [...ground, ...bricks.filter((b) => !b.fit || b.part), ...loose];
 const found = {};
 const missing = new Set();

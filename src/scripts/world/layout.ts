@@ -77,8 +77,11 @@ const SPOTS: { x: number; z: number; dx: number; dz: number; face: Face }[] = [
   { x: 40, z: -14, dx: 4, dz: 2, face: "+z" },
   { x: -50, z: 30, dx: 4, dz: 8, face: "+x" },
   { x: 46, z: 36, dx: 5, dz: 10, face: "-x" },
+  // Two more, further out, looking in.
+  { x: -63, z: -5, dx: 2, dz: 3, face: "+x" },
+  { x: 63, z: 0, dx: 2, dz: 3, face: "-x" },
 ];
-const HOUSES = ["work", "about", "blog", "visitors", "wardrobe"] as const;
+const HOUSES = ["work", "about", "blog", "visitors", "wardrobe", "certificates", "arcade"] as const;
 
 /** The town. The houses swap spots and shift a little with the seed. */
 export function layout(seed = 1) {
@@ -276,6 +279,22 @@ export function layout(seed = 1) {
         let below = new Set<number>();
         [...cup].reverse().forEach((line, i) => (below = row(x + 5, top + PLATE + i * H, z + 3, [...line].map((k) => (k === "Y" ? "yellow" : "black")), 1, below)));
         return top + PLATE + cup.length * H;
+      },
+    },
+    // Where the certificates are: red walls, a gable and a slate roof.
+    certificates: { w: 20, d: 10, build: (x, z) => roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "red"), "dark", "red") },
+    // The arcade, for the game I made: a flat roof with a die on its sign.
+    arcade: {
+      w: 20,
+      d: 10,
+      build(x, z) {
+        const top = walls(x, z, 20, 10, 7, "green");
+        for (let at = 0; at < 20; at += 2) add(x + at, top, z, 2, PLATE, 10, "dark");
+        const die = ["WWWWWWWWWW", "WWRRWWWWWW", "WWWWRRWWWW", "WWWWWWRRWW", "WWWWWWWWWW"];
+        let below = new Set<number>();
+        const paint: Record<string, string> = { W: "white", R: "red" };
+        [...die].reverse().forEach((line, i) => (below = row(x + 5, top + PLATE + i * H, z + 3, [...line].map((k) => paint[k]), 1, below)));
+        return top + PLATE + die.length * H;
       },
     },
     // A changing booth, much smaller than the houses.
