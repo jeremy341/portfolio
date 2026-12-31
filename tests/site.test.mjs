@@ -70,7 +70,6 @@ test("About and Contact are their own pages with the approved email and profiles
   assert.ok(about.includes("from used parts"));
   const aboutDe = page("de/about/index.html");
   assert.ok(aboutDe.includes("aus gebrauchten Teilen"));
-  assert.ok(about.includes("Easter holidays of 2027"));
   assert.ok(about.includes('href="/contact/"'));
   assert.ok(about.includes('href="/now/"'));
   assert.ok(!about.includes("Fun facts"));
@@ -270,7 +269,7 @@ test("the German pages carry German text and link only to German pages", () => {
   const projectsPage = page("de/work/index.html");
   assert.ok(projectsPage.includes("6 Projekte"));
   const about = page("de/about/index.html");
-  assert.ok(about.includes("aus gebrauchten Teilen") && about.includes("Osterferien 2027"));
+  assert.ok(about.includes("aus gebrauchten Teilen"));
   assert.ok(about.includes('href="/de/contact/"'));
   assert.ok(about.includes('href="/de/now/"'));
   assert.equal(jsonLd(page("de/blog/index.html"))[0]["@graph"].find((node) => node["@type"] === "Blog").blogPost.length, posts.length);

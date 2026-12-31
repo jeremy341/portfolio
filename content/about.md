@@ -12,7 +12,7 @@ I built my own PC from used parts for €400, and I'm still using it.
 
 I hang around [Hack Club](https://hackclub.com/), and I like games, Minecraft and pixel art.
 
-I'm looking for an internship in the Easter holidays of 2027. [Say hi](/contact/), or see what I'm up to [now](/now/).
+[Say hi](/contact/), or see what I'm up to [now](/now/).
 
 ## What I keep exploring
 

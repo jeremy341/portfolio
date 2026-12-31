@@ -12,7 +12,7 @@ Meinen PC habe ich für 400 € aus gebrauchten Teilen selbst gebaut, und ich be
 
 Ich bin bei [Hack Club](https://hackclub.com/) unterwegs und mag Spiele, Minecraft und Pixel Art.
 
-Ich suche ein Praktikum in den Osterferien 2027. [Sag Hallo](/contact/) oder schau, was ich [gerade](/now/) mache.
+[Sag Hallo](/contact/) oder schau, was ich [gerade](/now/) mache.
 
 ## Was ich weiter erkunde
 
