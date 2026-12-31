@@ -324,7 +324,9 @@ export async function start(hero: HTMLElement) {
   let flip = 0; // seconds of a flip left
   let apart = 0; // seconds of falling apart left
   const FLIP = 0.6;
-  const APART = 1.8;
+  const APART = 3.4;
+  const FLIGHT = 0.9; // seconds in the air on the way out
+  const BACK = 0.6; // seconds to fly back together
   const over = (b: Loose, x: number, z: number, margin = 0.5) =>
     x > b.x - margin && x < b.x + b.w + margin && z > b.z - margin && z < b.z + b.d + margin;
   /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
@@ -467,6 +469,27 @@ export async function start(hero: HTMLElement) {
   });
   const reach = (i: number, spin: number) => Math.max(0, ...corners[i].map((c) => c.x * Math.sin(spin) + c.y * Math.cos(spin)));
   const lie: number[] = [];
+  const high: number[] = [];
+  const earth: number[] = []; // the ground where each piece comes down, in figure units
+  /** Where every piece is, so long after breaking: out in an arc, one bounce, rest, and back.
+   *  It is only asked on each new pose, so the flight moves in held steps, as in a brick film. */
+  const tumble = () => {
+    const t = APART - apart;
+    const calm = !motionAllowed();
+    const out = calm ? 1 : Math.min(1, t / FLIGHT);
+    const home = apart < BACK ? (calm ? 1 : 1 - apart / BACK) : 0;
+    const bounce = calm ? 0 : THREE.MathUtils.clamp((t - FLIGHT) / 0.3, 0, 1);
+    me.parts.forEach((part, i) => {
+      const where = out * (1 - home);
+      part.group.position.lerpVectors(part.home, part.out, where);
+      // A turn and a bit on the way, coming to rest on its side.
+      part.group.rotation.z = (lie[i] + Math.sign(lie[i]) * Math.PI * 2) * out * (1 - home);
+      // y points down, so up is less. No piece goes through the ground on the way.
+      const ground = THREE.MathUtils.lerp(FEET, earth[i], where);
+      if (!home) part.group.position.y = Math.min(part.group.position.y, ground - reach(i, part.group.rotation.z));
+      part.group.position.y -= calm ? 0 : high[i] * Math.sin(Math.PI * out) + high[i] * 0.18 * Math.sin(Math.PI * bounce) + 30 * Math.sin(Math.PI * home);
+    });
+  };
   // Falls into its parts, the way a figure does, and clicks back together.
   const breakApart = () => {
     if (apart || jumps || first) return;
@@ -474,13 +497,24 @@ export async function start(hero: HTMLElement) {
     if (carried) return; // nowhere to set the brick down
     apart = APART;
     sitting = false;
-    // Each piece ends up lying where its own lowest point just touches the ground.
+    // Thrown all around: each piece its own way, five to ten studs out, and it ends up lying
+    // with its lowest point on whatever is there. A wall or a tree stops it short.
+    me.root.updateWorldMatrix(true, false);
     me.parts.forEach((part, i) => {
       const spin = i % 2 ? Math.PI / 2 : -Math.PI / 2;
       lie[i] = spin;
-      part.out.set(part.home.x + (Math.random() - 0.5) * 110, FEET - reach(i, spin), part.home.z + (Math.random() - 0.5) * 110);
+      high[i] = 90 + Math.random() * 110;
+      const turn = ((i + Math.random() * 0.6) / me.parts.length) * Math.PI * 2;
+      let far = 100 + Math.random() * 110;
+      let at: THREE.Vector3;
+      do {
+        part.out.set(part.home.x + Math.sin(turn) * far, 0, part.home.z + Math.cos(turn) * far);
+        at = me.root.localToWorld(spot.copy(part.out));
+        far -= 20;
+      } while (blocked(at.x, at.z) && far > 0);
+      earth[i] = FEET - (floorAt(at.x, at.z) - walker.position.y) * 20;
+      part.out.y = earth[i] - reach(i, spin);
     });
-    play("break", 0.9);
   };
   world.ui.querySelector("[data-world-jump]")!.addEventListener("click", jump);
   world.ui.querySelector("[data-world-grab]")!.addEventListener("click", grab);
@@ -511,11 +545,7 @@ export async function start(hero: HTMLElement) {
   let landing = 0; // poses left of taking a landing
   const pose = () => {
     const calm = !motionAllowed();
-    // A figure that has come apart tumbles as it lies, turned a notch at a time.
-    me.parts.forEach(({ group }, i) => {
-      const spin = apart > APART * 0.35 ? (calm ? lie[i] : Math.sign(lie[i]) * Math.min(Math.abs(lie[i]), (APART - apart) * 6)) : 0;
-      group.rotation.z = spin;
-    });
+    if (apart) tumble();
     const stride = walking && !jumps && !sitting;
     // The stride is measured along the ground, so the feet keep up with it instead of sliding.
     const was = phase;
@@ -651,13 +681,10 @@ export async function start(hero: HTMLElement) {
     }
     flip = Math.max(0, flip - dt);
     if (apart) {
+      const was = APART - apart;
       apart = Math.max(0, apart - dt);
-      const broken = apart > APART * 0.35;
-      me.parts.forEach((part, i) => {
-        part.group.position.lerp(broken ? part.out : part.home, 1 - Math.exp(-dt * (broken ? 9 : 14)));
-        // Never through the ground, however far a piece has turned on the way.
-        if (broken) part.group.position.y = Math.min(part.group.position.y, FEET - reach(i, part.group.rotation.z));
-      });
+      if (was < FLIGHT && APART - apart >= FLIGHT) play("rummage", 0.5);
+      if (was < APART - BACK && APART - apart >= APART - BACK) play("snap", 0.8, BACK * 0.7);
       if (!apart) for (const part of me.parts) part.group.position.copy(part.home), (part.group.rotation.z = 0);
     }
     held += dt;
