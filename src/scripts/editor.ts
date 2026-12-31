@@ -210,12 +210,15 @@ export async function start(editor: HTMLElement) {
       side.position.set(0, ground - side.userData.y * SCALE * (1 - SMALL), 0).addScaledVector(right, side.userData.by * wide * 0.76);
     }
     // Labels sit left of the figure, level with their part.
+    let below = -Infinity;
     for (const tag of tags) {
       point.set(0, height(tag.dataset.slot as Slot), 0).addScaledVector(right, -1.55).project(camera);
       const [x, y] = [((point.x + 1) / 2) * stage.clientWidth, ((1 - point.y) / 2) * stage.clientHeight];
       tag.hidden = y < 16 || y > stage.clientHeight - 16;
       tag.style.left = `${Math.max(x, tag.offsetWidth + 26)}px`;
-      tag.style.top = `${y}px`;
+      // The figure is small, so neighbouring labels are spread to stay clear of each other.
+      below = Math.max(y, below + 44);
+      tag.style.top = `${below}px`;
     }
     for (const arrow of arrows) {
       point.set(0, height(slot), 0).addScaledVector(right, Number(arrow.dataset.step) * wide * 0.5).project(camera);
