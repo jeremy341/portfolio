@@ -91,12 +91,13 @@ const lines: Record<string, string[]> = {
     </section>
     <span class="world-aim" aria-hidden="true"></span>
     <p class="skate-trick" data-skate-trick data-found={t.world.boardFound} data-held={t.world.boardHeld} hidden></p>
-    <div class="secret-banner" data-secret data-secret-found={t.world.secret} data-skateboard={t.world.secretName} data-hunt={JSON.stringify(t.world.hunt)} role="status" hidden>
+    <div class="secret-banner" data-secret data-secret-found={t.world.secret} data-skateboard={t.world.secretName} role="status" hidden>
       <div class="diorama" data-diorama aria-hidden="true"></div>
       <p><small>{t.world.secret}</small><strong>{t.world.secretName}</strong></p>
     </div>
     <p class="skate-hint">{t.world.skateKeys}</p>
     <p class="world-keys"><span class="for-mouse">{t.world.firstHint}</span><span class="for-touch">{t.world.touchHint}</span></p>
+    <div class="world-stick" data-world-stick aria-hidden="true"><i></i></div>
     <div class="world-bar">
       <p>{t.world.hint}</p>
       <button type="button" class="touch-only" data-world-jump>{t.world.jump}</button>
@@ -104,6 +105,7 @@ const lines: Record<string, string[]> = {
       <button type="button" class="touch-only" data-world-first aria-pressed="false">{t.world.first}</button>
       <button type="button" class="touch-only" data-act="smash">{t.world.actions.smash}</button>
       <button type="button" data-act="build">{t.world.actions.build}</button>
+      <button type="button" data-world-auto aria-pressed="true">{t.world.auto}</button>
       <button type="button" data-world-free aria-pressed="false">{t.world.free}</button>
       <button type="button" data-world-sound aria-pressed="true" aria-label={t.pileSound} title={t.pileSound}></button>
     </div>

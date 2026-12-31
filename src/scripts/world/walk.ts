@@ -9,18 +9,18 @@ import { savedLook } from "../../lib/figure-look";
 import { fetchFor } from "../codes";
 import { play, soundSwitch } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
+import { flatten } from "./flatten";
 import { motionAllowed } from "../motion";
 import { H, NAME_Z, SIZE, island, stage, type Loose } from "./town";
 import { terrain } from "./ground";
 import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
-import { REBUILD, smashing, type Thing } from "./smash";
+import { REBUILD, smashing, VISION } from "./smash";
 import { hands } from "./master";
 import { LEVELS, governor } from "./quality";
 import { cachedShadows } from "./shadows";
 import { builder } from "./build";
-import { pc } from "./pc";
 import { secret } from "./secret";
 import { showcase } from "./showcase";
 import { skateboard, stance as onBoard, DECK, type Trick } from "./skate";
@@ -38,6 +38,8 @@ const EYE = 4.4;
 const FOV_FIRST = 60; // vertical: about 90 degrees across on a wide screen
 const HOME = { distance: 92, elevation: 42 };
 const CLOSEST = 22; // scrolling closer than this goes first person
+/** Where the automatic camera settles behind a walking figure. */
+const CHASE = { distance: 44, pitch: 0.46 };
 const FARTHEST = 150;
 
 export async function start(hero: HTMLElement) {
@@ -56,6 +58,8 @@ export async function start(hero: HTMLElement) {
   me.root.rotation.x = Math.PI;
   me.root.scale.setScalar(1 / 20);
   me.root.position.y = FEET / 20;
+  for (const hand of me.hands) hand.userData.moves = true; // measured when a brick is carried
+  flatten(me.root, false, true);
   const body = new THREE.Group();
   body.add(me.root);
   body.scale.setScalar(SCALE);
@@ -101,6 +105,12 @@ export async function start(hero: HTMLElement) {
     void controls.setLookAt(eye.x, eye.y, eye.z, target.x, target.y, target.z, ease);
   // The camera that follows: where it is asked to be, and where it has got to.
   let free = false;
+  // The camera follows by itself from behind, unless switched off.
+  let auto = true;
+  try {
+    auto = localStorage.getItem("world-auto-camera") !== "off";
+  } catch {}
+  let zoomed = false; // the visitor has chosen a distance, which is then theirs
   const want = { yaw: 0, pitch: THREE.MathUtils.degToRad(HOME.elevation), distance: HOME.distance };
   const now = { ...want };
   const middle = walker.position.clone().setY(walker.position.y + 4);
@@ -132,6 +142,7 @@ export async function start(hero: HTMLElement) {
   };
   const home = () => {
     setFree(false);
+    zoomed = false;
     Object.assign(want, { yaw: 0, pitch: THREE.MathUtils.degToRad(HOME.elevation), distance: HOME.distance });
     if (!motionAllowed()) snap();
   };
@@ -190,8 +201,20 @@ export async function start(hero: HTMLElement) {
     setFree(!free);
   });
 
+  const autoButton = world.ui.querySelector<HTMLButtonElement>("[data-world-auto]")!;
+  autoButton.setAttribute("aria-pressed", String(auto));
+  autoButton.addEventListener("click", () => {
+    auto = !auto;
+    zoomed = false;
+    autoButton.setAttribute("aria-pressed", String(auto));
+    try {
+      localStorage.setItem("world-auto-camera", auto ? "on" : "off");
+    } catch {}
+  });
+
   // The wheel, or a pinch, comes closer. All the way in is first person, and back out leaves it.
   const zoom = (by: number) => {
+    zoomed = true;
     want.distance = Math.min(FARTHEST, want.distance * by);
     hero.classList.add("has-moved");
     if (want.distance < CLOSEST) setFirst(true);
@@ -254,6 +277,16 @@ export async function start(hero: HTMLElement) {
   addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
   addEventListener("blur", () => keys.clear());
 
+  // Thumbs or keys: a touch brings up the buttons, typing puts them away. A page cannot ask
+  // whether a keyboard is connected, so it goes by whatever was last used.
+  const touchMode = (on: boolean) => hero.classList.toggle("is-touch", on);
+  touchMode(matchMedia("(pointer: coarse)").matches);
+  addEventListener("keydown", (event) => {
+    if (event.target instanceof HTMLElement && event.target.matches("input, textarea, [role=combobox]")) return;
+    if (moves[event.key.toLowerCase()] || event.key.length === 1) touchMode(false);
+  });
+  addEventListener("pointerdown", (event) => event.pointerType === "touch" && touchMode(true), true);
+
   // A click or tap walks there; a drag is the camera's. In first person a drag looks around.
   const ray = new THREE.Raycaster();
   const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3);
@@ -265,6 +298,29 @@ export async function start(hero: HTMLElement) {
     const [a, b] = [...fingers.values()];
     return Math.hypot(a.x - b.x, a.y - b.y);
   };
+  // The thumb stick on screen.
+  const pad = world.ui.querySelector<HTMLElement>("[data-world-stick]")!;
+  const knob = pad.firstElementChild as HTMLElement;
+  const push = (event: PointerEvent) => {
+    const { left, top, width, height } = pad.getBoundingClientRect();
+    const dx = (event.clientX - left - width / 2) / 45;
+    const dy = (event.clientY - top - height / 2) / 45;
+    const far = Math.max(1, Math.hypot(dx, dy)); // kept within the ring
+    stick = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: dx / far, dy: dy / far };
+    knob.style.translate = `${(dx / far) * 40}px ${(dy / far) * 40}px`;
+  };
+  pad.addEventListener("pointerdown", (event) => {
+    pad.setPointerCapture(event.pointerId);
+    goal = null;
+    wanted = undefined;
+    sitting = false;
+    hero.classList.add("has-moved");
+    push(event);
+  });
+  pad.addEventListener("pointermove", (event) => event.pointerId === stick?.id && push(event));
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"] as const)
+    pad.addEventListener(type, () => ((stick = undefined), (knob.style.translate = "")));
+
   const spot = new THREE.Vector3();
   canvas.addEventListener("pointerdown", (event) => {
     if (first) {
@@ -361,14 +417,14 @@ export async function start(hero: HTMLElement) {
     x > b.x - margin && x < b.x + b.w + margin && z > b.z - margin && z < b.z + b.d + margin;
   /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
   const floorAt = (x: number, z: number) =>
-    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), stash.top(x, z), rig400.top(x, z)));
-  const smasher = smashing(scene, things, (x, z) => land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0));
+    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), stash.top(x, z)));
+  const smasher = smashing(scene, things, (x, z) => land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), (x, z) => land.blocked(x, z));
+  let hooray = 0; // poses left with both arms up
   const land = terrain(seed, smasher.gone);
   /** A brick too high to step onto, where a figure standing here would be in it. */
   const inBrick = (x: number, z: number, feet: number) =>
     loose.some((b) => b !== carried && over(b, x, z, 0.9) && b.y + H > feet + 0.6 && b.y < feet + 5);
   const stash = secret(scene);
-  const rig400 = pc(scene);
   /** The top of a plate, tile or loose brick at a point, without its studs. */
   const surfaceAt = (x: number, z: number) => {
     let top = land.surface(x, z);
@@ -453,7 +509,6 @@ export async function start(hero: HTMLElement) {
     if (yard.on) return void yard.place();
     if (carried) return put();
     if (stash.opening) return;
-    if (computer()) return;
     if (holding) return mount();
     if (boardNear()) return pickUp();
     if (guests.talk()) return play("click", 0.4, 0, 1.3);
@@ -567,7 +622,6 @@ export async function start(hero: HTMLElement) {
   };
   // Finding it: the celebration plays, and the board ends up in your hands.
   const banner = world.ui.querySelector<HTMLElement>("[data-secret]")!;
-  const hunt = JSON.parse(banner.dataset.hunt ?? "{}");
   let closing = 0;
   let close = () => {};
   const announce = (kind: string, name: string, model: THREE.Object3D) => {
@@ -578,45 +632,6 @@ export async function start(hero: HTMLElement) {
     banner.hidden = false;
     close = showcase(banner.querySelector<HTMLElement>("[data-diorama]")!, model);
     closing = window.setTimeout(() => ((banner.hidden = true), close(), (close = () => {})), 5500);
-  };
-  // The €400 PC: its desk behind the name, its three parts behind houses.
-  const hidePC = () => {
-    const clear = (x: number, z: number, r: number, taken: THREE.Vector3[]) =>
-      taken.every((t) => Math.hypot(t.x - x, t.z - z) > 10) &&
-      [-r, 0, r].every((dx) => [-r, 0, r].every((dz) => !blocked(x + dx, z + dz) && floorAt(x + dx, z + dz) <= 0.6));
-    const near = (from: THREE.Vector3, r: number, taken: THREE.Vector3[]) => {
-      for (let ring = 0; ring < 40; ring++)
-        for (let turn = 0; turn < 12; turn++) {
-          const x = Math.round(from.x + Math.sin((turn / 12) * Math.PI * 2) * ring);
-          const z = Math.round(from.z + Math.cos((turn / 12) * Math.PI * 2) * ring);
-          if (clear(x, z, r, taken)) return new THREE.Vector3(x, floorAt(x, z), z);
-        }
-      return new THREE.Vector3(from.x, 0, from.z);
-    };
-    const taken = [board.group.position.clone(), new THREE.Vector3(0, 0, 16)];
-    // Its desk stands behind the name wall, out of sight from the start.
-    const desk = new THREE.Vector3(0, floorAt(0, -51), -51);
-    taken.push(desk);
-    const hides = [1, 3, 5].map((step) => {
-      const house = places[(seed + step) % places.length];
-      const box = new THREE.Box3().setFromObject(house.group);
-      const middle = box.getCenter(new THREE.Vector3());
-      const away = middle.clone().sub(house.door).setY(0).normalize();
-      const at = near(middle.clone().addScaledVector(away, 12), 3, taken);
-      taken.push(at);
-      return at;
-    });
-    rig400.place(desk, hides);
-  };
-  const told = new Set<string>();
-  const computer = () => {
-    const found = rig400.act(walker.position);
-    if (!found) return false;
-    if (found.kind === "part") announce(`${hunt.part} ${found.count}/3`, hunt[found.id], found.model);
-    else if (found.kind === "built") (proud = 3), announce(banner.dataset.secretFound!, hunt.pc, found.model);
-    else if (found.kind === "missing") call(`${hunt.missing} ${found.count}/3`);
-    else call(hunt.booted);
-    return true;
   };
   const unlock = () => {
     goal = null;
@@ -650,30 +665,26 @@ export async function start(hero: HTMLElement) {
   };
   // Smashes what is faced. By the pieces, the figure builds it back by hand. The bush hides the skateboard, and only this gets it out.
   const master = hands(scene);
-  let pending: { thing: Thing; wait: number } | null = null;
   const smash = () => {
     if (apart || riding || master.on) return;
     if (stash.near(walker.position)) {
       if (carried) put();
       return unlock();
     }
+    // By a pile, the same key builds it back.
+    const heap = smasher.rebuild(walker.position.x, walker.position.z, 8);
+    if (heap) return build(heap);
     const id = smasher.target(walker.position.x, walker.position.z, heading);
-    if (!id) return void (pending && (pending.wait = 0));
+    if (!id) return;
     const thing = things.get(id)!;
     dancing = sitting = false;
     heading = Math.atan2((thing.x0 + thing.x1) / 2 - walker.position.x, (thing.z0 + thing.z1) / 2 - walker.position.z);
     proud = 1.2;
     smasher.smash(id);
-    pending = { thing, wait: 2.4 };
   };
-  const rebuild = (dt: number) => {
-    if (!pending) return;
-    pending.wait -= dt;
-    if (pending.wait > 0 || apart || riding || jumps) return;
+  const build = (heap: NonNullable<ReturnType<typeof smasher.rebuild>>) => {
+    if (!motionAllowed()) return;
     const { x, z } = walker.position;
-    const heap = smasher.rebuild(x, z);
-    pending = null;
-    if (!heap || !motionAllowed()) return;
     const { thing, colours } = heap;
     if (carried) put();
     goal = null;
@@ -683,8 +694,8 @@ export async function start(hero: HTMLElement) {
     heading = Math.atan2((thing.x0 + thing.x1) / 2 - x, (thing.z0 + thing.z1) / 2 - z);
     // The blur is in the colours of the arms and of what is being built.
     const own: THREE.Color[] = [];
-    for (const arm of me.arms) arm.traverse((part) => part instanceof THREE.Mesh && !Array.isArray(part.material) && own.push((part.material as THREE.MeshStandardMaterial).color));
-    master.start(REBUILD, colours.flatMap((c, i) => (own.length ? [c, own[i % own.length]] : [c])));
+    for (const arm of me.arms) arm.traverse((part) => part instanceof THREE.Mesh && !Array.isArray(part.material) && own.push(...(part.userData.colours ?? [(part.material as THREE.MeshStandardMaterial).color])));
+    master.start(REBUILD + VISION / 2, colours.flatMap((c, i) => (own.length ? [c, own[i % own.length]] : [c])), VISION / 2);
   };
   /** Over the figure's usual pose: hands flying, hips bobbing, and a hop when it is done. */
   const work = (dt: number) => {
@@ -695,8 +706,8 @@ export async function start(hero: HTMLElement) {
       body.rotation.set(now.lean, now.twist, 0);
     } else {
       body.rotation.set(0, 0, 0);
-      proud = 1.5;
-      if (!apart && jumps === 0) (rise = 13), (jumps = 1);
+      proud = 1.2;
+      hooray = 9;
       play("snap", 0.9, 0, 1.25);
     }
   };
@@ -897,7 +908,6 @@ export async function start(hero: HTMLElement) {
   world.ui.querySelector("[data-world-jump]")!.addEventListener("click", jump);
   world.ui.querySelector("[data-world-grab]")!.addEventListener("click", grab);
   hide();
-  hidePC();
 
   const marker = new THREE.Mesh(new THREE.TorusGeometry(1, 0.18, 8, 32), new THREE.MeshBasicMaterial({ color: "#f7ce33" }));
   marker.rotation.x = Math.PI / 2;
@@ -952,6 +962,7 @@ export async function start(hero: HTMLElement) {
     const beat = Math.floor(performance.now() / 250) % 4;
     if (dancing) arms.splice(0, 2, beat % 2 ? -2.7 : -0.6, beat % 2 ? -0.6 : -2.7);
     if (five > 0) (five--, (arms[1] = -2.4));
+    if (hooray > 0) (hooray--, (arms[0] = arms[1] = hooray > 6 ? -1.6 : -2.7));
     // Building, the arms work away at it.
     me.face.show(
       apart || bonk > 0 ? "surprised" : wave || five > 0 || dancing || proud > 0 || flip > 0 ? "happy" : (riding && ride.speed > 8) || yard.on ? "focused" : "rest",
@@ -1043,8 +1054,8 @@ export async function start(hero: HTMLElement) {
     let x = 0;
     let z = 0;
     for (const k of keys) if (moves[k]) (x += moves[k][0]), (z += moves[k][1]);
+    if (stick) (x += stick.dx), (z -= stick.dy);
     if (first) {
-      if (stick) (x += stick.dx), (z -= stick.dy);
       const turn = (keys.has("arrowright") ? 1 : 0) - (keys.has("arrowleft") ? 1 : 0);
       yaw -= turn * 2.2 * dt;
       x -= turn;
@@ -1054,7 +1065,7 @@ export async function start(hero: HTMLElement) {
     const forward = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
     direction.set(forward.x * z - forward.z * x, 0, forward.z * z + forward.x * x);
     if (riding && !first) direction.set(0, 0, 0); // the board is steered below, its own way
-    if (!keys.size && goal) {
+    if (!keys.size && !stick && goal) {
       direction.set(goal.x - walker.position.x, 0, goal.z - walker.position.z);
       if (direction.length() < (wanted ? 3.2 : riding ? 3 : 0.3)) {
         if (wanted && topmost(wanted) && !carried) {
@@ -1068,7 +1079,6 @@ export async function start(hero: HTMLElement) {
     if (apart || sitting) direction.set(0, 0, 0);
     if (dancing && direction.lengthSq() > 0) (dancing = false), guests.dance(false);
     smasher.update(dt, walker.position);
-    rebuild(dt);
     if (master.on) (goal = null), keys.clear(), pace.set(0, 0, 0), (rise = jumps = 0);
     if (yard.on && first && document.pointerLockElement) yard.aim(0, 0);
     let moved = false;
@@ -1079,7 +1089,7 @@ export async function start(hero: HTMLElement) {
       // The keys steer the board itself; a clicked spot is steered to.
       let push = z > 0;
       let steer = -x;
-      if (!keys.size && goal) {
+      if (!keys.size && !stick && goal) {
         const off = Math.atan2(goal.x - walker.position.x, goal.z - walker.position.z) - ride.heading;
         push = true;
         steer = THREE.MathUtils.clamp(Math.atan2(Math.sin(off), Math.cos(off)) * 2, -1, 1);
@@ -1119,7 +1129,7 @@ export async function start(hero: HTMLElement) {
       // A brick higher than a small step has to be jumped onto.
       // Someone already inside a brick, having dropped beside it, may still walk out.
       const free = (x: number, z: number) =>
-        !blocked(x, z) && floorAt(x, z) <= at.y + 0.6 && !guests.blocks(x, z) && (!inBrick(x, z, at.y) || inBrick(at.x, at.z, at.y));
+        (!blocked(x, z) || blocked(at.x, at.z)) && floorAt(x, z) <= at.y + 0.6 && !guests.blocks(x, z) && (!inBrick(x, z, at.y) || inBrick(at.x, at.z, at.y));
       if (free(at.x + direction.x, at.z)) (at.x += direction.x), (moved ||= Math.abs(direction.x) > 0.01);
       if (free(at.x, at.z + direction.z)) (at.z += direction.z), (moved ||= Math.abs(direction.z) > 0.01);
       if (!moved) goal = null;
@@ -1148,13 +1158,23 @@ export async function start(hero: HTMLElement) {
       if (manual && !wheelie) call("Manual");
       wheelie = manual;
       // The camera swings in behind, unless it is being looked around with.
-      looked += dt;
-      if (!free && looked > 2 && ride.speed > 3) {
+      if (auto && !free && looked > 2 && ride.speed > 3) {
         const behind = ride.heading + Math.PI - want.yaw;
         want.yaw += Math.atan2(Math.sin(behind), Math.cos(behind)) * ease(1.6);
       }
     }
     walking = moved;
+    looked += dt;
+    // Third person: swing round behind the way the figure walks. Walking towards the camera
+    // leaves it be, or it would spin right round.
+    if (auto && moved && !riding && !free && !first && looked > 1.2) {
+      const behind = heading + Math.PI - want.yaw;
+      const turn = Math.atan2(Math.sin(behind), Math.cos(behind));
+      const ease = 1 - Math.exp(-dt * 1.8);
+      if (Math.abs(turn) < 2.5) want.yaw += turn * ease;
+      want.pitch += (CHASE.pitch - want.pitch) * ease;
+      if (!zoomed) want.distance += (CHASE.distance - want.distance) * ease;
+    }
     if (moved) walked += Math.hypot(walker.position.x - before.x, walker.position.z - before.z);
     // Gravity, and landing on whatever is below.
     const under = floorAt(walker.position.x, walker.position.z);
@@ -1197,9 +1217,6 @@ export async function start(hero: HTMLElement) {
     // Coming across the board for the first time.
     if (!found && stash.near(walker.position)) (found = true), call(shout.dataset.found!);
     stash.update(dt, walker.position);
-    rig400.update(dt);
-    const beside = rig400.near(walker.position);
-    if (beside && !told.has(beside)) told.add(beside), call(hunt[beside === "part" ? "hint" : "desk"]);
     if (apart) {
       apart = Math.max(0, apart - dt);
       if (!apart) for (const part of me.parts) part.group.position.copy(part.home), (part.group.rotation.z = 0);
@@ -1248,7 +1265,7 @@ export async function start(hero: HTMLElement) {
     guests.update(dt);
     dino.update(dt);
     shaded += dt;
-    if (shaded >= 1 / 30 || !sun.shadow.map) (shaded = 0), castShadows();
+    if (shaded >= 1 / 30 || !sun.shadow.map) (shaded = 0), castShadows(camera);
     renderer.render(scene, camera);
   });
 }

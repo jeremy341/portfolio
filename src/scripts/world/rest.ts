@@ -20,21 +20,24 @@ export function overlap(a: Lying, b: Lying, gap = 0.03) {
 
 /** The nearest such place to (x, z) for a brick `w` by `d` and `h` high, turned by `yaw`. Clear
  *  ground is taken if there is some close by; failing that, on top of what is already there. */
-export function settle(x: number, z: number, w: number, h: number, d: number, yaw: number, ground: (x: number, z: number) => number, lying: Lying[], reach = 10) {
+export function settle(x: number, z: number, w: number, h: number, d: number, yaw: number, ground: (x: number, z: number) => number, lying: Lying[], reach = 10, blocked: (x: number, z: number) => boolean = () => false) {
   const at = (cx: number, cz: number) => {
     const box: Lying = { x: cx, z: cz, hw: w / 2, hd: d / 2, yaw, top: 0 };
     const [u, v] = sides(box);
     let low = Infinity;
     let high = -Infinity;
+    let taken = false; // by something standing there
     for (const i of [-0.9, 0, 0.9])
       for (const j of [-0.9, 0, 0.9]) {
-        const g = ground(cx + u[0] * i * box.hw + v[0] * j * box.hd, cz + u[1] * i * box.hw + v[1] * j * box.hd);
+        const [px, pz] = [cx + u[0] * i * box.hw + v[0] * j * box.hd, cz + u[1] * i * box.hw + v[1] * j * box.hd];
+        const g = ground(px, pz);
+        taken ||= blocked(px, pz);
         low = Math.min(low, g);
         high = Math.max(high, g);
       }
     let under = -Infinity;
     for (const other of lying) if (overlap(box, other)) under = Math.max(under, other.top);
-    return { box, base: Math.max(high, under), clear: under === -Infinity && high - low < 0.05 };
+    return { box, base: Math.max(high, under), clear: !taken && under === -Infinity && high - low < 0.05 };
   };
   let found = at(x, z);
   // Ring by ring outwards from where it landed.

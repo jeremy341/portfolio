@@ -92,11 +92,23 @@ export function visitors(api: string | undefined, town: {
   }
   const anywhere = (near?: THREE.Vector3) => {
     for (let i = 0; i < 40; i++) {
-      const x = near ? near.x + (Math.random() - 0.5) * 16 : (Math.random() - 0.5) * 104;
-      const z = near ? near.z + (Math.random() - 0.5) * 16 : Math.random() * 62 - 18;
+      const x = near ? near.x + (Math.random() - 0.5) * 16 : (Math.random() - 0.5) * 124;
+      const z = near ? near.z + (Math.random() - 0.5) * 16 : Math.random() * 82 - 30;
       if (town.free(x, z)) return new THREE.Vector3(x, town.floor(x, z), z);
     }
     return null;
+  };
+  /** The roomiest of a handful of places: the one furthest from everyone. */
+  const apart = () => {
+    let best: THREE.Vector3 | null = null;
+    let room = -1;
+    for (let i = 0; i < 12; i++) {
+      const spot = anywhere();
+      if (!spot) continue;
+      const nearest = bodies.reduce((least, o) => Math.min(least, Math.hypot(o.x - spot.x, o.z - spot.z)), Infinity);
+      if (nearest > room) (room = nearest), (best = spot);
+    }
+    return best;
   };
 
   const residents: Entry[] = NEIGHBOURS.map((name, i) => ({ name, look: neighbour(), ...town.speech.neighbours[i] }));
@@ -128,8 +140,8 @@ export function visitors(api: string | undefined, town: {
     if (entries.length < NEIGHBOURS.length) entries = [...entries, ...residents.slice(entries.length)];
     const shapes = await shapesReady;
     for (const [i, entry] of entries.entries()) {
-      // The first few wait by the visitors' house; everyone else turns up anywhere.
-      const at = (i < 3 ? anywhere(town.home) : null) ?? anywhere();
+      // One waits by the visitors' house; everyone else is spread over the island.
+      const at = (i === 0 ? anywhere(town.home) : null) ?? apart();
       if (!at) continue;
       try {
         const look = await fetchFor(shapes, valid(entry.look));
@@ -236,9 +248,9 @@ export function visitors(api: string | undefined, town: {
           walking = true;
         }
       } else if ((rest -= dt) <= 0) {
-        // Often to someone else, so that they meet and talk.
+        // Now and then to someone else, so that they meet and talk; otherwise off on their own.
         const others = bodies.filter((o) => o !== walker.position);
-        goal = anywhere(others.length && Math.random() < 0.6 ? any(others) : walker.position);
+        goal = others.length && Math.random() < 0.25 ? anywhere(any(others)) : Math.random() < 0.5 ? apart() : anywhere(walker.position);
       }
 
       held += dt;

@@ -14,6 +14,7 @@ export function hands(scene: THREE.Scene) {
   let left = 0;
   let long = 0;
   let pose = 0;
+  let waiting = 0;
   let held = 0;
   blur.visible = false;
 
@@ -21,15 +22,24 @@ export function hands(scene: THREE.Scene) {
     get on() {
       return left > 0;
     },
+    /** Still looking over the bricks: the hands haven't started. */
+    get looking() {
+      return waiting > 0;
+    },
     /** `colours` are those of what is being built. */
-    start(seconds: number, colours: THREE.Color[]) {
-      left = long = seconds;
+    start(seconds: number, colours: THREE.Color[], wait = 0) {
+      left = long = seconds + wait;
+      waiting = wait;
       bits.forEach((bit, i) => (bit.material as THREE.MeshBasicMaterial).color.copy(colours[i % colours.length]));
     },
     /** Moves the arms and the blur; answers with how the body leans, or null when done. */
     update(dt: number, at: THREE.Vector3, heading: number, arms: THREE.Object3D[]) {
       if (left <= 0) return null;
       left = Math.max(0, left - dt);
+      if (waiting > 0) {
+        waiting -= dt;
+        return { bob: 0, lean: -0.08, twist: Math.sin(waiting * 4) * 0.35 }; // looking about
+      }
       held += dt;
       if (held >= 1 / 15) (held = 0), pose++;
       const done = left === 0;

@@ -4506,10 +4506,9 @@ html.is-photo .site-header {
 }
 
 /* With a keyboard the town needs few buttons; the rest are for thumbs. */
-@media (hover: hover) and (pointer: fine) {
-  .world-bar .touch-only:not(#_) {
-    display: none;
-  }
+.hero:not(.is-touch) .world-bar .touch-only:not(#_),
+.hero:not(.is-touch) .world-stick {
+  display: none;
 }
 @media (max-width: 759px) {
   .world-bar button[data-act="smash"]:not(#_),
@@ -4527,5 +4526,127 @@ html.is-photo .site-header {
   }
   .world-bar button[data-act="build"]:not(#_) {
     left: var(--pad);
+  }
+}
+
+@media (max-width: 759px) {
+  /* The auto camera's switch sits above the free camera's. */
+  .world-bar button[data-world-auto]:not(#_) {
+    right: auto;
+    bottom: 136px;
+    left: var(--pad);
+    min-height: 36px;
+    font-size: 0.75rem;
+  }
+}
+
+/* Touch, on a tablet or a phone: a stick under the left thumb, the deeds under the right and
+   the switches down the right edge. */
+.world-stick {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--pad) + 8px);
+  bottom: 40px;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  border: 3px solid rgb(27 42 52 / 0.35);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.45);
+  pointer-events: auto;
+  touch-action: none;
+}
+.world-stick i {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #c91a09;
+  box-shadow: 0 4px 0 #8c1206;
+}
+.hero.is-photo .world-stick,
+.hero.is-building .world-stick {
+  display: none;
+}
+.hero.is-world.is-touch:not(.is-building):not(.is-photo) .world-bar:not(#_) {
+  inset: 0;
+  display: block;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  pointer-events: none;
+}
+.hero.is-touch .world-bar:not(#_)::before,
+.hero.is-touch .world-bar:not(#_)::after,
+.hero.is-touch .world-bar:not(#_) p {
+  display: none;
+}
+.hero.is-touch .world-bar:not(#_) > button {
+  position: absolute;
+  inset: auto;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  pointer-events: auto;
+}
+.hero.is-touch .world-bar:not(#_) > :is([data-world-jump], [data-world-grab], [data-act="smash"], [data-act="build"]) {
+  width: 92px;
+  height: 68px;
+  padding: 0 6px;
+  font-size: 0.85rem;
+}
+.hero.is-touch .world-bar:not(#_) > [data-world-jump] { right: var(--pad); bottom: 40px; }
+.hero.is-touch .world-bar:not(#_) > [data-world-grab] { right: calc(var(--pad) + 124px); bottom: 40px; }
+.hero.is-touch .world-bar:not(#_) > [data-act="smash"] { right: var(--pad); bottom: 122px; }
+.hero.is-touch .world-bar:not(#_) > [data-act="build"] { right: calc(var(--pad) + 124px); bottom: 122px; }
+.hero.is-touch .world-bar:not(#_) .world-actions {
+  position: absolute;
+  inset: auto var(--pad) 204px auto;
+  pointer-events: auto;
+}
+.hero.is-touch .world-bar:not(#_) .world-actions > div {
+  right: 0;
+  left: auto;
+}
+.hero.is-touch .world-bar:not(#_) > [data-world-sound] { top: 84px; right: var(--pad); }
+.hero.is-touch .world-bar:not(#_) > [data-world-first] { top: 138px; right: var(--pad); }
+.hero.is-touch .world-bar:not(#_) > [data-world-auto] { top: 192px; right: var(--pad); }
+.hero.is-touch .world-bar:not(#_) > [data-world-free] { top: 246px; right: var(--pad); }
+.hero.is-touch .world-card:not(#_) {
+  right: auto;
+  left: var(--pad);
+  bottom: 190px;
+}
+/* A phone has less room between the two thumbs. */
+@media (max-width: 759px) {
+  .hero.is-touch .world-bar:not(#_) > :is([data-world-jump], [data-world-grab], [data-act="smash"], [data-act="build"]) {
+    width: 76px;
+    height: 58px;
+    font-size: 0.75rem;
+  }
+  .hero.is-touch .world-bar:not(#_) > :is([data-world-grab], [data-act="build"]) {
+    right: calc(var(--pad) + 108px);
+  }
+  .hero.is-touch .world-bar:not(#_) > [data-act="smash"] {
+    bottom: 110px;
+  }
+  .hero.is-touch .world-bar:not(#_) > [data-act="build"] {
+    bottom: 110px;
+  }
+  .world-stick {
+    width: 112px;
+    height: 112px;
+  }
+}
+@media (max-width: 759px) {
+  /* The intro stands clear of the switches down the right edge. */
+  .hero.is-world.is-touch:not(.has-moved) .hero-text:not(#_) {
+    right: calc(var(--pad) + 116px);
+    width: auto;
+    max-width: calc(100% - 2 * var(--pad) - 116px);
   }
 }
