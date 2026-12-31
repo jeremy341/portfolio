@@ -16,6 +16,7 @@ import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
 import { pile } from "./abilities";
+import { pc } from "./pc";
 import { secret } from "./secret";
 import { showcase } from "./showcase";
 import { skateboard, stance as onBoard, DECK, type Trick } from "./skate";
@@ -341,10 +342,11 @@ export async function start(hero: HTMLElement) {
     x > b.x - margin && x < b.x + b.w + margin && z > b.z - margin && z < b.z + b.d + margin;
   /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
   const floorAt = (x: number, z: number) =>
-    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), bricks.top(x, z) && bricks.top(x, z) + 0.2, stash.top(x, z)));
+    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), bricks.top(x, z) && bricks.top(x, z) + 0.2, stash.top(x, z), rig400.top(x, z)));
   const land = terrain(seed);
   const bricks = pile(scene, land);
   const stash = secret(scene);
+  const rig400 = pc(scene);
   /** The top of a plate, tile or loose brick at a point, without its studs. */
   const surfaceAt = (x: number, z: number) => {
     let top = Math.max(land.surface(x, z), bricks.top(x, z));
@@ -426,6 +428,7 @@ export async function start(hero: HTMLElement) {
     if (stash.opening) return;
     if (stash.near(walker.position)) return unlock();
     if (boardNear()) return pickUp();
+    if (computer()) return;
     if (guests.talk()) return play("click", 0.4, 0, 1.3);
     falling = null;
     const found = reachable();
@@ -537,6 +540,56 @@ export async function start(hero: HTMLElement) {
   };
   // Finding it: the celebration plays, and the board ends up in your hands.
   const banner = world.ui.querySelector<HTMLElement>("[data-secret]")!;
+  const hunt = JSON.parse(banner.dataset.hunt ?? "{}");
+  let closing = 0;
+  let close = () => {};
+  const announce = (kind: string, name: string, model: THREE.Object3D) => {
+    clearTimeout(closing);
+    close();
+    banner.querySelector("small")!.textContent = kind;
+    banner.querySelector("strong")!.textContent = name;
+    banner.hidden = false;
+    close = showcase(banner.querySelector<HTMLElement>("[data-diorama]")!, model);
+    closing = window.setTimeout(() => ((banner.hidden = true), close(), (close = () => {})), 5500);
+  };
+  // The €400 PC: its desk in sight, its three parts behind houses.
+  const hidePC = () => {
+    const clear = (x: number, z: number, r: number, taken: THREE.Vector3[]) =>
+      taken.every((t) => Math.hypot(t.x - x, t.z - z) > 10) &&
+      [-r, 0, r].every((dx) => [-r, 0, r].every((dz) => !blocked(x + dx, z + dz) && floorAt(x + dx, z + dz) <= 0.6));
+    const near = (from: THREE.Vector3, r: number, taken: THREE.Vector3[]) => {
+      for (let ring = 0; ring < 40; ring++)
+        for (let turn = 0; turn < 12; turn++) {
+          const x = Math.round(from.x + Math.sin((turn / 12) * Math.PI * 2) * ring);
+          const z = Math.round(from.z + Math.cos((turn / 12) * Math.PI * 2) * ring);
+          if (clear(x, z, r, taken)) return new THREE.Vector3(x, floorAt(x, z), z);
+        }
+      return new THREE.Vector3(from.x, 0, from.z);
+    };
+    const taken = [board.group.position.clone(), new THREE.Vector3(0, 0, 16)];
+    const desk = near(new THREE.Vector3(-18, 0, 22), 5, taken);
+    taken.push(desk);
+    const hides = [1, 3, 5].map((step) => {
+      const house = places[(seed + step) % places.length];
+      const box = new THREE.Box3().setFromObject(house.group);
+      const middle = box.getCenter(new THREE.Vector3());
+      const away = middle.clone().sub(house.door).setY(0).normalize();
+      const at = near(middle.clone().addScaledVector(away, 12), 3, taken);
+      taken.push(at);
+      return at;
+    });
+    rig400.place(desk, hides);
+  };
+  const told = new Set<string>();
+  const computer = () => {
+    const found = rig400.act(walker.position);
+    if (!found) return false;
+    if (found.kind === "part") announce(`${hunt.part} ${found.count}/3`, hunt[found.id], found.model);
+    else if (found.kind === "built") (proud = 3), announce(banner.dataset.secretFound!, hunt.pc, found.model);
+    else if (found.kind === "missing") call(`${hunt.missing} ${found.count}/3`);
+    else call(hunt.booted);
+    return true;
+  };
   const unlock = () => {
     goal = null;
     dancing = sitting = false;
@@ -548,9 +601,7 @@ export async function start(hero: HTMLElement) {
       board.group.rotation.set(0, 0, 0);
       pickUp();
     });
-    banner.hidden = false;
-    const close = showcase(banner.querySelector<HTMLElement>("[data-diorama]")!, board.group);
-    setTimeout(() => ((banner.hidden = true), close()), 5500);
+    announce(banner.dataset.secretFound!, banner.dataset.skateboard!, board.group);
   };
   const dance = () => {
     if (apart || jumps || riding || carried || holding) return;
@@ -733,6 +784,7 @@ export async function start(hero: HTMLElement) {
   world.ui.querySelector("[data-world-jump]")!.addEventListener("click", jump);
   world.ui.querySelector("[data-world-grab]")!.addEventListener("click", grab);
   hide();
+  hidePC();
 
   const marker = new THREE.Mesh(new THREE.TorusGeometry(1, 0.18, 8, 32), new THREE.MeshBasicMaterial({ color: "#f7ce33" }));
   marker.rotation.x = Math.PI / 2;
@@ -994,6 +1046,9 @@ export async function start(hero: HTMLElement) {
     // Coming across the board for the first time.
     if (!found && stash.near(walker.position)) (found = true), call(shout.dataset.found!);
     stash.update(dt, walker.position);
+    rig400.update(dt);
+    const beside = rig400.near(walker.position);
+    if (beside && !told.has(beside)) told.add(beside), call(hunt[beside === "part" ? "hint" : "desk"]);
     if (apart) {
       apart = Math.max(0, apart - dt);
       if (!apart) for (const part of me.parts) part.group.position.copy(part.home), (part.group.rotation.z = 0);

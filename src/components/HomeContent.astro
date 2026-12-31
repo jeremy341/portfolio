@@ -91,7 +91,7 @@ const lines: Record<string, string[]> = {
     </section>
     <span class="world-aim" aria-hidden="true"></span>
     <p class="skate-trick" data-skate-trick data-found={t.world.boardFound} data-held={t.world.boardHeld} hidden></p>
-    <div class="secret-banner" data-secret role="status" hidden>
+    <div class="secret-banner" data-secret data-secret-found={t.world.secret} data-skateboard={t.world.secretName} data-hunt={JSON.stringify(t.world.hunt)} role="status" hidden>
       <div class="diorama" data-diorama aria-hidden="true"></div>
       <p><small>{t.world.secret}</small><strong>{t.world.secretName}</strong></p>
     </div>

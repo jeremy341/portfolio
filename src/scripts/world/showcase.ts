@@ -15,9 +15,12 @@ export function showcase(stage: HTMLElement, model: THREE.Object3D) {
 
   const turntable = new THREE.Group();
   scene.add(turntable);
-  brickMesh(turntable, 8, 8, "green").position.y = -H;
-  // A few bricks around the edge, clear of the board.
-  for (const [x, level, z, w, d, colour] of [
+  // Something as big as the whole PC gets a wider plate to itself.
+  const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+  const big = Math.max(size.x, size.z) > 6;
+  brickMesh(turntable, big ? 10 : 8, big ? 10 : 8, "green").position.y = -H;
+  // A few bricks around the edge, clear of the model.
+  if (!big) for (const [x, level, z, w, d, colour] of [
     [-3, 0, -3, 2, 2, "red"], [-3, 1, -3, 2, 2, "yellow"], [3, 0, -2, 2, 4, "blue"], [-2.5, 0, 3, 3, 2, "yellow"],
   ] as [number, number, number, number, number, "red" | "yellow" | "blue"][])
     brickMesh(turntable, w, d, colour).position.set(x, level * H, z);
@@ -31,8 +34,8 @@ export function showcase(stage: HTMLElement, model: THREE.Object3D) {
   const { clientWidth: width, clientHeight: height } = stage; // unaffected by the banner popping in
   renderer.setSize(width, height);
   const camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 200);
-  camera.position.set(0, 10, 16.5);
-  camera.lookAt(0, 0.4, 0);
+  camera.position.set(0, 10, 16.5).multiplyScalar(big ? 1.35 : 1);
+  camera.lookAt(0, big ? 2.4 : 0.4, 0);
 
   turntable.rotation.y = 0.5;
   const clock = new THREE.Clock();
