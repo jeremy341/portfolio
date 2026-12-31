@@ -45,7 +45,7 @@ const en = {
   pileTidy: "Tidy up",
   pileSound: "Sound",
   world: {
-    hint: "WASD walk, Space jump (twice to flip), E pick up, C sit, G wave, B fall apart. Drag to look around, scroll in for first person.",
+    hint: "WASD walk, Space jump (twice to flip), E talk or pick up, C sit, G wave, B fall apart. Drag to look around, scroll in for first person.",
     jump: "Jump",
     grab: "Pick up",
     tap: "Tap the ground to walk. Pinch to zoom, swipe to turn.",
@@ -77,6 +77,10 @@ const en = {
       { q: "How do I move?", keys: "move walk jump sit control keys play how town", a: "WASD to walk, Space to jump, C to sit, E to pick up bricks. The blue booth by the street dresses your own figure." },
       { q: "How do I reach him?", keys: "contact email mail reach hire intern", a: "His About page has his email and profiles.", to: "/about/#contact" },
     ],
+  },
+  speech: {
+    replies: ["Hey! Nice to meet you.", "Have you been inside the houses yet?", "Try pressing B. It tickles.", "Jerry built all of this.", "Pick up a brick, I dare you."],
+    bump: "Hey, watch it!",
   },
   chatter: ["Have you seen the name wall?", "Every brick of it!", "The houses moved again.", "They do that.", "Nice outfit.", "Thanks, I got it at the Wardrobe.", "Going to the Blog?", "If there's something new.", "Mind the loose bricks.", "I always do."],
   heroStory: ["I take things apart to see how they work. So far that’s led to ", { to: "mira", text: "a camera that sorts waste" }, ", ", { to: "torchvk", text: "a fight with my old AMD GPU" }, ", ", { to: "fluidic", text: "software for lab pumps" }, " and ", { to: "poorup", text: "a game for my friends" }, ". I ", { to: "writing", text: "write about what breaks" }, "."] as Story,
@@ -325,7 +329,7 @@ const de: Strings = {
   pileTidy: "Aufräumen",
   pileSound: "Ton",
   world: {
-    hint: "WASD laufen, Leertaste springen (doppelt: Salto), E aufheben, C hinsetzen, G winken, B zerfallen. Ziehen zum Umsehen, hineinscrollen: Ich-Perspektive.",
+    hint: "WASD laufen, Leertaste springen (doppelt: Salto), E reden oder aufheben, C hinsetzen, G winken, B zerfallen. Ziehen zum Umsehen, hineinscrollen: Ich-Perspektive.",
     jump: "Springen",
     grab: "Aufheben",
     tap: "Auf den Boden tippen zum Laufen. Mit zwei Fingern zoomen, wischen dreht.",
@@ -357,6 +361,10 @@ const de: Strings = {
       { q: "Wie bewege ich mich?", keys: "beweg lauf spring sitz steuer taste spiel wie stadt", a: "WASD zum Laufen, Leertaste springt, C setzt dich, E hebt Steine auf. Im blauen Häuschen an der Straße ziehst du deine eigene Figur an." },
       { q: "Wie erreiche ich ihn?", keys: "kontakt email mail erreich praktikum", a: "Auf seiner Über-mich-Seite stehen E-Mail und Profile.", to: "/about/#contact" },
     ],
+  },
+  speech: {
+    replies: ["Hey! Schön, dich zu sehen.", "Warst du schon in den Häusern?", "Drück mal B. Das kitzelt.", "Jerry hat das alles gebaut.", "Heb ruhig einen Stein auf."],
+    bump: "He, pass auf!",
   },
   chatter: ["Hast du die Namenswand gesehen?", "Jeden einzelnen Stein!", "Die Häuser stehen schon wieder anders.", "Machen sie immer.", "Schickes Outfit.", "Danke, aus dem Kleiderschrank.", "Gehst du zum Blog?", "Wenn es was Neues gibt.", "Pass auf die losen Steine auf.", "Immer."],
   heroStory: ["Ich zerlege Dinge, um zu sehen, wie sie funktionieren. Bisher kamen dabei heraus: ", { to: "mira", text: "eine Kamera, die Müll sortiert" }, ", ", { to: "torchvk", text: "ein Kampf mit meiner alten AMD-GPU" }, ", ", { to: "fluidic", text: "Software für Laborpumpen" }, " und ", { to: "poorup", text: "ein Spiel für meine Freunde" }, ". Ich ", { to: "writing", text: "schreibe über das, was kaputtgeht" }, "."] as Story,

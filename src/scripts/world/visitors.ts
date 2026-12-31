@@ -5,6 +5,7 @@ import { fetchFor } from "../codes";
 import { FEET, loadShapes, makeFigure } from "../figure";
 import { START, swatches, valid, type Look } from "../../lib/figure-look";
 import { motionAllowed } from "../motion";
+import { bumpsInto, ELBOW_ROOM } from "./crowd";
 
 const MOST = 24; // figures walking at once, to keep the town quick
 const POSE = 1 / 12;
@@ -41,12 +42,15 @@ export function visitors(api: string | undefined, town: {
   home: THREE.Vector3;
   /** Lines said when two figures meet, in pairs: one says, the other answers. */
   chatter: string[];
+  /** What a figure says when spoken to, and when walked into. */
+  speech: { replies: string[]; bump: string };
   /** Whether the player is waving, so a neighbour can wave back. */
   waving: () => boolean;
   scale: number;
 }) {
   const folk: ((dt: number) => void)[] = [];
   const bodies: THREE.Vector3[] = []; // where each one is, so they keep apart
+  const voices: { at: THREE.Vector3; speak: () => void; grumble: () => void }[] = [];
   interface Talker {
     at: THREE.Vector3;
     line: string;
@@ -139,7 +143,22 @@ export function visitors(api: string | undefined, town: {
     const me: Talker = { at: walker.position, line: "", face: null, quiet: Math.random() * 6 };
     talkers.push(me);
     const spot = new THREE.Vector3();
+    // Spoken to, they answer: their own phrase first, then small talk, one line at a time.
+    const lines = [entry.phrase, ...town.speech.replies.slice((voices.length * 2) % town.speech.replies.length), ...town.speech.replies].filter(Boolean) as string[];
+    let said = "";
+    let heard = 0; // seconds the answer stays up
+    let next = 0;
+    voices.push({
+      at: walker.position,
+      speak() {
+        (said = lines[next++ % lines.length]), (heard = 4), (greet = 8), (goal = null), (rest = 4);
+      },
+      grumble() {
+        if (heard <= 0) (said = town.speech.bump), (heard = 1.5), (goal = null), (rest = 2);
+      },
+    });
     folk.push((dt) => {
+      heard = Math.max(0, heard - dt);
       const near = walker.position.distanceTo(town.player) < 8;
       let walking = false;
       // A wave for whoever walks up, and one back whenever they wave.
@@ -160,7 +179,8 @@ export function visitors(api: string | undefined, town: {
         const x = walker.position.x + spot.x * SPEED * dt;
         const z = walker.position.z + spot.z * SPEED * dt;
         const crowded = bodies.some((o) => o !== walker.position && Math.hypot(o.x - x, o.z - z) < 2.2 && o.distanceTo(walker.position) > Math.hypot(o.x - x, o.z - z));
-        if (left < 0.3 || crowded || !town.free(x, z)) (goal = null), (rest = 1 + Math.random() * 4);
+        const inTheWay = Math.hypot(town.player.x - x, town.player.z - z) < ELBOW_ROOM;
+        if (left < 0.3 || crowded || inTheWay || !town.free(x, z)) (goal = null), (rest = 1 + Math.random() * 4);
         else {
           walker.position.set(x, town.floor(x, z), z);
           walker.rotation.y = Math.atan2(spot.x, spot.z);
@@ -187,15 +207,30 @@ export function visitors(api: string | undefined, town: {
       tag.hidden = spot.z > 1 || Math.abs(spot.x) > 1.05 || Math.abs(spot.y) > 1.05 || away < 4;
       tag.style.left = `${((spot.x + 1) / 2) * town.holder.clientWidth}px`;
       tag.style.top = `${((1 - spot.y) / 2) * town.holder.clientHeight}px`;
-      const words = near || pinned ? card || me.line : me.line;
+      const words = heard > 0 ? said : near || pinned ? card || me.line : me.line;
       note.textContent = words;
       note.hidden = !words;
     });
   }
 
   void arrive().catch(() => {}); // the town works without its guests
-  return (dt: number) => {
-    chat(dt);
-    folk.forEach((move) => move(dt));
+  return {
+    update(dt: number) {
+      chat(dt);
+      folk.forEach((move) => move(dt));
+    },
+    /** Speaks to whoever is nearest, if anyone is close enough. */
+    talk() {
+      const away = (v: (typeof voices)[number]) => v.at.distanceTo(town.player);
+      const who = voices.filter((v) => away(v) < 4.5).sort((a, b) => away(a) - away(b))[0];
+      who?.speak();
+      return !!who;
+    },
+    /** Whether a step there would walk into someone, who then says so. */
+    blocks(x: number, z: number) {
+      const who = bumpsInto(town.player, x, z, bodies);
+      if (who >= 0) voices[who].grumble();
+      return who >= 0;
+    },
   };
 }
