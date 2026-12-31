@@ -806,7 +806,9 @@ test("work stories place all existing figures inline, not in an end gallery", ()
     assert.ok(storyStart >= 0 && storyEnd > storyStart, slug + ": story should precede technical reference");
     const inside = html.slice(storyStart, storyEnd);
     const figures = inside.match(/<figure class="fig">/g) ?? [];
-    assert.equal(figures.length, count, slug + ": figures should appear in the story at their selected locations");
+    // The first picture leads the page; the rest stay where the story places them.
+    assert.equal(figures.length, Math.max(0, count - 1), slug + ": figures should appear in the story at their selected locations");
+    assert.equal((html.match(/<figure class="fig">/g) ?? []).length, count, slug + ": every picture shows exactly once");
     assert.doesNotMatch(html, /id="figures"/, slug + ": generic figure gallery remains");
   }
 

@@ -2704,62 +2704,6 @@ body:has(.hero.is-world) .site-header .sound-btn {
   text-align: right;
 }
 
-/* ---- Building booklet ---- */
-.project > .page-title,
-.project > .page-lead {
-  width: auto;
-  max-width: none;
-  margin: 0;
-  padding: 24px clamp(20px, 4vw, 40px);
-  background: var(--yellow);
-  box-shadow: none;
-  color: var(--fg);
-}
-
-.project > .page-title {
-  padding-bottom: 0;
-  border-top: 10px solid var(--red);
-  font-size: clamp(2.6rem, 7vw, 4.6rem);
-}
-
-.project > .page-lead {
-  padding-top: 8px;
-  margin-bottom: 28px;
-}
-
-.project .rail .record {
-  border: 3px solid var(--blue);
-  border-radius: 10px;
-  background: #e5f1fb;
-  box-shadow: none;
-}
-
-.project .work-story,
-.project .project-body {
-  counter-reset: step;
-}
-
-.project .work-chapter,
-.project .project-body > .block,
-.project .work-story > .block {
-  counter-increment: step;
-}
-
-.project .work-chapter h2::before,
-.project .project-body .block h2::before {
-  content: counter(step);
-  display: inline-grid;
-  place-items: center;
-  width: 1.7em;
-  height: 1.7em;
-  margin-right: 0.5em;
-  border: 2px solid var(--fg);
-  border-radius: 6px;
-  background: var(--yellow);
-  font-size: 0.8em;
-  vertical-align: middle;
-}
-
 /* Biscuit: its name over its head, and the chat. */
 .npc-tag,
 .npc-chat {
@@ -2966,4 +2910,599 @@ figure img {
 .project .rail .record {
   border: 2px solid var(--fg);
   background: var(--sheet);
+}
+
+/* Real bricks everywhere -------------------------------------------------------
+   The pages lie on a plate, the way the editor's panels do. Text sits on smooth tiles, and
+   anything that can be pressed is a brick: a flat colour, a lip underneath, two studs on top. */
+:root {
+  --lip: inset 0 -5px 0 rgb(0 0 0 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.45), 0 3px 0 rgb(0 0 0 / 0.13);
+  --plate: #d7dbdd;
+}
+
+body:not(:has(.hero.is-world)) {
+  background:
+    radial-gradient(circle at 12px 12px, var(--plate) 0 6px, transparent 6.5px),
+    radial-gradient(circle at 11px 11px, rgb(255 255 255 / 0.85) 0 6.5px, transparent 7px),
+    radial-gradient(circle at 13.5px 14px, rgb(0 0 0 / 0.14) 0 7px, transparent 8px),
+    var(--plate);
+  background-size: 24px 24px;
+}
+
+/* Tiles: flat pieces lying on the plate. */
+:is(.page-lead, .article-meta, .filters-note, .project .rail .record, .block, .prose.cv, .prose.contact-intro, .project-body, .paper, .notfound, .cv-actions, .about-top .prose, .pager-a) {
+  border: 0;
+  border-radius: 4px;
+  box-shadow: var(--lip);
+}
+
+:is(.page-lead, .article-meta, .cv-actions) {
+  padding: 8px 14px 12px;
+  background: var(--sheet);
+}
+
+/* Bricks. */
+:where(.page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, .town-tag button) {
+  --brick: var(--sheet);
+}
+
+:is(.page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .project > .page-title, .town-tag button, .world-bar button, .brick-actions button) {
+  position: relative;
+  border: 0;
+  border-radius: 5px;
+  background: var(--brick);
+  box-shadow: var(--lip);
+}
+
+:is(.page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button)::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 14px;
+  width: 17px;
+  height: 6px;
+  border: 0;
+  border-radius: 3px 3px 0 0;
+  background: var(--brick);
+  /* A second stud, one stud's room along. */
+  box-shadow: 27px 0 0 var(--brick), inset -3px 0 0 rgb(0 0 0 / 0.14);
+}
+
+.page-title.page-title {
+  --brick: #c91a09;
+  width: fit-content;
+  margin-top: 16px;
+  padding: 4px 24px 14px;
+  color: #fff;
+}
+
+.page-title.page-title::before {
+  left: 24px;
+  width: 30px;
+  height: 10px;
+  box-shadow: 46px 0 0 var(--brick);
+}
+
+.back-link {
+  margin-top: 8px;
+  padding-bottom: 9px;
+}
+
+.chips .chip,
+.linkbar a,
+.button-wall a,
+.buttons a {
+  padding-bottom: 10px;
+}
+
+.chips {
+  padding-top: 7px;
+  row-gap: 14px;
+}
+
+.chips .chip[aria-pressed="true"],
+.chips .chip[aria-current="true"] {
+  --brick: #f2cd37;
+  color: #1b2a34;
+}
+
+/* The contact rows are a stack of bricks, one colour each. */
+.entries.contact-list {
+  display: grid;
+  gap: 16px;
+}
+
+.entry,
+a.entry:hover {
+  background: var(--brick);
+  box-shadow: var(--lip);
+}
+
+.entries.contact-list li:nth-child(4n + 1) .entry { --brick: #f2cd37; }
+.entries.contact-list li:nth-child(4n + 2) .entry { --brick: #dfe3e6; }
+.entries.contact-list li:nth-child(4n + 3) .entry { --brick: #9fc3e9; }
+.entries.contact-list li:nth-child(4n) .entry { --brick: #a9dca0; }
+
+a.entry:hover,
+.chips .chip:hover,
+.linkbar a:hover {
+  translate: 0 -2px;
+}
+
+:is(.back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry):active {
+  translate: 0 2px;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+}
+
+/* A project's box: the lid is a brick too. */
+[data-cards] {
+  row-gap: 32px;
+  padding-top: 8px;
+}
+
+[data-cards] .card,
+[data-cards] .card:hover {
+  --brick: var(--tint);
+  overflow: visible;
+  border: 0;
+  background: var(--tint);
+  box-shadow: var(--lip);
+}
+
+[data-cards] .card:hover {
+  translate: 0 -3px;
+}
+
+.site-footer {
+  --brick: #1b2a34;
+  padding-bottom: 20px;
+}
+
+/* In the town, the intro and the bars are tiles, and their buttons are bricks. */
+:is(.hero.is-world .hero-text, .world-bar, .world-card) {
+  border: 0;
+  border-radius: 4px;
+  box-shadow: var(--lip);
+}
+
+.world-bar button,
+.brick-actions button {
+  --brick: #f2cd37;
+  color: #1b2a34;
+}
+
+.town-tag button::before {
+  left: 8px;
+  width: 9px;
+  height: 4px;
+  box-shadow: 15px 0 0 var(--brick);
+}
+
+/* Buttons that lie on a white tile are grey, so their studs still show. */
+.linkbar a,
+.button-wall a,
+.buttons a {
+  --brick: #dfe3e6;
+}
+
+/* The newspaper's own masthead is print, not a brick. */
+.masthead .page-title.page-title {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: #1b2a34;
+}
+
+.masthead .page-title.page-title::before {
+  display: none;
+}
+
+.entries.contact-list li .entry,
+.entries.contact-list li a.entry:hover {
+  background-color: var(--brick);
+  box-shadow: var(--lip);
+  padding: 14px 18px 18px;
+  color: #1b2a34;
+}
+
+/* Text already on a tile needs no tile of its own. */
+.prose.contact-intro.contact-intro {
+  box-shadow: none;
+}
+
+.back-link.back-link {
+  margin-top: 22px;
+}
+
+/* Work: one big set box at a time -------------------------------------------- */
+.show-title {
+  width: fit-content;
+  margin: 24px 0 18px;
+  padding: 4px 14px 10px;
+  border-radius: 4px;
+  background: var(--sheet);
+  box-shadow: var(--lip);
+  font-size: 1.15rem;
+}
+
+.show-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.show-boxes {
+  flex: 1;
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
+}
+
+.show-box {
+  --brick: var(--tint);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px 18px 24px;
+  border-radius: 6px;
+  background: var(--brick);
+  box-shadow: var(--lip);
+}
+
+.show-box[hidden] {
+  display: none;
+}
+
+/* The studs along the top of the box. */
+.show-box::before {
+  content: "";
+  position: absolute;
+  inset: auto 24px 100%;
+  height: 9px;
+  background: repeating-linear-gradient(90deg, var(--brick) 0 30px, transparent 30px 48px);
+}
+
+.show-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  padding: 14px;
+  border-radius: 4px;
+  background: var(--sheet);
+  box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.14);
+}
+
+.show-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.show-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.show-chips span {
+  padding: 8px 14px 12px;
+  border-radius: 4px;
+  background: var(--tint);
+  box-shadow: var(--lip);
+  font-weight: 700;
+}
+
+.show-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  color: #1b2a34;
+}
+
+.show-info h3 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.show-info p {
+  margin: 0;
+}
+
+.show-status {
+  padding: 3px 10px 7px;
+  border-radius: 4px;
+  background: #1b2a34;
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.35);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.show-buttons.show-buttons {
+  margin-top: auto;
+  padding: 8px 0 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+
+.show-buttons.show-buttons a.show-open {
+  --brick: #c91a09;
+  color: #fff;
+}
+
+.show-arrow {
+  --brick: #c91a09;
+  flex: none;
+  width: 52px;
+  height: 64px;
+  padding: 0 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--brick);
+  box-shadow: var(--lip);
+  color: #fff;
+  font-size: 2.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.show-arrow:active {
+  translate: 0 2px;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+}
+
+.show-studs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.show-studs button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2), 0 2px 0 rgb(0 0 0 / 0.15);
+  cursor: pointer;
+}
+
+.show-studs button[aria-current="true"] {
+  background: #c91a09;
+}
+
+.more-work {
+  margin-top: 28px;
+}
+
+@media (max-width: 759.98px) {
+  .show-box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .show-row {
+    gap: 6px;
+  }
+
+  .show-arrow {
+    width: 34px;
+    height: 48px;
+    font-size: 1.6rem;
+  }
+}
+
+.show .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.show {
+  margin-top: 22px;
+}
+
+.show-buttons.show-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 12px;
+}
+
+.show-buttons.show-buttons > * + * {
+  margin: 0;
+}
+
+.show-buttons.show-buttons a {
+  padding: 9px 16px 14px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+/* The small cards carry on from the big boxes' numbers. */
+.more-work [data-cards] {
+  counter-reset: set 3;
+}
+
+/* A project page is one narrow column, with the list of its sections quietly beside it. */
+.project {
+  display: block;
+  counter-reset: none;
+}
+
+.project-body.project-body {
+  max-width: 760px;
+  margin: 18px auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.project-body > .back-link {
+  display: inline-block;
+}
+
+.project .page-title.page-title {
+  margin: 24px 0 18px;
+  font-size: clamp(2.6rem, 6vw, 4rem);
+}
+
+.project .page-lead {
+  width: auto;
+  max-width: none;
+  margin: 0 0 26px;
+  padding: 14px 20px 18px;
+  font-size: 1.1rem;
+}
+
+.project .linkbar {
+  margin: 0 0 30px;
+  gap: 14px 12px;
+}
+
+.project-hero {
+  margin-bottom: 28px;
+  padding: 14px 14px 18px;
+  border-radius: 6px;
+  background: #4b9f4a;
+  box-shadow: var(--lip);
+}
+
+.project-hero .fig {
+  margin: 0;
+  padding: 12px;
+  border-radius: 4px;
+  background: var(--sheet);
+}
+
+.project .work-story {
+  padding: clamp(20px, 4vw, 40px);
+  border-radius: 4px;
+  background: var(--sheet);
+  box-shadow: var(--lip);
+}
+
+.project .work-story > .block,
+.project .work-story > .work-chapter,
+.project-body > .block {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.project-body > .block {
+  margin-top: 24px;
+  padding: clamp(20px, 4vw, 40px);
+  border: 0;
+  border-radius: 4px;
+  background: var(--sheet);
+  box-shadow: var(--lip);
+}
+
+.project .spec {
+  margin-top: 28px;
+  padding: 0;
+}
+
+.project .tag {
+  padding: 3px 10px 6px;
+  border: 0;
+  border-radius: 3px;
+  background: #f2cd37;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.18);
+  color: #1b2a34;
+  font-weight: 700;
+}
+
+.project .outline {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .project .outline {
+    display: block;
+    grid-area: 1 / 1;
+    position: sticky;
+    top: 96px;
+    margin: 18px 8px 0 -12px;
+    padding: 12px 10px 16px;
+    border-radius: 4px;
+    background: var(--sheet);
+    box-shadow: var(--lip);
+  }
+
+  .project .project-body {
+    grid-area: 1 / 2;
+    width: 100%;
+  }
+}
+
+.project .outline a {
+  border-radius: 3px;
+  font-size: 0.82rem;
+}
+
+.project .outline a[aria-current="true"] {
+  background: #f2cd37;
+  color: #1b2a34;
+}
+
+/* The top bar stands on its own strip of plate, so text never runs underneath it. */
+body:not(:has(.hero.is-world)):not(:has(.editor)) {
+  background-attachment: fixed;
+}
+
+body:not(:has(.hero.is-world)):not(:has(.editor)) .site-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -34px calc(50% - 50vw) -10px;
+  background:
+    radial-gradient(circle at 12px 12px, var(--plate) 0 6px, transparent 6.5px),
+    radial-gradient(circle at 11px 11px, rgb(255 255 255 / 0.85) 0 6.5px, transparent 7px),
+    radial-gradient(circle at 13.5px 14px, rgb(0 0 0 / 0.14) 0 7px, transparent 8px),
+    var(--plate);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.1);
+}
+
+.project-body.project-body {
+  max-width: 720px;
+}
+
+.project .page-title.page-title {
+  margin: 18px 0 14px;
+  font-size: clamp(2.4rem, 5vw, 3.2rem);
+}
+
+.project .page-lead {
+  margin-bottom: 20px;
+}
+
+.project .linkbar {
+  margin-bottom: 22px;
+}
+
+.project .outline a {
+  padding-inline: 8px;
+  line-height: 1.35;
 }

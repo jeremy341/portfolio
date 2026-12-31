@@ -9,14 +9,16 @@ interface Props {
   lang: Lang;
   /** The heading level of the project names, which depends on what is above the list. */
   heading?: "h2" | "h3";
+  /** How many projects are already shown elsewhere on the page. */
+  skip?: number;
 }
 
-const { lang, heading: Heading = "h2" } = Astro.props;
+const { lang, heading: Heading = "h2", skip = 0 } = Astro.props;
 const { projects } = getContent(lang);
 ---
 
 <ul class="cards" data-cards>
-  {projects.map((project) => {
+  {projects.slice(skip).map((project) => {
     const picture = project.figures[0];
     return (
       <li data-cat={project.category}>

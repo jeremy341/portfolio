@@ -31,7 +31,7 @@ export async function build(figure: HTMLElement) {
   scene.add(sun);
 
   const { root: me, parts, arms, look: heads, plastic, mesh, group } = makeFigure(shapes);
-  const plate = plastic("#d8d0c0");
+  const plate = plastic("#4b9f4a");
   const upright = (y: number) => {
     const made = group(scene, 0, y, 0);
     made.rotation.x = Math.PI;
