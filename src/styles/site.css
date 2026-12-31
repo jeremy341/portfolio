@@ -4434,3 +4434,98 @@ html.is-photo .site-header {
 .notfound-stage {
   touch-action: pan-y;
 }
+
+/* Building: sizes, colours and what a click does, along the bottom. */
+.world-build {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 18px;
+  width: max-content;
+  max-width: min(760px, calc(100% - 24px));
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 4px 0 #c9cdd1;
+  transform: translateX(-50%);
+}
+.world-build[hidden] {
+  display: none;
+}
+.world-build p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.world-build div {
+  display: flex;
+  gap: 6px;
+}
+.world-build button {
+  min-width: 40px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 2px solid #c9cdd1;
+  border-radius: 4px;
+  background: #fff;
+  color: #141414;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.world-build button[aria-pressed="true"] {
+  border-color: #141414;
+  box-shadow: 0 0 0 2px #141414;
+}
+.world-build .swatch {
+  min-width: 36px;
+}
+.world-build .swatch-red { background: #cf2a1b; }
+.world-build .swatch-blue { background: #0a62c9; }
+.world-build .swatch-yellow { background: #f7ce33; }
+.world-build .swatch-green { background: #26894a; }
+.world-build .swatch-white { background: #f6f5f0; }
+.world-build .swatch-black { background: #27333a; }
+.hero.is-world.is-building [data-ground] canvas {
+  cursor: crosshair;
+}
+.hero.is-photo .world-build {
+  display: none;
+}
+/* While building, its bar takes the place of the usual one. */
+.hero.is-world.is-building .world-bar {
+  display: none;
+}
+.world-build {
+  bottom: 34px;
+}
+
+/* With a keyboard the town needs few buttons; the rest are for thumbs. */
+@media (hover: hover) and (pointer: fine) {
+  .world-bar .touch-only:not(#_) {
+    display: none;
+  }
+}
+@media (max-width: 759px) {
+  .world-bar button[data-act="smash"]:not(#_),
+  .world-bar button[data-act="build"]:not(#_) {
+    bottom: 42px;
+    width: 88px;
+    min-width: 0;
+    height: 56px;
+    margin: 0;
+    padding: 0 6px;
+  }
+  .world-bar button[data-act="smash"]:not(#_) {
+    right: var(--pad);
+    bottom: 108px;
+  }
+  .world-bar button[data-act="build"]:not(#_) {
+    left: var(--pad);
+  }
+}

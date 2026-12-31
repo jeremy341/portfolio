@@ -13,6 +13,8 @@ export type Brick = {
   fit?: boolean;
   /** Part of a house's front door, which swings open. */
   door?: boolean;
+  /** The thing it is part of, which can be smashed as one. */
+  of?: string;
   /** The LEGO part number, where the size alone doesn't say it. A fitting's extra boxes have none. */
   part?: string;
 };
@@ -210,7 +212,7 @@ export function layout(seed = 1) {
 
   const houses: House[] = [];
   /** The ground that is spoken for: x from, x to, z from, z to. */
-  const used: [number, number, number, number][] = [[-48, 48, NAME_Z - 1, NAME_Z + 3]];
+  const used: [number, number, number, number][] = [[-48, 48, NAME_Z - 1, NAME_Z + 3], [-12, 12, -SIZE.z, NAME_Z - 1]]; // the name, and the desk behind it
   const free = (x0: number, x1: number, z0: number, z1: number) =>
     used.every(([a, b, c, d]) => x1 <= a || x0 >= b || z1 <= c || z0 >= d);
 
@@ -387,7 +389,10 @@ export function layout(seed = 1) {
   const plain = Array<string>(width).fill("white");
   const lines = [...Array.from({ length: 3 }, () => Array<string>(width).fill("tan")), plain, ...[...name].reverse().map((line) => ["white", ...line]), plain];
   let below = new Set<number>();
+  const wall = bricks.length;
   lines.forEach((colours, n) => (below = row(-Math.floor(width / 2), n * H, NAME_Z, colours, 2, below)));
+  // Too big to smash in one go: it comes apart a stretch at a time.
+  for (const b of bricks.slice(wall)) b.of = `name${Math.floor((b.x + b.w / 2 + SIZE.x) / 12)}`;
 
   /** Tries random places until enough of them are free. */
   const scatter = (count: number, x: number, z0: number, z1: number, w: number, d: number, gap: number) => {
@@ -402,18 +407,20 @@ export function layout(seed = 1) {
   };
   // A tree's crown is six studs square; x and z are one stud in from its corner.
   const trees = scatter(26, SIZE.x - 3, 3 - SIZE.z, SIZE.z - 3, 6, 6, 1).map(([x, z]) => [x + 1, z + 1] as [number, number]);
-  for (const [x, z] of trees) {
+  for (const [t, [x, z]] of trees.entries()) {
+    const from = bricks.length;
     for (let n = 0; n < 3; n++) add(x + 1, n * H, z + 1, 2, H, 2, "brown");
     for (let at = -1; at < 5; at += 2) add(x - 1, H * 3, z + at, 6, H, 2, "green");
     for (const at of [0, 2]) add(x + at, H * 4, z, 2, H, 4, "green");
     add(x + 1, H * 5, z + 1, 2, H, 2, "green");
+    for (const b of bricks.slice(from)) b.of = `tree${t}`;
   }
   const loose: Lying[] = [];
   for (const [w, colour] of [[4, "red"], [2, "yellow"], [4, "blue"], [2, "green"], [4, "white"], [2, "red"], [4, "yellow"], [2, "blue"], [4, "green"], [2, "black"]] as const)
     for (const [x, z] of scatter(1, 26, -4, 44, w, 2, 1)) loose.push([x, z, w, 2, colour]);
   scatter(24, SIZE.x - 4, 4 - SIZE.z, SIZE.z - 4, 1, 1, 1).forEach(([x, z], i) => {
-    add(x, 0, z, 1, PLATE, 1, "green");
-    add(x, PLATE, z, 1, PLATE, 1, ["red", "yellow", "white"][i % 3]);
+    add(x, 0, z, 1, PLATE, 1, "green", { of: `flower${i}` });
+    add(x, PLATE, z, 1, PLATE, 1, ["red", "yellow", "white"][i % 3], { of: `flower${i}` });
   });
 
   return { ground, bricks, houses, trees, loose };

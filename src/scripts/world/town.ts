@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { hollow, studded, STUD } from "../bricks";
 import { H, PLATE, SIZE, layout, studCells, type Brick } from "./layout";
+import type { Thing } from "./smash";
 
 export { H, SIZE, NAME_Z } from "./layout";
 
@@ -40,39 +41,67 @@ const shape = (b: Brick, edge: number) => {
   if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.slope.endsWith("x") || b.slope === "ridge-z" ? b.d : b.w, b.h, b.slope) : new RoundedBoxGeometry(b.w, b.h, b.d, 2, edge)));
   return g;
 };
-const stud = new THREE.CylinderGeometry(STUD.radius, STUD.radius, STUD.height, 16);
+// Ten sides are round enough at this size, and the underside is never seen.
+const stud = new THREE.CylinderGeometry(STUD.radius, STUD.radius, STUD.height, 10);
+stud.groups.pop();
+stud.setIndex(Array.from(stud.index!.array.slice(0, stud.groups.reduce((n, g) => n + g.count, 0))));
+const CHUNK = 48; // studs are drawn a patch at a time, so those out of view are skipped
 
-/** Draws each colour and shape once, and leaves out studs that something sits on. */
-function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE) {
+type Ref = { mesh: THREE.InstancedMesh; index: number; matrix: THREE.Matrix4 };
+
+/** One brick of the town as a mesh of its own, where it stands. */
+function pieceOf(b: Brick, edge: number) {
+  const material = plastic(b.c) as THREE.MeshStandardMaterial;
+  const piece = new THREE.Mesh(shape(b, edge), material);
+  piece.position.set(b.x + b.w / 2, b.y + b.h / 2, b.z + b.d / 2);
+  piece.castShadow = piece.receiveShadow = true;
+  const cells = studCells(b);
+  if (cells.length) {
+    const tops = new THREE.InstancedMesh(stud, studded(material), cells.length);
+    const at = new THREE.Matrix4();
+    cells.forEach(([x, z], i) => tops.setMatrixAt(i, at.makeTranslation(x + 0.5 - piece.position.x, b.h / 2 + STUD.height / 2, z + 0.5 - piece.position.z)));
+    tops.castShadow = true;
+    piece.add(tops);
+  }
+  return piece;
+}
+
+/** Draws each colour and shape once, and leaves out studs that something sits on. `refs` notes
+ *  which drawn copies belong to what, so that one thing can be taken out again. */
+function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<string, Ref[]>, cover: Brick[] = []) {
   const group = new THREE.Group();
   parent.add(group);
   const taken = new Set<string>();
   list = list.filter((b) => b.part !== "4162"); // the signs are drawn with their lettering
-  for (const b of list)
+  for (const b of [...list, ...cover])
     for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) taken.add(`${b.x + i},${b.y.toFixed(1)},${b.z + j}`);
   const kinds = new Map<string, Brick[]>();
-  const studs = new Map<string, THREE.Vector3[]>();
+  const studs = new Map<string, { at: THREE.Vector3; of?: string }[]>();
   const push = <T,>(map: Map<string, T[]>, key: string, value: T) => (map.get(key) ?? map.set(key, []).get(key)!).push(value);
   for (const b of list) {
     push(kinds, `${b.w},${b.h},${b.d},${b.slope},${b.c}`, b);
     for (const [x, z] of studCells(b)) {
       if (taken.has(`${x},${(b.y + b.h).toFixed(1)},${z}`)) continue;
-      push(studs, b.c, new THREE.Vector3(x + 0.5, b.y + b.h + STUD.height / 2, z + 0.5));
+      push(studs, `${b.c}|${Math.floor(x / CHUNK)},${Math.floor(z / CHUNK)}`, { at: new THREE.Vector3(x + 0.5, b.y + b.h + STUD.height / 2, z + 0.5), of: b.of });
     }
   }
   const matrix = new THREE.Matrix4();
-  const instanced = (geometry: THREE.BufferGeometry, c: string, at: THREE.Vector3[]) => {
+  const instanced = (geometry: THREE.BufferGeometry, c: string, list: { at: THREE.Vector3; of?: string }[]) => {
     const material = plastic(c) as THREE.MeshStandardMaterial;
-    const m = new THREE.InstancedMesh(geometry, geometry === stud ? studded(material) : material, at.length);
-    at.forEach((p, i) => m.setMatrixAt(i, matrix.makeTranslation(p.x, p.y, p.z)));
-    m.castShadow = m.receiveShadow = true;
+    const m = new THREE.InstancedMesh(geometry, geometry === stud ? studded(material) : material, list.length);
+    list.forEach(({ at, of }, i) => {
+      m.setMatrixAt(i, matrix.makeTranslation(at.x, at.y, at.z));
+      if (of && refs) push(refs, of, { mesh: m, index: i, matrix: matrix.clone() });
+    });
+    m.castShadow = !cover.length; // the ground's studs cast nothing worth its price
+    m.receiveShadow = true;
     group.add(m);
   };
   for (const [, same] of kinds) {
     const b = same[0];
-    instanced(shape(b, edge), b.c, same.map((k) => new THREE.Vector3(k.x + k.w / 2, k.y + k.h / 2, k.z + k.d / 2)));
+    instanced(shape(b, edge), b.c, same.map((k) => ({ at: new THREE.Vector3(k.x + k.w / 2, k.y + k.h / 2, k.z + k.d / 2), of: k.of })));
   }
-  for (const [c, at] of studs) instanced(stud, c, at);
+  for (const [key, at] of studs) instanced(stud, key.split("|")[0], at);
   return group;
 }
 
@@ -128,23 +157,25 @@ export function brickMesh(parent: THREE.Object3D, w: number, d: number, c: strin
 
 export function island(scene: THREE.Scene, titles: Title, seed?: number) {
   const { ground, bricks, houses, loose: lying } = layout(seed);
-  draw(scene, ground);
+  // Ground studs under paths and floors are never seen.
+  draw(scene, ground, EDGE, undefined, bricks.filter((b) => !b.of && b.y === 0 && !b.fit));
   // Each house gets its own group, so that pointing at it can be told apart.
   const places: Place[] = [];
+  const refs = new Map<string, Ref[]>();
   const rest = new Set(bricks);
   for (const { id, x, z, w, d, top, face } of houses) {
     const own = bricks.filter((b) => b.x >= x - 1 && b.x + b.w <= x + w + 1 && b.z >= z - 1 && b.z + b.d <= z + d + 1);
     for (const b of own) rest.delete(b);
     const group = new THREE.Group();
     scene.add(group);
-    draw(group, own.filter((b) => !b.door), HOUSE_EDGE);
+    draw(group, own.filter((b) => !b.door), HOUSE_EDGE, refs);
     // The door swings about its left edge, as seen from outside.
     const leaf = own.filter((b) => b.door);
     const hinge = new THREE.Group();
     const low = (at: "x" | "z") => Math.min(...leaf.map((b) => b[at]));
     const high = (at: "x" | "z") => Math.max(...leaf.map((b) => b[at] + (at === "x" ? b.w : b.d)));
     hinge.position.set(face === "-x" ? high("x") : low("x"), 0, face === "+x" ? high("z") : low("z"));
-    draw(hinge, leaf, HOUSE_EDGE).position.copy(hinge.position).negate();
+    draw(hinge, leaf, HOUSE_EDGE, refs).position.copy(hinge.position).negate();
     group.add(hinge);
     const board = sign(titles(id).toUpperCase(), 8);
     // Which way is out, and the middle of the front face.
@@ -156,14 +187,37 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
     const door = front.clone().add(new THREE.Vector3(ox * 2.5, 0, oz * 2.5));
     places.push({ id, group, door, hinge, box: new THREE.Box3(new THREE.Vector3(x - 0.5, 0, z - 0.5), new THREE.Vector3(x + w + 0.5, top, z + d + 0.5)) });
   }
-  draw(scene, [...rest]);
+  draw(scene, [...rest], EDGE, refs);
+
+  // Everything that can be smashed, which is everything built but the houses, as one thing each.
+  const parts = new Map<string, Brick[]>();
+  for (const b of bricks) if (b.of) (parts.get(b.of) ?? parts.set(b.of, []).get(b.of)!).push(b);
+  const nothing = new THREE.Matrix4().makeScale(0, 0, 0);
+  const things = new Map<string, Thing>();
+  for (const [id, mine] of parts) {
+    const set = (whole: boolean) => {
+      for (const { mesh, index, matrix } of refs.get(id) ?? []) {
+        mesh.setMatrixAt(index, whole ? matrix : nothing);
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+    };
+    things.set(id, {
+      x0: Math.min(...mine.map((b) => b.x)), x1: Math.max(...mine.map((b) => b.x + b.w)),
+      z0: Math.min(...mine.map((b) => b.z)), z1: Math.max(...mine.map((b) => b.z + b.d)),
+      hide: () => set(false),
+      show: () => set(true),
+      pieces() {
+        return mine.map((b) => pieceOf(b, id.startsWith("name") ? HOUSE_EDGE : EDGE));
+      },
+    });
+  }
 
   const loose: Loose[] = lying.map(([x, z, w, d, c]) => {
     const group = brickMesh(scene, w, d, c);
     group.position.set(x + w / 2, 0, z + d / 2);
     return { group, x, y: 0, z, w, d };
   });
-  return { places, loose };
+  return { places, loose, things };
 }
 
 export function stage(scene: THREE.Scene, holder: HTMLElement) {
