@@ -3885,22 +3885,212 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
 }
 
 /* Walk up to someone and their card opens: name, age and pronouns, favourite phrase. */
-.town-tag p.is-card {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 150px;
-  text-align: left;
-  white-space: normal;
+
+/* The abilities sit behind one button, so the bar stays short. */
+.world-actions {
+  position: relative;
 }
-.town-tag p.is-card[hidden] {
+.world-actions summary {
+  display: block;
+  padding: 8px 14px;
+  border-radius: 3px;
+  background: #0055bf;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.world-actions summary::-webkit-details-marker {
   display: none;
 }
-.town-tag p.is-card strong {
-  font-size: 0.95rem;
+.world-actions > div {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: max-content;
+  padding: 10px;
+  border: 2px solid #1b2a34;
+  border-radius: 4px;
+  background: #fff;
 }
-.town-tag p.is-card span,
-.town-tag p.is-card small {
+.world-actions > div button {
+  text-align: left;
+}
+/* Photo mode: only the town, and the two buttons that matter. */
+.world-photo {
+  display: none;
+}
+.hero.is-photo .world-photo {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  translate: -50%;
+}
+.world-photo button {
+  padding: 10px 16px;
+  border: 2px solid #1b2a34;
+  border-radius: 3px;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hero.is-photo :is(.hero-text, .world-bar, .world-credit, .world-card, .town-tag),
+html.is-photo .site-header {
+  visibility: hidden;
+}
+
+/* Someone's profile: the figure on the left, their words on the right. */
+.town-profile[open] {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  width: min(820px, 94vw);
+  height: min(520px, 90vh);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #1b2a34;
+  border-radius: 6px;
+  background: #fff;
+  color: #1b2a34;
+}
+.town-profile::backdrop {
+  background: rgb(27 42 52 / 0.55);
+}
+.town-profile .stage {
+  position: relative;
+  min-height: 0;
+  background: linear-gradient(#a8d8f5, #dff0fb);
+}
+.town-profile canvas {
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.town-profile .stage small {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  translate: -50%;
+  padding: 2px 10px;
+  border-radius: 3px;
+  background: #fff;
+  white-space: nowrap;
+}
+.town-profile .about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 0;
+  padding: 40px 28px 24px;
+  overflow-y: auto;
+}
+.town-profile :is(h2, p, dl, dd) {
+  margin: 0;
+}
+.town-profile h2 {
+  font-size: 2.2rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.town-profile .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.town-profile .tags span {
+  padding: 3px 10px;
+  border-radius: 3px;
+  background: #f2cd37;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.town-profile dt {
   color: #555c60;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.town-profile dd {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.town-profile q {
+  padding-left: 14px;
+  border-left: 6px solid #c91a09;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.town-profile a {
+  color: #0055bf;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.town-profile .turn {
+  margin-top: auto;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 2px;
+  background: #0055bf;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.town-profile .close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 2px;
+  background: #c91a09;
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .town-profile[open] {
+    grid-template-columns: 1fr;
+    grid-template-rows: 45% 1fr;
+    height: 90vh;
+  }
+}
+/* Over a head: a name and pronouns. */
+.town-tag button strong,
+.town-tag button span {
+  display: block;
+  line-height: 1.25;
+}
+.town-tag button span {
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+.town-tag {
+  width: max-content;
+}
+.town-tag button {
+  white-space: nowrap;
+}
+/* Small enough that neighbours standing together can still be told apart. */
+.town-tag button strong {
+  font-size: 0.7rem;
+}
+.town-tag button span {
+  font-size: 0.58rem;
+}
+.town-tag button {
+  padding: 2px 7px 3px;
 }

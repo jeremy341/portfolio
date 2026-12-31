@@ -15,6 +15,20 @@ const hash = (text) => createHash("sha256").update(text).digest();
 const tidy = (text, most) =>
   typeof text === "string" ? text.replace(/[\p{Cc}\p{Cf}\s]+/gu, " ").trim().slice(0, most) : "";
 
+/** One link to a portfolio or a profile: a plain https address of a named site, or nothing.
+ *  Returns null for anything else. */
+function linkOf(text) {
+  if (text === undefined || text === null || text === "") return "";
+  if (typeof text !== "string" || text.length > 120 || /[\s\p{Cc}\p{Cf}]/u.test(text.trim())) return null;
+  try {
+    const url = new URL(text.trim());
+    const named = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(url.hostname);
+    return url.protocol === "https:" && named && !url.username && !url.password && !url.port ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Only what is needed to build the figure is kept. */
 function lookOf(look) {
   if (!look || typeof look !== "object") return null;
@@ -41,7 +55,7 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
     renameSync(`${file}.tmp`, file);
   };
   const recent = new Map(); // address -> times of recent entries; kept in memory only
-  const shown = ({ id, name, age, pronouns, phrase, look }) => ({ id, name, age, pronouns, phrase, look });
+  const shown = ({ id, name, age, pronouns, knows, phrase, link, look }) => ({ id, name, age, pronouns, knows: knows || undefined, phrase, link: link || undefined, look });
   const isOwner = (request) =>
     token.length >= 16 && timingSafeEqual(hash(request.headers.authorization ?? ""), hash(`Bearer ${token}`));
 
@@ -84,8 +98,11 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
       // Optional; anything that isn't a plain age is left out.
       const years = Number(sent.age);
       const age = Number.isInteger(years) && years >= 5 && years <= 120 ? years : undefined;
+      const knows = tidy(sent.knows, 40);
       if (!name || !look || sent.website) return reply(400, { problem: "invalid" });
-      if ([name, pronouns, phrase].some((text) => LINK.test(text))) return reply(400, { problem: "link" });
+      if ([name, pronouns, knows, phrase].some((text) => LINK.test(text))) return reply(400, { problem: "link" });
+      const link = linkOf(sent.link);
+      if (link === null) return reply(400, { problem: "web" });
       const forwarded = trustProxy ? String(request.headers["x-forwarded-for"] ?? "").split(",").at(-1).trim() : "";
       const address = forwarded || request.socket.remoteAddress;
       const times = (recent.get(address) ?? []).filter((time) => time > Date.now() - 3600_000);
@@ -95,7 +112,7 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
       const owner = /^[\w-]{16,64}$/.test(sent.token) ? hash(sent.token).toString("hex") : undefined;
       if (owner) all = all.filter((v) => v.owner !== owner);
       const key = randomBytes(24).toString("base64url");
-      const entry = { id: randomUUID(), name, age, pronouns, phrase, look, approved: false, at: new Date().toISOString(), key: hash(key).toString("hex"), owner };
+      const entry = { id: randomUUID(), name, age, pronouns, knows, phrase, link, look, approved: false, at: new Date().toISOString(), key: hash(key).toString("hex"), owner };
       all.push(entry);
       save();
       return reply(201, { id: entry.id, key });

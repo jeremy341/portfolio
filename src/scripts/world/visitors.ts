@@ -6,19 +6,14 @@ import { FEET, loadShapes, makeFigure } from "../figure";
 import { START, swatches, valid, type Look } from "../../lib/figure-look";
 import { motionAllowed } from "../motion";
 import { bumpsInto, ELBOW_ROOM } from "./crowd";
+import { profileSheet, type Profile, type ProfileWords } from "./profile";
 
 const MOST = 24; // figures walking at once, to keep the town quick
 const POSE = 1 / 12;
 const SPEED = 3.5;
 
-interface Entry {
-  name: string;
-  age?: number;
-  pronouns?: string;
-  phrase?: string;
+interface Entry extends Profile {
   look: Look;
-  /** One of the made-up neighbours, not a visitor. */
-  invented?: boolean;
 }
 
 // Who lives here anyway. Their clothes are picked afresh on every visit.
@@ -45,14 +40,21 @@ export function visitors(api: string | undefined, town: {
   /** Lines said when two figures meet, in pairs: one says, the other answers. */
   chatter: string[];
   /** What a figure says when spoken to, and when walked into. */
-  speech: { replies: string[]; bump: string; madeUp: string; neighbours: Pick<Entry, "age" | "pronouns" | "phrase">[] };
+  speech: { replies: string[]; bump: string; profile: ProfileWords; neighbours: Pick<Entry, "age" | "pronouns" | "knows" | "phrase">[] };
   /** Whether the player is waving, so a neighbour can wave back. */
   waving: () => boolean;
   scale: number;
 }) {
   const folk: ((dt: number) => void)[] = [];
   const bodies: THREE.Vector3[] = []; // where each one is, so they keep apart
-  const voices: { at: THREE.Vector3; speak: () => void; grumble: () => void }[] = [];
+  const voices: {
+    at: THREE.Vector3;
+    show: () => void;
+    speak: () => void;
+    grumble: () => void;
+    face: (x: number, z: number) => void;
+    celebrate: (seconds: number, dance: boolean) => void;
+  }[] = [];
   interface Talker {
     at: THREE.Vector3;
     line: string;
@@ -60,6 +62,8 @@ export function visitors(api: string | undefined, town: {
     quiet: number; // seconds before it will chat again
   }
   const talkers: Talker[] = [];
+  let parts: Record<string, THREE.BufferGeometry>;
+  const openProfile = profileSheet(town.holder, () => parts, town.speech.profile, town.scale);
   let talk: { pair: [Talker, Talker]; lines: string[]; time: number } | null = null;
   function chat(dt: number) {
     for (const t of talkers) t.quiet = Math.max(0, t.quiet - dt);
@@ -102,16 +106,16 @@ export function visitors(api: string | undefined, town: {
     if (entries.length < NEIGHBOURS.length)
       entries = [
         ...entries,
-        ...NEIGHBOURS.slice(entries.length).map((name) => ({ name, look: neighbour(), ...town.speech.neighbours[NEIGHBOURS.indexOf(name)], invented: true })),
+        ...NEIGHBOURS.slice(entries.length).map((name) => ({ name, look: neighbour(), ...town.speech.neighbours[NEIGHBOURS.indexOf(name)] })),
       ];
-    const shapes = await loadShapes(true);
+    const shapes = (parts = await loadShapes(true));
     for (const [i, entry] of entries.entries()) {
       // The first few wait by the visitors' house; everyone else turns up anywhere.
       const at = (i < 3 ? anywhere(town.home) : null) ?? anywhere();
       if (!at) continue;
       try {
-        const figure = makeFigure(shapes, await fetchFor(shapes, valid(entry.look)));
-        add(figure, entry, at);
+        const look = await fetchFor(shapes, valid(entry.look));
+        add(makeFigure(shapes, look), { ...entry, look: look ?? START }, at);
       } catch {} // a figure whose parts can't be fetched stays away
     }
   }
@@ -130,19 +134,13 @@ export function visitors(api: string | undefined, town: {
     const tag = document.createElement("div");
     tag.className = "town-tag";
     const note = Object.assign(document.createElement("p"), { hidden: true });
-    // The card: who they are, then their favourite phrase. A made-up neighbour says so.
-    const line = (tag: "strong" | "span" | "q" | "small", text: string) => Object.assign(document.createElement(tag), { textContent: text });
-    const about = [entry.age, entry.pronouns].filter(Boolean).join(" · ");
-    const card = [
-      line("strong", entry.name),
-      ...(about ? [line("span", about)] : []),
-      ...(entry.phrase ? [line("q", entry.phrase)] : []),
-      ...(entry.invented ? [line("small", town.speech.madeUp)] : []),
-    ];
+    // Over their head, only who they are; the rest is in the profile.
+    const show = () => openProfile(entry, entry.look);
+    const name = Object.assign(document.createElement("button"), { type: "button" });
+    name.append(Object.assign(document.createElement("strong"), { textContent: entry.name }));
+    if (entry.pronouns) name.append(Object.assign(document.createElement("span"), { textContent: entry.pronouns }));
+    name.addEventListener("click", show);
     let shown = "";
-    const name = Object.assign(document.createElement("button"), { type: "button", textContent: entry.name });
-    let pinned = false;
-    name.addEventListener("click", () => (pinned = !pinned));
     tag.append(note, name);
     town.holder.append(tag);
 
@@ -160,8 +158,17 @@ export function visitors(api: string | undefined, town: {
     let said = "";
     let heard = 0; // seconds the answer stays up
     let next = 0;
+    let dancing = 0;
+    let musing = 8 + Math.random() * 20; // seconds until the quote comes out again
     voices.push({
       at: walker.position,
+      show,
+      face(x: number, z: number) {
+        walker.rotation.y = Math.atan2(x - walker.position.x, z - walker.position.z);
+      },
+      celebrate(seconds: number, dance: boolean) {
+        (dancing = dance ? seconds : 0), (greet = dance ? 0 : seconds * 12), (goal = null), (rest = seconds);
+      },
       speak() {
         (said = lines[next++ % lines.length]), (heard = 4), (greet = 8), (goal = null), (rest = 4);
       },
@@ -173,6 +180,9 @@ export function visitors(api: string | undefined, town: {
       heard = Math.max(0, heard - dt);
       const near = walker.position.distanceTo(town.player) < 8;
       let walking = false;
+      dancing = Math.max(0, dancing - dt);
+      // Now and then, unasked, they say the thing they always say.
+      if (entry.phrase && !near && !me.face && heard <= 0 && (musing -= dt) <= 0) (said = entry.phrase), (heard = 3.5), (musing = 18 + Math.random() * 30);
       // A wave for whoever walks up, and one back whenever they wave.
       if (near && (!met || town.waving())) greet = Math.max(greet, met ? 8 : 12);
       met = near;
@@ -212,21 +222,24 @@ export function visitors(api: string | undefined, town: {
         figure.legs.forEach((leg, i) => (leg.rotation.x = i ? -swing : swing));
         figure.arms.forEach((arm, i) => (arm.rotation.x = i ? swing * 0.8 : -swing * 0.8));
         if (greet > 0) figure.arms[1].rotation.x = -2.5 + (greet-- % 4 < 2 ? 0.25 : -0.25);
+        if (dancing > 0) {
+          const beat = Math.floor(dancing * 4) % 4;
+          figure.arms.forEach((arm, i) => (arm.rotation.x = beat % 2 === i ? -2.7 : -0.6));
+          figure.root.rotation.y = [0.35, 0, -0.35, 0][beat];
+        } else figure.root.rotation.y = 0;
       }
 
       spot.copy(walker.position).setY(walker.position.y + 6).project(town.camera);
       const away = town.camera.position.distanceTo(walker.position);
       tag.hidden = spot.z > 1 || Math.abs(spot.x) > 1.05 || Math.abs(spot.y) > 1.05 || away < 4;
-      // An open card is kept on screen and clear of the top bar.
+      // Kept on screen and clear of the top bar.
       const half = tag.offsetWidth / 2 + 8;
       tag.style.left = `${THREE.MathUtils.clamp(((spot.x + 1) / 2) * town.holder.clientWidth, half, town.holder.clientWidth - half)}px`;
       tag.style.top = `${Math.max(((1 - spot.y) / 2) * town.holder.clientHeight, tag.offsetHeight + 84)}px`;
-      // Something being said comes first; otherwise the card, for whoever is standing near.
-      const words = heard > 0 ? said : near || pinned ? "card" : me.line;
+      const words = heard > 0 ? said : me.line;
       if (words !== shown) {
         shown = words;
-        note.classList.toggle("is-card", words === "card");
-        note.replaceChildren(...(words === "card" ? card : [words]));
+        note.textContent = words;
         note.hidden = !words;
       }
     });
@@ -244,6 +257,22 @@ export function visitors(api: string | undefined, town: {
       const who = voices.filter((v) => away(v) < 4.5).sort((a, b) => away(a) - away(b))[0];
       who?.speak();
       return !!who;
+    },
+    /** Opens the profile of whoever is nearest. */
+    profile() {
+      const away = (v: (typeof voices)[number]) => v.at.distanceTo(town.player);
+      voices.filter((v) => away(v) < 8).sort((a, b) => away(a) - away(b))[0]?.show();
+    },
+    /** Everyone close by joins the dance, or stops with it. */
+    dance(on: boolean) {
+      for (const v of voices) if (v.at.distanceTo(town.player) < 12) v.celebrate(on ? 8 : 0, on);
+    },
+    /** A high five with whoever is nearest: they turn and raise a hand. Answers where they stand. */
+    highFive() {
+      const who = voices.filter((v) => v.at.distanceTo(town.player) < 5).sort((a, b) => a.at.distanceTo(town.player) - b.at.distanceTo(town.player))[0];
+      who?.face(town.player.x, town.player.z);
+      who?.celebrate(1.2, false);
+      return who?.at ?? null;
     },
     /** Whether a step there would walk into someone, who then says so. */
     blocks(x: number, z: number) {
