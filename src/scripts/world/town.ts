@@ -112,15 +112,16 @@ export type Loose = { group: THREE.Group; x: number; y: number; z: number; w: nu
 
 /** A brick that can be moved about: hollow underneath, as a real one is, with stamped studs.
  *  Its origin is the middle of its bottom face. */
-export function brickMesh(parent: THREE.Object3D, w: number, d: number, c: string) {
+/** One brick on its own, or with a height of PLATE a plate. */
+export function brickMesh(parent: THREE.Object3D, w: number, d: number, c: string, h = H) {
   const group = new THREE.Group();
   parent.add(group);
   const material = plastic(c) as THREE.MeshStandardMaterial;
-  const shell = new THREE.Mesh(hollow(w, H, d), material);
-  shell.position.y = H / 2;
+  const shell = new THREE.Mesh(hollow(w, h, d), material);
+  shell.position.y = h / 2;
   const tops = new THREE.InstancedMesh(stud, studded(material), w * d);
   const at = new THREE.Matrix4();
-  for (let i = 0; i < w * d; i++) tops.setMatrixAt(i, at.makeTranslation((i % w) + 0.5 - w / 2, H + STUD.height / 2, Math.floor(i / w) + 0.5 - d / 2));
+  for (let i = 0; i < w * d; i++) tops.setMatrixAt(i, at.makeTranslation((i % w) + 0.5 - w / 2, h + STUD.height / 2, Math.floor(i / w) + 0.5 - d / 2));
   for (const mesh of [shell, tops]) (mesh.castShadow = mesh.receiveShadow = true), group.add(mesh);
   return group;
 }

@@ -4381,3 +4381,56 @@ html.is-photo .site-header {
 .town-hall .none {
   padding: 0 18px;
 }
+
+/* The missing page: the number stands on its own plate, above the words. */
+.notfound-stage.is-built {
+  width: min(900px, 100%);
+  height: clamp(220px, 36vh, 360px);
+  margin: 0 auto;
+  cursor: pointer;
+}
+.notfound:not(#_) {
+  padding-block: 16px 28px;
+}
+.notfound:not(#_) .page-title {
+  margin-block: 14px 8px;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+}
+.notfound-stage.is-built .notfound-code {
+  display: none;
+}
+.notfound-stage canvas {
+  display: block;
+}
+.notfound-smash {
+  margin: 8px auto 0;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 3px;
+  background: #f7ce33;
+  color: #141414;
+  font: inherit;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #c9a41d;
+  cursor: pointer;
+}
+.notfound-smash[hidden] {
+  display: none;
+}
+.notfound-hint {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
+.notfound-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.notfound-actions .notfound-smash {
+  margin: 8px 0 0;
+  text-decoration: none;
+}
+.notfound-stage {
+  touch-action: pan-y;
+}
