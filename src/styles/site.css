@@ -3525,60 +3525,63 @@ body:not(:has(.hero.is-world)):not(:has(.editor)) .site-header::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M16 9l6 6M22 9l-6 6'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Previews of linked pages: a little brick that drops onto the page and clicks into place. */
-.link-preview {
-  width: 300px;
-  padding: 12px 14px 20px;
-  border: 0;
-  border-radius: 5px;
-  background: #fff;
-  box-shadow: inset 0 -6px 0 #f2cd37, 0 10px 24px rgb(0 0 0 / 0.22);
-  color: #1b2a34;
-  animation: peek 260ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+/* The top bar's blue brick leads to the figure editor. */
+.site-nav > a.nav-make:not([aria-current="page"]) {
+  --brick: #0055bf;
+  color: #fff;
 }
 
-/* Its two studs. */
-.link-preview::before {
-  content: "";
-  position: absolute;
-  bottom: 100%;
-  left: 18px;
-  width: 22px;
-  height: 8px;
-  border-radius: 3px 3px 0 0;
+/* Previews of linked pages: a small, plain card, as on an encyclopedia. */
+.link-preview {
+  width: 260px;
+  padding: 0 0 12px;
+  overflow: hidden;
+  border: 1px solid rgb(27 42 52 / 0.25);
+  border-radius: 6px;
   background: #fff;
-  box-shadow: 36px 0 0 #fff;
+  box-shadow: 0 6px 18px rgb(27 42 52 / 0.18);
+  color: #1b2a34;
+  font-size: 0.84rem;
+  animation: peek 140ms ease-out backwards;
 }
 
 .link-preview img {
-  border-radius: 3px;
-  box-shadow: 0 0 0 3px #4b9f4a;
-  margin-bottom: 12px;
-  animation: peek-picture 320ms 60ms ease-out backwards;
+  width: 100%;
+  height: 130px;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: top;
+}
+
+.link-preview strong,
+.link-preview p {
+  display: block;
+  margin: 0;
+  padding: 0 14px;
 }
 
 .link-preview strong {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 1rem;
+  margin: 10px 0 3px;
+  font-size: 0.95rem;
+}
+
+.link-preview p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 @keyframes peek {
-  from { opacity: 0; transform: translateY(-14px) scale(0.94); }
+  from { opacity: 0; transform: translateY(4px); }
 }
 
-@keyframes peek-picture {
-  from { opacity: 0; }
-}
-
-/* Words with a preview carry a flat yellow plate, which thickens under the pointer. */
+/* Words with a preview carry a thin yellow line, a little warmer under the pointer. */
 a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block li a, .page-lead a) {
-  padding: 0 2px;
-  background: linear-gradient(#f2cd37, #f2cd37) bottom / 100% 0.22em no-repeat;
-  transition: background-size 180ms ease-out;
+  background: linear-gradient(#f2cd37, #f2cd37) bottom / 100% 2px no-repeat;
 }
 
 a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block li a, .page-lead a):is(:hover, :focus-visible) {
-  background-size: 100% 100%;
-  color: #1b2a34;
+  background-color: rgb(242 205 55 / 0.25);
 }

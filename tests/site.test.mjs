@@ -68,11 +68,9 @@ test("About and Contact are their own pages with the approved email and profiles
   const about = page("about/index.html");
   assert.match(about, /<h1[^>]*>About<\/h1>/);
   assert.ok(about.includes("University of Duisburg-Essen"));
-  assert.ok(about.includes("glass, metal, paper, plastic and trash"));
-  assert.ok(about.includes("A physical sorter for MIRA is future work."));
+  assert.ok(about.includes("recognise waste"));
   const aboutDe = page("de/about/index.html");
-  assert.ok(aboutDe.includes("Glas, Metall, Papier, Plastik und Restmüll"));
-  assert.ok(aboutDe.includes("Eine physische Sortieranlage für MIRA ist noch nicht umgesetzt."));
+  assert.ok(aboutDe.includes("Müll zu erkennen"));
   assert.ok(about.includes("Easter holidays of 2027"));
   assert.ok(about.includes('href="/work/torchvk/"'));
   assert.ok(about.includes('href="/now/"'));
@@ -749,7 +747,7 @@ test("the static 404 localizes both header navigations and home link for German 
     assert.equal(document.documentElement.lang, prefix ? "de" : "en");
     for (const selector of [".site-nav > a", ".mobile-panel > a"]) {
       assert.deepEqual([...document.querySelectorAll(selector)].map((link) => link.getAttribute("href")),
-        ["/work/", "/blog/", "/certificates/", "/about/", "/contact/"].map((path) => prefix + path));
+        ["/work/", "/blog/", "/certificates/", "/about/", "/contact/", "/creator/"].map((path) => prefix + path));
     }
     assert.equal(document.querySelector(".brand").getAttribute("href"), prefix + "/");
     assert.equal(document.querySelector("#nf-back").getAttribute("href"), prefix + "/work/");
