@@ -86,9 +86,8 @@ const lines: Record<string, string[]> = {
     <span class="world-aim" aria-hidden="true"></span>
     <p class="skate-trick" data-skate-trick data-found={t.world.boardFound} data-held={t.world.boardHeld} hidden></p>
     <div class="secret-banner" data-secret role="status" hidden>
-      <small>{t.world.secret}</small>
       <div class="diorama" data-diorama aria-hidden="true"></div>
-      <strong>{t.world.secretName}</strong>
+      <p><small>{t.world.secret}</small><strong>{t.world.secretName}</strong></p>
     </div>
     <p class="skate-hint">{t.world.skateKeys}</p>
     <p class="world-keys"><span class="for-mouse">{t.world.firstHint}</span><span class="for-touch">{t.world.touchHint}</span></p>

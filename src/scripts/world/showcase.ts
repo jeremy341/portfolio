@@ -31,7 +31,7 @@ export function showcase(stage: HTMLElement, model: THREE.Object3D) {
   const { clientWidth: width, clientHeight: height } = stage; // unaffected by the banner popping in
   renderer.setSize(width, height);
   const camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 200);
-  camera.position.set(0, 11, 18);
+  camera.position.set(0, 10, 16.5);
   camera.lookAt(0, 0.4, 0);
 
   turntable.rotation.y = 0.5;
