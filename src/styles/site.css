@@ -3832,3 +3832,22 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
   height: 10px;
   background-size: 48px 100%;
 }
+
+/* Buttons are a whole number of studs long, with a real brick's large studs
+   (scripts/brick-fit.ts sets the width and the two sizes). */
+:is(#studs, [data-studs]) {
+  box-sizing: border-box;
+  justify-content: center;
+  text-align: center;
+}
+
+:is(#studs, [data-studs])::before {
+  height: var(--stud);
+  background-size: var(--pitch) 100%;
+  background-repeat: repeat-x;
+}
+
+:is(#studs, .ed-slots button)[data-studs] {
+  justify-content: flex-start;
+  text-align: left;
+}
