@@ -4,15 +4,17 @@ Jeremy Darko | Computer Engineering & ML Systems
 
 ## Short profile
 
-Hey, I'm Jeremy! I'm a student from NRW, Germany, and I like knowing how things work.
+Hi, I'm Jeremy, Jerry to my friends. Welcome to my website!
 
 ## Biography
 
-I built my own PC from used parts for €400, and I'm still using it.
+I mostly do software, but I fully love hardware too.
 
-I hang around [Hack Club](https://hackclub.com/), and I like games, Minecraft and pixel art.
+I'm part of [Hack Club](https://hackclub.com/), and I'm hoping to run my own YSWS there in 2027.
 
-I'm looking for an internship in the Easter holidays of 2027. [Say hi](/contact/), or see what I'm up to [now](/now/).
+My all-time hobbies are playing with LEGO, building things and just being creative.
+
+[Say hi](#contact), or see what I'm up to [now](/now/).
 
 ## What I keep exploring
 
