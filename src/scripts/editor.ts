@@ -7,6 +7,7 @@ import { FEET, loadShapes, makeFigure } from "./figure";
 import { coloursOf, ensure, fetchFor, find, partName } from "./codes";
 import { partsList, toCsv } from "../lib/parts-list";
 import { studded } from "./bricks";
+import { idle } from "./idle";
 import { play, soundSwitch } from "./brick-sound";
 import { moveIn } from "./move-in";
 import { motionAllowed } from "./motion";
@@ -613,7 +614,9 @@ export async function start(editor: HTMLElement) {
   const clock = new THREE.Clock();
   const offset = new THREE.Vector3();
   const spot = new THREE.Spherical();
-  renderer.setAnimationLoop(() => {
+  const still = idle();
+  renderer.setAnimationLoop((time) => {
+    if (still(time)) return;
     const delta = Math.min(clock.getDelta(), 0.05);
     if (goal) {
       const ease = motionAllowed() ? 1 - Math.exp(-delta * 7) : 1;

@@ -1,6 +1,7 @@
 // The figure on the About page, which can be turned, taken apart and made to wave.
 import { studded } from "./bricks";
 import * as THREE from "three";
+import { idle } from "./idle";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { FEET, loadShapes, makeFigure } from "./figure";
@@ -99,7 +100,9 @@ export async function build(figure: HTMLElement) {
   const clock = new THREE.Clock();
   const offset = new THREE.Vector3();
   const spot = new THREE.Spherical();
-  const frame = () => {
+  const still = idle(30);
+  const frame = (time: number) => {
+    if (still(time)) return;
     face.show(waving > 0 ? "happy" : "rest", false, performance.now() / 1000);
     const delta = Math.min(clock.getDelta(), 0.05);
     const ease = motionAllowed() ? 1 - Math.exp(-delta * 6) : 1;

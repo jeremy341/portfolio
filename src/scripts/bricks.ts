@@ -64,11 +64,11 @@ export function hollow(w: number, h: number, d: number) {
   if (w > 1 && d > 1) {
     const ring = [[TUBE.inner, 0], [TUBE.outer, 0], [TUBE.outer, tall], [TUBE.inner, tall], [TUBE.inner, 0]].map(([x, y]) => new THREE.Vector2(x, y));
     for (let i = 1; i < w; i++)
-      for (let j = 1; j < d; j++) parts.push(new THREE.LatheGeometry(ring, 20).translate(i - w / 2, -h / 2, j - d / 2));
+      for (let j = 1; j < d; j++) parts.push(new THREE.LatheGeometry(ring, 16).translate(i - w / 2, -h / 2, j - d / 2));
   } else
     for (let i = 1; i < Math.max(w, d); i++) {
       const along = i - Math.max(w, d) / 2;
-      parts.push(new THREE.CylinderGeometry(PIN, PIN, tall, 14).translate(w > 1 ? along : 0, low, w > 1 ? 0 : along));
+      parts.push(new THREE.CylinderGeometry(PIN, PIN, tall, 12).translate(w > 1 ? along : 0, low, w > 1 ? 0 : along));
     }
   // The lathe and the boxes shade differently, so each face keeps its own corners.
   return mergeGeometries(parts.map((part) => part.toNonIndexed()));

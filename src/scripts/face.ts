@@ -105,7 +105,7 @@ export function makeFace(
       } else {
         const mesh = new THREE.Mesh(mark, material);
         neck.add(mesh);
-        if (wide <= 11 && centre.y >= 12.5) lips.push(mesh);
+        if (wide <= 11 && centre.y >= 12.5) (mesh.userData.moves = true), lips.push(mesh);
       }
     }
   }
