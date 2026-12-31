@@ -73,9 +73,11 @@ const api = import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "");
 
   {api && (
     <section class="ed-panel ed-right ed-sign" data-movein aria-labelledby="movein-title" hidden>
-      <p class="ed-step">{t.moveIn.step}</p>
-      <h2 id="movein-title">{t.moveIn.title}</h2>
-      <p>{t.moveIn.intro}</p>
+      <header>
+        <p class="ed-step">{t.moveIn.step}</p>
+        <h2 id="movein-title">{t.moveIn.title}</h2>
+        <p>{t.moveIn.intro}</p>
+      </header>
       <form>
         <label>{t.moveIn.name}<input name="name" required maxlength="20" autocomplete="off" /></label>
         <div class="ed-pair">
@@ -83,7 +85,7 @@ const api = import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "");
           <label><span>{t.moveIn.pronouns} <small>{t.moveIn.optional}</small></span><input name="pronouns" maxlength="20" autocomplete="off" list="ed-pronouns" /></label>
         </div>
         <datalist id="ed-pronouns">{t.moveIn.pronounList.map((p) => <option value={p} />)}</datalist>
-        <label><span>{t.moveIn.phrase} <small>{t.moveIn.optional}</small></span><textarea name="phrase" maxlength="140" rows="3"></textarea></label>
+        <label><span>{t.moveIn.phrase} <small>{t.moveIn.optional}</small></span><textarea name="phrase" maxlength="140" rows="2"></textarea></label>
         <input class="sr-only" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <p class="ed-small">{t.moveIn.privacy}</p>
         <p data-movein-said role="status" data-sending={t.moveIn.sending} data-sent={t.moveIn.sent} data-busy={t.moveIn.busy}

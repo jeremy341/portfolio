@@ -533,3 +533,233 @@ body:has(.editor) .site-footer {
 .editor .ed-sign [type="submit"]:disabled {
   opacity: 0.55;
 }
+
+/* Built from bricks ------------------------------------------------------------
+   The same bricks as the top bar: a flat colour, a lip underneath and studs on top. The two side
+   panels are grey plates, and the figure stands on a green one under a blue sky. */
+.editor {
+  --lip: inset 0 -5px 0 rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.45), 0 3px 0 rgb(0 0 0 / 0.14);
+  --pressed: inset 0 -2px 0 rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.45);
+  --ink: #1b2a34;
+}
+
+/* A plate seen from above: each stud is lit from the top left and casts to the bottom right. */
+.editor .ed-panel {
+  --plate: #cdd2d6;
+  border: 0;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 12px 12px, var(--plate) 0 6px, transparent 6.5px),
+    radial-gradient(circle at 11px 11px, rgb(255 255 255 / 0.9) 0 6.5px, transparent 7px),
+    radial-gradient(circle at 13.5px 14px, rgb(0 0 0 / 0.2) 0 7px, transparent 8px),
+    var(--plate);
+  background-size: 24px 24px;
+  box-shadow: var(--lip);
+}
+
+/* Headings and notes sit on smooth white tiles, so they stay easy to read. */
+.editor .ed-left h1,
+.editor .ed-head,
+.editor .ed-sign header,
+.editor .ed-sign form,
+.editor .ed-panel .ed-small,
+.editor .ed-colours,
+.editor .ed-town {
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: var(--lip);
+  padding-bottom: 12px;
+}
+
+.editor .ed-left h1 {
+  background-color: #c91a09;
+  color: #fff;
+}
+
+.editor .ed-head h2 {
+  font-size: 1.15rem;
+}
+
+/* Every button is a brick with two studs, which sinks when pressed. */
+.editor :is(.ed-slots button, .ed-bar button, .ed-quick button, .ed-movein, .ed-sign [type="submit"]) {
+  --brick: #fff;
+  position: relative;
+  border: 0;
+  border-radius: 4px;
+  background: var(--brick);
+  box-shadow: var(--lip);
+  padding-bottom: 12px;
+}
+
+.editor :is(.ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::before,
+.editor :is(.ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 15px;
+  height: 5px;
+  border-radius: 3px 3px 0 0;
+  background: var(--brick);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset -3px 0 0 rgb(0 0 0 / 0.14);
+}
+
+.editor :is(.ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::before {
+  left: calc(28% - 8px);
+}
+
+.editor :is(.ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::after {
+  right: calc(28% - 8px);
+}
+
+.editor :is(.ed-slots button, .ed-bar button, .ed-quick button, .ed-movein, .ed-sign [type="submit"]):active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: var(--pressed);
+}
+
+.editor .ed-slots {
+  gap: 12px;
+  padding: 8px 3px 5px;
+}
+
+/* One colour of brick for each part of the figure. */
+.editor .ed-slots button {
+  color: #fff;
+}
+
+.editor .ed-slots li:nth-child(1) button {
+  --brick: #c91a09;
+}
+
+.editor .ed-slots li:nth-child(2) button {
+  --brick: #f2cd37;
+  color: var(--ink);
+}
+
+.editor .ed-slots li:nth-child(3) button {
+  --brick: #0055bf;
+}
+
+.editor .ed-slots li:nth-child(4) button {
+  --brick: #237841;
+}
+
+.editor .ed-slots small {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.editor .ed-slots i {
+  background-color: #fff;
+  border-radius: 4px;
+}
+
+/* The chosen one stands proud of the others. */
+.editor .ed-slots button[aria-pressed="true"] {
+  translate: 8px 0;
+  outline: 3px solid var(--ink);
+}
+
+.editor :is(.ed-main, .ed-movein, .ed-sign [type="submit"]),
+.editor .ed-bar .ed-main {
+  --brick: #c91a09;
+  color: #fff;
+}
+
+.editor .ed-bar .ed-turn {
+  --brick: #0055bf;
+  color: #fff;
+}
+
+.editor .ed-bar [data-turn][aria-pressed="true"],
+.editor .ed-quick button[aria-pressed="true"] {
+  --brick: #f2cd37;
+  color: var(--ink);
+}
+
+.editor .ed-bar {
+  padding-top: 5px;
+}
+
+/* The parts lie on the plate like tiles in a sorting tray. */
+.editor .ed-grid {
+  gap: 10px;
+}
+
+.editor .ed-grid button {
+  border: 3px solid transparent;
+  border-radius: 4px;
+  background-color: #fff;
+  box-shadow: var(--lip);
+}
+
+.editor .ed-grid button:hover {
+  border-color: #0055bf;
+  translate: 0 -2px;
+}
+
+.editor .ed-grid button[aria-pressed="true"] {
+  border-color: #c91a09;
+  background-color: #fff3c4;
+}
+
+.editor :is(.ed-right input, .ed-sign input, .ed-sign textarea) {
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+
+.editor .ed-colours button {
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25), inset 0 2px 0 rgb(255 255 255 / 0.4);
+}
+
+.editor .ed-stage {
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(#9fd3f2, #d6eefb);
+  box-shadow: var(--lip);
+}
+
+.editor :is(.ed-name, .ed-status) {
+  padding: 2px 12px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.editor .ed-tag {
+  border-radius: 4px;
+  border-color: var(--ink);
+}
+
+.editor .ed-tag::after,
+.editor .ed-tag::before {
+  background: var(--ink);
+}
+
+.editor .ed-arrow {
+  border-radius: 6px;
+  background: #c91a09;
+  box-shadow: var(--lip);
+}
+
+.ed-sign header p:last-child {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.editor .ed-sign form {
+  gap: 8px;
+}
+
+/* Inside the form's own tile, the small print needs no tile of its own. */
+.editor .ed-sign form .ed-small {
+  padding: 0;
+  box-shadow: none;
+}
+
+.editor .ed-sign [data-movein-said]:empty {
+  display: none;
+}
+
+.editor .ed-sign .ed-bar button {
+  --brick: #cdd2d6;
+}

@@ -75,13 +75,13 @@ export async function start(editor: HTMLElement) {
   scene.add(sun);
 
   let figure = makeFigure(shapes, look);
-  const plate = figure.plastic("#d8d0c0");
+  const plate = figure.plastic("#4b9f4a");
   const floor = figure.group(scene);
   floor.rotation.x = Math.PI;
   floor.scale.setScalar(SCALE);
-  figure.mesh(floor, new THREE.BoxGeometry(120, 8, 80), plate).position.y = 4;
+  figure.mesh(floor, new THREE.BoxGeometry(160, 8, 160), plate).position.y = 4;
   const stud = new THREE.CylinderGeometry(6, 6, 4, 24);
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) figure.mesh(floor, stud, plate).position.set(-50 + i * 20, -2, -30 + j * 20);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) figure.mesh(floor, stud, plate).position.set(-70 + i * 20, -2, -70 + j * 20);
   const ground = FEET * SCALE + 0.02;
   const stand = () => {
     figure.root.rotation.x = Math.PI;
