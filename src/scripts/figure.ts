@@ -196,11 +196,10 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
     cloth.roughness = 0.6;
     if (cloth instanceof THREE.MeshPhysicalMaterial) cloth.clearcoat = 0.1;
     cloth.envMapIntensity = 0.5;
-    const hood = mesh(torso, shapes["15428"], cloth);
-    hood.position.y = -5; // worn a little high, so that it covers only the top of the button
+    mesh(torso, shapes["15428"], cloth);
     const back = mesh(torso, new THREE.PlaneGeometry(31, 31 * (31 / 88)), decal(button()));
     back.castShadow = false;
-    back.position.set(0, 25.5, 10.15);
+    back.position.set(0, 22, 10.15); // the hood lies over its top half
     back.rotation.z = Math.PI;
   }
   const head = part(0, -24, 0, 0, -44, 0);

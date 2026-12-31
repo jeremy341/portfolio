@@ -651,30 +651,26 @@ export async function start(hero: HTMLElement) {
   };
   // Smashes what is faced. By the pieces, the figure builds it back by hand. The bush hides the skateboard, and only this gets it out.
   const master = hands(scene);
-  let pending: { thing: Thing; wait: number } | null = null;
   const smash = () => {
     if (apart || riding || master.on) return;
     if (stash.near(walker.position)) {
       if (carried) put();
       return unlock();
     }
+    // By a pile, the same key builds it back.
+    const heap = smasher.rebuild(walker.position.x, walker.position.z, 8);
+    if (heap) return build(heap);
     const id = smasher.target(walker.position.x, walker.position.z, heading);
-    if (!id) return void (pending && (pending.wait = 0));
+    if (!id) return;
     const thing = things.get(id)!;
     dancing = sitting = false;
     heading = Math.atan2((thing.x0 + thing.x1) / 2 - walker.position.x, (thing.z0 + thing.z1) / 2 - walker.position.z);
     proud = 1.2;
     smasher.smash(id);
-    pending = { thing, wait: 1.25 };
   };
-  const rebuild = (dt: number) => {
-    if (!pending) return;
-    pending.wait -= dt;
-    if (pending.wait > 0 || apart || riding || jumps) return;
+  const build = (heap: NonNullable<ReturnType<typeof smasher.rebuild>>) => {
+    if (!motionAllowed()) return;
     const { x, z } = walker.position;
-    const heap = smasher.rebuild(x, z);
-    pending = null;
-    if (!heap || !motionAllowed()) return;
     const { thing, colours } = heap;
     if (carried) put();
     goal = null;
@@ -1070,7 +1066,6 @@ export async function start(hero: HTMLElement) {
     if (apart || sitting) direction.set(0, 0, 0);
     if (dancing && direction.lengthSq() > 0) (dancing = false), guests.dance(false);
     smasher.update(dt, walker.position);
-    rebuild(dt);
     if (master.on) (goal = null), keys.clear(), pace.set(0, 0, 0), (rise = jumps = 0);
     if (yard.on && first && document.pointerLockElement) yard.aim(0, 0);
     let moved = false;

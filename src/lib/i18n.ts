@@ -45,7 +45,7 @@ const en = {
   pileTidy: "Tidy up",
   pileSound: "Sound",
   world: {
-    hint: "WASD walk · Space jump · E use · Q smash · C sit · X dance · F high five · G wave · B fall apart · P photo · scroll in for first person",
+    hint: "WASD walk · Space jump · E use · Q smash, again to rebuild · C sit · X dance · F high five · G wave · B fall apart · P photo · scroll in for first person",
     jump: "Jump",
     grab: "Pick up",
     tap: "Tap the ground to walk. Pinch to zoom, swipe to turn.",
@@ -360,7 +360,7 @@ const de: Strings = {
   pileTidy: "Aufräumen",
   pileSound: "Ton",
   world: {
-    hint: "WASD laufen · Leertaste springen · E benutzen · Q zerschlagen · C sitzen · X tanzen · F High five · G winken · B zerfallen · P Foto · reinscrollen: Ich-Ansicht",
+    hint: "WASD laufen · Leertaste springen · E benutzen · Q zerschlagen, nochmal zum Aufbauen · C sitzen · X tanzen · F High five · G winken · B zerfallen · P Foto · reinscrollen: Ich-Ansicht",
     jump: "Springen",
     grab: "Aufheben",
     tap: "Auf den Boden tippen zum Laufen. Mit zwei Fingern zoomen, wischen dreht.",

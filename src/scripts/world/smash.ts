@@ -16,7 +16,6 @@ export type Thing = {
   pieces(): THREE.Object3D[];
 };
 
-const REST = 12; // seconds in pieces before it rebuilds by itself
 const RATTLE = 0.15; // seconds the pile jumps about first
 const RISE = 1.6; // seconds in which the bricks set off, faster and faster
 const HOP = 0.3; // one brick's way back
@@ -128,8 +127,8 @@ export function smashing(scene: THREE.Scene, things: Map<string, Thing>, floor: 
       for (const heap of [...heaps]) {
         heap.time += step;
         if (heap.rising < 0) {
-          // It waits until nobody stands where it has to go.
-          if (heap.called || (heap.time >= REST && away(heap.thing, who.x, who.z) > 1.2)) {
+          // It lies there until somebody asks for it back.
+          if (heap.called) {
             heap.rising = 0;
             if (heap.called && motionAllowed()) heap.seeing = VISION;
             heap.pieces.sort((a, b) => a.home.y - b.home.y);
