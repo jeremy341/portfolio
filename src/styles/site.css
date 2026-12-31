@@ -4094,3 +4094,122 @@ html.is-photo .site-header {
 .town-tag button {
   padding: 2px 7px 3px;
 }
+
+/* Skating: the keys while on the board, and the name of each trick. */
+.skate-hint {
+  display: none;
+}
+.skate-trick {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  padding: 6px 16px;
+  border: 3px solid #1b2a34;
+  border-radius: 4px;
+  background: #f2cd37;
+  color: #1b2a34;
+  font-size: 1.4rem;
+  font-weight: 800;
+  translate: -50%;
+  pointer-events: none;
+}
+.skate-trick[hidden] {
+  display: none;
+}
+@media (hover: hover) and (min-width: 700px) {
+  .hero.is-skating:not(.is-photo) .skate-hint {
+    position: absolute;
+    bottom: 92px;
+    left: 16px;
+    z-index: 2;
+    display: block;
+    margin: 0;
+    padding: 4px 10px;
+    border-radius: 3px;
+    background: #fff;
+    color: #1b2a34;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+}
+
+/* A find, announced the way a LEGO game does it. */
+.secret-banner {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 26px 12px 20px;
+  border: 4px solid #1b2a34;
+  border-radius: 6px;
+  background: #c91a09;
+  color: #fff;
+  translate: -50%;
+  pointer-events: none;
+  animation: secret-drop 0.4s steps(5) both;
+}
+.secret-banner[hidden] {
+  display: none;
+}
+.secret-banner p {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  white-space: nowrap;
+}
+.secret-banner small {
+  color: #ffe27a;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.secret-banner strong {
+  font-size: 1.8rem;
+  line-height: 1.15;
+}
+.secret-banner p span {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* A gold brick, seen from the front: two studs on top. */
+.secret-banner .gold {
+  position: relative;
+  width: 56px;
+  height: 34px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #fff1b0, #d9a520 45%, #a87a08);
+  animation: secret-turn 0.9s steps(6) 3;
+}
+.secret-banner .gold::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 8px;
+  width: 16px;
+  height: 8px;
+  background: #d9a520;
+  box-shadow: 24px 0 0 #d9a520;
+}
+@keyframes secret-drop {
+  from {
+    translate: -50% -60px;
+    opacity: 0;
+  }
+}
+@keyframes secret-turn {
+  50% {
+    scale: -1 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .secret-banner,
+  .secret-banner .gold {
+    animation: none;
+  }
+}

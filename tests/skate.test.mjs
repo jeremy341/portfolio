@@ -1,21 +1,37 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { drive, MAX } from "../src/scripts/world/skate-drive.ts";
+import { drive, still, MAX } from "../src/scripts/world/skate-drive.ts";
 
-const run = (ride, want, seconds) => {
-  for (let t = 0; t < seconds; t += 0.05) drive(ride, want, 0.05);
+const run = (ride, input, seconds) => {
+  for (let t = 0; t < seconds; t += 0.02) drive(ride, { push: false, brake: false, steer: 0, ...input }, 0.02);
 };
 
-test("the skateboard gathers speed, coasts, brakes and turns gradually", () => {
-  const ride = { speed: 0, heading: 0, turn: 0, pushing: false };
-  run(ride, { x: 0, z: 1 }, 3);
-  assert.equal(ride.speed, MAX);
-  run(ride, null, 0.5);
-  assert.ok(ride.speed > MAX * 0.7 && ride.speed < MAX, "rolls on when nothing is held");
-  drive(ride, { x: 1, z: 0 }, 0.05);
-  assert.ok(ride.heading > 0 && ride.heading < 0.2, "can't turn on the spot at speed");
-  run(ride, { x: -Math.sin(ride.heading), z: -Math.cos(ride.heading) }, 0.2);
-  assert.ok(ride.speed < MAX * 0.7, "holding back brakes");
-  run(ride, null, 30);
+test("holding push doesn't make the stance flicker", () => {
+  const ride = still(0);
+  let changed = 0;
+  let last = 0;
+  for (let t = 0; t < 30; t += 1 / 60) {
+    const was = ride.pushing;
+    drive(ride, { push: true, brake: false, steer: 0 }, 1 / 60);
+    if (ride.pushing !== was) {
+      if (changed++) assert.ok(t - last > 0.6, "each stance is held for a while");
+      last = t;
+    }
+  }
+  assert.ok(changed < 20);
+});
+
+test("the skateboard gathers speed, carves, coasts and brakes", () => {
+  const ride = still(0);
+  run(ride, { push: true }, 6);
+  assert.ok(ride.speed > MAX * 0.55 && ride.speed <= MAX, "pushing builds up speed, and keeps it");
+  const fast = ride.speed;
+  run(ride, {}, 0.5);
+  assert.ok(ride.speed > fast * 0.7 && ride.speed < fast, "rolls on when nothing is held");
+  run(ride, { steer: 1 }, 0.3);
+  assert.ok(ride.heading > 0.2 && ride.heading < 1, "left is a positive turn, in an arc");
+  run(ride, { brake: true }, 0.25);
+  assert.ok(ride.braking && ride.speed < fast * 0.5, "the brake bites");
+  run(ride, {}, 30);
   assert.equal(ride.speed, 0);
 });

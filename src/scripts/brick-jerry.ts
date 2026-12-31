@@ -31,7 +31,7 @@ export async function build(figure: HTMLElement) {
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 8, bottom: -4 });
   scene.add(sun);
 
-  const { root: me, parts, arms, look: heads, plastic, mesh, group } = makeFigure(shapes);
+  const { root: me, parts, arms, look: heads, face, plastic, mesh, group } = makeFigure(shapes);
   const plate = plastic("#4b9f4a");
   const upright = (y: number) => {
     const made = group(scene, 0, y, 0);
@@ -100,6 +100,7 @@ export async function build(figure: HTMLElement) {
   const offset = new THREE.Vector3();
   const spot = new THREE.Spherical();
   const frame = () => {
+    face.show(waving > 0 ? "happy" : "rest", false, performance.now() / 1000);
     const delta = Math.min(clock.getDelta(), 0.05);
     const ease = motionAllowed() ? 1 - Math.exp(-delta * 6) : 1;
     for (const { group: piece, home, out } of parts) piece.position.lerp(apart ? out : home, ease);
