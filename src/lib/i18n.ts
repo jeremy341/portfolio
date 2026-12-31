@@ -233,7 +233,7 @@ const en = {
       age: "Age",
       pronouns: "Pronouns",
       pronounList: ["she/her", "he/him", "they/them"],
-      phrase: "Favourite phrase",
+      phrase: "A quote you say often",
       optional: "optional",
       privacy: "Everyone can see what you write here. Leave out your surname and contact details. Under 16? Ask a parent first. You can remove it again here, in this browser.",
       send: "Move into town",

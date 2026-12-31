@@ -217,8 +217,10 @@ export function visitors(api: string | undefined, town: {
       spot.copy(walker.position).setY(walker.position.y + 6).project(town.camera);
       const away = town.camera.position.distanceTo(walker.position);
       tag.hidden = spot.z > 1 || Math.abs(spot.x) > 1.05 || Math.abs(spot.y) > 1.05 || away < 4;
-      tag.style.left = `${((spot.x + 1) / 2) * town.holder.clientWidth}px`;
-      tag.style.top = `${((1 - spot.y) / 2) * town.holder.clientHeight}px`;
+      // An open card is kept on screen and clear of the top bar.
+      const half = tag.offsetWidth / 2 + 8;
+      tag.style.left = `${THREE.MathUtils.clamp(((spot.x + 1) / 2) * town.holder.clientWidth, half, town.holder.clientWidth - half)}px`;
+      tag.style.top = `${Math.max(((1 - spot.y) / 2) * town.holder.clientHeight, tag.offsetHeight + 84)}px`;
       // Something being said comes first; otherwise the card, for whoever is standing near.
       const words = heard > 0 ? said : near || pinned ? "card" : me.line;
       if (words !== shown) {
