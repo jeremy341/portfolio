@@ -15,7 +15,9 @@ import { terrain } from "./ground";
 import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
-import { pile, skateboard, DECK } from "./abilities";
+import { pile } from "./abilities";
+import { skateboard, DECK } from "./skate";
+import { drive, MAX, type Ride } from "./skate-drive";
 import { biscuit } from "./biscuit";
 
 const POSE = 1 / 15; // seconds each pose is held, as in a brick film
@@ -231,7 +233,7 @@ export async function start(hero: HTMLElement) {
     else if (k === "q" && !event.repeat) (smash(), hero.classList.add("has-moved"));
     else if (k === "x" && !event.repeat) (dance(), hero.classList.add("has-moved"));
     else if (k === "f" && !event.repeat) (highFive(), hero.classList.add("has-moved"));
-    else if (k === "r" && !event.repeat) (ride(), hero.classList.add("has-moved"));
+    else if (k === "r" && !event.repeat) (skate(), hero.classList.add("has-moved"));
     else if (k === "p" && !event.repeat) photo(!hero.classList.contains("is-photo"));
     else if (k === "escape" && hero.classList.contains("is-photo")) photo(false);
     else if (k === "escape") setFirst(false);
@@ -416,7 +418,7 @@ export async function start(hero: HTMLElement) {
     else play("snap");
   };
   const grab = () => {
-    if (apart) return;
+    if (apart || riding) return;
     if (carried) return put();
     if (guests.talk()) return play("click", 0.4, 0, 1.3);
     falling = null;
@@ -427,18 +429,29 @@ export async function start(hero: HTMLElement) {
   };
   // --- abilities ---------------------------------------------------------------
   const board = skateboard();
-  walker.add(board);
+  walker.add(board.group);
+  walker.rotation.order = "YXZ"; // so it can lean into a turn
+  const ride: Ride = { speed: 0, heading: 0, turn: 0, pushing: false };
+  let lean = 0;
   let riding = false;
   let dancing = false;
   let five = 0; // poses left of a high five
   const raise = () => (flipper.position.y = MIDDLE + (riding ? DECK : 0));
-  const ride = () => {
-    if (apart || sitting || first) return;
+  const mount = (on: boolean) => {
+    riding = board.group.visible = on;
+    Object.assign(ride, { speed: 0, heading, turn: 0, pushing: false });
+    if (!on) body.position.x = body.position.z = 0;
+    raise();
+  };
+  const skate = () => {
+    if (apart || sitting || first || jumps) return;
     if (carried) put();
     if (carried) return;
-    riding = board.visible = !riding;
     dancing = false;
-    raise();
+    goal = null;
+    mount(!riding);
+    // A little hop on and off.
+    (rise = 9), (jumps = 1);
     play("snap", 0.7);
   };
   const dance = () => {
@@ -482,7 +495,7 @@ export async function start(hero: HTMLElement) {
     });
     play("click");
   };
-  const actions: Record<string, () => void> = { smash, dance, five: highFive, ride, photo: () => photo(true), shoot: snapshot, done: () => photo(false) };
+  const actions: Record<string, () => void> = { smash, dance, five: highFive, ride: skate, photo: () => photo(true), shoot: snapshot, done: () => photo(false) };
   for (const button of world.ui.querySelectorAll<HTMLButtonElement>("[data-act]"))
     button.addEventListener("click", () => {
       button.closest("details")?.removeAttribute("open");
@@ -493,7 +506,11 @@ export async function start(hero: HTMLElement) {
   const jump = () => {
     if (apart) return;
     if (sitting) return void (sitting = false);
-    if (jumps === 0) (rise = 15), (jumps = 1), play("click", 0.35, 0, 0.8);
+    if (riding) {
+      // An ollie; asked again in the air, a kickflip.
+      if (jumps === 0) (rise = 13), (jumps = 1), play("click", 0.5, 0, 0.7);
+      else if (jumps === 1 && motionAllowed()) (rise = Math.max(rise, 9)), (jumps = 2), board.kickflip(), play("click", 0.5, 0, 1.3);
+    } else if (jumps === 0) (rise = 15), (jumps = 1), play("click", 0.35, 0, 0.8);
     else if (jumps === 1 && !first) (rise = 11), (jumps = 2), (flip = motionAllowed() ? FLIP : 0), play("click", 0.4, 0, 1.2);
     hero.classList.add("has-moved");
   };
@@ -569,7 +586,7 @@ export async function start(hero: HTMLElement) {
   // Falls into its parts, the way a figure does, and clicks back together.
   const breakApart = () => {
     if (apart || jumps || first) return;
-    if (riding) ride();
+    if (riding) mount(false);
     dancing = false;
     if (carried) put();
     if (carried) return; // nowhere to set the brick down
@@ -614,6 +631,7 @@ export async function start(hero: HTMLElement) {
 
   // The pose changes on a slower clock than the picture: that is the brick-film look.
   let held = 0;
+  let kicked = 0; // which push was last heard
   let turning = heading;
   let walking = false;
   let wave = 0;
@@ -639,8 +657,9 @@ export async function start(hero: HTMLElement) {
     const legs = sitting ? [-Math.PI / 2, -Math.PI / 2] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : crouch ? [-0.65, -0.65] : [swing, -swing];
     const arms = carried ? [CARRY, CARRY] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
     if (wave && !carried) arms[1] = -2.5 + (wave % 4 < 2 ? 0.25 : -0.25);
-    // Riding, the feet stay planted and the arms go out to balance.
-    if (riding && !jumps) (legs[0] = legs[1] = 0), !carried && ((arms[0] = -0.7), (arms[1] = 0.7));
+    // On the board, the stance decides the limbs and which way the body faces.
+    const stance = riding ? board.stance(performance.now() / 1000, ride.pushing && !jumps, ride.turn, jumps > 0) : null;
+    if (stance) legs.splice(0, 2, ...stance.legs), arms.splice(0, 2, ...stance.arms);
     // Dancing goes on a beat of four: an arm up in turn, hips swinging.
     const beat = Math.floor(performance.now() / 250) % 4;
     if (dancing) arms.splice(0, 2, beat % 2 ? -2.7 : -0.6, beat % 2 ? -0.6 : -2.7);
@@ -664,7 +683,15 @@ export async function start(hero: HTMLElement) {
     idle = walking ? 0 : idle + 1;
     if (idle % 30 === 29 && !calm) glance = [-0.7, 0, 0.7][Math.floor(Math.random() * 3)];
     if (walking) glance = 0;
-    for (const turned of me.look) turned.rotation.y = glance - twist;
+    if (stance) {
+      // Stepping onto a push, the footstep clip is the sound of the foot.
+      if (ride.pushing && !jumps && Math.floor(performance.now() / 600) !== kicked) (kicked = Math.floor(performance.now() / 600)), play("step2", 0.3);
+      body.position.x = stance.x;
+      body.position.z = stance.z;
+      body.rotation.set(0, stance.yaw, 0);
+    }
+    // Sideways on the board, the head still looks where it is going.
+    for (const turned of me.look) turned.rotation.y = stance ? stance.yaw : glance - twist;
     // Doors swing open in held steps as someone walks up.
     for (const p of places) {
       const to = p.id === near ? 1.9 : 0;
@@ -700,7 +727,7 @@ export async function start(hero: HTMLElement) {
     direction.set(forward.x * z - forward.z * x, 0, forward.z * z + forward.x * x);
     if (!keys.size && goal) {
       direction.set(goal.x - walker.position.x, 0, goal.z - walker.position.z);
-      if (direction.length() < (wanted ? 3.2 : 0.3)) {
+      if (direction.length() < (wanted ? 3.2 : riding ? 3 : 0.3)) {
         if (wanted && topmost(wanted) && !carried) {
           heading = Math.atan2(direction.x, direction.z);
           take(wanted);
@@ -717,9 +744,26 @@ export async function start(hero: HTMLElement) {
     before.copy(walker.position);
     if (direction.lengthSq() > 1) direction.normalize();
     else if (!first) direction.normalize();
+    if (riding && !first) {
+      // The board has a mind of its own: it speeds up, rolls on, and turns in an arc.
+      const want = direction.lengthSq() > 0.01 ? direction.clone().normalize() : null;
+      drive(ride, want, dt);
+      heading = ride.heading;
+      direction.set(Math.sin(heading), 0, Math.cos(heading)).multiplyScalar(dt * ride.speed);
+      const at = walker.position;
+      if (ride.speed > 0.05) {
+        const free = (x: number, z: number) => !blocked(x, z) && floorAt(x, z) <= at.y + 0.6 && !guests.blocks(x, z);
+        // It looks ahead by the length of the deck, so the nose doesn't end up inside a wall.
+        const nose = 2.6 / Math.max(0.01, direction.length());
+        if (free(at.x + direction.x * nose, at.z + direction.z * nose) && free(at.x + direction.x, at.z + direction.z)) at.add(direction), (moved = true);
+        else (ride.speed = 0), (goal = null), play("snap", 0.5, 0, 0.7);
+      }
+      if (moved) hero.classList.add("has-moved");
+    }
     // A short run-up and stop, so steps don't start and end with a jerk.
     pace.lerp(direction, 1 - Math.exp(-dt * 12));
-    direction.copy(pace).multiplyScalar(dt * SPEED * (riding ? 2.2 : keys.has("shift") ? 1.7 : 1));
+    if (riding && !first) pace.set(0, 0, 0);
+    direction.copy(pace).multiplyScalar(dt * SPEED * (keys.has("shift") ? 1.7 : 1));
     if (pace.lengthSq() > 0.02) {
       const at = walker.position;
       // A brick higher than a small step has to be jumped onto.
@@ -737,6 +781,9 @@ export async function start(hero: HTMLElement) {
     const off = Math.atan2(Math.sin(heading - turning), Math.cos(heading - turning));
     turning += off * (1 - Math.exp(-dt * 16));
     walker.rotation.y = turning;
+    lean += ((riding && !jumps ? -ride.turn * (ride.speed / MAX) * 0.09 : 0) - lean) * (1 - Math.exp(-dt * 8));
+    walker.rotation.z = lean;
+    if (riding) board.update(dt, ride.speed * dt, jumps ? rise : 0);
     walking = moved;
     if (moved) walked += Math.hypot(walker.position.x - before.x, walker.position.z - before.z);
     // Gravity, and landing on whatever is below.
@@ -753,11 +800,12 @@ export async function start(hero: HTMLElement) {
         walker.position.y = under;
         rise = jumps = flip = 0;
         landing = motionAllowed() ? 2 : 0;
-        play("step1", 0.7, 0, 0.8);
+        if (riding) play("snap", 0.8, 0, 0.8);
+        else play("step1", 0.7, 0, 0.8);
       }
     } else if (!stand) walker.position.y = under;
     // Standing still on studs, the feet click onto them, the way a real figure stands.
-    still = moved || goal || keys.size || jumps || sitting || apart || first || carried ? 0 : still + dt;
+    still = moved || goal || keys.size || jumps || sitting || apart || first || carried || riding ? 0 : still + dt;
     if (!still) stand = null;
     else if (still > 0.25 && !stand) {
       const spot = seatNear(surfaceAt, blocked, at0.copy(walker.position).setY(walker.position.y - 0.2), heading, 0);

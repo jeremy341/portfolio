@@ -1,9 +1,9 @@
-// Things to do in town: a brick pile to smash and build back as something else, and a skateboard.
+// A brick pile to smash and build back as something else.
 import * as THREE from "three";
 import { play } from "../brick-sound";
 import { motionAllowed } from "../motion";
 import { MODELS, PLOT, type Piece } from "./builds";
-import { brickMesh, plastic, H } from "./town";
+import { brickMesh, H } from "./town";
 
 interface Land {
   surface(x: number, z: number): number;
@@ -121,24 +121,3 @@ export function pile(scene: THREE.Scene, land: Land) {
     },
   };
 }
-
-/** A skateboard: a deck with two studs at each end and four wheels, sized for a figure's two feet. */
-export function skateboard() {
-  const board = new THREE.Group();
-  const add = (geometry: THREE.BufferGeometry, colour: string, x: number, y: number, z: number) => {
-    const mesh = new THREE.Mesh(geometry, plastic(colour));
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    board.add(mesh);
-  };
-  add(new THREE.BoxGeometry(2, 0.25, 4), "red", 0, 0.45, 0);
-  for (const end of [-1, 1]) {
-    add(new THREE.CylinderGeometry(1, 1, 0.25, 20, 1, false, end > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI), "red", 0, 0.45, end * 2);
-    add(new THREE.BoxGeometry(1.4, 0.15, 0.4), "grey", 0, 0.27, end * 1.7);
-    for (const side of [-1, 1]) add(new THREE.CylinderGeometry(0.28, 0.28, 0.3, 14).rotateZ(Math.PI / 2), "black", side * 0.75, 0.28, end * 1.7);
-  }
-  board.visible = false;
-  return board;
-}
-/** How far the board lifts whoever stands on it. */
-export const DECK = 0.57;
