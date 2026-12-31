@@ -141,7 +141,12 @@ export function visitors(api: string | undefined, town: {
     if (entry.pronouns) name.append(Object.assign(document.createElement("span"), { textContent: entry.pronouns }));
     name.addEventListener("click", show);
     let shown = "";
-    tag.append(note, name);
+    // The words type themselves out; the rest is already there, unseen, so the bubble keeps its size.
+    const typed = document.createElement("span");
+    const unsaid = Object.assign(document.createElement("span"), { className: "unsaid" });
+    note.append(typed, unsaid);
+    let spoken = 0; // letters shown so far
+    tag.append(name, note);
     town.holder.append(tag);
 
     let goal: THREE.Vector3 | null = null;
@@ -242,8 +247,16 @@ export function visitors(api: string | undefined, town: {
       const words = heard > 0 ? said : me.line;
       if (words !== shown) {
         shown = words;
-        note.textContent = words;
+        spoken = motionAllowed() ? 0 : words.length;
+        typed.textContent = "";
+        unsaid.textContent = words;
         note.hidden = !words;
+        tag.classList.toggle("is-talking", !!words);
+      }
+      if (spoken < words.length || (words && !typed.textContent)) {
+        spoken = Math.min(words.length, spoken + dt * 40);
+        typed.textContent = words.slice(0, Math.ceil(spoken));
+        unsaid.textContent = words.slice(Math.ceil(spoken));
       }
     });
   }

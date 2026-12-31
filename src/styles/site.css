@@ -3227,6 +3227,9 @@ a.entry:hover,
 
 .show-buttons.show-buttons a.show-open {
   --brick: #c91a09;
+  margin: 0 0 -1px;
+  box-shadow: none;
+  border-radius: 3px 3px 0 0;
   color: #fff;
 }
 
@@ -4225,5 +4228,61 @@ html.is-photo .site-header {
     left: var(--pad);
     min-height: 36px;
     font-size: 0.75rem;
+  }
+}
+
+/* Speech, framed like the rest of the town's signs. While someone talks, their name plate turns
+   red and sits on the bubble as its top brick. */
+.town-tag {
+  gap: 0;
+}
+.town-tag p {
+  position: relative;
+  min-width: 100%;
+  max-width: 250px;
+  padding: 10px 16px 12px;
+  border: 3px solid #1b2a34;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+.town-tag p::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: calc(50% - 8px);
+  width: 13px;
+  height: 13px;
+  border: solid #1b2a34;
+  border-width: 0 3px 3px 0;
+  background: #fff;
+  rotate: 45deg;
+}
+.town-tag .unsaid {
+  visibility: hidden;
+}
+.town-tag.is-talking {
+  z-index: 2;
+}
+.town-tag.is-talking button:not(#_) {
+  --brick: #c91a09;
+  margin: 0 0 -1px;
+  box-shadow: none;
+  border-radius: 3px 3px 0 0;
+  color: #fff;
+}
+.town-tag.is-talking p {
+  animation: say 0.18s steps(3) both;
+  transform-origin: bottom center;
+}
+@keyframes say {
+  from {
+    scale: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .town-tag.is-talking p {
+    animation: none;
   }
 }
