@@ -9,19 +9,23 @@ import { navFor } from "../lib/site";
 const en = ui.en;
 const de = ui.de;
 const strings = {
-  en: { title: en.notFoundTitle, text: en.notFoundText, back: en.notFoundBack, home: "/", href: "/work/", offline: en.notFoundOffline, nav: [...navFor("en"), { href: "/creator/", label: en.makeFigure }], mainNav: en.mainNav, language: en.language, skip: en.skip, menu: en.menu },
-  de: { title: de.notFoundTitle, text: de.notFoundText, back: de.notFoundBack, home: "/de/", href: "/de/work/", offline: de.notFoundOffline, nav: [...navFor("de"), { href: "/de/creator/", label: de.makeFigure }], mainNav: de.mainNav, language: de.language, skip: de.skip, menu: de.menu },
+  en: { title: en.notFoundTitle, text: en.notFoundText, back: en.notFoundBack, smash: en.notFoundSmash, home: "/", href: "/work/", offline: en.notFoundOffline, nav: [...navFor("en"), { href: "/creator/", label: en.makeFigure }], mainNav: en.mainNav, language: en.language, skip: en.skip, menu: en.menu },
+  de: { title: de.notFoundTitle, text: de.notFoundText, back: de.notFoundBack, smash: de.notFoundSmash, home: "/de/", href: "/de/work/", offline: de.notFoundOffline, nav: [...navFor("de"), { href: "/de/creator/", label: de.makeFigure }], mainNav: de.mainNav, language: de.language, skip: de.skip, menu: de.menu },
 };
 ---
 
 <Base title={en.notFoundTitle} description={en.notFoundDescription} noindex lang="en">
   <section class="notfound sheet" aria-labelledby="nf-title">
-    <p class="notfound-code" aria-hidden="true">404</p>
+    <div class="notfound-stage" id="nf-stage" aria-hidden="true"><p class="notfound-code">404</p></div>
     <h1 class="page-title" id="nf-title">{en.notFoundTitle}</h1>
     <p class="page-lead" id="nf-offline" hidden>{en.notFoundOffline}</p>
     <p class="page-lead" id="nf-text">{en.notFoundText} <a href="/work/" id="nf-back">{en.notFoundBack}</a>.</p>
+    <button type="button" class="notfound-smash" id="nf-smash" hidden>{en.notFoundSmash}</button>
   </section>
 
+  <script>
+    import "../scripts/notfound";
+  </script>
   <script type="application/json" id="nf-strings" set:html={JSON.stringify(strings)}></script>
   <script is:inline>
     (function () {
@@ -46,6 +50,7 @@ const strings = {
         link.textContent = t.back;
         line.append(link, ".");
         document.getElementById("nf-offline").textContent = t.offline;
+        document.getElementById("nf-smash").textContent = t.smash;
         var desktopLinks = document.querySelectorAll(".site-nav > a");
         var mobileLinks = document.querySelectorAll(".mobile-panel > a");
         t.nav.forEach(function (item, index) {

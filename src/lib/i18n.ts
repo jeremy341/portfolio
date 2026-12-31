@@ -326,6 +326,7 @@ const en = {
   notFoundDescription: "This page does not exist.",
   notFoundText: "The link may be old, or the page has moved.",
   notFoundBack: "Back to the work",
+  notFoundSmash: "Knock it over",
   backTo: (name: string) => `Back to ${name}`,
   notFoundOffline: "The connection is unavailable, and this page isn’t saved on this device.",
 
@@ -630,6 +631,7 @@ const de: Strings = {
   notFoundDescription: "Diese Seite gibt es nicht.",
   notFoundText: "Vielleicht ist der Link veraltet oder die Seite ist umgezogen.",
   notFoundBack: "Zurück zu den Projekten",
+  notFoundSmash: "Umwerfen",
   backTo: (name: string) => `Zurück zu ${name}`,
   notFoundOffline: "Die Verbindung ist unterbrochen, und diese Seite ist nicht auf deinem Gerät gespeichert.",
 
