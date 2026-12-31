@@ -363,7 +363,7 @@ export async function start(hero: HTMLElement) {
   const floorAt = (x: number, z: number) =>
     loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), stash.top(x, z), rig400.top(x, z)));
   const smasher = smashing(scene, things, (x, z) => land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), (x, z) => land.blocked(x, z));
-  let retreat: { x: number; z: number } | null = null; // out of the way of what is about to be built
+  let hooray = 0; // poses left with both arms up
   const land = terrain(seed, smasher.gone);
   /** A brick too high to step onto, where a figure standing here would be in it. */
   const inBrick = (x: number, z: number, feet: number) =>
@@ -665,13 +665,13 @@ export async function start(hero: HTMLElement) {
     heading = Math.atan2((thing.x0 + thing.x1) / 2 - walker.position.x, (thing.z0 + thing.z1) / 2 - walker.position.z);
     proud = 1.2;
     smasher.smash(id);
-    pending = { thing, wait: 2.4 };
+    pending = { thing, wait: 1.25 };
   };
   const rebuild = (dt: number) => {
     if (!pending) return;
     pending.wait -= dt;
     if (pending.wait > 0 || apart || riding || jumps) return;
-    let { x, z } = walker.position;
+    const { x, z } = walker.position;
     const heap = smasher.rebuild(x, z);
     pending = null;
     if (!heap || !motionAllowed()) return;
@@ -681,18 +681,11 @@ export async function start(hero: HTMLElement) {
     wanted = undefined;
     dancing = sitting = false;
     keys.clear();
-    // A step back, if the figure is where it is going to stand.
-    const room = 2.4;
-    if (x > thing.x0 - room && x < thing.x1 + room && z > thing.z0 - room && z < thing.z1 + room) {
-      const ways = [[thing.x0 - room, z], [thing.x1 + room, z], [x, thing.z0 - room], [x, thing.z1 + room]];
-      const way = ways.sort((a, b) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(b[0] - x, b[1] - z)).find((p) => !land.blocked(p[0], p[1]));
-      if (way) retreat = { x: (x = way[0]), z: (z = way[1]) };
-    }
     heading = Math.atan2((thing.x0 + thing.x1) / 2 - x, (thing.z0 + thing.z1) / 2 - z);
     // The blur is in the colours of the arms and of what is being built.
     const own: THREE.Color[] = [];
     for (const arm of me.arms) arm.traverse((part) => part instanceof THREE.Mesh && !Array.isArray(part.material) && own.push((part.material as THREE.MeshStandardMaterial).color));
-    master.start(REBUILD, colours.flatMap((c, i) => (own.length ? [c, own[i % own.length]] : [c])), VISION);
+    master.start(REBUILD + VISION / 2, colours.flatMap((c, i) => (own.length ? [c, own[i % own.length]] : [c])), VISION / 2);
   };
   /** Over the figure's usual pose: hands flying, hips bobbing, and a hop when it is done. */
   const work = (dt: number) => {
@@ -703,8 +696,8 @@ export async function start(hero: HTMLElement) {
       body.rotation.set(now.lean, now.twist, 0);
     } else {
       body.rotation.set(0, 0, 0);
-      proud = 1.5;
-      if (!apart && jumps === 0) (rise = 13), (jumps = 1);
+      proud = 1.2;
+      hooray = 9;
       play("snap", 0.9, 0, 1.25);
     }
   };
@@ -960,6 +953,7 @@ export async function start(hero: HTMLElement) {
     const beat = Math.floor(performance.now() / 250) % 4;
     if (dancing) arms.splice(0, 2, beat % 2 ? -2.7 : -0.6, beat % 2 ? -0.6 : -2.7);
     if (five > 0) (five--, (arms[1] = -2.4));
+    if (hooray > 0) (hooray--, (arms[0] = arms[1] = hooray > 6 ? -1.6 : -2.7));
     // Building, the arms work away at it.
     me.face.show(
       apart || bonk > 0 ? "surprised" : wave || five > 0 || dancing || proud > 0 || flip > 0 ? "happy" : (riding && ride.speed > 8) || yard.on ? "focused" : "rest",
@@ -1078,14 +1072,6 @@ export async function start(hero: HTMLElement) {
     smasher.update(dt, walker.position);
     rebuild(dt);
     if (master.on) (goal = null), keys.clear(), pace.set(0, 0, 0), (rise = jumps = 0);
-    if (retreat) {
-      const [dx, dz] = [retreat.x - walker.position.x, retreat.z - walker.position.z];
-      const far = Math.hypot(dx, dz);
-      const stepped = Math.min(1, (dt * 14) / (far || 1));
-      walker.position.x += dx * stepped;
-      walker.position.z += dz * stepped;
-      if (stepped === 1 || !master.on) retreat = null;
-    }
     if (yard.on && first && document.pointerLockElement) yard.aim(0, 0);
     let moved = false;
     before.copy(walker.position);
@@ -1135,7 +1121,7 @@ export async function start(hero: HTMLElement) {
       // A brick higher than a small step has to be jumped onto.
       // Someone already inside a brick, having dropped beside it, may still walk out.
       const free = (x: number, z: number) =>
-        !blocked(x, z) && floorAt(x, z) <= at.y + 0.6 && !guests.blocks(x, z) && (!inBrick(x, z, at.y) || inBrick(at.x, at.z, at.y));
+        (!blocked(x, z) || blocked(at.x, at.z)) && floorAt(x, z) <= at.y + 0.6 && !guests.blocks(x, z) && (!inBrick(x, z, at.y) || inBrick(at.x, at.z, at.y));
       if (free(at.x + direction.x, at.z)) (at.x += direction.x), (moved ||= Math.abs(direction.x) > 0.01);
       if (free(at.x, at.z + direction.z)) (at.z += direction.z), (moved ||= Math.abs(direction.z) > 0.01);
       if (!moved) goal = null;

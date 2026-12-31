@@ -17,11 +17,11 @@ export type Thing = {
 };
 
 const REST = 12; // seconds in pieces before it rebuilds by itself
-const RATTLE = 0.5; // seconds the pile jumps about first
-const RISE = 2.2; // seconds in which the bricks set off, faster and faster
-const HOP = 0.35; // one brick's way back
+const RATTLE = 0.15; // seconds the pile jumps about first
+const RISE = 1.6; // seconds in which the bricks set off, faster and faster
+const HOP = 0.3; // one brick's way back
 /** Before building: the bricks light up and show their numbers. */
-export const VISION = 1.5;
+export const VISION = 0.7;
 const NUMBERS = 14; // more would only be a cloud
 /** How long a rebuild takes. */
 export const REBUILD = RATTLE + RISE + HOP;
@@ -142,13 +142,12 @@ export function smashing(scene: THREE.Scene, things: Map<string, Thing>, floor: 
               p.lie.copy(p.mesh.rotation);
             }
             for (const p of heap.pieces) p.rest = undefined;
-            gone.delete(heap.id); // solid again from now on, so nothing walks into it
           } else {
             // The crash is heard when the first brick hits the ground.
             const crash = () => {
               if (!heap.heard) (heap.heard = true), play("break");
             };
-            if (heap.time > 0.9) crash();
+            if (heap.time > 0.7) crash();
             const t = Math.min(step, 0.1);
             for (const p of heap.pieces) {
               const at = p.mesh.position;
@@ -177,7 +176,7 @@ export function smashing(scene: THREE.Scene, things: Map<string, Thing>, floor: 
                 p.spin.multiplyScalar(0.5);
                 if (p.speed.lengthSq() < 4) choose(p);
               }
-              if (!p.rest && heap.time > 1.3) choose(p); // all down before anyone starts to rebuild
+              if (!p.rest && heap.time > 0.9) choose(p); // all down before anyone starts to rebuild
             }
           }
           continue;
@@ -220,6 +219,7 @@ export function smashing(scene: THREE.Scene, things: Map<string, Thing>, floor: 
         if (done === heap.pieces.length) {
           for (const p of heap.pieces) scene.remove(p.mesh);
           heap.thing.show();
+          gone.delete(heap.id);
           heaps.splice(heaps.indexOf(heap), 1);
         }
       }
