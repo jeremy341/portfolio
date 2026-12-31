@@ -332,9 +332,8 @@ export function layout(seed = 1) {
     while (came.has(way[0])) way.unshift(came.get(way[0])!);
     for (const key of way) {
       const [i, j] = key.split(",").map(Number);
-      lay(i, j);
-      // Two squares wide where there is room.
-      if (!lay(i + 1, j)) lay(i - 1, j);
+      // Three squares wide, along and across, wherever there is room.
+      for (const di of [-1, 0, 1]) for (const dj of [-1, 0, 1]) lay(i + di, j + dj);
     }
   }
   const squares = [...laid].map((key) => key.split(",").map(Number)).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
