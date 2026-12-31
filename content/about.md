@@ -4,15 +4,15 @@ Jeremy Darko | Computer Engineering & ML Systems
 
 ## Short profile
 
-I'm Jeremy, a student from NRW who can't leave things alone once I wonder how they work.
+Hey, I'm Jeremy! I'm a student from NRW, Germany, and I like knowing how things work.
 
 ## Biography
 
-I used to mix up the spare pieces from my LEGO sets because following the instructions got boring. Not much has changed. The pieces just cost more now.
+I built my own PC from used parts for €400, and I'm still using it.
 
-These days I poke at whatever sits under the software. I taught a camera to recognise waste ([MIRA](/work/mira/)), I'm trying to get PyTorch training on my old AMD GPU ([TorchVK](/work/torchvk/)), and I made a game for my friends ([Poorup](/work/poorup/)). Four weeks at the University of Duisburg-Essen got me started on [FluidicStudio](/work/fluidicstudio/), software for lab pumps.
+I hang around [Hack Club](https://hackclub.com/), and I like games, Minecraft and pixel art.
 
-I'm looking for an internship in the Easter holidays of 2027. If you're building something, [say hi](/contact/). Or see [what I'm up to now](/now/).
+I'm looking for an internship in the Easter holidays of 2027. [Say hi](/contact/), or see what I'm up to [now](/now/).
 
 ## What I keep exploring
 

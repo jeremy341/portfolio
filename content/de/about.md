@@ -4,15 +4,15 @@ Jeremy Darko | Computer Engineering & ML-Systeme
 
 ## Kurzprofil
 
-Ich bin Jeremy, Schüler aus NRW, und kann nichts in Ruhe lassen, sobald ich wissen will, wie es funktioniert.
+Hey, ich bin Jeremy! Ich bin Schüler aus NRW und will wissen, wie Dinge funktionieren.
 
 ## Biografie
 
-Früher habe ich die übrigen Teile aus meinen LEGO-Sets zusammengewürfelt, weil mir die Anleitung zu langweilig wurde. Daran hat sich nicht viel geändert. Die Teile sind nur teurer geworden.
+Meinen PC habe ich für 400 € aus gebrauchten Teilen selbst gebaut, und ich benutze ihn immer noch.
 
-Heute bohre ich nach, was unter der Software steckt. Ich habe einer Kamera beigebracht, Müll zu erkennen ([MIRA](/work/mira/)), ich versuche, PyTorch auf meiner alten AMD-GPU trainieren zu lassen ([TorchVK](/work/torchvk/)), und ich habe ein Spiel für meine Freunde gebaut ([Poorup](/work/poorup/)). Vier Wochen an der Universität Duisburg-Essen waren der Start für [FluidicStudio](/work/fluidicstudio/), eine Software für Laborpumpen.
+Ich bin bei [Hack Club](https://hackclub.com/) unterwegs und mag Spiele, Minecraft und Pixel Art.
 
-Ich suche ein Praktikum in den Osterferien 2027. Wenn du etwas baust, [sag Hallo](/contact/). Oder schau, [was ich gerade mache](/now/).
+Ich suche ein Praktikum in den Osterferien 2027. [Sag Hallo](/contact/) oder schau, was ich [gerade](/now/) mache.
 
 ## Was ich weiter erkunde
 
