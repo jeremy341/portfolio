@@ -3799,55 +3799,36 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
   .about .brick-stage { min-height: 300px; }
 }
 
-/* Bricks seen from the front, as they are: flat, square-cornered, their studs plain rectangles.
-   scripts/brick-fit.ts rounds each one to whole studs; big panels stay smooth.
+/* Studs as on a real brick: evenly spaced over its whole top, the same gap at both ends. Each
+   stud takes 3/5 of its place, and "round" fits a whole number of places into any width.
    (#studs matches nothing; it only lifts these rules above each brick's own.) */
-:is(#studs, .brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::before,
-:is(#studs, .brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::after,
-.show-box::before {
-  content: none;
-}
-
-:is(#studs, .brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"]) {
-  border-radius: 1px;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.16);
-}
-
-:is(#studs, [data-studs]) {
-  box-sizing: border-box;
-  justify-content: center;
-  text-align: center;
-}
-
-:is(#studs, [data-studs])::before {
+:is(#studs, .brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::before {
   content: "";
   position: absolute;
   bottom: 100%;
   left: 0;
   right: 0;
   width: auto;
-  height: var(--stud);
+  height: 6px;
   border-radius: 0;
-  /* 12 of each 20 units, centred, with the same fine edge as the brick. */
-  background: linear-gradient(90deg, transparent 20%, rgb(0 0 0 / 0.22) 20% calc(20% + 1px), var(--brick) calc(20% + 1px) calc(80% - 1px), rgb(0 0 0 / 0.22) calc(80% - 1px) 80%, transparent 80%);
-  background-size: var(--pitch) 100%;
-  background-repeat: repeat-x;
+  background: linear-gradient(90deg, transparent 20%, var(--brick) 20% 74%, color-mix(in srgb, var(--brick), #000 14%) 74% 80%, transparent 80%);
+  background-size: 22px 100%;
+  background-repeat: round no-repeat;
   box-shadow: none;
-  filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.2));
 }
 
-/* The contact bricks are the 1 x 2 x 2: two studs wide, two bricks tall. */
-.about .hello a {
-  width: 96px;
-  height: 115px;
+:is(#studs, .brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::after {
+  content: none;
 }
 
-/* A flat face has no raised lip, so labels sit in its middle. */
-:is(#studs, .brand, .site-nav > a, .brick-actions button, .ed-bar button)[data-studs] {
-  padding-block: 11px;
+/* Sharp edges and a thin shaded foot, not a rounded pillow. */
+:is(#studs, .brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"]) {
+  border-radius: 2px;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.4), 0 2px 0 rgb(0 0 0 / 0.1);
 }
 
-:is(#studs, .ed-slots button)[data-studs] {
-  justify-content: flex-start;
-  text-align: left;
+/* The square contact bricks are two studs wide. */
+:is(#studs, .hello a)::before {
+  height: 10px;
+  background-size: 48px 100%;
 }
