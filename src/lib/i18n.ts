@@ -105,7 +105,6 @@ const en = {
   mainNav: "Main",
   menu: "Menu",
   skip: "Skip to content",
-  search: "Search",
   sound: "Sound",
   language: "Language",
   languageName: { en: "English", de: "Deutsch" },
@@ -285,35 +284,11 @@ const en = {
   backTo: (name: string) => `Back to ${name}`,
   notFoundOffline: "The connection is unavailable, and this page isn’t saved on this device.",
 
-  // Search index (/search.json)
+  // Page names
   idxHomeTitle: "Home",
-  idxHome: "Projects, writing and the rest at a glance.",
-  idxWork: (n: number) => `${n} projects, each with its honest status.`,
-  idxWriting: (n: number) => `${n} articles on machine-learning systems and learning by building.`,
-  idxContact: "Email, my CV and where to find me online.",
-  idxCertificates: (n: number) => `${n} certificates and references with their issuer.`,
-  idxKinds: { index: "index", projects: "projects", articles: "articles", certificates: "certificates", profile: "profile", profiles: "profiles", cv: "cv" },
-  idxContactTags: ["email"],
-  idxCvTitle: "CV",
-  idxCvTags: ["cv", "resume", "lebenslauf"],
 
   // Scripts
   preview: { button: (title: string) => `Preview: ${title}`, close: "Close preview", open: "Open page" },
-  finder: {
-    placeholder: "Search projects, writing and pages",
-    close: "Close search",
-    hint: "up/down move   enter open   esc close",
-    kinds: { page: "page", project: "work", post: "text" },
-    results: (n: number) => `${n} results`,
-    none: "No results",
-    unavailable: "Search is unavailable.",
-    failed: "The search index could not be loaded.",
-    nothing: (query: string) => `Nothing matches "${query}".`,
-    loading: "Loading...",
-    inText: "in the text  ",
-    searchAria: "Search",
-    resultsAria: "Results",
-  },
   langAnnounce: "Language",
 };
 
@@ -389,7 +364,6 @@ const de: Strings = {
   mainNav: "Hauptnavigation",
   menu: "Menü",
   skip: "Zum Inhalt springen",
-  search: "Suche",
   sound: "Ton",
   language: "Sprache",
   languageName: { en: "English", de: "Deutsch" },
@@ -569,32 +543,8 @@ const de: Strings = {
   notFoundOffline: "Die Verbindung ist unterbrochen, und diese Seite ist nicht auf deinem Gerät gespeichert.",
 
   idxHomeTitle: "Start",
-  idxHome: "Projekte, Texte und alles Weitere auf einen Blick.",
-  idxWork: (n) => `${n} Projekte. Mit dem Stand, den sie wirklich haben.`,
-  idxWriting: (n) => `${n} Artikel über Technik und die Erfahrungen hinter meinen Projekten.`,
-  idxContact: "E-Mail, mein Lebenslauf und wo du mich online findest.",
-  idxCertificates: (n) => `${n} Zertifikate und Bescheinigungen mit Angaben zur Herkunft.`,
-  idxKinds: { index: "index", projects: "projekte", articles: "artikel", certificates: "zertifikate", profile: "profil", profiles: "profile", cv: "lebenslauf" },
-  idxContactTags: ["email", "e-mail"],
-  idxCvTitle: "Lebenslauf",
-  idxCvTags: ["cv", "resume", "lebenslauf"],
 
   preview: { button: (title: string) => `Vorschau: ${title}`, close: "Vorschau schließen", open: "Seite öffnen" },
-  finder: {
-    placeholder: "Projekte, Artikel und Seiten durchsuchen",
-    close: "Suche schließen",
-    hint: "↑/↓ auswählen   Enter öffnen   Esc schließen",
-    kinds: { page: "Seite", project: "Projekt", post: "Artikel" },
-    results: (n) => `${n} Treffer`,
-    none: "Keine Treffer",
-    unavailable: "Die Suche ist nicht verfügbar.",
-    failed: "Der Suchindex konnte nicht geladen werden.",
-    nothing: (query) => `Keine Treffer für „${query}“.`,
-    loading: "Lädt...",
-    inText: "im Text  ",
-    searchAria: "Suche",
-    resultsAria: "Treffer",
-  },
   langAnnounce: "Sprache",
 };
 

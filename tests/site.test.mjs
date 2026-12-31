@@ -60,7 +60,7 @@ test("the site is a home page, project pages and articles", () => {
   for (const path of expected.filter((p) => p.endsWith("index.html") && p !== "404.html")) {
     expected.push(`de/${path}`);
   }
-  expected.push("search.json", "de/search.json", "llms.txt", "llms-full.txt", "og-card.png", "og-card-de.png");
+  expected.push("llms.txt", "llms-full.txt", "og-card.png", "og-card-de.png");
   for (const path of expected) assert.ok(existsSync(join(dist, path)), `missing ${path}`);
 });
 
@@ -707,13 +707,13 @@ test("the site is light only", () => {
 });
 
 
-test("mobile header offers an accessible search and menu on both languages", () => {
+test("mobile header offers an accessible menu on both languages", () => {
   for (const locale of ["", "de/"]) {
     const html = page(locale + "blog/index.html");
     const labels = locale ? ["Projekte", "Blog", "Zertifikate", "Über mich", "Kontakt"] : ["Work", "Blog", "Certificates", "About", "Contact"];
     assert.match(html, /<details class="mobile-nav">/);
     assert.match(html, /<summary class="mobile-toggle" aria-label="(?:Menu|Menü)">/);
-    assert.match(html, /class="mobile-find" data-find aria-label=/);
+    assert.doesNotMatch(html, /data-find/);
     assert.match(html, /<nav class="mobile-panel" aria-label=/);
     assert.match(html, /class="mobile-settings"/);
     assert.match(html, /class="site-footer frame"/);

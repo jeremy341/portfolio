@@ -1,6 +1,5 @@
 // The category filter on the Work page. The chips narrow the list in place (the numbers
-// count again), the choice lives in the address (#ml) so a link can share it, and the
-// search (/) is one key away for anything else. The rows that stay slide up into the gap,
+// count again), and the choice lives in the address (#ml) so a link can share it. The rows that stay slide up into the gap,
 // and the ones that appear fade in. Without this file the full list shows.
 import { motionAllowed } from "./motion";
 import { langOf, ui } from "../lib/i18n";
