@@ -2,6 +2,7 @@
 // same offsets as the real pieces. Units are LDraw units: 20 to a stud, -y is up, -z is front.
 // Used on the About page and in the world on the home page.
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { makeFace } from "./face";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import type { Look } from "../lib/figure-look";
@@ -245,7 +246,13 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
     // The sole sits just above the studs, which would otherwise hide it.
     foot.computeBoundingBox();
     const { min, max } = foot.boundingBox!;
-    const sole = mesh(leg, new THREE.BoxGeometry(max.x - min.x + 0.8, 2.4, max.z - min.z + 0.8), white);
+    // A rim, not a slab: the underside of a LEGO foot is open, and a slab showed through it.
+    const [wide, deep, rim] = [max.x - min.x + 0.8, max.z - min.z + 0.8, 1.3];
+    const bars = [-1, 1].flatMap((end) => [
+      new THREE.BoxGeometry(wide, 2.4, rim).translate(0, 0, (end * (deep - rim)) / 2),
+      new THREE.BoxGeometry(rim, 2.4, deep - rim * 2).translate((end * (wide - rim)) / 2, 0, 0),
+    ]);
+    const sole = mesh(leg, mergeGeometries(bars), white);
     sole.position.set((min.x + max.x) / 2, 22.8, (min.z + max.z) / 2);
   }
 

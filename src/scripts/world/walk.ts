@@ -18,6 +18,7 @@ import { visitors } from "./visitors";
 import { REBUILD, smashing, type Thing } from "./smash";
 import { hands } from "./master";
 import { LEVELS, governor } from "./quality";
+import { cachedShadows } from "./shadows";
 import { builder } from "./build";
 import { pc } from "./pc";
 import { secret } from "./secret";
@@ -48,7 +49,7 @@ export async function start(hero: HTMLElement) {
   const { renderer, camera, resize } = stage(scene, holder);
   // Every visit shuffles the town: the houses swap places, always facing inwards.
   const seed = Math.floor(Math.random() * 1e9);
-  const { places, loose, things, studsWithin } = island(scene, world.title, seed);
+  const { places, loose, things, studsFor } = island(scene, world.title, seed);
   const canvas = renderer.domElement;
 
   const me = makeFigure(shapes, await fetchFor(shapes, savedLook()));
@@ -361,7 +362,7 @@ export async function start(hero: HTMLElement) {
   /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
   const floorAt = (x: number, z: number) =>
     loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), stash.top(x, z), rig400.top(x, z)));
-  const smasher = smashing(scene, things, (x, z) => land.surface(x, z));
+  const smasher = smashing(scene, things, (x, z) => land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0));
   const land = terrain(seed, smasher.gone);
   /** A brick too high to step onto, where a figure standing here would be in it. */
   const inBrick = (x: number, z: number, feet: number) =>
@@ -663,7 +664,7 @@ export async function start(hero: HTMLElement) {
     heading = Math.atan2((thing.x0 + thing.x1) / 2 - walker.position.x, (thing.z0 + thing.z1) / 2 - walker.position.z);
     proud = 1.2;
     smasher.smash(id);
-    pending = { thing, wait: 1.8 };
+    pending = { thing, wait: 2.4 };
   };
   const rebuild = (dt: number) => {
     if (!pending) return;
@@ -993,19 +994,21 @@ export async function start(hero: HTMLElement) {
       if (!gap) continue;
       if (p.hinge.rotation.y === 0) play("pick", 0.45, 0, 0.75);
       p.hinge.rotation.y = calm || Math.abs(gap) < 0.4 ? to : p.hinge.rotation.y + Math.sign(gap) * 0.4;
+      p.inside.visible = p.hinge.rotation.y !== 0;
     }
   };
 
   // Shadows follow the held poses rather than every frame, and quality steps down if need be.
   renderer.shadowMap.autoUpdate = false;
   const sun = scene.children.find((c): c is THREE.DirectionalLight => c instanceof THREE.DirectionalLight && c.castShadow)!;
+  let studScale = 0;
   const sharpness = (level: number) => {
-    const { ratio, shadows, near } = LEVELS[level];
-    studsWithin(near);
+    const { ratio, shadows } = LEVELS[level];
     renderer.setPixelRatio(Math.min(devicePixelRatio, ratio));
-    if (sun.shadow.mapSize.x !== shadows) sun.shadow.mapSize.set(shadows, shadows), sun.shadow.map?.dispose(), (sun.shadow.map = null);
+    sun.shadow.mapSize.set(shadows, shadows);
     resize();
   };
+  const castShadows = cachedShadows(renderer, scene, sun);
   const watch = governor();
   sharpness(0);
   let drawn = 0; // when the last frame was
@@ -1239,11 +1242,13 @@ export async function start(hero: HTMLElement) {
     }
     const fov = THREE.MathUtils.lerp(orbitFov, FOV_FIRST, mix);
     if (camera.fov !== fov) (camera.fov = fov), camera.updateProjectionMatrix();
+    const scale = canvas.height / Math.tan(THREE.MathUtils.degToRad(fov) / 2);
+    if (scale !== studScale) studsFor((studScale = scale));
     walker.visible = mix < 0.7;
     guests.update(dt);
     dino.update(dt);
     shaded += dt;
-    if (shaded >= 1 / 30) (shaded = 0), (renderer.shadowMap.needsUpdate = true);
+    if (shaded >= 1 / 30 || !sun.shadow.map) (shaded = 0), castShadows();
     renderer.render(scene, camera);
   });
 }
