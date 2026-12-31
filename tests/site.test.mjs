@@ -316,10 +316,10 @@ test("Work lists all six projects and Writing lists every article", () => {
   for (const slug of posts) assert.match(blog, new RegExp(`href="/blog/${slug}/"`), `no link to ${slug}`);
 });
 
-test("About shows only my own 88x31 button, in both languages", () => {
+test("About shows the 88x31 buttons in both languages and ships its own", () => {
   for (const prefix of ["", "de/"]) {
     const html = page(prefix + "about/index.html");
-    assert.ok(!html.includes("stelle.codes") && !html.includes("3kh0"), "no one else's buttons");
+    for (const href of ["https://stelle.codes/", "https://3kh0.net/"]) assert.ok(html.includes(`href="${href}"`), href);
     assert.ok(html.includes('src="/buttons/yoshi-jeremy.gif"'), "the jeremy button is shown");
     assert.ok(!html.includes("yoshi-jerry"), "the jerry button is gone");
     for (const name of ["jeremy"]) {
