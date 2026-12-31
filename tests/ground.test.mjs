@@ -25,6 +25,9 @@ test("three houses look to the front and two in from the sides, and the spots ge
     assert.ok(houses[3].x + houses[3].w < 0 && houses[4].x > 0, `seed ${seed}`);
     assert.deepEqual(houses.map((h) => h.id).sort(), ["about", "blog", "visitors", "wardrobe", "work"]);
     assert.ok(trees.length >= 20 && loose.length === 10, `seed ${seed}: ${trees.length} trees, ${loose.length} bricks`);
+    const [left, middle, right] = houses;
+    const deep = (h) => h.z + h.d / 2;
+    assert.ok(deep(right) - deep(left) >= 5 && deep(middle) - deep(right) >= 5, `seed ${seed}: three different depths`);
     spots.add(houses.map((h) => h.id).join());
   }
   assert.ok(spots.size > 30, `${spots.size} different arrangements`);

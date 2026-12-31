@@ -69,11 +69,12 @@ function dice(seed: number) {
 }
 
 /** Where a house can stand: its middle, how far a load may nudge it, and the way it looks. Three
- *  look to the front and one in from each side, at very different depths. */
+ *  look to the front (back left, forward in the middle, halfway back on the right)
+ *  and one in from each side. */
 const SPOTS: { x: number; z: number; dx: number; dz: number; face: Face }[] = [
-  { x: -36, z: -3, dx: 5, dz: 6, face: "+z" },
-  { x: 1, z: -4, dx: 9, dz: 3, face: "+z" },
-  { x: 39, z: 3, dx: 5, dz: 7, face: "+z" },
+  { x: -40, z: -24, dx: 4, dz: 2, face: "+z" },
+  { x: 1, z: -3, dx: 6, dz: 2, face: "+z" },
+  { x: 40, z: -14, dx: 4, dz: 2, face: "+z" },
   { x: -50, z: 30, dx: 4, dz: 8, face: "+x" },
   { x: 46, z: 36, dx: 5, dz: 10, face: "-x" },
 ];
