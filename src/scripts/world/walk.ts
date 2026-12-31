@@ -15,6 +15,7 @@ import { terrain } from "./ground";
 import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
+import { pile, skateboard, DECK } from "./abilities";
 import { biscuit } from "./biscuit";
 
 const POSE = 1 / 15; // seconds each pose is held, as in a brick film
@@ -226,6 +227,12 @@ export async function start(hero: HTMLElement) {
     else if (k === "g") (cheer(), hero.classList.add("has-moved"));
     else if (k === "b") (breakApart(), hero.classList.add("has-moved"));
     else if (k === "h") (setFirst(false), home());
+    else if (k === "q" && !event.repeat) (smash(), hero.classList.add("has-moved"));
+    else if (k === "x" && !event.repeat) (dance(), hero.classList.add("has-moved"));
+    else if (k === "f" && !event.repeat) (highFive(), hero.classList.add("has-moved"));
+    else if (k === "r" && !event.repeat) (ride(), hero.classList.add("has-moved"));
+    else if (k === "p" && !event.repeat) photo(!hero.classList.contains("is-photo"));
+    else if (k === "escape" && hero.classList.contains("is-photo")) photo(false);
     else if (k === "escape") setFirst(false);
     else if (k === "enter" && near && event.target === document.body) world.link(near)?.click();
   });
@@ -331,11 +338,12 @@ export async function start(hero: HTMLElement) {
     x > b.x - margin && x < b.x + b.w + margin && z > b.z - margin && z < b.z + b.d + margin;
   /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
   const floorAt = (x: number, z: number) =>
-    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0));
+    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), bricks.top(x, z) && bricks.top(x, z) + 0.2));
   const land = terrain(seed);
+  const bricks = pile(scene, land);
   /** The top of a plate, tile or loose brick at a point, without its studs. */
   const surfaceAt = (x: number, z: number) => {
-    let top = land.surface(x, z);
+    let top = Math.max(land.surface(x, z), bricks.top(x, z));
     for (const b of loose) if (b !== carried && over(b, x, z, 0)) top = Math.max(top, b.y + H);
     return top;
   };
@@ -416,6 +424,71 @@ export async function start(hero: HTMLElement) {
     else if (dino.open()) return;
     else if (near) world.link(near)?.click();
   };
+  // --- abilities ---------------------------------------------------------------
+  const board = skateboard();
+  walker.add(board);
+  let riding = false;
+  let dancing = false;
+  let five = 0; // poses left of a high five
+  const raise = () => (flipper.position.y = MIDDLE + (riding ? DECK : 0));
+  const ride = () => {
+    if (apart || sitting || first) return;
+    if (carried) put();
+    if (carried) return;
+    riding = board.visible = !riding;
+    dancing = false;
+    raise();
+    play("snap", 0.7);
+  };
+  const dance = () => {
+    if (apart || jumps || riding || carried) return;
+    sitting = false;
+    goal = null;
+    dancing = !dancing;
+    guests.dance(dancing);
+    play("click", 0.6);
+  };
+  const highFive = () => {
+    if (apart || jumps || carried || riding) return;
+    const partner = guests.highFive();
+    if (!partner) return;
+    dancing = sitting = false;
+    heading = Math.atan2(partner.x - walker.position.x, partner.z - walker.position.z);
+    five = 14;
+    play("snap", 0.9, 0.25, 1.2);
+  };
+  let smashNext = false; // smash on arriving
+  const smash = () => {
+    const centre = bricks.centre;
+    if (apart || !centre || bricks.busy) return;
+    // Too far off, the figure walks over first.
+    if (Math.hypot(walker.position.x - centre.x, walker.position.z - centre.z) > 28) return void ((goal = new THREE.Vector3(centre.x, 0, centre.z + 5)), (smashNext = true));
+    dancing = sitting = false;
+    heading = Math.atan2(centre.x - walker.position.x, centre.z - walker.position.z);
+    bricks.smash();
+  };
+  const photo = (on: boolean) => {
+    hero.classList.toggle("is-photo", on);
+    document.documentElement.classList.toggle("is-photo", on);
+  };
+  const snapshot = () => {
+    renderer.render(scene, camera);
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "jerrys-town.png" });
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+    play("click");
+  };
+  const actions: Record<string, () => void> = { smash, dance, five: highFive, ride, photo: () => photo(true), shoot: snapshot, done: () => photo(false) };
+  for (const button of world.ui.querySelectorAll<HTMLButtonElement>("[data-act]"))
+    button.addEventListener("click", () => {
+      button.closest("details")?.removeAttribute("open");
+      hero.classList.add("has-moved");
+      actions[button.dataset.act!]();
+    });
+
   const jump = () => {
     if (apart) return;
     if (sitting) return void (sitting = false);
@@ -425,7 +498,8 @@ export async function start(hero: HTMLElement) {
   };
   // Sitting clicks the leg holes onto studs, so the figure shuffles to the nearest place that fits.
   const sit = () => {
-    if (jumps || apart) return;
+    if (jumps || apart || riding) return;
+    dancing = false;
     if (sitting) sitting = false;
     else {
       const facing = first ? yaw + Math.PI : heading;
@@ -494,6 +568,8 @@ export async function start(hero: HTMLElement) {
   // Falls into its parts, the way a figure does, and clicks back together.
   const breakApart = () => {
     if (apart || jumps || first) return;
+    if (riding) ride();
+    dancing = false;
     if (carried) put();
     if (carried) return; // nowhere to set the brick down
     apart = APART;
@@ -527,7 +603,7 @@ export async function start(hero: HTMLElement) {
 
   // Neighbours and, if the site has a guest book, the figures visitors moved in.
   const gathering = places.find((p) => p.id === "visitors")!.door;
-  const guests = visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, home: gathering, chatter: JSON.parse(hero.dataset.chatter ?? "[]"), speech: JSON.parse(hero.dataset.speech ?? '{"replies":[],"bump":"","madeUp":"","neighbours":[]}'), waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
+  const guests = visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, home: gathering, chatter: JSON.parse(hero.dataset.chatter ?? "[]"), speech: JSON.parse(hero.dataset.speech ?? '{"replies":[],"bump":"","madeUp":"","profile":"","close":"","neighbours":[]}'), waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
 
   // Biscuit is parked: its code stays in biscuit.ts, and the switch brings it back.
   const BISCUIT = false;
@@ -548,7 +624,7 @@ export async function start(hero: HTMLElement) {
   const pose = () => {
     const calm = !motionAllowed();
     if (apart) tumble();
-    const stride = walking && !jumps && !sitting;
+    const stride = walking && !jumps && !sitting && !riding;
     // The stride is measured along the ground, so the feet keep up with it instead of sliding.
     const was = phase;
     phase = stride ? phase + (Math.min(walked, STRIDE * 0.45) / STRIDE) * Math.PI : 0;
@@ -562,6 +638,14 @@ export async function start(hero: HTMLElement) {
     const legs = sitting ? [-Math.PI / 2, -Math.PI / 2] : jumps ? (rise > 0 ? [-0.9, -0.5] : [-0.3, 0.3]) : crouch ? [-0.65, -0.65] : [swing, -swing];
     const arms = carried ? [CARRY, CARRY] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
     if (wave && !carried) arms[1] = -2.5 + (wave % 4 < 2 ? 0.25 : -0.25);
+    // Riding, the feet stay planted and the arms go out to balance.
+    if (riding && !jumps) (legs[0] = legs[1] = 0), !carried && ((arms[0] = -0.7), (arms[1] = 0.7));
+    // Dancing goes on a beat of four: an arm up in turn, hips swinging.
+    const beat = Math.floor(performance.now() / 250) % 4;
+    if (dancing) arms.splice(0, 2, beat % 2 ? -2.7 : -0.6, beat % 2 ? -0.6 : -2.7);
+    if (five > 0) (five--, (arms[1] = -2.4));
+    // Building, the arms work away at it.
+    if (bricks.busy && !walking) arms.splice(0, 2, beat % 2 ? -1.6 : -0.7, beat % 2 ? -0.7 : -1.6);
     me.legs.forEach((leg, i) => (leg.rotation.x = legs[i]));
     me.arms.forEach((arm, i) => (arm.rotation.x = arms[i]));
     // A flip turns in held steps too.
@@ -573,8 +657,9 @@ export async function start(hero: HTMLElement) {
     // The hips turn with each step while the head stays on course, and a run leans in.
     const twist = calm || !stride ? 0 : Math.sin(phase) * 0.09;
     body.rotation.set(calm || !stride || !keys.has("shift") ? 0 : 0.12, twist, calm || !stride ? 0 : Math.sin(phase) * 0.035);
+    if (dancing) body.rotation.set(0, [0.5, 0, -0.5, 0][beat], beat % 2 ? 0.08 : -0.08);
     // A footstep each time a leg reaches the end of its swing.
-    if (stride && Math.floor(phase / Math.PI + 0.5) !== Math.floor(was / Math.PI + 0.5)) play(Math.sin(phase) > 0 ? "step1" : "step2", 0.28);
+    if (stride && !riding && Math.floor(phase / Math.PI + 0.5) !== Math.floor(was / Math.PI + 0.5)) play(Math.sin(phase) > 0 ? "step1" : "step2", 0.28);
     idle = walking ? 0 : idle + 1;
     if (idle % 30 === 29 && !calm) glance = [-0.7, 0, 0.7][Math.floor(Math.random() * 3)];
     if (walking) glance = 0;
@@ -624,13 +709,16 @@ export async function start(hero: HTMLElement) {
       }
     }
     if (apart || sitting) direction.set(0, 0, 0);
+    if (dancing && direction.lengthSq() > 0) (dancing = false), guests.dance(false);
+    if (smashNext && !goal) (smashNext = false), smash();
+    bricks.update(dt);
     let moved = false;
     before.copy(walker.position);
     if (direction.lengthSq() > 1) direction.normalize();
     else if (!first) direction.normalize();
     // A short run-up and stop, so steps don't start and end with a jerk.
     pace.lerp(direction, 1 - Math.exp(-dt * 12));
-    direction.copy(pace).multiplyScalar(dt * SPEED * (keys.has("shift") ? 1.7 : 1));
+    direction.copy(pace).multiplyScalar(dt * SPEED * (riding ? 2.2 : keys.has("shift") ? 1.7 : 1));
     if (pace.lengthSq() > 0.02) {
       const at = walker.position;
       // A brick higher than a small step has to be jumped onto.

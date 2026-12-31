@@ -28,6 +28,7 @@
       add(item, "strong", v.name + (v.approved ? " (in town)" : " (waiting)"));
       add(item, "p", [v.age && "age " + v.age, v.pronouns].filter(Boolean).join(", "));
       add(item, "p", v.phrase);
+      add(item, "p", v.link); // shown as text, so it can be read before it is opened
       const look = add(item, "p");
       for (const key of ["skin", "hairColour", "torso", "legs"]) add(look, "i").style.background = v.look[key];
       add(look, "span", " face " + v.look.face + ", hair " + v.look.hair + (v.look.print ? ", print " + v.look.print : ""));

@@ -90,9 +90,19 @@ const lines: Record<string, string[]> = {
       <button type="button" data-world-jump>{t.world.jump}</button>
       <button type="button" data-world-grab>{t.world.grab}</button>
       <button type="button" data-world-first aria-pressed="false">{t.world.first}</button>
+      <details class="world-actions">
+        <summary>{t.world.actions.title}</summary>
+        <div>
+          {(["smash", "dance", "five", "ride", "photo"] as const).map((act) => <button type="button" data-act={act}>{t.world.actions[act]}</button>)}
+        </div>
+      </details>
       <button type="button" data-world-free aria-pressed="false">{t.world.free}</button>
       <button type="button" data-world-reset>{t.world.reset}</button>
       <button type="button" data-world-sound aria-pressed="true" aria-label={t.pileSound} title={t.pileSound}></button>
+    </div>
+    <div class="world-photo">
+      <button type="button" data-act="shoot">{t.world.actions.shoot}</button>
+      <button type="button" data-act="done">{t.world.actions.done}</button>
     </div>
     <p class="world-credit">
       {t.brick.shapes} <a href="https://www.ldraw.org/">LDraw.org</a> (<a href="/lego/NOTICE.txt">CC BY 4.0</a>). {t.brick.trademark}

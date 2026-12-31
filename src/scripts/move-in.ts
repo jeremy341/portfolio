@@ -48,13 +48,16 @@ export function moveIn(api: string, editor: HTMLElement, look: () => Look) {
     send.disabled = true;
     say("sending");
     try {
-      const response = await post("/visitors", { name: typed.get("name"), age: typed.get("age"), pronouns: typed.get("pronouns"), phrase: typed.get("phrase"), website: typed.get("website"), token: browserToken(), look: look() });
+      const response = await post("/visitors", { name: typed.get("name"), age: typed.get("age"), pronouns: typed.get("pronouns"), phrase: typed.get("phrase"), link: typed.get("link"), website: typed.get("website"), token: browserToken(), look: look() });
       if (response.status === 201) {
         localStorage.setItem(KEY, JSON.stringify([await response.json()]));
         form.reset();
         remove.hidden = false;
         say("sent");
-      } else say(response.status === 429 ? "busy" : (await response.json()).problem === "link" ? "link" : "invalid");
+      } else {
+        const { problem } = response.status === 429 ? { problem: "busy" } : await response.json();
+        say(problem === "busy" || problem === "link" || problem === "web" ? problem : "invalid");
+      }
     } catch {
       say("offline");
     }

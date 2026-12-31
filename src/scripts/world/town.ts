@@ -110,6 +110,21 @@ export type Title = (id: string) => string;
 /** A brick that can be carried about. x and z are its back left corner, y its bottom. */
 export type Loose = { group: THREE.Group; x: number; y: number; z: number; w: number; d: number };
 
+/** A brick that can be moved about: hollow underneath, as a real one is, with stamped studs.
+ *  Its origin is the middle of its bottom face. */
+export function brickMesh(parent: THREE.Object3D, w: number, d: number, c: string) {
+  const group = new THREE.Group();
+  parent.add(group);
+  const material = plastic(c) as THREE.MeshStandardMaterial;
+  const shell = new THREE.Mesh(hollow(w, H, d), material);
+  shell.position.y = H / 2;
+  const tops = new THREE.InstancedMesh(stud, studded(material), w * d);
+  const at = new THREE.Matrix4();
+  for (let i = 0; i < w * d; i++) tops.setMatrixAt(i, at.makeTranslation((i % w) + 0.5 - w / 2, H + STUD.height / 2, Math.floor(i / w) + 0.5 - d / 2));
+  for (const mesh of [shell, tops]) (mesh.castShadow = mesh.receiveShadow = true), group.add(mesh);
+  return group;
+}
+
 export function island(scene: THREE.Scene, titles: Title, seed?: number) {
   const { ground, bricks, houses, loose: lying } = layout(seed);
   draw(scene, ground);
@@ -143,16 +158,7 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
   draw(scene, [...rest]);
 
   const loose: Loose[] = lying.map(([x, z, w, d, c]) => {
-    // A brick that can be picked up is hollow underneath, as a real one is.
-    const group = new THREE.Group();
-    scene.add(group);
-    const material = plastic(c) as THREE.MeshStandardMaterial;
-    const shell = new THREE.Mesh(hollow(w, H, d), material);
-    shell.position.y = H / 2;
-    const tops = new THREE.InstancedMesh(stud, studded(material), w * d);
-    const at = new THREE.Matrix4();
-    for (let i = 0; i < w * d; i++) tops.setMatrixAt(i, at.makeTranslation((i % w) + 0.5 - w / 2, H + STUD.height / 2, Math.floor(i / w) + 0.5 - d / 2));
-    for (const mesh of [shell, tops]) (mesh.castShadow = mesh.receiveShadow = true), group.add(mesh);
+    const group = brickMesh(scene, w, d, c);
     group.position.set(x + w / 2, 0, z + d / 2);
     return { group, x, y: 0, z, w, d };
   });

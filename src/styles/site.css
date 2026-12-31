@@ -3904,3 +3904,117 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
   color: #555c60;
   font-size: 0.72rem;
 }
+
+/* The abilities sit behind one button, so the bar stays short. */
+.world-actions {
+  position: relative;
+}
+.world-actions summary {
+  display: block;
+  padding: 8px 14px;
+  border-radius: 3px;
+  background: #0055bf;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.world-actions summary::-webkit-details-marker {
+  display: none;
+}
+.world-actions > div {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: max-content;
+  padding: 10px;
+  border: 2px solid #1b2a34;
+  border-radius: 4px;
+  background: #fff;
+}
+.world-actions > div button {
+  text-align: left;
+}
+/* Photo mode: only the town, and the two buttons that matter. */
+.world-photo {
+  display: none;
+}
+.hero.is-photo .world-photo {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  translate: -50%;
+}
+.world-photo button {
+  padding: 10px 16px;
+  border: 2px solid #1b2a34;
+  border-radius: 3px;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hero.is-photo :is(.hero-text, .world-bar, .world-credit, .world-card, .town-tag),
+html.is-photo .site-header {
+  visibility: hidden;
+}
+
+/* Someone's profile. */
+.town-profile[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(320px, 90vw);
+  margin: auto;
+  padding: 20px;
+  border: 2px solid #1b2a34;
+  border-radius: 4px;
+}
+.town-profile::backdrop {
+  background: rgb(27 42 52 / 0.45);
+}
+.town-profile :is(h2, p) {
+  margin: 0;
+}
+.town-profile q {
+  font-size: 1.05rem;
+}
+.town-profile small {
+  color: #555c60;
+}
+.town-profile a {
+  color: #0055bf;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.town-profile button,
+.town-tag p button {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border: 2px solid #1b2a34;
+  border-radius: 3px;
+  background: #fff;
+  color: #1b2a34;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.town-tag p button {
+  margin-top: 4px;
+  pointer-events: auto;
+}
+.town-tag {
+  width: max-content;
+}
+.town-tag button {
+  white-space: nowrap;
+}

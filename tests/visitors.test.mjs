@@ -21,14 +21,16 @@ test("a figure waits for approval, then walks the town, and its sender can take 
   assert.equal((await post("/visitors", { name: "Ada", phrase: "hi", look }, { origin: "https://elsewhere.example" })).status, 403);
   assert.equal((await post("/visitors", { name: "Ada", phrase: "see www.spam.com", look })).status, 400);
   assert.equal((await post("/visitors", { name: "", look })).status, 400);
-  const added = await post("/visitors", { name: "  Ada\n ", age: "17", pronouns: "they/them", phrase: "hi there", look: { ...look, extra: "no" } });
+  for (const link of ["http://plain.example.com", "javascript:alert(1)", "https://user:pw@example.com", "https://127.0.0.1/", "my site"])
+    assert.equal((await post("/visitors", { name: "Ada", link, look })).status, 400, link);
+  const added = await post("/visitors", { name: "  Ada\n ", age: "17", pronouns: "they/them", phrase: "hi there", link: "https://github.com/ada", look: { ...look, extra: "no" } });
   assert.equal(added.status, 201);
   const { id, key } = await added.json();
   assert.deepEqual(await town(), [], "nothing shows before approval");
 
   assert.equal((await fetch(`${base}/admin/list`, { headers: { authorization: "Bearer wrong" } })).status, 401);
   assert.equal((await post(`/admin/${id}/approve`, {}, { authorization: `Bearer ${token}` })).status, 200);
-  assert.deepEqual(await town(), [{ id, name: "Ada", age: 17, pronouns: "they/them", phrase: "hi there", look }]);
+  assert.deepEqual(await town(), [{ id, name: "Ada", age: 17, pronouns: "they/them", phrase: "hi there", link: "https://github.com/ada", look }]);
 
   assert.equal((await post("/visitors", { name: "Bo", age: "900", look })).status, 201);
   assert.equal((await post("/visitors", { name: "Cy", age: "900", look })).status, 429, "only so many an hour");

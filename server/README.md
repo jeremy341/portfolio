@@ -1,7 +1,8 @@
 # Town guest book
 
 Lets visitors add their figure to the town with their name and, if they like, age, pronouns and a
-favourite phrase. Nothing appears until you approve it.
+a quote they say often and one link. Nothing appears until you approve it, so open each link
+yourself before you do.
 
 Run it on any server with Node 22 or newer:
 
@@ -22,7 +23,7 @@ Put it behind HTTPS (for example with Caddy or nginx), then set the repository v
 Approve entries at `<address>/admin`.
 
 Addresses of visitors are only held in memory, for the hourly limit. Entries hold the name,
-age, pronouns, phrase and figure, plus a hash of a random token from the sender's browser, so that each browser has
+age, pronouns, quote, one link and figure, plus a hash of a random token from the sender's browser, so that each browser has
 one figure at a time. Publishing other people's text makes you responsible for it, so read before
 you approve, and say what is stored in the site's privacy notice.
 
