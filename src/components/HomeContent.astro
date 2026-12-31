@@ -105,11 +105,25 @@ const lines: Record<string, string[]> = {
       <details class="world-actions">
         <summary>{t.world.actions.title}</summary>
         <div>
-          {(["smash", "dance", "five", "photo"] as const).map((act) => <button type="button" data-act={act}>{t.world.actions[act]}</button>)}
+          {(["smash", "build", "dance", "five", "photo"] as const).map((act) => <button type="button" data-act={act}>{t.world.actions[act]}</button>)}
         </div>
       </details>
       <button type="button" data-world-free aria-pressed="false">{t.world.free}</button>
       <button type="button" data-world-sound aria-pressed="true" aria-label={t.pileSound} title={t.pileSound}></button>
+    </div>
+    <div class="world-build" data-build-bar hidden>
+      <p>{t.world.build.hint}</p>
+      <div role="group" aria-label={t.world.build.size}>
+        {["1×1", "1×2", "2×2", "2×4"].map((size, i) => <button type="button" data-build-shape={i} aria-pressed={i === 2 ? "true" : "false"}>{size}</button>)}
+      </div>
+      <div role="group" aria-label={t.world.build.colour}>
+        {(["red", "blue", "yellow", "green", "white", "black"] as const).map((c) => <button type="button" class={`swatch swatch-${c}`} data-build-colour={c} aria-label={t.world.build.colours[c]} aria-pressed={c === "red" ? "true" : "false"}></button>)}
+      </div>
+      <div>
+        <button type="button" data-build-turn>{t.world.build.turn}</button>
+        <button type="button" data-build-remove aria-pressed="false">{t.world.build.remove}</button>
+        <button type="button" data-build-done>{t.world.actions.done}</button>
+      </div>
     </div>
     <div class="world-photo">
       <button type="button" data-act="shoot">{t.world.actions.shoot}</button>
