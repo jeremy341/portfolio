@@ -522,7 +522,7 @@ const de: Strings = {
       age: "Alter",
       pronouns: "Pronomen",
       pronounList: ["sie/ihr", "er/ihm", "they/them"],
-      phrase: "Lieblingsspruch",
+      phrase: "Ein Spruch, den du oft sagst",
       optional: "freiwillig",
       privacy: "Was du hier schreibst, ist für alle sichtbar. Lass Nachnamen und Kontaktdaten weg. Unter 16? Frag vorher deine Eltern. In diesem Browser kannst du den Eintrag hier wieder entfernen.",
       send: "In die Stadt ziehen",
