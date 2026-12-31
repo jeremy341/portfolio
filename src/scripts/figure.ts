@@ -59,6 +59,19 @@ const drawJacket: Draw = (g) => {
   stroke(10, "#2c2d32", [[230, 306], [380, 306]]);
 };
 
+/** My own 88x31 button, for the back of the jacket. */
+function button() {
+  const texture = canvasTexture(88, 31, () => {});
+  texture.magFilter = THREE.NearestFilter; // pixel art stays crisp
+  const art = new Image();
+  art.onload = () => {
+    (texture.image as HTMLCanvasElement).getContext("2d")!.drawImage(art, 0, 0);
+    texture.needsUpdate = true;
+  };
+  art.src = "/buttons/yoshi-jeremy.gif";
+  return texture;
+}
+
 /** Splits a shape in two at a height, so one moulding can carry two colours. */
 function splitAt(geometry: THREE.BufferGeometry, height: number) {
   const at = geometry.getAttribute("position");
@@ -183,7 +196,12 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
     cloth.roughness = 0.6;
     if (cloth instanceof THREE.MeshPhysicalMaterial) cloth.clearcoat = 0.1;
     cloth.envMapIntensity = 0.5;
-    mesh(torso, shapes["15428"], cloth);
+    const hood = mesh(torso, shapes["15428"], cloth);
+    hood.position.y = -5; // worn a little high, so that it covers only the top of the button
+    const back = mesh(torso, new THREE.PlaneGeometry(31, 31 * (31 / 88)), decal(button()));
+    back.castShadow = false;
+    back.position.set(0, 25.5, 10.15);
+    back.rotation.z = Math.PI;
   }
   const head = part(0, -24, 0, 0, -44, 0);
   const neck = group(head);
