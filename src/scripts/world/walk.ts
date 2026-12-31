@@ -7,7 +7,7 @@ import * as THREE from "three";
 import CameraControls from "camera-controls";
 import { savedLook } from "../../lib/figure-look";
 import { fetchFor } from "../codes";
-import { play, soundSwitch } from "../brick-sound";
+import { rolling, play, soundSwitch } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { motionAllowed } from "../motion";
 import { H, SIZE, island, stage, type Loose } from "./town";
@@ -16,8 +16,8 @@ import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
 import { pile } from "./abilities";
-import { skateboard, DECK } from "./skate";
-import { drive, MAX, type Ride } from "./skate-drive";
+import { skateboard, stance as onBoard, DECK, type Trick } from "./skate";
+import { drive, still as standing, MAX } from "./skate-drive";
 import { biscuit } from "./biscuit";
 
 const POSE = 1 / 15; // seconds each pose is held, as in a brick film
@@ -226,12 +226,13 @@ export async function start(hero: HTMLElement) {
     else if (k === "v") setFirst(!first);
     else if (k === "i" && !event.repeat) guests.profile();
     else if (k === "e" && !event.repeat) (grab(), hero.classList.add("has-moved"));
-    else if (k === "c") (sit(), hero.classList.add("has-moved"));
+    else if (k === "c") (riding ? !event.repeat && trick("spin") : sit(), hero.classList.add("has-moved"));
+    else if (k === "z" && !event.repeat) trick("flip");
     else if (k === "g") (cheer(), hero.classList.add("has-moved"));
     else if (k === "b") (breakApart(), hero.classList.add("has-moved"));
     else if (k === "h") (setFirst(false), home());
     else if (k === "q" && !event.repeat) (smash(), hero.classList.add("has-moved"));
-    else if (k === "x" && !event.repeat) (dance(), hero.classList.add("has-moved"));
+    else if (k === "x" && !event.repeat) (riding ? keys.add("x") : dance(), hero.classList.add("has-moved"));
     else if (k === "f" && !event.repeat) (highFive(), hero.classList.add("has-moved"));
     else if (k === "r" && !event.repeat) (skate(), hero.classList.add("has-moved"));
     else if (k === "p" && !event.repeat) photo(!hero.classList.contains("is-photo"));
@@ -291,6 +292,7 @@ export async function start(hero: HTMLElement) {
     if (fingers.size === 2) return zoom(apartBefore / Math.max(1, spread()));
     if (press && !press.far) return;
     want.yaw -= dx * 0.006;
+    looked = 0;
     want.pitch = THREE.MathUtils.clamp(want.pitch + dy * 0.004, 0.2, 1.15);
     hero.classList.add("has-moved");
   });
@@ -429,18 +431,32 @@ export async function start(hero: HTMLElement) {
   };
   // --- abilities ---------------------------------------------------------------
   const board = skateboard();
-  walker.add(board.group);
+  // Rider and board tip together on the rig, about an axle, for ollies and manuals.
+  const rig = new THREE.Group();
+  rig.add(flipper, board.group);
+  walker.add(rig);
   walker.rotation.order = "YXZ"; // so it can lean into a turn
-  const ride: Ride = { speed: 0, heading: 0, turn: 0, pushing: false };
+  const ride = standing(0);
   let lean = 0;
+  let tip = 0; // nose up is negative
+  let slide = 0; // the board turned across the way it is going, braking
+  let looked = 0; // seconds since the camera was last dragged
   let riding = false;
   let dancing = false;
   let five = 0; // poses left of a high five
   const raise = () => (flipper.position.y = MIDDLE + (riding ? DECK : 0));
   const mount = (on: boolean) => {
     riding = board.group.visible = on;
-    Object.assign(ride, { speed: 0, heading, turn: 0, pushing: false });
-    if (!on) body.position.x = body.position.z = 0;
+    Object.assign(ride, standing(heading));
+    hero.classList.toggle("is-skating", on);
+    if (!on) {
+      body.position.x = body.position.z = 0;
+      rig.position.set(0, 0, 0);
+      rig.rotation.set(0, 0, 0);
+      tip = slide = lean = walker.rotation.z = 0;
+      keys.delete("x");
+      rolling(0);
+    }
     raise();
   };
   const skate = () => {
@@ -495,6 +511,24 @@ export async function start(hero: HTMLElement) {
     });
     play("click");
   };
+  // Tricks show their name for a moment.
+  const shout = world.ui.querySelector<HTMLElement>("[data-skate-trick]")!;
+  let shouted = 0;
+  const call = (name: string) => {
+    shout.textContent = name;
+    shout.hidden = false;
+    clearTimeout(shouted);
+    shouted = window.setTimeout(() => (shout.hidden = true), 900);
+  };
+  const trick = (kind: Trick) => {
+    if (!riding || apart) return;
+    if (jumps === 0) (rise = 14), (jumps = 1);
+    // Only on the way up, so the deck is back under the feet before landing.
+    if (rise > 0 && motionAllowed() && board.trick(kind)) {
+      play("click", 0.5, 0, kind === "flip" ? 1.3 : 1.05);
+      call(kind === "flip" ? "Kickflip!" : "360 shove-it!");
+    }
+  };
   const actions: Record<string, () => void> = { smash, dance, five: highFive, ride: skate, photo: () => photo(true), shoot: snapshot, done: () => photo(false) };
   for (const button of world.ui.querySelectorAll<HTMLButtonElement>("[data-act]"))
     button.addEventListener("click", () => {
@@ -508,8 +542,8 @@ export async function start(hero: HTMLElement) {
     if (sitting) return void (sitting = false);
     if (riding) {
       // An ollie; asked again in the air, a kickflip.
-      if (jumps === 0) (rise = 13), (jumps = 1), play("click", 0.5, 0, 0.7);
-      else if (jumps === 1 && motionAllowed()) (rise = Math.max(rise, 9)), (jumps = 2), board.kickflip(), play("click", 0.5, 0, 1.3);
+      if (jumps === 0) (rise = 14), (jumps = 1), play("click", 0.5, 0, 0.7), call("Ollie");
+      else trick("flip");
     } else if (jumps === 0) (rise = 15), (jumps = 1), play("click", 0.35, 0, 0.8);
     else if (jumps === 1 && !first) (rise = 11), (jumps = 2), (flip = motionAllowed() ? FLIP : 0), play("click", 0.4, 0, 1.2);
     hero.classList.add("has-moved");
@@ -631,7 +665,8 @@ export async function start(hero: HTMLElement) {
 
   // The pose changes on a slower clock than the picture: that is the brick-film look.
   let held = 0;
-  let kicked = 0; // which push was last heard
+  let kicked = false; // whether this push has been heard
+  let wheelie = false;
   let turning = heading;
   let walking = false;
   let wave = 0;
@@ -658,7 +693,7 @@ export async function start(hero: HTMLElement) {
     const arms = carried ? [CARRY, CARRY] : jumps ? [-2.6, -2.6] : sitting ? [-0.5, -0.5] : [-swing * 0.85, swing * 0.85];
     if (wave && !carried) arms[1] = -2.5 + (wave % 4 < 2 ? 0.25 : -0.25);
     // On the board, the stance decides the limbs and which way the body faces.
-    const stance = riding ? board.stance(performance.now() / 1000, ride.pushing && !jumps, ride.turn, jumps > 0) : null;
+    const stance = riding ? onBoard(ride, performance.now() / 1000, { air: jumps > 0, manual: wheelie, landing: landing > 0 }) : null;
     if (stance) legs.splice(0, 2, ...stance.legs), arms.splice(0, 2, ...stance.arms);
     // Dancing goes on a beat of four: an arm up in turn, hips swinging.
     const beat = Math.floor(performance.now() / 250) % 4;
@@ -676,7 +711,7 @@ export async function start(hero: HTMLElement) {
     body.position.y = -MIDDLE - (calm && !sitting ? 0 : drop);
     // The hips turn with each step while the head stays on course, and a run leans in.
     const twist = calm || !stride ? 0 : Math.sin(phase) * 0.09;
-    body.rotation.set(calm || !stride || !keys.has("shift") ? 0 : 0.12, twist, calm || !stride ? 0 : Math.sin(phase) * 0.035);
+    if (!stance) body.rotation.set(calm || !stride || !keys.has("shift") ? 0 : 0.12, twist, calm || !stride ? 0 : Math.sin(phase) * 0.035);
     if (dancing) body.rotation.set(0, [0.5, 0, -0.5, 0][beat], beat % 2 ? 0.08 : -0.08);
     // A footstep each time a leg reaches the end of its swing.
     if (stride && !riding && Math.floor(phase / Math.PI + 0.5) !== Math.floor(was / Math.PI + 0.5)) play(Math.sin(phase) > 0 ? "step1" : "step2", 0.28);
@@ -684,14 +719,17 @@ export async function start(hero: HTMLElement) {
     if (idle % 30 === 29 && !calm) glance = [-0.7, 0, 0.7][Math.floor(Math.random() * 3)];
     if (walking) glance = 0;
     if (stance) {
-      // Stepping onto a push, the footstep clip is the sound of the foot.
-      if (ride.pushing && !jumps && Math.floor(performance.now() / 600) !== kicked) (kicked = Math.floor(performance.now() / 600)), play("step2", 0.3);
-      body.position.x = stance.x;
-      body.position.z = stance.z;
-      body.rotation.set(0, stance.yaw, 0);
+      // The pushing foot is heard as it meets the ground.
+      const driving = ride.pushing && !jumps && stance.legs[0] > 0.6;
+      if (driving && !kicked) play("step2", 0.35);
+      kicked = driving;
+      // From one stance to the other takes a couple of poses rather than none.
+      body.position.x += (stance.x - body.position.x) * 0.65;
+      body.position.z += (stance.z - body.position.z) * 0.65;
+      body.rotation.set(0, body.rotation.y + (stance.yaw - body.rotation.y) * 0.65, 0);
     }
     // Sideways on the board, the head still looks where it is going.
-    for (const turned of me.look) turned.rotation.y = stance ? stance.yaw : glance - twist;
+    for (const turned of me.look) turned.rotation.y = stance ? body.rotation.y : glance - twist;
     // Doors swing open in held steps as someone walks up.
     for (const p of places) {
       const to = p.id === near ? 1.9 : 0;
@@ -725,6 +763,7 @@ export async function start(hero: HTMLElement) {
     }
     const forward = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
     direction.set(forward.x * z - forward.z * x, 0, forward.z * z + forward.x * x);
+    if (riding && !first) direction.set(0, 0, 0); // the board is steered below, its own way
     if (!keys.size && goal) {
       direction.set(goal.x - walker.position.x, 0, goal.z - walker.position.z);
       if (direction.length() < (wanted ? 3.2 : riding ? 3 : 0.3)) {
@@ -745,9 +784,15 @@ export async function start(hero: HTMLElement) {
     if (direction.lengthSq() > 1) direction.normalize();
     else if (!first) direction.normalize();
     if (riding && !first) {
-      // The board has a mind of its own: it speeds up, rolls on, and turns in an arc.
-      const want = direction.lengthSq() > 0.01 ? direction.clone().normalize() : null;
-      drive(ride, want, dt);
+      // The keys steer the board itself; a clicked spot is steered to.
+      let push = z > 0;
+      let steer = -x;
+      if (!keys.size && goal) {
+        const off = Math.atan2(goal.x - walker.position.x, goal.z - walker.position.z) - ride.heading;
+        push = true;
+        steer = THREE.MathUtils.clamp(Math.atan2(Math.sin(off), Math.cos(off)) * 2, -1, 1);
+      }
+      drive(ride, { push, brake: z < 0, steer }, dt);
       heading = ride.heading;
       direction.set(Math.sin(heading), 0, Math.cos(heading)).multiplyScalar(dt * ride.speed);
       const at = walker.position;
@@ -781,9 +826,28 @@ export async function start(hero: HTMLElement) {
     const off = Math.atan2(Math.sin(heading - turning), Math.cos(heading - turning));
     turning += off * (1 - Math.exp(-dt * 16));
     walker.rotation.y = turning;
-    lean += ((riding && !jumps ? -ride.turn * (ride.speed / MAX) * 0.09 : 0) - lean) * (1 - Math.exp(-dt * 8));
-    walker.rotation.z = lean;
-    if (riding) board.update(dt, ride.speed * dt, jumps ? rise : 0);
+    if (riding) {
+      const ease = (rate: number) => 1 - Math.exp(-dt * rate);
+      const manual = keys.has("x") && !jumps && ride.speed > 2;
+      lean += ((!jumps ? -ride.turn * (ride.speed / MAX) * 0.14 : 0) - lean) * ease(8);
+      walker.rotation.z = lean;
+      // Nose up leaving the ground and in a manual, a little down coming in.
+      tip += ((manual ? -0.32 : !jumps ? 0 : rise > 5 ? -0.35 : rise < -6 ? 0.14 : 0) - tip) * ease(18);
+      slide += ((ride.braking && ride.speed > 6 ? 1.15 : 0) - slide) * ease(12);
+      const axle = tip < 0 ? -1.48 : 1.48; // it tips about the wheels that stay down
+      rig.rotation.set(tip, slide, 0);
+      rig.position.set(0, axle * Math.sin(tip), axle * (1 - Math.cos(tip)));
+      board.update(dt, ride.speed * dt);
+      rolling(jumps || first ? 0 : ride.speed / MAX);
+      if (manual && !wheelie) call("Manual");
+      wheelie = manual;
+      // The camera swings in behind, unless it is being looked around with.
+      looked += dt;
+      if (!free && looked > 2 && ride.speed > 3) {
+        const behind = ride.heading + Math.PI - want.yaw;
+        want.yaw += Math.atan2(Math.sin(behind), Math.cos(behind)) * ease(1.6);
+      }
+    }
     walking = moved;
     if (moved) walked += Math.hypot(walker.position.x - before.x, walker.position.z - before.z);
     // Gravity, and landing on whatever is below.

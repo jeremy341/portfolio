@@ -4094,3 +4094,43 @@ html.is-photo .site-header {
 .town-tag button {
   padding: 2px 7px 3px;
 }
+
+/* Skating: the keys while on the board, and the name of each trick. */
+.skate-hint {
+  display: none;
+}
+.skate-trick {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  padding: 6px 16px;
+  border: 3px solid #1b2a34;
+  border-radius: 4px;
+  background: #f2cd37;
+  color: #1b2a34;
+  font-size: 1.4rem;
+  font-weight: 800;
+  translate: -50%;
+  pointer-events: none;
+}
+.skate-trick[hidden] {
+  display: none;
+}
+@media (hover: hover) and (min-width: 700px) {
+  .hero.is-skating:not(.is-photo) .skate-hint {
+    position: absolute;
+    bottom: 92px;
+    left: 16px;
+    z-index: 2;
+    display: block;
+    margin: 0;
+    padding: 4px 10px;
+    border-radius: 3px;
+    background: #fff;
+    color: #1b2a34;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+}
