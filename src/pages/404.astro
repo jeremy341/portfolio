@@ -9,8 +9,8 @@ import { navFor } from "../lib/site";
 const en = ui.en;
 const de = ui.de;
 const strings = {
-  en: { title: en.notFoundTitle, text: en.notFoundText, back: en.notFoundBack, home: "/", href: "/work/", offline: en.notFoundOffline, nav: navFor("en"), mainNav: en.mainNav, language: en.language, skip: en.skip, menu: en.menu },
-  de: { title: de.notFoundTitle, text: de.notFoundText, back: de.notFoundBack, home: "/de/", href: "/de/work/", offline: de.notFoundOffline, nav: navFor("de"), mainNav: de.mainNav, language: de.language, skip: de.skip, menu: de.menu },
+  en: { title: en.notFoundTitle, text: en.notFoundText, back: en.notFoundBack, home: "/", href: "/work/", offline: en.notFoundOffline, nav: [...navFor("en"), { href: "/creator/", label: en.makeFigure }], mainNav: en.mainNav, language: en.language, skip: en.skip, menu: en.menu },
+  de: { title: de.notFoundTitle, text: de.notFoundText, back: de.notFoundBack, home: "/de/", href: "/de/work/", offline: de.notFoundOffline, nav: [...navFor("de"), { href: "/de/creator/", label: de.makeFigure }], mainNav: de.mainNav, language: de.language, skip: de.skip, menu: de.menu },
 };
 ---
 

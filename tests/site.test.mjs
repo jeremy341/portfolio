@@ -67,14 +67,11 @@ test("the site is a home page, project pages and articles", () => {
 test("About and Contact are their own pages with the approved email and profiles only", () => {
   const about = page("about/index.html");
   assert.match(about, /<h1[^>]*>About<\/h1>/);
-  assert.ok(about.includes("University of Duisburg-Essen"));
-  assert.ok(about.includes("glass, metal, paper, plastic and trash"));
-  assert.ok(about.includes("A physical sorter for MIRA is future work."));
+  assert.ok(about.includes("from used parts"));
   const aboutDe = page("de/about/index.html");
-  assert.ok(aboutDe.includes("Glas, Metall, Papier, Plastik und Restmüll"));
-  assert.ok(aboutDe.includes("Eine physische Sortieranlage für MIRA ist noch nicht umgesetzt."));
+  assert.ok(aboutDe.includes("aus gebrauchten Teilen"));
   assert.ok(about.includes("Easter holidays of 2027"));
-  assert.ok(about.includes('href="/work/torchvk/"'));
+  assert.ok(about.includes('href="/contact/"'));
   assert.ok(about.includes('href="/now/"'));
   assert.ok(!about.includes("Fun facts"));
   const contact = page("contact/index.html");
@@ -273,8 +270,8 @@ test("the German pages carry German text and link only to German pages", () => {
   const projectsPage = page("de/work/index.html");
   assert.ok(projectsPage.includes("6 Projekte"));
   const about = page("de/about/index.html");
-  assert.ok(about.includes("Universität Duisburg-Essen") && about.includes("Osterferien 2027"));
-  assert.ok(about.includes('href="/de/work/torchvk/"'));
+  assert.ok(about.includes("aus gebrauchten Teilen") && about.includes("Osterferien 2027"));
+  assert.ok(about.includes('href="/de/contact/"'));
   assert.ok(about.includes('href="/de/now/"'));
   assert.equal(jsonLd(page("de/blog/index.html"))[0]["@graph"].find((node) => node["@type"] === "Blog").blogPost.length, posts.length);
   for (const file of htmlFiles(join(dist, "de"))) {
@@ -749,7 +746,7 @@ test("the static 404 localizes both header navigations and home link for German 
     assert.equal(document.documentElement.lang, prefix ? "de" : "en");
     for (const selector of [".site-nav > a", ".mobile-panel > a"]) {
       assert.deepEqual([...document.querySelectorAll(selector)].map((link) => link.getAttribute("href")),
-        ["/work/", "/blog/", "/certificates/", "/about/", "/contact/"].map((path) => prefix + path));
+        ["/work/", "/blog/", "/certificates/", "/about/", "/contact/", "/creator/"].map((path) => prefix + path));
     }
     assert.equal(document.querySelector(".brand").getAttribute("href"), prefix + "/");
     assert.equal(document.querySelector("#nf-back").getAttribute("href"), prefix + "/work/");

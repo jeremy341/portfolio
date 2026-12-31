@@ -2391,10 +2391,6 @@ pre.shiki {
   }
 }
 
-.sound-btn[aria-pressed="false"] {
-  opacity: 0.55;
-  text-decoration: line-through;
-}
 
 /* The town has its own sound button. */
 body:has(.hero.is-world) .site-header .sound-btn {
@@ -3505,4 +3501,87 @@ body:not(:has(.hero.is-world)):not(:has(.editor)) .site-header::before {
 .project .outline a {
   padding-inline: 8px;
   line-height: 1.35;
+}
+
+/* Sound is a speaker, crossed out when it is off. */
+:is([data-sound], [data-world-sound]) {
+  min-width: 46px;
+  min-height: 38px;
+}
+
+:is([data-sound], [data-world-sound])::after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+:is([data-sound], [data-world-sound])[aria-pressed="false"]::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M16 9l6 6M22 9l-6 6'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M16 9l6 6M22 9l-6 6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* The top bar's blue brick leads to the figure editor. */
+.site-nav > a.nav-make:not([aria-current="page"]) {
+  --brick: #0055bf;
+  color: #fff;
+}
+
+/* Previews of linked pages: a small, plain card, as on an encyclopedia. */
+.link-preview {
+  width: 260px;
+  padding: 0 0 12px;
+  overflow: hidden;
+  border: 1px solid rgb(27 42 52 / 0.25);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(27 42 52 / 0.18);
+  color: #1b2a34;
+  font-size: 0.84rem;
+  animation: peek 140ms ease-out backwards;
+}
+
+.link-preview img {
+  width: 100%;
+  height: 130px;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: top;
+}
+
+.link-preview strong,
+.link-preview p {
+  display: block;
+  margin: 0;
+  padding: 0 14px;
+}
+
+.link-preview strong {
+  margin: 10px 0 3px;
+  font-size: 0.95rem;
+}
+
+.link-preview p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+@keyframes peek {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+/* Words with a preview carry a thin yellow line, a little warmer under the pointer. */
+a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block li a, .page-lead a) {
+  background: linear-gradient(#f2cd37, #f2cd37) bottom / 100% 2px no-repeat;
+}
+
+a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block li a, .page-lead a):is(:hover, :focus-visible) {
+  background-color: rgb(242 205 55 / 0.25);
 }

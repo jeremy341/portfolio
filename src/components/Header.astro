@@ -25,7 +25,8 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
 
   <nav class="site-nav" aria-label={t.mainNav}>
     {navigation.map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
-    <button type="button" class="find-btn sound-btn" data-sound aria-pressed="true">{t.sound}</button>
+    <a class="nav-make" href={url(lang, "/creator/")} aria-current={isCurrent(url(lang, "/creator/")) ? "page" : undefined}>{t.makeFigure}</a>
+    <button type="button" class="find-btn sound-btn" data-sound aria-pressed="true" aria-label={t.sound} title={t.sound}></button>
     <div class="lang" role="group" aria-label={t.language} data-on={lang}>
       {langs.map((code) => (
         <a href={switchUrl(code)} lang={code} hreflang={code} title={ui[code].languageName[code]} aria-current={code === lang ? "page" : undefined}>{code.toUpperCase()}</a>
@@ -44,8 +45,9 @@ const switchUrl = (code: Lang) => /404(\.html|\/)$/.test(path) ? url(code, "/") 
             <span>{item.label}</span><span class="mobile-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
           </a>
         ))}
+        <a class="nav-make" href={url(lang, "/creator/")}><span>{t.makeFigure}</span></a>
         <div class="mobile-settings">
-          <button type="button" class="find-btn sound-btn" data-sound aria-pressed="true">{t.sound}</button>
+          <button type="button" class="find-btn sound-btn" data-sound aria-pressed="true" aria-label={t.sound} title={t.sound}></button>
           <div class="lang" role="group" aria-label={t.language} data-on={lang}>
             {langs.map((code) => (
               <a href={switchUrl(code)} lang={code} hreflang={code} title={ui[code].languageName[code]} aria-current={code === lang ? "page" : undefined}>{code.toUpperCase()}</a>
