@@ -935,7 +935,8 @@ export async function start(hero: HTMLElement) {
       const glide = motionAllowed() ? 1 - Math.exp(-dt * 16) : 1;
       walker.position.lerp(spot.set(seat.x, seat.y, seat.z), glide);
       if (walker.position.distanceTo(spot) < 0.01) walker.position.copy(spot);
-    } else if (jumps || walker.position.y > under) {
+    } else if (jumps || walker.position.y > under + 0.7) {
+      // Only a real drop counts as being in the air: a step from studs to tiles is not a jump.
       rise -= 40 * dt;
       walker.position.y += rise * dt;
       if (!jumps) jumps = 1; // walked off an edge

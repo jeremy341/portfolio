@@ -30,12 +30,18 @@ export function drive(ride: Ride, { push, brake, steer }: Steer, dt: number) {
   ride.turn += (steer * most - ride.turn) * (1 - Math.exp(-dt * 9));
   ride.heading = wrap(ride.heading + ride.turn * dt);
   ride.braking = brake && ride.speed > 0.5;
-  ride.pushing = push && !brake && ride.speed < MAX * 0.85;
+  // Kicks come in whole pushes: the foot starts one when the board has slowed, and finishes it
+  // before stepping back up, so the stance never flickers between the two.
+  const wants = push && !brake;
+  if (brake) ride.pushing = false;
+  else if (!ride.pushing && wants && ride.speed < MAX * 0.6) (ride.pushing = true), (ride.cycle = 0);
   if (ride.pushing) {
+    const before = Math.floor(ride.cycle / PUSH_EVERY);
     ride.cycle += dt;
     const part = (ride.cycle / PUSH_EVERY) % 1;
-    if (part < KICK) ride.speed += PUSH * Math.sin((part / KICK) * Math.PI) * dt;
-  } else ride.cycle = 0;
+    if (wants && part < KICK) ride.speed += PUSH * Math.sin((part / KICK) * Math.PI) * dt;
+    if (Math.floor(ride.cycle / PUSH_EVERY) > before && (!wants || ride.speed > MAX * 0.82)) ride.pushing = false;
+  }
   if (brake) ride.speed -= BRAKE * dt;
   // Rolling resistance: slight while the foot keeps it going, a little more when left alone.
   ride.speed = ride.speed * Math.exp(-(push ? 0.08 : 0.35) * dt) - (push ? 0 : 0.5 * dt);
