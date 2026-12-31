@@ -91,7 +91,7 @@ const lines: Record<string, string[]> = {
       <button type="button" data-world-grab>{t.world.grab}</button>
       <button type="button" data-world-first aria-pressed="false">{t.world.first}</button>
       <button type="button" data-world-reset>{t.world.reset}</button>
-      <button type="button" data-world-sound aria-pressed="true">{t.pileSound}</button>
+      <button type="button" data-world-sound aria-pressed="true" aria-label={t.pileSound} title={t.pileSound}></button>
     </div>
     <p class="world-credit">
       {t.brick.shapes} <a href="https://www.ldraw.org/">LDraw.org</a> (<a href="/lego/NOTICE.txt">CC BY 4.0</a>). {t.brick.trademark}

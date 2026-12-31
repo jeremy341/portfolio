@@ -2391,10 +2391,6 @@ pre.shiki {
   }
 }
 
-.sound-btn[aria-pressed="false"] {
-  opacity: 0.55;
-  text-decoration: line-through;
-}
 
 /* The town has its own sound button. */
 body:has(.hero.is-world) .site-header .sound-btn {
@@ -3505,4 +3501,84 @@ body:not(:has(.hero.is-world)):not(:has(.editor)) .site-header::before {
 .project .outline a {
   padding-inline: 8px;
   line-height: 1.35;
+}
+
+/* Sound is a speaker, crossed out when it is off. */
+:is([data-sound], [data-world-sound]) {
+  min-width: 46px;
+  min-height: 38px;
+}
+
+:is([data-sound], [data-world-sound])::after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+:is([data-sound], [data-world-sound])[aria-pressed="false"]::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M16 9l6 6M22 9l-6 6'/%3E%3C/g%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M16 9l6 6M22 9l-6 6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Previews of linked pages: a little brick that drops onto the page and clicks into place. */
+.link-preview {
+  width: 300px;
+  padding: 12px 14px 20px;
+  border: 0;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: inset 0 -6px 0 #f2cd37, 0 10px 24px rgb(0 0 0 / 0.22);
+  color: #1b2a34;
+  animation: peek 260ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+/* Its two studs. */
+.link-preview::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 18px;
+  width: 22px;
+  height: 8px;
+  border-radius: 3px 3px 0 0;
+  background: #fff;
+  box-shadow: 36px 0 0 #fff;
+}
+
+.link-preview img {
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px #4b9f4a;
+  margin-bottom: 12px;
+  animation: peek-picture 320ms 60ms ease-out backwards;
+}
+
+.link-preview strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1rem;
+}
+
+@keyframes peek {
+  from { opacity: 0; transform: translateY(-14px) scale(0.94); }
+}
+
+@keyframes peek-picture {
+  from { opacity: 0; }
+}
+
+/* Words with a preview carry a flat yellow plate, which thickens under the pointer. */
+a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block li a, .page-lead a) {
+  padding: 0 2px;
+  background: linear-gradient(#f2cd37, #f2cd37) bottom / 100% 0.22em no-repeat;
+  transition: background-size 180ms ease-out;
+}
+
+a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block li a, .page-lead a):is(:hover, :focus-visible) {
+  background-size: 100% 100%;
+  color: #1b2a34;
 }
