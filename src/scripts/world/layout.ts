@@ -56,7 +56,7 @@ export function partOf(b: Brick) {
 }
 
 /** The wall the name is set into: its front row of studs. */
-export const NAME_Z = -24;
+export const NAME_Z = -42;
 
 /** Small seeded dice, so one load's plan is the same for everything that reads it. */
 function dice(seed: number) {
