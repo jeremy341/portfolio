@@ -1,12 +1,12 @@
 // Keeps the town smooth on slower machines: when frames come too slowly for a while, it gives
-// up sharpness first and shadows last. It only ever steps down, so it never flickers.
-// `studs`: how near the camera the ground's studs are real ones rather than painted.
+// up a little sharpness. It never goes below one dot a pixel or drops the shadows, and only
+// ever steps down, so it never flickers. `near`: how close ground studs have the finest circle.
 export const LEVELS = [
-  { ratio: 1.5, shadows: 2048, studs: 100 },
-  { ratio: 1, shadows: 1024, studs: 70 },
-  { ratio: 0.75, shadows: 0, studs: 40 },
+  { ratio: 2, shadows: 3072, near: 60 },
+  { ratio: 1.5, shadows: 3072, near: 40 },
+  { ratio: 1, shadows: 2048, near: 30 },
 ];
-const SLOW = 1 / 40; // seconds a frame
+const SLOW = 1 / 30; // seconds a frame
 const WINDOW = 3; // seconds judged at a time
 
 export function governor() {

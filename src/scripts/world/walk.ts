@@ -51,7 +51,7 @@ export async function start(hero: HTMLElement) {
   const { places, loose, things, studsWithin } = island(scene, world.title, seed);
   const canvas = renderer.domElement;
 
-  const me = makeFigure(shapes, await fetchFor(shapes, savedLook()), true);
+  const me = makeFigure(shapes, await fetchFor(shapes, savedLook()));
   me.root.rotation.x = Math.PI;
   me.root.scale.setScalar(1 / 20);
   me.root.position.y = FEET / 20;
@@ -1000,11 +1000,10 @@ export async function start(hero: HTMLElement) {
   renderer.shadowMap.autoUpdate = false;
   const sun = scene.children.find((c): c is THREE.DirectionalLight => c instanceof THREE.DirectionalLight && c.castShadow)!;
   const sharpness = (level: number) => {
-    const { ratio, shadows, studs } = LEVELS[level];
-    studsWithin(studs);
+    const { ratio, shadows, near } = LEVELS[level];
+    studsWithin(near);
     renderer.setPixelRatio(Math.min(devicePixelRatio, ratio));
-    sun.castShadow = shadows > 0;
-    if (shadows && sun.shadow.mapSize.x !== shadows) sun.shadow.mapSize.set(shadows, shadows), sun.shadow.map?.dispose(), (sun.shadow.map = null);
+    if (sun.shadow.mapSize.x !== shadows) sun.shadow.mapSize.set(shadows, shadows), sun.shadow.map?.dispose(), (sun.shadow.map = null);
     resize();
   };
   const watch = governor();

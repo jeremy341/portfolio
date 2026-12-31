@@ -24,7 +24,7 @@ interface Piece {
 
 async function start(stage: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight("#ffffff", "#8d897c", 1.8));

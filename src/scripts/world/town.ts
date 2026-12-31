@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { hollow, roundCap, roundStud, STUD } from "../bricks";
+import { hollow, studded, STUD } from "../bricks";
 import { H, PLATE, SIZE, layout, studCells, type Brick } from "./layout";
 import { LEVELS } from "./quality";
 import type { Thing } from "./smash";
@@ -36,7 +36,8 @@ function slopeShape(w: number, h: number, kind: NonNullable<Brick["slope"]>) {
   return geometry;
 }
 
-/** A brick's body with its edges taken off flat: 44 triangles, where rounding them took 300. */
+/** A brick's body in 44 triangles that is shaded as a rounded one (300) would be: each corner
+ *  of a face faces the way the face does, so the light runs smoothly round the edge. */
 function chamfered(w: number, h: number, d: number, e: number) {
   const corners: THREE.Vector3[] = [];
   for (const x of [-1, 1])
@@ -45,7 +46,16 @@ function chamfered(w: number, h: number, d: number, e: number) {
         const [a, b, c] = [(x * w) / 2, (y * h) / 2, (z * d) / 2];
         corners.push(new THREE.Vector3(a, b - y * e, c - z * e), new THREE.Vector3(a - x * e, b, c - z * e), new THREE.Vector3(a - x * e, b - y * e, c));
       }
-  return new ConvexGeometry(corners);
+  const body = new ConvexGeometry(corners);
+  const at = body.getAttribute("position");
+  const normal = body.getAttribute("normal");
+  for (let i = 0; i < at.count; i++) {
+    const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)];
+    if (Math.abs(Math.abs(x) - w / 2) < 1e-4) normal.setXYZ(i, Math.sign(x), 0, 0);
+    else if (Math.abs(Math.abs(y) - h / 2) < 1e-4) normal.setXYZ(i, 0, Math.sign(y), 0);
+    else normal.setXYZ(i, 0, 0, Math.sign(z));
+  }
+  return body;
 }
 
 const boxes = new Map<string, THREE.BufferGeometry>();
@@ -55,7 +65,20 @@ const shape = (b: Brick, edge: number) => {
   if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.slope.endsWith("x") || b.slope === "ridge-z" ? b.d : b.w, b.h, b.slope) : chamfered(b.w, b.h, b.d, edge)));
   return g;
 };
-const stud = roundStud();
+// Studs are round to the eye at any distance: many sides up close, fewer where a stud is only a
+// few pixels across. The underside is never seen.
+function peg(sides: number) {
+  const g = new THREE.CylinderGeometry(STUD.radius, STUD.radius, STUD.height, sides);
+  g.index = new THREE.BufferAttribute(Uint16Array.from(g.index!.array.slice(0, g.groups[0].count + g.groups[1].count)), 1);
+  // Top and side are one draw: the side takes its colour from a plain corner of the stamp.
+  const uv = g.getAttribute("uv");
+  for (let i = 0; i < (sides + 1) * 2; i++) uv.setXY(i, 0.03, 0.03);
+  g.clearGroups();
+  return g;
+}
+const stud = peg(24);
+const closest = peg(32); // on the ground right by the camera
+const distant = peg(14);
 const CHUNK = 24; // studs are drawn a patch at a time, so those out of view are skipped
 
 const painted = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 });
@@ -86,7 +109,7 @@ function pieceOf(b: Brick, edge: number) {
   piece.castShadow = piece.receiveShadow = true;
   const cells = studCells(b);
   if (cells.length) {
-    const tops = new THREE.InstancedMesh(stud, roundCap(material), cells.length);
+    const tops = new THREE.InstancedMesh(stud, studded(material)[1], cells.length);
     const at = new THREE.Matrix4();
     cells.forEach(([x, z], i) => tops.setMatrixAt(i, at.makeTranslation(x + 0.5 - piece.position.x, b.h / 2 + STUD.height / 2, z + 0.5 - piece.position.z)));
     tops.castShadow = true;
@@ -146,18 +169,21 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<str
   }
   // Studs cast no shadows: at this size they are barely seen, and there are thousands.
   for (const [, at] of studs) {
-    const real = instanced(stud, roundCap(white), at);
     if (!patches) {
-      group.add(real);
+      const built = instanced(stud, studded(white)[1], at);
+      built.castShadow = true;
+      group.add(built);
       continue;
     }
-    // On the ground, far patches leave theirs out and show what is painted underneath.
+    // The ground's studs change to a plainer circle further off, where it looks the same.
     const centre = at.reduce((sum, s) => sum.add(s.at), new THREE.Vector3()).divideScalar(at.length);
     const patch = new THREE.LOD();
     patch.position.copy(centre);
-    real.position.copy(centre).negate();
-    patch.addLevel(real, 0);
-    patch.addLevel(new THREE.Object3D(), LEVELS[0].studs, 0.05);
+    for (const [geometry, from] of [[closest, 0], [distant, LEVELS[0].near]] as const) {
+      const studsThere = instanced(geometry, studded(white)[1], at);
+      studsThere.position.copy(centre).negate();
+      patch.addLevel(studsThere, from, 0.05);
+    }
     patches.push(patch);
     group.add(patch);
   }
@@ -207,44 +233,12 @@ export function brickMesh(parent: THREE.Object3D, w: number, d: number, c: strin
   const material = plastic(c) as THREE.MeshStandardMaterial;
   const shell = new THREE.Mesh(hollow(w, h, d), material);
   shell.position.y = h / 2;
-  const tops = new THREE.InstancedMesh(stud, roundCap(material), w * d);
+  const tops = new THREE.InstancedMesh(stud, studded(material)[1], w * d);
   const at = new THREE.Matrix4();
   for (let i = 0; i < w * d; i++) tops.setMatrixAt(i, at.makeTranslation((i % w) + 0.5 - w / 2, h + STUD.height / 2, Math.floor(i / w) + 0.5 - d / 2));
   for (const mesh of [shell, tops]) (mesh.receiveShadow = true), group.add(mesh);
   shell.castShadow = true;
   return group;
-}
-
-/** Studs painted flat on the baseplate: each is its round top with a little of its side below,
- *  as one looks from where the camera stands. Real ones stand over these close by. */
-function painting(plate: Brick) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
-  const g = canvas.getContext("2d")!;
-  g.fillStyle = "#fff";
-  g.fillRect(0, 0, 64, 64);
-  const r = STUD.radius * 64;
-  g.fillStyle = "#b4b4b4";
-  g.beginPath();
-  g.arc(32, 40, r, 0, Math.PI * 2);
-  g.rect(32 - r, 32, r * 2, 8);
-  g.fill();
-  g.fillStyle = "#ececec";
-  g.beginPath();
-  g.arc(32, 32, r, 0, Math.PI * 2);
-  g.fill();
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(plate.w, plate.d);
-  map.anisotropy = 8;
-  const top = new THREE.Mesh(
-    new THREE.PlaneGeometry(plate.w - EDGE * 2, plate.d - EDGE * 2).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: C[plate.c] ?? plate.c, map, roughness: 0.42 }),
-  );
-  top.position.set(plate.x + plate.w / 2, plate.y + plate.h + 0.002, plate.z + plate.d / 2);
-  top.receiveShadow = true;
-  return top;
 }
 
 export function island(scene: THREE.Scene, titles: Title, seed?: number) {
@@ -254,8 +248,7 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
   const baseplate: Brick = { x: -SIZE.x, y: -PLATE, z: -SIZE.z, w: SIZE.x * 2, h: PLATE, d: SIZE.z * 2, c: ground[0].c, studs: true };
   const patches: THREE.LOD[] = [];
   draw(scene, [baseplate], EDGE, undefined, bricks.filter((b) => !b.of && b.y === 0 && !b.fit), patches);
-  scene.add(painting(baseplate));
-  /** How close to the camera the ground's studs have to be to be real ones. */
+  /** How close to the camera the ground's studs have their finest circle. */
   const studsWithin = (near: number) => patches.forEach((patch) => (patch.levels[1].distance = near));
   // Each house gets its own group, so that pointing at it can be told apart.
   const places: Place[] = [];
@@ -322,7 +315,7 @@ export function stage(scene: THREE.Scene, holder: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
   holder.prepend(renderer.domElement);
   renderer.domElement.setAttribute("aria-hidden", "true");

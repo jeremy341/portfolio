@@ -133,7 +133,7 @@ export function visitors(api: string | undefined, town: {
       if (!at) continue;
       try {
         const look = await fetchFor(shapes, valid(entry.look));
-        add(makeFigure(shapes, look, true), { ...entry, look: look ?? START }, at);
+        add(makeFigure(shapes, look), { ...entry, look: look ?? START }, at);
       } catch {} // a figure whose parts can't be fetched stays away
     }
   }

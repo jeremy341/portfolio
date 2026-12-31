@@ -13,7 +13,7 @@ export async function build(figure: HTMLElement) {
   const stage = figure.querySelector<HTMLElement>(".brick-stage")!;
   const shapes = await loadShapes();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;

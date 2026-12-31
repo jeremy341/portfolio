@@ -48,42 +48,6 @@ export function studded(plastic: THREE.MeshStandardMaterial) {
   return [plastic, cap, plastic];
 }
 
-/** A stud that is round however close: its top is a square cut to a circle, its wall eight flat
- *  sides tucked under it. 18 triangles. Goes with `roundCap`. */
-export function roundStud() {
-  const wall = new THREE.CylinderGeometry(STUD.radius, STUD.radius, STUD.height, 8, 1, true);
-  // The wall takes its colour from a plain spot of the stamp, inside the circle.
-  const uv = wall.getAttribute("uv");
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.2, 0.2);
-  const top = new THREE.PlaneGeometry(STUD.radius * 2, STUD.radius * 2).rotateX(-Math.PI / 2).translate(0, STUD.height / 2, 0);
-  return mergeGeometries([wall, top]);
-}
-
-let disc: THREE.Texture | undefined;
-const rounded = new WeakMap<THREE.Material, THREE.Material>();
-export function roundCap(plastic: THREE.MeshStandardMaterial) {
-  let made = rounded.get(plastic);
-  if (!made) {
-    if (!disc) {
-      const canvas = document.createElement("canvas");
-      canvas.width = canvas.height = 128;
-      const g = canvas.getContext("2d")!;
-      g.fillStyle = "#000";
-      g.fillRect(0, 0, 128, 128);
-      g.fillStyle = "#fff";
-      g.beginPath();
-      g.arc(64, 64, 63.5, 0, Math.PI * 2);
-      g.fill();
-      disc = new THREE.CanvasTexture(canvas);
-      disc.anisotropy = 8;
-    }
-    const cap = (studded(plastic)[1] as THREE.MeshStandardMaterial).clone();
-    Object.assign(cap, { alphaMap: disc, alphaTest: 0.5, alphaToCoverage: true });
-    rounded.set(plastic, (made = cap));
-  }
-  return made;
-}
-
 /** A hollow brick, centred on its middle: roof, four walls and the tubes that grip the studs
  *  of whatever is underneath. Studs are not included. */
 export function hollow(w: number, h: number, d: number) {
@@ -100,11 +64,11 @@ export function hollow(w: number, h: number, d: number) {
   if (w > 1 && d > 1) {
     const ring = [[TUBE.inner, 0], [TUBE.outer, 0], [TUBE.outer, tall], [TUBE.inner, tall], [TUBE.inner, 0]].map(([x, y]) => new THREE.Vector2(x, y));
     for (let i = 1; i < w; i++)
-      for (let j = 1; j < d; j++) parts.push(new THREE.LatheGeometry(ring, 10).translate(i - w / 2, -h / 2, j - d / 2));
+      for (let j = 1; j < d; j++) parts.push(new THREE.LatheGeometry(ring, 16).translate(i - w / 2, -h / 2, j - d / 2));
   } else
     for (let i = 1; i < Math.max(w, d); i++) {
       const along = i - Math.max(w, d) / 2;
-      parts.push(new THREE.CylinderGeometry(PIN, PIN, tall, 8).translate(w > 1 ? along : 0, low, w > 1 ? 0 : along));
+      parts.push(new THREE.CylinderGeometry(PIN, PIN, tall, 12).translate(w > 1 ? along : 0, low, w > 1 ? 0 : along));
     }
   // The lathe and the boxes shade differently, so each face keeps its own corners.
   return mergeGeometries(parts.map((part) => part.toNonIndexed()));
