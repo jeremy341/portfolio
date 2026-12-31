@@ -16,7 +16,6 @@ import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
 import { biscuit } from "./biscuit";
-import { bursts } from "./bursts";
 
 const POSE = 1 / 15; // seconds each pose is held, as in a brick film
 const SWING = 0.82; // how far a leg swings, in radians
@@ -462,12 +461,10 @@ export async function start(hero: HTMLElement) {
     for (const part of me.parts)
       part.out.set(part.home.x + (Math.random() - 0.5) * 110, FEET - 6, part.home.z + (Math.random() - 0.5) * 110);
     play("break", 0.9);
-    if (motionAllowed()) spray.pop(walker.position, 14);
   };
   world.ui.querySelector("[data-world-jump]")!.addEventListener("click", jump);
   world.ui.querySelector("[data-world-grab]")!.addEventListener("click", grab);
 
-  const spray = bursts(scene);
   const marker = new THREE.Mesh(new THREE.TorusGeometry(1, 0.18, 8, 32), new THREE.MeshBasicMaterial({ color: "#f7ce33" }));
   marker.rotation.x = Math.PI / 2;
   scene.add(marker);
@@ -494,7 +491,6 @@ export async function start(hero: HTMLElement) {
   let landing = 0; // poses left of taking a landing
   const pose = () => {
     const calm = !motionAllowed();
-    spray.step(POSE);
     // A figure that has come apart tumbles as it lies, turned a notch at a time.
     me.parts.forEach(({ group }, i) => {
       const spin = apart > APART * 0.35 && !calm ? (i % 2 ? 1 : -1) * Math.min(1.4, (APART - apart) * 5) : 0;
@@ -617,7 +613,6 @@ export async function start(hero: HTMLElement) {
         rise = jumps = flip = 0;
         landing = motionAllowed() ? 2 : 0;
         play("step1", 0.7, 0, 0.8);
-        if (motionAllowed()) spray.pop(walker.position, 5);
       }
     } else if (!stand) walker.position.y = under;
     // Standing still on studs, the feet click onto them, the way a real figure stands.
