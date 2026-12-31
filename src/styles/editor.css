@@ -157,44 +157,63 @@ body:has(.editor) .site-footer {
   margin-top: 0;
 }
 
-.ed-dialog {
-  margin: auto;
-  width: min(440px, calc(100vw - 32px));
-  padding: 20px;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: #fff;
-  color: #141414;
+.editor [hidden].ed-panel {
+  display: none;
 }
 
-.ed-dialog::backdrop {
-  background: rgb(0 0 0 / 0.45);
+.ed-sign {
+  overflow-y: auto;
 }
 
-.ed-dialog form {
+.ed-sign h2,
+.ed-sign p {
+  margin: 0;
+}
+
+.ed-step {
+  color: #5b5f66;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.ed-sign form {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
-.ed-dialog label {
+.ed-sign label {
   display: grid;
   gap: 4px;
+  align-content: end;
   font-weight: 700;
 }
 
-.ed-dialog label input,
-.ed-dialog textarea {
-  padding: 8px 12px;
+.ed-sign label small {
+  color: #5b5f66;
+  font-weight: 400;
+}
+
+.ed-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.editor .ed-sign input,
+.editor .ed-sign textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
   border: 2px solid var(--rule);
   border-radius: 8px;
   background: #fff;
+  color: #141414;
   font: inherit;
   font-weight: 400;
-  color: #141414;
   resize: vertical;
 }
 
-.ed-dialog [data-movein-said] {
+.editor .ed-sign [data-movein-said] {
   font-weight: 700;
 }
 
@@ -499,4 +518,18 @@ body:has(.editor) .site-footer {
   .ed-grid {
     max-height: 60vh;
   }
+}
+
+.editor .ed-sign [type="submit"] {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pick);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor .ed-sign [type="submit"]:disabled {
+  opacity: 0.55;
 }
