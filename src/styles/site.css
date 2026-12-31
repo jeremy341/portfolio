@@ -3179,3 +3179,223 @@ a.entry:hover,
 .back-link.back-link {
   margin-top: 22px;
 }
+
+/* Work: one big set box at a time -------------------------------------------- */
+.show-title {
+  width: fit-content;
+  margin: 24px 0 18px;
+  padding: 4px 14px 10px;
+  border-radius: 4px;
+  background: var(--sheet);
+  box-shadow: var(--lip);
+  font-size: 1.15rem;
+}
+
+.show-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.show-boxes {
+  flex: 1;
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
+}
+
+.show-box {
+  --brick: var(--tint);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px 18px 24px;
+  border-radius: 6px;
+  background: var(--brick);
+  box-shadow: var(--lip);
+}
+
+.show-box[hidden] {
+  display: none;
+}
+
+/* The studs along the top of the box. */
+.show-box::before {
+  content: "";
+  position: absolute;
+  inset: auto 24px 100%;
+  height: 9px;
+  background: repeating-linear-gradient(90deg, var(--brick) 0 30px, transparent 30px 48px);
+}
+
+.show-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  padding: 14px;
+  border-radius: 4px;
+  background: var(--sheet);
+  box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.14);
+}
+
+.show-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.show-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.show-chips span {
+  padding: 8px 14px 12px;
+  border-radius: 4px;
+  background: var(--tint);
+  box-shadow: var(--lip);
+  font-weight: 700;
+}
+
+.show-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  color: #1b2a34;
+}
+
+.show-info h3 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.show-info p {
+  margin: 0;
+}
+
+.show-status {
+  padding: 3px 10px 7px;
+  border-radius: 4px;
+  background: #1b2a34;
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.35);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.show-buttons.show-buttons {
+  margin-top: auto;
+  padding: 8px 0 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+
+.show-buttons.show-buttons a.show-open {
+  --brick: #c91a09;
+  color: #fff;
+}
+
+.show-arrow {
+  --brick: #c91a09;
+  flex: none;
+  width: 52px;
+  height: 64px;
+  padding: 0 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--brick);
+  box-shadow: var(--lip);
+  color: #fff;
+  font-size: 2.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.show-arrow:active {
+  translate: 0 2px;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+}
+
+.show-studs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.show-studs button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.2), 0 2px 0 rgb(0 0 0 / 0.15);
+  cursor: pointer;
+}
+
+.show-studs button[aria-current="true"] {
+  background: #c91a09;
+}
+
+.more-work {
+  margin-top: 28px;
+}
+
+@media (max-width: 759.98px) {
+  .show-box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .show-row {
+    gap: 6px;
+  }
+
+  .show-arrow {
+    width: 34px;
+    height: 48px;
+    font-size: 1.6rem;
+  }
+}
+
+.show .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.show {
+  margin-top: 22px;
+}
+
+.show-buttons.show-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 12px;
+}
+
+.show-buttons.show-buttons > * + * {
+  margin: 0;
+}
+
+.show-buttons.show-buttons a {
+  padding: 9px 16px 14px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+/* The small cards carry on from the big boxes' numbers. */
+.more-work [data-cards] {
+  counter-reset: set 3;
+}

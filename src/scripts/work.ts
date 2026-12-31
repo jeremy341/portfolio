@@ -1,60 +1,41 @@
-// The category filter on the Work page. The chips narrow the list in place (the numbers
-// count again), and the choice lives in the address (#ml) so a link can share it. The rows that stay slide up into the gap,
-// and the ones that appear fade in. Without this file the full list shows.
+// The big set box on Work: arrows, the arrow keys and the studs underneath swap which project
+// is on show. Without this file all the boxes show, one under another.
 import { motionAllowed } from "./motion";
-import { langOf, ui } from "../lib/i18n";
 
-const bar = document.querySelector<HTMLElement>("[data-filters]")!;
-const note = bar.querySelector<HTMLElement>("[data-filter-note]")!;
-const chips = [...bar.querySelectorAll<HTMLButtonElement>(".chip")];
-const rows = [...document.querySelectorAll<HTMLElement>("[data-cards] > li")];
-const t = ui[langOf(document.documentElement.lang)];
-const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+const show = document.querySelector<HTMLElement>("[data-show]")!;
+const boxes = [...show.querySelectorAll<HTMLElement>("[data-show-box]")];
+const studs = show.querySelector<HTMLElement>("[data-show-studs]")!;
+let at = 0;
 
-/** Plays each row from where it was (or from invisible, if it is new) to where it is now. */
-function settle(before: Map<HTMLElement, number>) {
-  let fresh = 0;
-  for (const row of rows) {
-    if (row.hidden) continue;
-    const was = before.get(row);
-    if (was === undefined) {
-      row.animate(
-        [
-          { opacity: 0, transform: "translateY(8px)" },
-          { opacity: 1, transform: "none" },
-        ],
-        { duration: 220, delay: fresh++ * 30, easing: EASE, fill: "backwards" },
-      );
-      continue;
-    }
-    const dy = was - row.getBoundingClientRect().top;
-    if (Math.abs(dy) > 1) row.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 240, easing: EASE });
-  }
+const dots = boxes.map((box, i) => {
+  const dot = studs.appendChild(document.createElement("button"));
+  dot.type = "button";
+  dot.setAttribute("aria-label", box.dataset.name!);
+  dot.addEventListener("click", () => go(i, Math.sign(i - at)));
+  return dot;
+});
+
+function go(to: number, from: number) {
+  at = (to + boxes.length) % boxes.length;
+  boxes.forEach((box, i) => (box.hidden = i !== at));
+  dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === at)));
+  // The next box slides in from the side it came from and clicks into place.
+  if (from && motionAllowed())
+    boxes[at].animate(
+      [{ opacity: 0, transform: `translateX(${from * 60}px)` }, { opacity: 1, transform: "none" }],
+      { duration: 260, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+    );
 }
 
-function apply(cat: string, noise: boolean) {
-  const known = chips.some((chip) => chip.dataset.cat === cat);
-  const shown = known ? cat : "all";
-  // Where every visible row is now, read before anything changes (the first paint does not animate).
-  const before = noise && motionAllowed() ? new Map(rows.filter((row) => !row.hidden).map((row) => [row, row.getBoundingClientRect().top])) : null;
-  let visible = 0;
-  for (const row of rows) {
-    const show = shown === "all" || row.dataset.cat === shown;
-    row.hidden = !show;
-    if (show) visible++;
-  }
-  rows[0]?.parentElement?.toggleAttribute("data-filtered", shown !== "all");
-  for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.cat === shown));
-  note.textContent = shown === "all" ? "" : t.filterNote(visible, rows.length);
-  history.replaceState(null, "", shown === "all" ? location.pathname : `#${shown}`);
-  if (before) settle(before);
+show.classList.add("is-viewer");
+for (const arrow of show.querySelectorAll<HTMLButtonElement>("[data-show-step]")) {
+  const step = Number(arrow.dataset.showStep);
+  arrow.hidden = false;
+  arrow.addEventListener("click", () => go(at + step, step));
 }
-
-bar.hidden = false;
-for (const chip of chips) {
-  chip.addEventListener("click", () => apply(chip.dataset.cat!, true));
-  chip.addEventListener("focus", () => {
-    if (chip.matches(":focus-visible")) chip.scrollIntoView({ block: "nearest", inline: "nearest" });
-  });
-}
-apply(location.hash.slice(1), false);
+document.addEventListener("keydown", (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === "ArrowLeft") go(at - 1, -1);
+  if (event.key === "ArrowRight") go(at + 1, 1);
+});
+go(0, 0);

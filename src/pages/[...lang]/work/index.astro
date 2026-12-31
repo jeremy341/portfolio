@@ -1,6 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import ProjectCards from "../../../components/ProjectCards.astro";
+import WorkShowcase from "../../../components/WorkShowcase.astro";
 import { getContent } from "../../../lib/content";
 import { langOf, langParams, ui, url } from "../../../lib/i18n";
 import { breadcrumbs } from "../../../lib/seo";
@@ -10,8 +11,7 @@ export const getStaticPaths = langParams;
 
 const lang = langOf(Astro.params.lang);
 const t = ui[lang];
-const { categories, projects } = getContent(lang);
-const counts = categories.map((category) => ({ ...category, count: projects.filter((p) => p.category === category.id).length }));
+const { projects } = getContent(lang);
 const schema = [
   {
     "@type": "CollectionPage",
@@ -37,19 +37,11 @@ const schema = [
   <h1 class="page-title">{t.workTitle}</h1>
   <p class="page-lead">{t.workLead(projects.length)}</p>
 
-  <div class="filters" data-filters hidden>
-    <p class="filter-scroll-hint">{t.filterScroll}</p>
-    <div class="chips" role="group" aria-label={t.filterBy}>
-      <button type="button" class="chip" data-cat="all" aria-pressed="true">{t.all} <span>{projects.length}</span></button>
-      {counts.map((category) => (
-        <button type="button" class="chip" data-cat={category.id} aria-pressed="false">{category.label} <span>{category.count}</span></button>
-      ))}
-    </div>
-    <p class="filters-note" role="status" data-filter-note></p>
-  </div>
+  <WorkShowcase lang={lang} projects={projects.slice(0, 3)} />
 
-  <section class="index" aria-label={t.projectsAria}>
-    <ProjectCards lang={lang} />
+  <section class="more-work" aria-labelledby="more-title">
+    <h2 class="show-title" id="more-title">{t.showMore}</h2>
+    <ProjectCards lang={lang} heading="h3" skip={3} />
   </section>
 </Base>
 
