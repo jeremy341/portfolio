@@ -4134,3 +4134,82 @@ html.is-photo .site-header {
     font-weight: 700;
   }
 }
+
+/* A find, announced the way a LEGO game does it. */
+.secret-banner {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 26px 12px 20px;
+  border: 4px solid #1b2a34;
+  border-radius: 6px;
+  background: #c91a09;
+  color: #fff;
+  translate: -50%;
+  pointer-events: none;
+  animation: secret-drop 0.4s steps(5) both;
+}
+.secret-banner[hidden] {
+  display: none;
+}
+.secret-banner p {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  white-space: nowrap;
+}
+.secret-banner small {
+  color: #ffe27a;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.secret-banner strong {
+  font-size: 1.8rem;
+  line-height: 1.15;
+}
+.secret-banner p span {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* A gold brick, seen from the front: two studs on top. */
+.secret-banner .gold {
+  position: relative;
+  width: 56px;
+  height: 34px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #fff1b0, #d9a520 45%, #a87a08);
+  animation: secret-turn 0.9s steps(6) 3;
+}
+.secret-banner .gold::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 8px;
+  width: 16px;
+  height: 8px;
+  background: #d9a520;
+  box-shadow: 24px 0 0 #d9a520;
+}
+@keyframes secret-drop {
+  from {
+    translate: -50% -60px;
+    opacity: 0;
+  }
+}
+@keyframes secret-turn {
+  50% {
+    scale: -1 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .secret-banner,
+  .secret-banner .gold {
+    animation: none;
+  }
+}

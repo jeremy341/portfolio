@@ -16,6 +16,7 @@ import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
 import { pile } from "./abilities";
+import { secret } from "./secret";
 import { skateboard, stance as onBoard, DECK, type Trick } from "./skate";
 import { drive, still as standing, MAX } from "./skate-drive";
 import { biscuit } from "./biscuit";
@@ -343,9 +344,10 @@ export async function start(hero: HTMLElement) {
     x > b.x - margin && x < b.x + b.w + margin && z > b.z - margin && z < b.z + b.d + margin;
   /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
   const floorAt = (x: number, z: number) =>
-    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), bricks.top(x, z) && bricks.top(x, z) + 0.2));
+    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), bricks.top(x, z) && bricks.top(x, z) + 0.2, stash.top(x, z)));
   const land = terrain(seed);
   const bricks = pile(scene, land);
+  const stash = secret(scene);
   /** The top of a plate, tile or loose brick at a point, without its studs. */
   const surfaceAt = (x: number, z: number) => {
     let top = Math.max(land.surface(x, z), bricks.top(x, z));
@@ -424,6 +426,8 @@ export async function start(hero: HTMLElement) {
     if (riding) return void (jumps || dismount());
     if (carried) return put();
     if (holding) return mount();
+    if (stash.opening) return;
+    if (stash.near(walker.position)) return unlock();
     if (boardNear()) return pickUp();
     if (guests.talk()) return play("click", 0.4, 0, 1.3);
     falling = null;
@@ -511,21 +515,52 @@ export async function start(hero: HTMLElement) {
     holding = false;
     park(walker.position.x, walker.position.z, heading + Math.PI / 2);
   };
-  const boardNear = () => !riding && !holding && board.group.parent === scene && walker.position.distanceTo(board.group.position) < 4.5;
-  /** Behind one of the houses, on the first clear patch there. */
+  const boardNear = () => !stash.hidden && !stash.opening && !riding && !holding && board.group.parent === scene && walker.position.distanceTo(board.group.position) < 4.5;
+  /** Behind one of the houses at the back, out of sight from the start, under a bush. */
   const hide = () => {
-    const house = places[seed % places.length];
+    const put = (x: number, z: number) => {
+      park(x, z, Math.PI / 2); // along the bush's tunnel, its ends turned from the camera
+      stash.place(x, floorAt(x, z) - 0.2, z);
+    };
+    const facing = places.filter((p) => {
+      const middle = new THREE.Box3().setFromObject(p.group).getCenter(new THREE.Vector3());
+      return p.door.z - middle.z > 3;
+    });
+    const house = (facing.length ? facing : places)[seed % (facing.length || places.length)];
     const box = new THREE.Box3().setFromObject(house.group);
     const middle = box.getCenter(new THREE.Vector3());
-    const away = middle.clone().sub(house.door).setY(0).normalize();
-    const behind = middle.clone().addScaledVector(away, box.getSize(new THREE.Vector3()).length() / 3 + 3);
+    const behind = middle.clone().setZ(box.min.z - 5);
     for (let ring = 0; ring < 30; ring++)
       for (let turn = 0; turn < 12; turn++) {
-        const x = behind.x + Math.sin((turn / 12) * Math.PI * 2) * ring;
-        const z = behind.z + Math.cos((turn / 12) * Math.PI * 2) * ring;
-        if ([-2, 0, 2].every((d) => !blocked(x + d, z) && !blocked(x, z + d) && floorAt(x + d, z) <= 0.6)) return park(x, z, turn);
+        const x = Math.round(behind.x + Math.sin((turn / 12) * Math.PI * 2) * ring);
+        const z = Math.round(behind.z + Math.cos((turn / 12) * Math.PI * 2) * ring);
+        if ([-3, 0, 3].every((dx) => [-3, 0, 3].every((dz) => !blocked(x + dx, z + dz) && floorAt(x + dx, z + dz) <= 0.6))) return put(x, z);
       }
-    park(0, 30, 0);
+    put(0, -30);
+  };
+  // Finding it: the celebration plays, and the board ends up in your hands.
+  const banner = world.ui.querySelector<HTMLElement>("[data-secret]")!;
+  const count = banner.querySelector("b")!;
+  const unlock = () => {
+    goal = null;
+    dancing = sitting = false;
+    found = true;
+    wave = 0;
+    proud = 3;
+    heading = Math.atan2(board.group.position.x - walker.position.x, board.group.position.z - walker.position.z);
+    stash.open(board.group, () => {
+      board.group.rotation.set(0, 0, 0);
+      pickUp();
+    });
+    banner.hidden = false;
+    const begun = performance.now();
+    const tally = () => {
+      const part = Math.min(1, (performance.now() - begun) / 1800);
+      count.textContent = (Math.round(part * 100) * 100).toLocaleString();
+      if (part < 1) requestAnimationFrame(tally);
+    };
+    tally();
+    setTimeout(() => (banner.hidden = true), 4500);
   };
   const dance = () => {
     if (apart || jumps || riding || carried || holding) return;
@@ -966,7 +1001,8 @@ export async function start(hero: HTMLElement) {
     bonk = Math.max(0, bonk - dt);
     proud = Math.max(0, proud - dt);
     // Coming across the board for the first time.
-    if (!found && boardNear()) (found = true), call(shout.dataset.found!);
+    if (!found && stash.near(walker.position)) (found = true), call(shout.dataset.found!);
+    stash.update(dt, walker.position);
     if (apart) {
       apart = Math.max(0, apart - dt);
       if (!apart) for (const part of me.parts) part.group.position.copy(part.home), (part.group.rotation.z = 0);
