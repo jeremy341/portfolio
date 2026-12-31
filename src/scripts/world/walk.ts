@@ -26,7 +26,7 @@ CameraControls.install({ THREE });
 
 const EYE = 4.4;
 const FOV_FIRST = 60; // vertical: about 90 degrees across on a wide screen
-const HOME = { target: [0, 4, -5], distance: 156, elevation: 50 };
+const HOME = { target: [0, 3, 4], distance: 196, elevation: 52 };
 
 export async function start(hero: HTMLElement) {
   if (!document.createElement("canvas").getContext("webgl2")) return;

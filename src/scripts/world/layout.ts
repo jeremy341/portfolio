@@ -7,8 +7,8 @@ export const PLATE = 0.4;
 export type Brick = {
   x: number; y: number; z: number; w: number; h: number; d: number; c: string;
   studs: boolean;
-  /** A sloped roof brick, falling towards the back or the front, or the ridge along the top. */
-  slope?: "-z" | "+z" | "ridge";
+  /** A sloped roof brick, named for the side it falls to, or the ridge along x or along z. */
+  slope?: "-z" | "+z" | "-x" | "+x" | "ridge" | "ridge-z";
   /** A fitting inside an opening or on a face (glass, frames, signs): drawn, not load-bearing. */
   fit?: boolean;
   /** Part of a house's front door, which swings open. */
@@ -16,9 +16,12 @@ export type Brick = {
   /** The LEGO part number, where the size alone doesn't say it. A fitting's extra boxes have none. */
   part?: string;
 };
-export type House = { id: string; x: number; z: number; w: number; d: number; top: number; flip: boolean };
+/** Which way a front door looks. */
+export type Face = "+z" | "+x" | "-x";
+/** A house and the ground it covers: w along x, d along z. */
+export type House = { id: string; x: number; z: number; w: number; d: number; top: number; face: Face };
 
-export const SIZE = { x: 60, z: 48 };
+export const SIZE = { x: 72, z: 60 };
 
 /**
  * Fills a stretch of wall the way a builder would: as few bricks as possible, no single stud
@@ -34,16 +37,8 @@ export function split(from: number, to: number, below: ReadonlySet<number> = new
     }
   return best[Math.max(0, to - from)].bricks;
 }
-export const TREES = [
-  [-54, 8], [40, 14], [-18, 36], [13, 14], [-33, -20], [29, -20],
-  [-52, -30], [46, -28], [-57, -2], [50, 14], [-50, 30], [44, 32], [-26, 36], [22, 36], [-8, -40], [12, -42], [-40, -38], [34, -36],
-] as const;
-/** Bricks lying about, to pick up: x, z, width, depth, colour. */
-export const LOOSE: [number, number, number, number, string][] = [
-  [-12, 14, 4, 2, "red"], [-9, 18, 2, 2, "yellow"], [8, 13, 4, 2, "blue"], [12, 17, 2, 2, "green"],
-  [6, 20, 4, 2, "white"], [-6, 19, 2, 2, "red"], [-20, 12, 4, 2, "yellow"], [27, 2, 2, 2, "blue"],
-  [-31, 3, 4, 2, "green"], [13, 20, 2, 2, "black"],
-];
+/** A brick lying about, to pick up: x, z, width, depth, colour. */
+export type Lying = [number, number, number, number, string];
 // LEGO part numbers by size (short side x long side), for bricks, plates, tiles and roof slopes.
 const SIZES: Record<string, Record<string, string>> = {
   brick: { "1x1": "3005", "1x2": "3004", "1x3": "3622", "1x4": "3010", "1x6": "3009", "2x2": "3003", "2x3": "3002", "2x4": "3001", "2x6": "2456" },
@@ -56,14 +51,14 @@ const SIZES: Record<string, Record<string, string>> = {
 /** The real part a brick stands for, or undefined if LEGO makes no such thing. */
 export function partOf(b: Brick) {
   if (b.part) return b.part;
-  const kind = b.slope === "ridge" ? "ridge" : b.slope ? "slope" : b.h === H ? "brick" : b.h !== PLATE ? "" : b.studs ? "plate" : "tile";
+  const kind = b.slope?.startsWith("ridge") ? "ridge" : b.slope ? "slope" : b.h === H ? "brick" : b.h !== PLATE ? "" : b.studs ? "plate" : "tile";
   return SIZES[kind]?.[`${Math.min(b.w, b.d)}x${Math.max(b.w, b.d)}`];
 }
 
 /** The wall the name is set into: its front row of studs. */
-export const NAME_Z = -24;
+export const NAME_Z = -42;
 
-/** Small seeded dice, so one visit's plan is the same for everything that reads it. */
+/** Small seeded dice, so one load's plan is the same for everything that reads it. */
 function dice(seed: number) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
@@ -73,18 +68,22 @@ function dice(seed: number) {
   };
 }
 
-/** Where the four big houses can stand. Each door faces the middle of the island: the three north
- *  of the street look south, the one below it looks north. The tiles lead from the door to the street. */
-const SLOTS: { x: number; z: number; flip: boolean; path: [number, number][] }[] = [
-  { x: -44, z: -10, flip: false, path: [[-35, 1], [-35, 3]] },
-  { x: 22, z: -10, flip: false, path: [[31, 1], [31, 3]] },
-  { x: -12, z: -13, flip: false, path: [] }, // the spine already reaches it
-  { x: -44, z: 18, flip: true, path: [[-35, 11], [-35, 13], [-35, 15]] },
+/** Where a house can stand: its middle, how far a load may nudge it, and the way it looks. Three
+ *  look to the front (back left, forward in the middle, halfway back on the right)
+ *  and one in from each side. */
+const SPOTS: { x: number; z: number; dx: number; dz: number; face: Face }[] = [
+  { x: -40, z: -24, dx: 4, dz: 2, face: "+z" },
+  { x: 1, z: -3, dx: 6, dz: 2, face: "+z" },
+  { x: 40, z: -14, dx: 4, dz: 2, face: "+z" },
+  { x: -50, z: 30, dx: 4, dz: 8, face: "+x" },
+  { x: 46, z: 36, dx: 5, dz: 10, face: "-x" },
 ];
-const BIG = ["work", "blog", "about", "visitors"] as const;
+const HOUSES = ["work", "about", "blog", "visitors", "wardrobe"] as const;
 
-/** The town. Without a seed it is the standard plan; with one, the houses swap places and mirror. */
-export function layout(seed?: number) {
+/** The town. The houses swap spots and shift a little with the seed. */
+export function layout(seed = 1) {
+  const roll = dice(seed);
+  const between = (low: number, high: number) => low + Math.floor(roll() * (high - low + 1));
   const bricks: Brick[] = [];
   const add = (x: number, y: number, z: number, w: number, h: number, d: number, c: string, extra: Partial<Brick> = {}) =>
     void bricks.push({ x, y, z, w, h, d, c, studs: true, ...extra });
@@ -97,29 +96,6 @@ export function layout(seed?: number) {
     for (let z = -SIZE.z; z < SIZE.z; z += 6) ground.push({ x, y: -PLATE, z, w: 12, h: PLATE, d: 6, c: "grass", studs: true });
   for (let x = -SIZE.x; x < SIZE.x; x += 6)
     for (let z = -SIZE.z; z < SIZE.z; z += 12) ground.push({ x, y: -PLATE * 2, z, w: 6, h: PLATE, d: 12, c: "brown", studs: true });
-
-  // Paths: smooth tiles clicked onto the baseplate, every other row shifted.
-  const path = (x0: number, z0: number, width: number, depth: number) => {
-    for (let row = 0; row * 2 < depth; row++) {
-      for (let at = 0; at < width; ) {
-        const long = Math.min(at === 0 && row % 2 ? 2 : 4, width - at);
-        add(x0 + at, 0, z0 + row * 2, long, PLATE, 2, (row + Math.floor((at + 2) / 4)) % 2 ? "grey" : "dark", { studs: false });
-        at += long;
-      }
-    }
-  };
-  // The street and its side lanes, then paths from each door to the street.
-  const tile = (x: number, z: number, colour = "grey") => add(x, 0, z, 2, PLATE, 2, colour, { studs: false });
-  path(-36, 5, 72, 6); // the main street
-  path(-3, 11, 6, 16); // the spine up to the square
-  path(-3, -1, 6, 6);
-  path(3, 22, 42, 6); // an avenue east of the square
-  path(-13, 28, 10, 12);
-  path(3, 28, 10, 12);
-  path(-3, 27, 6, 12);
-  tile(26, 11, "dark"); // Wardrobe
-  // Stepping stones, the way island builders lay them, wandering off to the north-east.
-  for (let i = 0; i < 5; i++) tile(16 + 2 * i, -28 - 2 * i, i % 2 ? "dark" : "grey");
 
   // One row of bricks from a list of colours, each run of a colour filled like a wall.
   const row = (x: number, y: number, z: number, colours: string[], depth: number, below: Set<number>) => {
@@ -230,76 +206,144 @@ export function layout(seed?: number) {
   };
 
   const houses: House[] = [];
-  // A house built with its front on +z. Turned about its middle, it faces the back of the island
-  // instead; mirrored, its windows and door swap sides.
-  const house = (id: string, x: number, z: number, top: number, w = 20, d = 10, from = 0, flipZ = false, flipX = false) => {
-    const cx = x + w / 2;
-    const cz = z + d / 2;
-    for (const b of bricks.slice(from)) {
-      if (flipX) b.x = 2 * cx - (b.x + b.w);
-      if (flipZ) {
-        b.z = 2 * cz - (b.z + b.d);
-        if (b.slope === "-z") b.slope = "+z";
-        else if (b.slope === "+z") b.slope = "-z";
+  /** The ground that is spoken for: x from, x to, z from, z to. */
+  const used: [number, number, number, number][] = [[-48, 48, NAME_Z - 1, NAME_Z + 3]];
+  const free = (x0: number, x1: number, z0: number, z1: number) =>
+    used.every(([a, b, c, d]) => x1 <= a || x0 >= b || z1 <= c || z0 >= d);
+
+  // Every house is built with its front on +z. One that looks east or west is then turned a
+  // quarter about its back left corner, roof bricks and all.
+  const house = (id: string, x: number, z: number, w: number, d: number, face: Face, build: () => number) => {
+    const from = bricks.length;
+    const top = build();
+    if (face !== "+z") {
+      const east = face === "+x";
+      for (const b of bricks.slice(from)) {
+        const [bx, bz] = [b.x - x, b.z - z];
+        b.x = x + (east ? bz : d - bz - b.d);
+        b.z = z + (east ? w - bx - b.w : bx);
+        [b.w, b.d] = [b.d, b.w];
+        if (b.slope === "ridge") b.slope = "ridge-z";
+        else if (b.slope === "+z") b.slope = face;
+        else if (b.slope === "-z") b.slope = east ? "-x" : "+x";
       }
     }
-    houses.push({ id, x, z, w, d, top, flip: flipZ });
+    const turned = face !== "+z";
+    const made = { id, x, z, w: turned ? d : w, d: turned ? w : d, top, face };
+    houses.push(made);
+    // Its own ground, with the plinth and whatever stands beside it.
+    const own = bricks.slice(from).filter((b) => b.y < 6);
+    used.push([
+      Math.min(...own.map((b) => b.x)), Math.max(...own.map((b) => b.x + b.w)),
+      Math.min(...own.map((b) => b.z)), Math.max(...own.map((b) => b.z + b.d)),
+    ]);
   };
-
-  const big: Record<(typeof BIG)[number], (x: number, z: number) => () => number> = {
+  const plans: Record<(typeof HOUSES)[number], { w: number; d: number; build: (x: number, z: number) => number }> = {
     // A workshop with a flat roof of long plates and a screen built on top.
-    work: (x, z) => {
-      const top = walls(x, z, 20, 10, 7, "blue");
-      for (let at = 0; at < 20; at += 2) add(x + at, top, z, 2, PLATE, 10, "dark");
-      const code = ["KKKKKKKKKK", "KKNNNNCCKK", "KKYYYYYYKK", "KKCCCCRRKK", "KKNNNNNNKK", "KKKKKKKKKK"];
-      let below = new Set<number>();
-      const paint: Record<string, string> = { K: "black", N: "green", C: "sky", Y: "yellow", R: "red" };
-      [...code].reverse().forEach((line, i) => (below = row(x + 5, top + PLATE + i * H, z + 3, [...line].map((k) => paint[k]), 1, below)));
-      return () => top + PLATE + code.length * H;
-    },
-    // A little newsroom with a giant pencil beside it.
-    blog: (x, z) => {
-      const top = roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "yellow"), "dark", "yellow");
-      // The pencil goes up after the house is turned, so it stays on the same side.
-      return () => {
-        ["black", "tan", ...Array<string>(9).fill("yellow"), "grey", "red"].forEach((c, n) => add(x + 21, H * n, z + 4, 2, H, 2, c));
-        return top;
-      };
+    work: {
+      w: 20,
+      d: 10,
+      build(x, z) {
+        const top = walls(x, z, 20, 10, 7, "blue");
+        for (let at = 0; at < 20; at += 2) add(x + at, top, z, 2, PLATE, 10, "dark");
+        const code = ["KKKKKKKKKK", "KKNNNNCCKK", "KKYYYYYYKK", "KKCCCCRRKK", "KKNNNNNNKK", "KKKKKKKKKK"];
+        let below = new Set<number>();
+        const paint: Record<string, string> = { K: "black", N: "green", C: "sky", Y: "yellow", R: "red" };
+        [...code].reverse().forEach((line, i) => (below = row(x + 5, top + PLATE + i * H, z + 3, [...line].map((k) => paint[k]), 1, below)));
+        return top + PLATE + code.length * H;
+      },
     },
     // My house.
-    about: (x, z) => {
-      const top = roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "white"), "red", "white");
-      return () => top;
+    about: { w: 20, d: 10, build: (x, z) => roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "white"), "red", "white") },
+    // A little newsroom with a giant pencil beside it.
+    blog: {
+      w: 20,
+      d: 10,
+      build(x, z) {
+        const top = roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "yellow"), "dark", "yellow");
+        ["black", "tan", ...Array<string>(9).fill("yellow"), "grey", "red"].forEach((c, n) => add(x + 21, H * n, z + 4, 2, H, 2, c));
+        return top;
+      },
     },
     // Where the figures that walked into the town live.
-    visitors: (x, z) => {
-      const top = roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "white"), "dark", "white");
-      return () => top;
-    },
+    visitors: { w: 20, d: 10, build: (x, z) => roof(x, z, 20, 10, walls(x, z, 20, 10, 7, "white"), "dark", "white") },
+    // A changing booth, much smaller than the houses.
+    wardrobe: { w: 10, d: 6, build: (x, z) => roof(x, z, 10, 6, walls(x, z, 10, 6, 7, "blue"), "red", "blue") },
   };
 
-  // Who stands where, and which way round.
-  const roll = seed === undefined ? () => 1 : dice(seed);
-  const order = [...BIG];
-  if (seed !== undefined)
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(roll() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
-    }
-  SLOTS.forEach((slot, i) => {
-    const id = order[i];
-    const mirror = seed !== undefined && roll() < 0.5;
-    const from = bricks.length;
-    const finish = big[id](slot.x, slot.z);
-    house(id, slot.x, slot.z, 0, 20, 10, from, slot.flip, mirror);
-    houses[houses.length - 1].top = finish();
-    for (const [x, z] of slot.path) tile(x, z, "dark");
-  });
-  // The Wardrobe: a changing booth, much smaller than the houses, by the street.
-  {
-    const at = bricks.length;
-    house("wardrobe", 22, 14, roof(22, 14, 10, 6, walls(22, 14, 10, 6, 7, "blue"), "red", "blue"), 10, 6, at, true);
+  const order = [...HOUSES];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = between(0, i);
+    [order[i], order[j]] = [order[j], order[i]];
   }
+  SPOTS.forEach((spot, i) => {
+    const { w, d, build } = plans[order[i]];
+    const [fw, fd] = spot.face === "+z" ? [w, d] : [d, w];
+    const x = Math.round(spot.x - fw / 2) + between(-spot.dx, spot.dx);
+    const z = Math.round(spot.z - fd / 2) + between(-spot.dz, spot.dz);
+    house(order[i], x, z, w, d, spot.face, () => build(x, z));
+  });
+
+  // Paths, in squares of two studs: a square in the middle, and from every door the easiest
+  // way there, which wanders a little and joins any path it meets.
+  const laid = new Set<string>();
+  const clear = (i: number, j: number) =>
+    Math.abs(2 * i + 1) < SIZE.x - 3 && Math.abs(2 * j + 1) < SIZE.z - 3 && free(2 * i, 2 * i + 2, 2 * j, 2 * j + 2);
+  const lay = (i: number, j: number) => clear(i, j) && laid.add(`${i},${j}`);
+  for (let i = -4; i < 4; i++) for (let j = 5; j < 11; j++) lay(i, j);
+  const rough = new Map<string, number>();
+  const step = (i: number, j: number) => {
+    const key = `${i},${j}`;
+    if (laid.has(key)) return 0.4;
+    if (!rough.has(key)) rough.set(key, 1 + roll() * 2.5);
+    return rough.get(key)!;
+  };
+  for (const h of houses) {
+    const [ox, oz] = h.face === "+z" ? [0, 1] : [h.face === "+x" ? 1 : -1, 0];
+    // The first square in front of the door that nothing stands on.
+    let px = h.x + h.w / 2 + (ox * h.w) / 2 + ox;
+    let pz = h.z + h.d / 2 + (oz * h.d) / 2 + oz;
+    while (!clear(Math.floor(px / 2), Math.floor(pz / 2))) (px += ox), (pz += oz);
+    const start = `${Math.floor(px / 2)},${Math.floor(pz / 2)}`;
+    const cost = new Map([[start, 0]]);
+    const came = new Map<string, string>();
+    const queue: [number, string][] = [[0, start]];
+    let end = start;
+    while (queue.length) {
+      let best = 0;
+      for (let n = 1; n < queue.length; n++) if (queue[n][0] < queue[best][0]) best = n;
+      const [sofar, key] = queue.splice(best, 1)[0];
+      const [i, j] = key.split(",").map(Number);
+      if (i >= -4 && i < 4 && j >= 5 && j < 11) {
+        end = key;
+        break;
+      }
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const next = `${i + di},${j + dj}`;
+        if (!clear(i + di, j + dj)) continue;
+        const total = sofar + step(i + di, j + dj);
+        if (total >= (cost.get(next) ?? Infinity)) continue;
+        cost.set(next, total);
+        came.set(next, key);
+        queue.push([total, next]);
+      }
+    }
+    const way = [end];
+    while (came.has(way[0])) way.unshift(came.get(way[0])!);
+    for (const key of way) {
+      const [i, j] = key.split(",").map(Number);
+      // Three squares wide, along and across, wherever there is room.
+      for (const di of [-1, 0, 1]) for (const dj of [-1, 0, 1]) lay(i + di, j + dj);
+    }
+  }
+  const squares = [...laid].map((key) => key.split(",").map(Number)).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  for (let n = 0; n < squares.length; n++) {
+    const [i, j] = squares[n];
+    const long = i % 2 === 0 && squares[n + 1]?.[0] === i + 1 && squares[n + 1][1] === j;
+    add(2 * i, 0, 2 * j, long ? 4 : 2, PLATE, 2, (Math.floor(i / 2) + j) % 2 ? "grey" : "dark", { studs: false });
+    if (long) n++;
+  }
+  for (const [i, j] of squares) used.push([2 * i, 2 * i + 2, 2 * j, 2 * j + 2]);
 
   // The name is built into the wall at the back, brick by brick like the rest of it.
   const name: string[][] = Array.from({ length: 7 }, () => []);
@@ -315,35 +359,55 @@ export function layout(seed?: number) {
   let below = new Set<number>();
   lines.forEach((colours, n) => (below = row(-Math.floor(width / 2), n * H, NAME_Z, colours, 2, below)));
 
-  for (const [x, z] of TREES) {
+  /** Tries random places until enough of them are free. */
+  const scatter = (count: number, x: number, z0: number, z1: number, w: number, d: number, gap: number) => {
+    const found: [number, number][] = [];
+    for (let tries = 0; found.length < count && tries < 4000; tries++) {
+      const at: [number, number] = [between(-x, x - w), between(z0, z1 - d)];
+      if (!free(at[0] - gap, at[0] + w + gap, at[1] - gap, at[1] + d + gap)) continue;
+      used.push([at[0], at[0] + w, at[1], at[1] + d]);
+      found.push(at);
+    }
+    return found;
+  };
+  // A tree's crown is six studs square; x and z are one stud in from its corner.
+  const trees = scatter(26, SIZE.x - 3, 3 - SIZE.z, SIZE.z - 3, 6, 6, 1).map(([x, z]) => [x + 1, z + 1] as [number, number]);
+  for (const [x, z] of trees) {
     for (let n = 0; n < 3; n++) add(x + 1, n * H, z + 1, 2, H, 2, "brown");
     for (let at = -1; at < 5; at += 2) add(x - 1, H * 3, z + at, 6, H, 2, "green");
     for (const at of [0, 2]) add(x + at, H * 4, z, 2, H, 4, "green");
     add(x + 1, H * 5, z + 1, 2, H, 2, "green");
   }
-  for (const [x, z, c] of [
-    [-16, 15, "red"], [16, 14, "yellow"], [-31, 35, "white"], [30, 3, "white"], [14, 1, "yellow"], [-13, 1, "white"],
-    [-42, 10, "yellow"], [40, 10, "red"], [-18, 32, "white"], [17, 33, "red"], [-44, -16, "white"], [42, -14, "yellow"],
-    [-2, 43, "yellow"], [36, 40, "white"], [-38, 40, "red"], [54, 6, "yellow"], [-54, 16, "white"],
-  ] as const) {
+  const loose: Lying[] = [];
+  for (const [w, colour] of [[4, "red"], [2, "yellow"], [4, "blue"], [2, "green"], [4, "white"], [2, "red"], [4, "yellow"], [2, "blue"], [4, "green"], [2, "black"]] as const)
+    for (const [x, z] of scatter(1, 26, -4, 44, w, 2, 1)) loose.push([x, z, w, 2, colour]);
+  scatter(24, SIZE.x - 4, 4 - SIZE.z, SIZE.z - 4, 1, 1, 1).forEach(([x, z], i) => {
     add(x, 0, z, 1, PLATE, 1, "green");
-    add(x, PLATE, z, 1, PLATE, 1, c);
-  }
+    add(x, PLATE, z, 1, PLATE, 1, ["red", "yellow", "white"][i % 3]);
+  });
 
-  return { ground, bricks, houses };
+  return { ground, bricks, houses, trees, loose };
 }
 
-/** The rows of a brick that have studs on top. */
-export const studRows = (b: Brick) =>
-  !b.studs ? [] : b.slope === "+z" ? [b.z] : b.slope === "-z" ? [b.z + 1] : Array.from({ length: Math.ceil(b.d) }, (_, i) => b.z + i);
+/** Where a brick has studs on top, as the back left corner of each. A sloped one keeps only the
+ *  row on its high side. */
+export function studCells(b: Brick): [number, number][] {
+  if (!b.studs) return [];
+  const cells: [number, number][] = [];
+  for (let i = 0; i < b.w; i++)
+    for (let j = 0; j < Math.ceil(b.d); j++) {
+      if (b.slope === "+z" ? j : b.slope === "-z" ? !j : b.slope === "+x" ? i : b.slope === "-x" ? !i : false) continue;
+      cells.push([b.x + i, b.z + j]);
+    }
+  return cells;
+}
 
 /** Bricks that nothing holds: not reachable from the ground through studs clicked together. */
 export function unconnected(bricks: Brick[]) {
   const built = bricks.filter((b) => !b.fit);
   const clicks = (under: Brick, over: Brick) =>
     Math.abs(under.y + under.h - over.y) < 0.02 &&
-    studRows(under).some((z) => z + 1 > over.z && z < over.z + over.d) &&
-    under.x < over.x + over.w && over.x < under.x + under.w;
+    studCells(under).some(([x, z]) => x + 1 > over.x && x < over.x + over.w && z + 1 > over.z && z < over.z + over.d);
   const held = new Set(built.filter((b) => b.y <= 0.001));
   const queue = [...held];
   for (let b = queue.pop(); b; b = queue.pop())

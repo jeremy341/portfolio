@@ -2,9 +2,9 @@
 // and the diorama. Where the bricks go is in layout.ts.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { H, PLATE, LOOSE, SIZE, layout, studRows, type Brick } from "./layout";
+import { H, PLATE, SIZE, layout, studCells, type Brick } from "./layout";
 
-export { H, LOOSE, SIZE, TREES, NAME_Z } from "./layout";
+export { H, SIZE, NAME_Z } from "./layout";
 
 const C: Record<string, string> = {
   black: "#27333a", grey: "#a6abae", dark: "#646e72", white: "#f6f5f0", red: "#cf2a1b", blue: "#0a62c9",
@@ -16,16 +16,19 @@ const C: Record<string, string> = {
 const EDGE = 0.025;
 const HOUSE_EDGE = 0.085;
 
-/** A sloped roof brick: the back row is flat, with studs, and the front row falls away. */
+// How far to turn a shape that falls towards +z so that it falls to the named side.
+const TURN = { "+z": 0, "-z": Math.PI, "+x": Math.PI / 2, "-x": -Math.PI / 2, ridge: 0, "ridge-z": Math.PI / 2 };
+
+/** A sloped roof brick: one row is flat, with studs, and the other falls away. */
 function slopeShape(w: number, h: number, kind: NonNullable<Brick["slope"]>) {
   const side = new THREE.Shape();
   const points: [number, number][] =
-    kind === "ridge" ? [[0, 0], [2, 0], [2, 0.2], [1, h * 0.7], [0, 0.2]] : [[0, 0], [2, 0], [2, 0.25], [1, h], [0, h]];
+    kind.startsWith("ridge") ? [[0, 0], [2, 0], [2, 0.2], [1, h * 0.7], [0, 0.2]] : [[0, 0], [2, 0], [2, 0.25], [1, h], [0, h]];
   points.forEach(([z, y], i) => (i ? side.lineTo(z, y) : side.moveTo(z, y)));
   const geometry = new THREE.ExtrudeGeometry(side, { depth: w - EDGE, bevelEnabled: false });
   geometry.rotateY(-Math.PI / 2);
   geometry.translate((w - EDGE) / 2, -h / 2, -1);
-  if (kind === "-z") geometry.rotateY(Math.PI);
+  geometry.rotateY(TURN[kind]);
   return geometry;
 }
 
@@ -33,7 +36,7 @@ const boxes = new Map<string, THREE.BufferGeometry>();
 const shape = (b: Brick, edge: number) => {
   const key = `${b.w},${b.h},${b.d},${b.slope},${edge}`;
   let g = boxes.get(key);
-  if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.w, b.h, b.slope) : new RoundedBoxGeometry(b.w, b.h, b.d, 2, edge)));
+  if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.slope.endsWith("x") || b.slope === "ridge-z" ? b.d : b.w, b.h, b.slope) : new RoundedBoxGeometry(b.w, b.h, b.d, 2, edge)));
   return g;
 };
 const stud = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14);
@@ -51,11 +54,10 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE) {
   const push = <T,>(map: Map<string, T[]>, key: string, value: T) => (map.get(key) ?? map.set(key, []).get(key)!).push(value);
   for (const b of list) {
     push(kinds, `${b.w},${b.h},${b.d},${b.slope},${b.c}`, b);
-    for (const z of studRows(b))
-      for (let i = 0; i < b.w; i++) {
-        if (taken.has(`${b.x + i},${(b.y + b.h).toFixed(1)},${z}`)) continue;
-        push(studs, b.c, new THREE.Vector3(b.x + i + 0.5, b.y + b.h + 0.1, z + 0.5));
-      }
+    for (const [x, z] of studCells(b)) {
+      if (taken.has(`${x},${(b.y + b.h).toFixed(1)},${z}`)) continue;
+      push(studs, b.c, new THREE.Vector3(x + 0.5, b.y + b.h + 0.1, z + 0.5));
+    }
   }
   const matrix = new THREE.Matrix4();
   const instanced = (geometry: THREE.BufferGeometry, c: string, at: THREE.Vector3[]) => {
@@ -107,33 +109,38 @@ export type Title = (id: string) => string;
 export type Loose = { group: THREE.Group; x: number; y: number; z: number; w: number; d: number };
 
 export function island(scene: THREE.Scene, titles: Title, seed?: number) {
-  const { ground, bricks, houses } = layout(seed);
+  const { ground, bricks, houses, loose: lying } = layout(seed);
   draw(scene, ground);
   // Each house gets its own group, so that pointing at it can be told apart.
   const places: Place[] = [];
   const rest = new Set(bricks);
-  for (const { id, x, z, w, d, top, flip } of houses) {
+  for (const { id, x, z, w, d, top, face } of houses) {
     const own = bricks.filter((b) => b.x >= x - 1 && b.x + b.w <= x + w + 1 && b.z >= z - 1 && b.z + b.d <= z + d + 1);
     for (const b of own) rest.delete(b);
     const group = new THREE.Group();
     scene.add(group);
     draw(group, own.filter((b) => !b.door), HOUSE_EDGE);
-    // The door swings about its left edge.
+    // The door swings about its left edge, as seen from outside.
     const leaf = own.filter((b) => b.door);
     const hinge = new THREE.Group();
-    hinge.position.set(Math.min(...leaf.map((b) => b.x)), 0, Math.min(...leaf.map((b) => b.z)));
+    const low = (at: "x" | "z") => Math.min(...leaf.map((b) => b[at]));
+    const high = (at: "x" | "z") => Math.max(...leaf.map((b) => b[at] + (at === "x" ? b.w : b.d)));
+    hinge.position.set(face === "-x" ? high("x") : low("x"), 0, face === "+x" ? high("z") : low("z"));
     draw(hinge, leaf, HOUSE_EDGE).position.copy(hinge.position).negate();
     group.add(hinge);
     const board = sign(titles(id).toUpperCase(), 8);
-    board.position.set(x + w / 2, PLATE + H * 6.5, flip ? z - PLATE / 2 : z + d + PLATE / 2);
-    board.rotation.y = flip ? Math.PI : 0;
+    // Which way is out, and the middle of the front face.
+    const [ox, oz] = face === "+z" ? [0, 1] : [face === "+x" ? 1 : -1, 0];
+    const front = new THREE.Vector3(x + w / 2 + (ox * w) / 2, 0, z + d / 2 + (oz * d) / 2);
+    board.position.set(front.x + (ox * PLATE) / 2, PLATE + H * 6.5, front.z + (oz * PLATE) / 2);
+    board.rotation.y = Math.atan2(ox, oz);
     group.add(board);
-    const door = new THREE.Vector3(x + w / 2, 0, flip ? z - 2.5 : z + d + 2.5);
+    const door = front.clone().add(new THREE.Vector3(ox * 2.5, 0, oz * 2.5));
     places.push({ id, group, door, hinge, box: new THREE.Box3(new THREE.Vector3(x - 0.5, 0, z - 0.5), new THREE.Vector3(x + w + 0.5, top, z + d + 0.5)) });
   }
   draw(scene, [...rest]);
 
-  const loose: Loose[] = LOOSE.map(([x, z, w, d, c]) => {
+  const loose: Loose[] = lying.map(([x, z, w, d, c]) => {
     const group = draw(scene, [{ x: -w / 2, y: 0, z: -d / 2, w, h: H, d, c, studs: true }]);
     group.position.set(x + w / 2, 0, z + d / 2);
     return { group, x, y: 0, z, w, d };

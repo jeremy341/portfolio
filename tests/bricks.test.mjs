@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { H, LOOSE, layout, partOf, unconnected } from "../src/scripts/world/layout.ts";
+import { H, layout, partOf, unconnected } from "../src/scripts/world/layout.ts";
 
 const { ground, bricks } = layout();
 const built = bricks.filter((b) => !b.fit);
@@ -25,7 +25,7 @@ test("the check notices a floating brick", () => {
 // real-parts.json is written by tools/check-parts.mjs from Rebrickable's catalogue.
 test("every brick, plate, tile and fitting is a real LEGO part in a colour it was made in", () => {
   const real = JSON.parse(readFileSync(new URL("./real-parts.json", import.meta.url)));
-  const loose = LOOSE.map(([x, z, w, d, c]) => ({ x, y: 0, z, w, h: H, d, c, studs: true }));
+  const loose = layout().loose.map(([x, z, w, d, c]) => ({ x, y: 0, z, w, h: H, d, c, studs: true }));
   const unknown = [...ground, ...bricks.filter((b) => !b.fit || b.part), ...loose].filter((b) => !real[partOf(b)]?.includes(b.c));
   assert.deepEqual(unknown.slice(0, 5), []);
 });
