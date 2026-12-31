@@ -2,6 +2,7 @@
 // and the diorama. Where the bricks go is in layout.ts.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { hollow, studded, STUD } from "../bricks";
 import { H, PLATE, SIZE, layout, studCells, type Brick } from "./layout";
 
 export { H, SIZE, NAME_Z } from "./layout";
@@ -39,7 +40,7 @@ const shape = (b: Brick, edge: number) => {
   if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.slope.endsWith("x") || b.slope === "ridge-z" ? b.d : b.w, b.h, b.slope) : new RoundedBoxGeometry(b.w, b.h, b.d, 2, edge)));
   return g;
 };
-const stud = new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14);
+const stud = new THREE.CylinderGeometry(STUD.radius, STUD.radius, STUD.height, 16);
 
 /** Draws each colour and shape once, and leaves out studs that something sits on. */
 function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE) {
@@ -56,12 +57,13 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE) {
     push(kinds, `${b.w},${b.h},${b.d},${b.slope},${b.c}`, b);
     for (const [x, z] of studCells(b)) {
       if (taken.has(`${x},${(b.y + b.h).toFixed(1)},${z}`)) continue;
-      push(studs, b.c, new THREE.Vector3(x + 0.5, b.y + b.h + 0.1, z + 0.5));
+      push(studs, b.c, new THREE.Vector3(x + 0.5, b.y + b.h + STUD.height / 2, z + 0.5));
     }
   }
   const matrix = new THREE.Matrix4();
   const instanced = (geometry: THREE.BufferGeometry, c: string, at: THREE.Vector3[]) => {
-    const m = new THREE.InstancedMesh(geometry, plastic(c), at.length);
+    const material = plastic(c) as THREE.MeshStandardMaterial;
+    const m = new THREE.InstancedMesh(geometry, geometry === stud ? studded(material) : material, at.length);
     at.forEach((p, i) => m.setMatrixAt(i, matrix.makeTranslation(p.x, p.y, p.z)));
     m.castShadow = m.receiveShadow = true;
     group.add(m);
@@ -141,7 +143,16 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
   draw(scene, [...rest]);
 
   const loose: Loose[] = lying.map(([x, z, w, d, c]) => {
-    const group = draw(scene, [{ x: -w / 2, y: 0, z: -d / 2, w, h: H, d, c, studs: true }]);
+    // A brick that can be picked up is hollow underneath, as a real one is.
+    const group = new THREE.Group();
+    scene.add(group);
+    const material = plastic(c) as THREE.MeshStandardMaterial;
+    const shell = new THREE.Mesh(hollow(w, H, d), material);
+    shell.position.y = H / 2;
+    const tops = new THREE.InstancedMesh(stud, studded(material), w * d);
+    const at = new THREE.Matrix4();
+    for (let i = 0; i < w * d; i++) tops.setMatrixAt(i, at.makeTranslation((i % w) + 0.5 - w / 2, H + STUD.height / 2, Math.floor(i / w) + 0.5 - d / 2));
+    for (const mesh of [shell, tops]) (mesh.castShadow = mesh.receiveShadow = true), group.add(mesh);
     group.position.set(x + w / 2, 0, z + d / 2);
     return { group, x, y: 0, z, w, d };
   });

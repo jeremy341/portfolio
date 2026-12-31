@@ -39,6 +39,7 @@ const api = import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "");
       <button type="button" data-random>{t.random}</button>
       <button type="button" data-reset>{t.reset}</button>
       <button type="button" class="ed-push" data-share>{t.share}</button>
+      <button type="button" data-parts>{t.parts.button}</button>
       <button type="button" class="ed-main" data-photo>{t.photo}</button>
     </div>
     <div class="ed-canvas" data-stage>
@@ -101,6 +102,19 @@ const api = import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "");
 
   <noscript><p>{t.noScript}</p></noscript>
 </div>
+
+<dialog class="ed-parts" data-parts-dialog aria-labelledby="parts-title">
+  <h2 id="parts-title">{t.parts.title}</h2>
+  <table>
+    <thead><tr><th>{t.parts.piece}</th><th>{t.parts.number}</th><th>{t.parts.colour}</th><th>{t.parts.quantity}</th></tr></thead>
+    <tbody data-parts-rows></tbody>
+  </table>
+  <p>{t.parts.note}</p>
+  <div class="ed-parts-actions">
+    <button type="button" data-parts-download>{t.parts.download}</button>
+    <form method="dialog"><button>{t.parts.close}</button></form>
+  </div>
+</dialog>
 
 <script>
   import("../scripts/editor").then(({ start }) => start(document.querySelector<HTMLElement>("[data-editor]")!));

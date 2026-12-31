@@ -777,3 +777,55 @@ body:has(.editor) .site-footer {
 .editor .ed-quick button:not([aria-pressed="true"]) {
   --brick: #e4e7e9;
 }
+
+/* The parts list: a plain sheet to read off while sorting bricks. */
+.ed-parts {
+  width: min(560px, 92vw);
+  padding: 20px;
+  border: 2px solid #1b2a34;
+  border-radius: 4px;
+}
+.ed-parts::backdrop {
+  background: rgb(27 42 52 / 0.5);
+}
+.ed-parts table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.ed-parts th,
+.ed-parts td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #e4e7e9;
+  text-align: left;
+}
+.ed-parts i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 1px solid #1b2a34;
+  border-radius: 50%;
+}
+.ed-parts p {
+  font-size: 0.75rem;
+}
+.ed-parts-actions {
+  display: flex;
+  gap: 10px;
+}
+.ed-parts-actions button {
+  padding: 8px 14px;
+  border: 2px solid #1b2a34;
+  border-radius: 3px;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ed-parts[open] {
+  margin: auto;
+}
+.editor .ed-bar button {
+  padding-inline: 12px;
+}

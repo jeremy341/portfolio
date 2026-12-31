@@ -140,7 +140,7 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
     parent.add(made);
     return made;
   };
-  const mesh = (parent: THREE.Object3D, geometry: THREE.BufferGeometry, material: THREE.Material) => {
+  const mesh = (parent: THREE.Object3D, geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[]) => {
     const made = new THREE.Mesh(geometry, material);
     made.castShadow = made.receiveShadow = true;
     parent.add(made);

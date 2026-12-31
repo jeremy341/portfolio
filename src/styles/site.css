@@ -3861,3 +3861,25 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
 :is(#studs, [data-studs])::before {
   background-repeat: round no-repeat;
 }
+
+/* The town's controls: the key list on its own small line, the buttons in one row. */
+.world-bar p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.72rem;
+}
+.world-bar button[data-world-sound][aria-pressed] {
+  --brick: #e4e7e9;
+  border-color: transparent;
+  background-color: var(--brick);
+  color: #1b2a34;
+}
+
+.world-bar [data-world-reset] {
+  white-space: nowrap;
+}
+
+/* The studs' rule above clears every ::after with the weight of an id; the speaker needs its own back. */
+:is(#studs, .world-bar button[data-world-sound])::after {
+  content: "";
+}
