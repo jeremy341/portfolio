@@ -2967,3 +2967,215 @@ figure img {
   border: 2px solid var(--fg);
   background: var(--sheet);
 }
+
+/* Real bricks everywhere -------------------------------------------------------
+   The pages lie on a plate, the way the editor's panels do. Text sits on smooth tiles, and
+   anything that can be pressed is a brick: a flat colour, a lip underneath, two studs on top. */
+:root {
+  --lip: inset 0 -5px 0 rgb(0 0 0 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.45), 0 3px 0 rgb(0 0 0 / 0.13);
+  --plate: #d7dbdd;
+}
+
+body:not(:has(.hero.is-world)) {
+  background:
+    radial-gradient(circle at 12px 12px, var(--plate) 0 6px, transparent 6.5px),
+    radial-gradient(circle at 11px 11px, rgb(255 255 255 / 0.85) 0 6.5px, transparent 7px),
+    radial-gradient(circle at 13.5px 14px, rgb(0 0 0 / 0.14) 0 7px, transparent 8px),
+    var(--plate);
+  background-size: 24px 24px;
+}
+
+/* Tiles: flat pieces lying on the plate. */
+:is(.page-lead, .article-meta, .filters-note, .project .rail .record, .block, .prose.cv, .prose.contact-intro, .project-body, .paper, .notfound, .cv-actions, .about-top .prose, .pager-a) {
+  border: 0;
+  border-radius: 4px;
+  box-shadow: var(--lip);
+}
+
+:is(.page-lead, .article-meta, .cv-actions) {
+  padding: 8px 14px 12px;
+  background: var(--sheet);
+}
+
+/* Bricks. */
+:where(.page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, .town-tag button) {
+  --brick: var(--sheet);
+}
+
+:is(.page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .project > .page-title, .town-tag button, .world-bar button, .brick-actions button) {
+  position: relative;
+  border: 0;
+  border-radius: 5px;
+  background: var(--brick);
+  box-shadow: var(--lip);
+}
+
+:is(.page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button)::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 14px;
+  width: 17px;
+  height: 6px;
+  border: 0;
+  border-radius: 3px 3px 0 0;
+  background: var(--brick);
+  /* A second stud, one stud's room along. */
+  box-shadow: 27px 0 0 var(--brick), inset -3px 0 0 rgb(0 0 0 / 0.14);
+}
+
+.page-title.page-title {
+  --brick: #c91a09;
+  width: fit-content;
+  margin-top: 16px;
+  padding: 4px 24px 14px;
+  color: #fff;
+}
+
+.page-title.page-title::before {
+  left: 24px;
+  width: 30px;
+  height: 10px;
+  box-shadow: 46px 0 0 var(--brick);
+}
+
+.back-link {
+  margin-top: 8px;
+  padding-bottom: 9px;
+}
+
+.chips .chip,
+.linkbar a,
+.button-wall a,
+.buttons a {
+  padding-bottom: 10px;
+}
+
+.chips {
+  padding-top: 7px;
+  row-gap: 14px;
+}
+
+.chips .chip[aria-pressed="true"],
+.chips .chip[aria-current="true"] {
+  --brick: #f2cd37;
+  color: #1b2a34;
+}
+
+/* The contact rows are a stack of bricks, one colour each. */
+.entries.contact-list {
+  display: grid;
+  gap: 16px;
+}
+
+.entry,
+a.entry:hover {
+  background: var(--brick);
+  box-shadow: var(--lip);
+}
+
+.entries.contact-list li:nth-child(4n + 1) .entry { --brick: #f2cd37; }
+.entries.contact-list li:nth-child(4n + 2) .entry { --brick: #dfe3e6; }
+.entries.contact-list li:nth-child(4n + 3) .entry { --brick: #9fc3e9; }
+.entries.contact-list li:nth-child(4n) .entry { --brick: #a9dca0; }
+
+a.entry:hover,
+.chips .chip:hover,
+.linkbar a:hover {
+  translate: 0 -2px;
+}
+
+:is(.back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry):active {
+  translate: 0 2px;
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+}
+
+/* A project's box: the lid is a brick too. */
+[data-cards] {
+  row-gap: 32px;
+  padding-top: 8px;
+}
+
+[data-cards] .card,
+[data-cards] .card:hover {
+  --brick: var(--tint);
+  overflow: visible;
+  border: 0;
+  background: var(--tint);
+  box-shadow: var(--lip);
+}
+
+[data-cards] .card:hover {
+  translate: 0 -3px;
+}
+
+.site-footer {
+  --brick: #1b2a34;
+  padding-bottom: 20px;
+}
+
+/* In the town, the intro and the bars are tiles, and their buttons are bricks. */
+:is(.hero.is-world .hero-text, .world-bar, .world-card) {
+  border: 0;
+  border-radius: 4px;
+  box-shadow: var(--lip);
+}
+
+.world-bar button,
+.brick-actions button {
+  --brick: #f2cd37;
+  color: #1b2a34;
+}
+
+.town-tag button::before {
+  left: 8px;
+  width: 9px;
+  height: 4px;
+  box-shadow: 15px 0 0 var(--brick);
+}
+
+/* Buttons that lie on a white tile are grey, so their studs still show. */
+.linkbar a,
+.button-wall a,
+.buttons a {
+  --brick: #dfe3e6;
+}
+
+/* A project's cover is a big yellow brick. */
+.project > .page-title.page-title {
+  --brick: #f2cd37;
+  width: auto;
+  margin-top: 26px;
+  color: #1b2a34;
+}
+
+/* The newspaper's own masthead is print, not a brick. */
+.masthead .page-title.page-title {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: #1b2a34;
+}
+
+.masthead .page-title.page-title::before {
+  display: none;
+}
+
+.entries.contact-list li .entry,
+.entries.contact-list li a.entry:hover {
+  background-color: var(--brick);
+  box-shadow: var(--lip);
+  padding: 14px 18px 18px;
+  color: #1b2a34;
+}
+
+/* Text already on a tile needs no tile of its own. */
+.prose.contact-intro.contact-intro {
+  box-shadow: none;
+}
+
+.back-link.back-link {
+  margin-top: 22px;
+}
