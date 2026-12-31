@@ -99,15 +99,11 @@ const lines: Record<string, string[]> = {
     <p class="world-keys"><span class="for-mouse">{t.world.firstHint}</span><span class="for-touch">{t.world.touchHint}</span></p>
     <div class="world-bar">
       <p>{t.world.hint}</p>
-      <button type="button" data-world-jump>{t.world.jump}</button>
-      <button type="button" data-world-grab>{t.world.grab}</button>
-      <button type="button" data-world-first aria-pressed="false">{t.world.first}</button>
-      <details class="world-actions">
-        <summary>{t.world.actions.title}</summary>
-        <div>
-          {(["smash", "build", "dance", "five", "photo"] as const).map((act) => <button type="button" data-act={act}>{t.world.actions[act]}</button>)}
-        </div>
-      </details>
+      <button type="button" class="touch-only" data-world-jump>{t.world.jump}</button>
+      <button type="button" class="touch-only" data-world-grab>{t.world.grab}</button>
+      <button type="button" class="touch-only" data-world-first aria-pressed="false">{t.world.first}</button>
+      <button type="button" class="touch-only" data-act="smash">{t.world.actions.smash}</button>
+      <button type="button" data-act="build">{t.world.actions.build}</button>
       <button type="button" data-world-free aria-pressed="false">{t.world.free}</button>
       <button type="button" data-world-sound aria-pressed="true" aria-label={t.pileSound} title={t.pileSound}></button>
     </div>

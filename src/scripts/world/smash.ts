@@ -15,11 +15,13 @@ export type Thing = {
 };
 
 const REST = 12; // seconds in pieces before it rebuilds by itself
-const RISE = 2.2; // seconds to go back together
-const HOP = 0.45; // one brick's way back
+const RISE = 2.4; // seconds to go back together
+const HOP = 0.8; // one brick's way back
+/** How long a rebuild takes. */
+export const REBUILD = RISE + HOP;
 
 type Piece = { mesh: THREE.Object3D; home: THREE.Vector3; turn: THREE.Euler; speed: THREE.Vector3; spin: THREE.Vector3; lay: THREE.Vector3; lie: THREE.Euler };
-type Heap = { id: string; thing: Thing; pieces: Piece[]; time: number; rising: number; back: number };
+type Heap = { id: string; thing: Thing; pieces: Piece[]; time: number; rising: number; back: number; called: boolean };
 
 export function smashing(scene: THREE.Scene, things: Map<string, Thing>, floor: (x: number, z: number) => number) {
   const gone = new Set<string>();
@@ -60,15 +62,16 @@ export function smashing(scene: THREE.Scene, things: Map<string, Thing>, floor: 
           lay: new THREE.Vector3(), lie: new THREE.Euler(),
         };
       });
-      heaps.push({ id, thing, pieces, time: 0, rising: -1, back: 0 });
+      heaps.push({ id, thing, pieces, time: 0, rising: -1, back: 0, called: false });
       play("break");
       return true;
     },
-    /** Puts the nearest heap back together now. */
-    rebuild(x: number, z: number, reach = 12) {
-      const heap = heaps.filter((h) => h.rising < 0 && h.time > 0.8 && away(h.thing, x, z) < reach).sort((a, b) => away(a.thing, x, z) - away(b.thing, x, z))[0];
-      if (heap) heap.time = REST;
-      return !!heap;
+    /** Puts the nearest heap back together now, and says what it was. */
+    rebuild(x: number, z: number, reach = 14) {
+      const heap = heaps.filter((h) => h.rising < 0 && !h.called && h.time > 0.6 && away(h.thing, x, z) < reach).sort((a, b) => away(a.thing, x, z) - away(b.thing, x, z))[0];
+      if (!heap) return null;
+      heap.called = true;
+      return heap.thing;
     },
     update(dt: number, who: THREE.Vector3) {
       held += dt;
@@ -79,7 +82,7 @@ export function smashing(scene: THREE.Scene, things: Map<string, Thing>, floor: 
         heap.time += step;
         if (heap.rising < 0) {
           // It waits until nobody stands where it has to go.
-          if (heap.time >= REST && away(heap.thing, who.x, who.z) > 1.2) {
+          if (heap.called || (heap.time >= REST && away(heap.thing, who.x, who.z) > 1.2)) {
             heap.rising = 0;
             heap.pieces.sort((a, b) => a.home.y - b.home.y);
             for (const p of heap.pieces) p.lay.copy(p.mesh.position), p.lie.copy(p.mesh.rotation);
@@ -105,12 +108,20 @@ export function smashing(scene: THREE.Scene, things: Map<string, Thing>, floor: 
           continue;
         }
         heap.rising += step;
+        const cx = (heap.thing.x0 + heap.thing.x1) / 2;
+        const cz = (heap.thing.z0 + heap.thing.z1) / 2;
         let done = 0;
         heap.pieces.forEach((p, i) => {
           const k = THREE.MathUtils.clamp((heap.rising - (i / heap.pieces.length) * RISE) / HOP, 0, 1);
           p.mesh.position.lerpVectors(p.lay, p.home, k);
-          p.mesh.position.y += Math.sin(Math.PI * k) * 3;
-          p.mesh.rotation.set(p.lie.x + (p.turn.x - p.lie.x) * k, p.lie.y + (p.turn.y - p.lie.y) * k, p.lie.z + (p.turn.z - p.lie.z) * k);
+          // On the way they whirl round the middle, up and over.
+          const lift = Math.sin(Math.PI * k);
+          const [dx, dz] = [p.mesh.position.x - cx, p.mesh.position.z - cz];
+          const turned = lift * 2.6;
+          p.mesh.position.x = cx + (dx * Math.cos(turned) + dz * Math.sin(turned)) * (1 + lift * 0.5);
+          p.mesh.position.z = cz + (dz * Math.cos(turned) - dx * Math.sin(turned)) * (1 + lift * 0.5);
+          p.mesh.position.y += lift * (4 + (i % 4) * 1.4);
+          p.mesh.rotation.set(p.lie.x + (p.turn.x - p.lie.x) * k, p.lie.y + (p.turn.y - p.lie.y) * k + lift * 3, p.lie.z + (p.turn.z - p.lie.z) * k);
           if (k === 1) done++;
         });
         if (done > heap.back) play("snap", 0.5, 0, 0.9 + (done / heap.pieces.length) * 0.5), (heap.back = done);

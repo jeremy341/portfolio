@@ -212,7 +212,7 @@ export function layout(seed = 1) {
 
   const houses: House[] = [];
   /** The ground that is spoken for: x from, x to, z from, z to. */
-  const used: [number, number, number, number][] = [[-48, 48, NAME_Z - 1, NAME_Z + 3]];
+  const used: [number, number, number, number][] = [[-48, 48, NAME_Z - 1, NAME_Z + 3], [-12, 12, -SIZE.z, NAME_Z - 1]]; // the name, and the desk behind it
   const free = (x0: number, x1: number, z0: number, z1: number) =>
     used.every(([a, b, c, d]) => x1 <= a || x0 >= b || z1 <= c || z0 >= d);
 
@@ -221,7 +221,6 @@ export function layout(seed = 1) {
   const house = (id: string, x: number, z: number, w: number, d: number, face: Face, build: () => number) => {
     const from = bricks.length;
     const top = build();
-    for (const b of bricks.slice(from)) b.of = id;
     if (face !== "+z") {
       const east = face === "+x";
       for (const b of bricks.slice(from)) {
@@ -392,7 +391,8 @@ export function layout(seed = 1) {
   let below = new Set<number>();
   const wall = bricks.length;
   lines.forEach((colours, n) => (below = row(-Math.floor(width / 2), n * H, NAME_Z, colours, 2, below)));
-  for (const b of bricks.slice(wall)) b.of = "name";
+  // Too big to smash in one go: it comes apart a stretch at a time.
+  for (const b of bricks.slice(wall)) b.of = `name${Math.floor((b.x + b.w / 2 + SIZE.x) / 12)}`;
 
   /** Tries random places until enough of them are free. */
   const scatter = (count: number, x: number, z0: number, z1: number, w: number, d: number, gap: number) => {

@@ -10,12 +10,13 @@ import { fetchFor } from "../codes";
 import { play, soundSwitch } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { motionAllowed } from "../motion";
-import { H, SIZE, island, stage, type Loose } from "./town";
+import { H, NAME_Z, SIZE, island, stage, type Loose } from "./town";
 import { terrain } from "./ground";
 import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
-import { smashing } from "./smash";
+import { REBUILD, smashing, type Thing } from "./smash";
+import { flights } from "./flight";
 import { builder } from "./build";
 import { pc } from "./pc";
 import { secret } from "./secret";
@@ -102,15 +103,21 @@ export async function start(hero: HTMLElement) {
   const now = { ...want };
   const middle = walker.position.clone().setY(walker.position.y + 4);
   const snap = () => Object.assign(now, want);
+  let peek = 0;
+  let building3: THREE.Vector3 | null = null; // what is being master-built
   const follow = (dt: number) => {
     const ease = motionAllowed() ? 1 - Math.exp(-dt * 10) : 1;
     now.yaw += Math.atan2(Math.sin(want.yaw - now.yaw), Math.cos(want.yaw - now.yaw)) * ease;
     now.pitch += (want.pitch - now.pitch) * ease;
     now.distance += (want.distance - now.distance) * ease;
-    middle.lerp(from.copy(walker.position).setY(walker.position.y + 4), ease);
+    // Watching a build, the camera holds on what is being built rather than chasing the builder.
+    middle.lerp(building3 ? from.copy(building3) : from.copy(walker.position).setY(walker.position.y + 4), ease);
+    // Behind the name wall it looks from higher up, over the top of it.
+    peek += ((walker.position.z < NAME_Z && Math.abs(walker.position.x) < 50 ? 1 : 0) - peek) * ease * 0.5;
+    const pitch = now.pitch + Math.max(0, 1.2 - now.pitch) * peek;
     // A narrow screen stands further back to see as much to the sides.
     const reach = now.distance * Math.max(1, 0.85 / camera.aspect);
-    camera.position.set(Math.sin(now.yaw) * Math.cos(now.pitch), Math.sin(now.pitch), Math.cos(now.yaw) * Math.cos(now.pitch)).multiplyScalar(reach).add(middle);
+    camera.position.set(Math.sin(now.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(now.yaw) * Math.cos(pitch)).multiplyScalar(reach).add(middle);
     camera.lookAt(middle);
   };
   const freeButton = world.ui.querySelector<HTMLButtonElement>("[data-world-free]")!;
@@ -211,6 +218,7 @@ export async function start(hero: HTMLElement) {
     if (event.target instanceof HTMLElement && event.target.matches("input, textarea, [role=combobox]")) return;
     if (document.querySelector("dialog[open]")) return;
     const k = event.key.toLowerCase();
+    if (flight.on) return;
     // Space and letters belong to a focused button or link, not to the figure.
     const onControl = event.target instanceof HTMLElement && event.target.matches("button, a");
     if (moves[k]) {
@@ -440,14 +448,14 @@ export async function start(hero: HTMLElement) {
   };
   const grab = () => {
     if (apart) return;
+    if (flight.on) return;
     if (riding) return void (jumps || dismount());
     if (yard.on) return void yard.place();
     if (carried) return put();
-    if (holding) return mount();
     if (stash.opening) return;
-    if (stash.near(walker.position)) return unlock();
-    if (boardNear()) return pickUp();
     if (computer()) return;
+    if (holding) return mount();
+    if (boardNear()) return pickUp();
     if (guests.talk()) return play("click", 0.4, 0, 1.3);
     falling = null;
     const found = reachable();
@@ -571,7 +579,7 @@ export async function start(hero: HTMLElement) {
     close = showcase(banner.querySelector<HTMLElement>("[data-diorama]")!, model);
     closing = window.setTimeout(() => ((banner.hidden = true), close(), (close = () => {})), 5500);
   };
-  // The €400 PC: its desk in sight, its three parts behind houses.
+  // The €400 PC: its desk behind the name, its three parts behind houses.
   const hidePC = () => {
     const clear = (x: number, z: number, r: number, taken: THREE.Vector3[]) =>
       taken.every((t) => Math.hypot(t.x - x, t.z - z) > 10) &&
@@ -586,7 +594,8 @@ export async function start(hero: HTMLElement) {
       return new THREE.Vector3(from.x, 0, from.z);
     };
     const taken = [board.group.position.clone(), new THREE.Vector3(0, 0, 16)];
-    const desk = near(new THREE.Vector3(-18, 0, 22), 5, taken);
+    // Its desk stands behind the name wall, out of sight from the start.
+    const desk = new THREE.Vector3(0, floorAt(0, -51), -51);
     taken.push(desk);
     const hides = [1, 3, 5].map((step) => {
       const house = places[(seed + step) % places.length];
@@ -639,16 +648,56 @@ export async function start(hero: HTMLElement) {
     five = 14;
     play("snap", 0.9, 0.25, 1.2);
   };
-  // Smashes what is faced; asked again by the pieces, puts them back at once.
+  // Smashes what is faced. By the pieces, the figure builds it back: zipping round it while
+  // the bricks whirl into place. The bush hides the skateboard, and only this gets it out.
+  const flight = flights(scene);
+  let pending: { thing: Thing; wait: number } | null = null;
   const smash = () => {
-    if (apart || riding) return;
+    if (apart || riding || flight.on) return;
+    if (stash.near(walker.position)) {
+      if (carried) put();
+      return unlock();
+    }
     const id = smasher.target(walker.position.x, walker.position.z, heading);
-    if (!id) return void smasher.rebuild(walker.position.x, walker.position.z);
+    if (!id) return void (pending && (pending.wait = 0));
     const thing = things.get(id)!;
     dancing = sitting = false;
     heading = Math.atan2((thing.x0 + thing.x1) / 2 - walker.position.x, (thing.z0 + thing.z1) / 2 - walker.position.z);
     proud = 1.2;
     smasher.smash(id);
+    pending = { thing, wait: 1.8 };
+  };
+  const rebuild = (dt: number) => {
+    if (!pending) return;
+    pending.wait -= dt;
+    if (pending.wait > 0 || apart || riding || jumps) return;
+    const { x, z } = walker.position;
+    const thing = smasher.rebuild(x, z);
+    pending = null;
+    if (!thing || !motionAllowed()) return;
+    setFirst(false);
+    if (carried) put();
+    goal = null;
+    wanted = undefined;
+    dancing = sitting = false;
+    keys.clear();
+    const centre = new THREE.Vector3((thing.x0 + thing.x1) / 2, walker.position.y, (thing.z0 + thing.z1) / 2);
+    const radius = Math.max(thing.x1 - thing.x0, thing.z1 - thing.z0) / 2 + 3.5;
+    flight.start(centre, radius, 7, walker.position, REBUILD);
+  };
+  /** The figure in the air: stretched out, arms ahead, legs trailing. */
+  const fly = (dt: number) => {
+    const now = flight.update(dt);
+    building3 = now && !now.done ? now.centre.clone().setY(now.centre.y + 4) : null;
+    if (!now) return;
+    walker.position.copy(now.at);
+    heading = turning = now.heading;
+    walker.rotation.y = turning;
+    const stretched = now.done ? 0 : 1;
+    flipper.rotation.x = stretched * (1.15 - now.dive);
+    me.arms.forEach((arm, i) => (arm.rotation.x = stretched * (i ? -2.9 : -2.5)));
+    me.legs.forEach((leg, i) => (leg.rotation.x = stretched * (i ? 0.35 : 0.05)));
+    if (now.done) (landing = 2), (proud = 1.5), play("step1", 0.8, 0, 0.8);
   };
   // --- building ----------------------------------------------------------------
   const yard = builder(scene, camera, { loose, restingY, taken: land.taken, topmost, who: () => walker.position, someone: (x, z) => guests.blocks(x, z) });
@@ -657,7 +706,7 @@ export async function start(hero: HTMLElement) {
   const pressed = (attr: string, value: string) =>
     bar.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute(attr) === value)));
   const building = (on: boolean) => {
-    if (on && (riding || apart)) return;
+    if (on && (riding || apart || flight.on)) return;
     if (on && carried) put();
     bar.hidden = !on;
     hero.classList.toggle("is-building", on);
@@ -735,7 +784,7 @@ export async function start(hero: HTMLElement) {
     });
 
   const jump = () => {
-    if (apart) return;
+    if (apart || flight.on) return;
     if (sitting) return void (sitting = false);
     if (riding) {
       // An ollie; asked again in the air, a kickflip.
@@ -985,6 +1034,8 @@ export async function start(hero: HTMLElement) {
     if (apart || sitting) direction.set(0, 0, 0);
     if (dancing && direction.lengthSq() > 0) (dancing = false), guests.dance(false);
     smasher.update(dt, walker.position);
+    rebuild(dt);
+    if (flight.on) (goal = null), keys.clear(), pace.set(0, 0, 0), (rise = jumps = 0);
     if (yard.on && first && document.pointerLockElement) yard.aim(0, 0);
     let moved = false;
     before.copy(walker.position);
@@ -1073,7 +1124,9 @@ export async function start(hero: HTMLElement) {
     if (moved) walked += Math.hypot(walker.position.x - before.x, walker.position.z - before.z);
     // Gravity, and landing on whatever is below.
     const under = floorAt(walker.position.x, walker.position.z);
-    if (sitting && seat) {
+    if (flight.on) {
+      stand = null;
+    } else if (sitting && seat) {
       const glide = motionAllowed() ? 1 - Math.exp(-dt * 16) : 1;
       walker.position.lerp(spot.set(seat.x, seat.y, seat.z), glide);
       if (walker.position.distanceTo(spot) < 0.01) walker.position.copy(spot);
@@ -1091,7 +1144,7 @@ export async function start(hero: HTMLElement) {
       }
     } else if (!stand) walker.position.y = under;
     // Standing still on studs, the feet click onto them, the way a real figure stands.
-    still = moved || goal || keys.size || jumps || sitting || apart || first || carried || riding ? 0 : still + dt;
+    still = flight.on || moved || goal || keys.size || jumps || sitting || apart || first || carried || riding ? 0 : still + dt;
     if (!still) stand = null;
     else if (still > 0.25 && !stand) {
       const spot = seatNear(surfaceAt, blocked, at0.copy(walker.position).setY(walker.position.y - 0.2), heading, 0);
@@ -1122,6 +1175,7 @@ export async function start(hero: HTMLElement) {
       held %= POSE;
       pose();
     }
+    fly(dt);
     marker.visible = !!goal;
     if (goal) marker.position.set(goal.x, 0.45, goal.z);
 

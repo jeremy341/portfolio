@@ -156,7 +156,6 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
   // Each house gets its own group, so that pointing at it can be told apart.
   const places: Place[] = [];
   const refs = new Map<string, Ref[]>();
-  const signs = new Map<string, THREE.Mesh>();
   const rest = new Set(bricks);
   for (const { id, x, z, w, d, top, face } of houses) {
     const own = bricks.filter((b) => b.x >= x - 1 && b.x + b.w <= x + w + 1 && b.z >= z - 1 && b.z + b.d <= z + d + 1);
@@ -179,13 +178,12 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
     board.position.set(front.x + (ox * PLATE) / 2, PLATE + H * 6.5, front.z + (oz * PLATE) / 2);
     board.rotation.y = Math.atan2(ox, oz);
     group.add(board);
-    signs.set(id, board);
     const door = front.clone().add(new THREE.Vector3(ox * 2.5, 0, oz * 2.5));
     places.push({ id, group, door, hinge, box: new THREE.Box3(new THREE.Vector3(x - 0.5, 0, z - 0.5), new THREE.Vector3(x + w + 0.5, top, z + d + 0.5)) });
   }
   draw(scene, [...rest], EDGE, refs);
 
-  // Everything that can be smashed, as one thing each.
+  // Everything that can be smashed, which is everything built but the houses, as one thing each.
   const parts = new Map<string, Brick[]>();
   for (const b of bricks) if (b.of) (parts.get(b.of) ?? parts.set(b.of, []).get(b.of)!).push(b);
   const nothing = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -196,8 +194,6 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
         mesh.setMatrixAt(index, whole ? matrix : nothing);
         mesh.instanceMatrix.needsUpdate = true;
       }
-      const board = signs.get(id);
-      if (board) board.visible = whole;
     };
     things.set(id, {
       x0: Math.min(...mine.map((b) => b.x)), x1: Math.max(...mine.map((b) => b.x + b.w)),
@@ -205,14 +201,7 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
       hide: () => set(false),
       show: () => set(true),
       pieces() {
-        const made: THREE.Object3D[] = mine.filter((b) => b.part !== "4162").map((b) => pieceOf(b, id.startsWith("tree") || id.startsWith("flower") ? EDGE : HOUSE_EDGE));
-        const board = signs.get(id);
-        if (board) {
-          const copy = board.clone();
-          copy.visible = true;
-          made.push(copy);
-        }
-        return made;
+        return mine.map((b) => pieceOf(b, id.startsWith("name") ? HOUSE_EDGE : EDGE));
       },
     });
   }

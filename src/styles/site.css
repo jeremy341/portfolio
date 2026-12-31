@@ -4504,3 +4504,28 @@ html.is-photo .site-header {
 .world-build {
   bottom: 34px;
 }
+
+/* With a keyboard the town needs few buttons; the rest are for thumbs. */
+@media (hover: hover) and (pointer: fine) {
+  .world-bar .touch-only:not(#_) {
+    display: none;
+  }
+}
+@media (max-width: 759px) {
+  .world-bar button[data-act="smash"]:not(#_),
+  .world-bar button[data-act="build"]:not(#_) {
+    bottom: 42px;
+    width: 88px;
+    min-width: 0;
+    height: 56px;
+    margin: 0;
+    padding: 0 6px;
+  }
+  .world-bar button[data-act="smash"]:not(#_) {
+    right: var(--pad);
+    bottom: 108px;
+  }
+  .world-bar button[data-act="build"]:not(#_) {
+    left: var(--pad);
+  }
+}
