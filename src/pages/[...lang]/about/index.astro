@@ -17,13 +17,12 @@ const hello = [...contact.direct, ...contact.profiles].map((row) => ({
   icon: row.href.startsWith("mailto:") ? "email" : (icons[row.host.replace(/^www\./, "")] ?? "cv"),
 }));
 
-// 88x31 buttons. Other people's are loaded from their own sites, so they stay up to date.
-const coolPeople = [
+// 88x31 buttons: two cool people and mine. Theirs load from their own sites, so they stay up to date.
+const buttons = [
   { name: "stelle.codes", href: "https://stelle.codes/", image: "https://stelle.codes/button.png" },
   { name: "3kh0.net", href: "https://3kh0.net/", image: "https://3kh0.net/button.png" },
+  { name: site.name, href: "/buttons/yoshi-jeremy.gif", image: "/buttons/yoshi-jeremy.gif" },
 ];
-// My button, for anyone who wants to link here.
-const mine = "/buttons/yoshi-jeremy.gif";
 
 const schema = [
   { "@type": "ProfilePage", name: t.aboutTitle, url: canonical(url(lang, "/about/")), inLanguage: t.htmlLang, mainEntity: personNode(lang) },
@@ -34,7 +33,7 @@ const schema = [
 <Base title={t.aboutTitle} description={t.aboutDescription(site.name)} schema={schema} lang={lang}>
   <div class="about">
     <div class="about-me">
-      <h1 class="page-title">{t.aboutTitle}</h1>
+      <h1 class="sr-only">{t.aboutTitle}</h1>
 
       <section class="about-card prose" aria-label={t.aboutTitle}>
         <p class="about-hello">{about.profile}</p>
@@ -56,20 +55,42 @@ const schema = [
         </ul>
       </section>
 
-      <div class="buttons-88">
-        <p>
-          <span>{t.coolPeople}</span>
-          {coolPeople.map((person) => (
-            <a href={person.href}><img src={person.image} width="88" height="31" alt={person.name} loading="lazy" referrerpolicy="no-referrer" /></a>
-          ))}
-        </p>
-        <p>
-          <span>{t.myButton}</span>
-          <a href={mine}><img src={mine} width="88" height="31" alt={site.name} /></a>
-        </p>
+      <div class="belt-88">
+        <span>{t.coolPeople}</span>
+        <div class="belt-window">
+          <ul data-belt>
+            {buttons.map((button) => (
+              <li>
+                <a href={button.href}><img src={button.image} width="88" height="31" alt={button.name} referrerpolicy="no-referrer" /></a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
 
     <BrickJerry lang={lang} />
   </div>
 </Base>
+
+<script>
+  // The buttons drift by, fading in on one side and out on the other. A second copy follows the
+  // first so the loop has no seam; it stops under the pointer or keyboard, and for reduced motion.
+  const belt = document.querySelector<HTMLElement>("[data-belt]");
+  if (belt && belt.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const width = belt.scrollWidth + parseFloat(getComputedStyle(belt).columnGap);
+    for (const item of [...belt.children]) {
+      const copy = item.cloneNode(true) as HTMLElement;
+      copy.setAttribute("aria-hidden", "true");
+      copy.querySelector("a")!.tabIndex = -1;
+      belt.append(copy);
+    }
+    belt.parentElement!.classList.add("is-moving");
+    const drift = belt.animate(
+      { transform: ["translateX(0)", `translateX(${-width}px)`] },
+      { duration: width * 35, iterations: Infinity },
+    );
+    for (const stop of ["pointerenter", "focusin"]) belt.addEventListener(stop, () => drift.pause());
+    for (const go of ["pointerleave", "focusout"]) belt.addEventListener(go, () => drift.play());
+  }
+</script>
