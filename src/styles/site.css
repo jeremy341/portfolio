@@ -3883,3 +3883,24 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
 :is(#studs, .world-bar button[data-world-sound])::after {
   content: "";
 }
+
+/* Walk up to someone and their card opens: name, age and pronouns, favourite phrase. */
+.town-tag p.is-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+  text-align: left;
+  white-space: normal;
+}
+.town-tag p.is-card[hidden] {
+  display: none;
+}
+.town-tag p.is-card strong {
+  font-size: 0.95rem;
+}
+.town-tag p.is-card span,
+.town-tag p.is-card small {
+  color: #555c60;
+  font-size: 0.72rem;
+}

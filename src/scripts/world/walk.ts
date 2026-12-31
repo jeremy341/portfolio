@@ -527,7 +527,7 @@ export async function start(hero: HTMLElement) {
 
   // Neighbours and, if the site has a guest book, the figures visitors moved in.
   const gathering = places.find((p) => p.id === "visitors")!.door;
-  const guests = visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, home: gathering, chatter: JSON.parse(hero.dataset.chatter ?? "[]"), speech: JSON.parse(hero.dataset.speech ?? '{"replies":[],"bump":""}'), waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
+  const guests = visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, home: gathering, chatter: JSON.parse(hero.dataset.chatter ?? "[]"), speech: JSON.parse(hero.dataset.speech ?? '{"replies":[],"bump":"","madeUp":"","neighbours":[]}'), waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
 
   // Biscuit is parked: its code stays in biscuit.ts, and the switch brings it back.
   const BISCUIT = false;

@@ -17,6 +17,8 @@ interface Entry {
   pronouns?: string;
   phrase?: string;
   look: Look;
+  /** One of the made-up neighbours, not a visitor. */
+  invented?: boolean;
 }
 
 // Who lives here anyway. Their clothes are picked afresh on every visit.
@@ -43,7 +45,7 @@ export function visitors(api: string | undefined, town: {
   /** Lines said when two figures meet, in pairs: one says, the other answers. */
   chatter: string[];
   /** What a figure says when spoken to, and when walked into. */
-  speech: { replies: string[]; bump: string };
+  speech: { replies: string[]; bump: string; madeUp: string; neighbours: Pick<Entry, "age" | "pronouns" | "phrase">[] };
   /** Whether the player is waving, so a neighbour can wave back. */
   waving: () => boolean;
   scale: number;
@@ -98,7 +100,10 @@ export function visitors(api: string | undefined, town: {
       if (response?.ok) entries = ((await response.json()) as Entry[]).sort(() => Math.random() - 0.5).slice(0, MOST);
     } catch {} // the neighbours come either way
     if (entries.length < NEIGHBOURS.length)
-      entries = [...entries, ...NEIGHBOURS.slice(entries.length).map((name) => ({ name, look: neighbour() }))];
+      entries = [
+        ...entries,
+        ...NEIGHBOURS.slice(entries.length).map((name) => ({ name, look: neighbour(), ...town.speech.neighbours[NEIGHBOURS.indexOf(name)], invented: true })),
+      ];
     const shapes = await loadShapes(true);
     for (const [i, entry] of entries.entries()) {
       // The first few wait by the visitors' house; everyone else turns up anywhere.
@@ -125,9 +130,16 @@ export function visitors(api: string | undefined, town: {
     const tag = document.createElement("div");
     tag.className = "town-tag";
     const note = Object.assign(document.createElement("p"), { hidden: true });
-    // Who they are, then what they like to say.
+    // The card: who they are, then their favourite phrase. A made-up neighbour says so.
+    const line = (tag: "strong" | "span" | "q" | "small", text: string) => Object.assign(document.createElement(tag), { textContent: text });
     const about = [entry.age, entry.pronouns].filter(Boolean).join(" · ");
-    const card = [about, entry.phrase && `“${entry.phrase}”`].filter(Boolean).join("\n");
+    const card = [
+      line("strong", entry.name),
+      ...(about ? [line("span", about)] : []),
+      ...(entry.phrase ? [line("q", entry.phrase)] : []),
+      ...(entry.invented ? [line("small", town.speech.madeUp)] : []),
+    ];
+    let shown = "";
     const name = Object.assign(document.createElement("button"), { type: "button", textContent: entry.name });
     let pinned = false;
     name.addEventListener("click", () => (pinned = !pinned));
@@ -207,9 +219,14 @@ export function visitors(api: string | undefined, town: {
       tag.hidden = spot.z > 1 || Math.abs(spot.x) > 1.05 || Math.abs(spot.y) > 1.05 || away < 4;
       tag.style.left = `${((spot.x + 1) / 2) * town.holder.clientWidth}px`;
       tag.style.top = `${((1 - spot.y) / 2) * town.holder.clientHeight}px`;
-      const words = heard > 0 ? said : near || pinned ? card || me.line : me.line;
-      note.textContent = words;
-      note.hidden = !words;
+      // Something being said comes first; otherwise the card, for whoever is standing near.
+      const words = heard > 0 ? said : near || pinned ? "card" : me.line;
+      if (words !== shown) {
+        shown = words;
+        note.classList.toggle("is-card", words === "card");
+        note.replaceChildren(...(words === "card" ? card : [words]));
+        note.hidden = !words;
+      }
     });
   }
 
