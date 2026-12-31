@@ -30,7 +30,7 @@ test("a figure waits for approval, then walks the town, and its sender can take 
 
   assert.equal((await fetch(`${base}/admin/list`, { headers: { authorization: "Bearer wrong" } })).status, 401);
   assert.equal((await post(`/admin/${id}/approve`, {}, { authorization: `Bearer ${token}` })).status, 200);
-  assert.deepEqual(await town(), [{ id, name: "Ada", age: 17, pronouns: "they/them", knows: "friend", phrase: "hi there", link: "https://github.com/ada", look }]);
+  assert.deepEqual(await town(), [{ id, number: 1, name: "Ada", age: 17, pronouns: "they/them", knows: "friend", phrase: "hi there", link: "https://github.com/ada", look }]);
 
   assert.equal((await post("/visitors", { name: "Bo", age: "900", look })).status, 201);
   assert.equal((await post("/visitors", { name: "Cy", age: "900", look })).status, 429, "only so many an hour");
@@ -49,5 +49,27 @@ test("a browser has one figure: sending again replaces it", async (t) => {
   await send("First");
   await send("Second");
   const all = await (await fetch(`${base}/admin/list`, { headers: { authorization: `Bearer ${token}` } })).json();
-  assert.deepEqual(all.map((v) => v.name), ["Second"]);
+  assert.deepEqual(all.map((v) => [v.number, v.name]), [[1, "Second"]], "the same browser keeps its number");
+});
+
+test("numbers follow the order of arrival and are never given out twice", async (t) => {
+  const file = join(mkdtempSync(join(tmpdir(), "guests-")), "v.json");
+  const open = async () => {
+    const server = guestbook({ file, token, perHour: 10 });
+    await new Promise((done) => server.listen(0, "127.0.0.1", done));
+    t.after(() => server.close());
+    return `http://127.0.0.1:${server.address().port}`;
+  };
+  let base = await open();
+  const send = async (name) =>
+    (await fetch(`${base}/visitors`, { method: "POST", headers: { origin: site }, body: JSON.stringify({ name, look }) })).json();
+  const first = await send("First");
+  const second = await send("Second");
+  assert.deepEqual([first.number, second.number], [1, 2]);
+  await fetch(`${base}/visitors/${second.id}/remove`, { method: "POST", body: JSON.stringify({ key: second.key }) });
+  base = await open(); // a restart
+  assert.equal((await send("Third")).number, 3);
+  const owner = { authorization: `Bearer ${token}` };
+  await fetch(`${base}/admin/${first.id}/approve`, { method: "POST", headers: owner });
+  assert.deepEqual((await (await fetch(`${base}/visitors/all`)).json()).map((v) => [v.number, v.name]), [[1, "First"]]);
 });

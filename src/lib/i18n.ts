@@ -62,7 +62,8 @@ const en = {
     open: "Open",
     wardrobe: "Wardrobe",
     visitors: "Visitors",
-    visitorsLine: "Figures that walked into the town. Move yours in from the editor.",
+    visitorsLine: "Everyone who has moved in, numbered in the order they came.",
+    hallOpen: "Open the showcase",
     wardrobeLine: "Dress a figure of your own. It walks the town with you.",
     aboutLine: "Who I am, and a brick figure you can take apart.",
   },
@@ -86,6 +87,7 @@ const en = {
   speech: {
     replies: ["Hey! Nice to meet you.", "Have you been inside the houses yet?", "Try pressing B. It tickles.", "Jerry built all of this.", "Pick up a brick, I dare you."],
     profile: { close: "Close", knows: "To Jerry", age: "Age", turn: "Turn around", drag: "Drag to turn" },
+    hall: { title: "Visitors", search: "Search a name or number", close: "Close", none: "Nobody by that name or number.", neighbour: "Neighbour" },
     neighbours: [
       { age: 16, pronouns: "she/her", knows: "Neighbour", phrase: "One more brick." },
       { age: 17, pronouns: "he/him", knows: "Neighbour", phrase: "It worked yesterday." },
@@ -361,7 +363,8 @@ const de: Strings = {
     open: "Öffnen:",
     wardrobe: "Kleiderschrank",
     visitors: "Besucher",
-    visitorsLine: "Figuren, die in die Stadt gezogen sind. Zieh deine über den Editor ein.",
+    visitorsLine: "Alle, die eingezogen sind, nummeriert in der Reihenfolge ihrer Ankunft.",
+    hallOpen: "Vitrine öffnen",
     wardrobeLine: "Zieh deine eigene Figur an. Sie läuft mit dir durch die Stadt.",
     aboutLine: "Wer ich bin, und eine Figur zum Auseinandernehmen.",
   },
@@ -385,6 +388,7 @@ const de: Strings = {
   speech: {
     replies: ["Hey! Schön, dich zu sehen.", "Warst du schon in den Häusern?", "Drück mal B. Das kitzelt.", "Jerry hat das alles gebaut.", "Heb ruhig einen Stein auf."],
     profile: { close: "Schließen", knows: "Für Jerry", age: "Alter", turn: "Umdrehen", drag: "Zum Drehen ziehen" },
+    hall: { title: "Besucher", search: "Name oder Nummer suchen", close: "Schließen", none: "Niemand mit diesem Namen oder dieser Nummer.", neighbour: "Nachbarschaft" },
     neighbours: [
       { age: 16, pronouns: "sie/ihr", knows: "Nachbarschaft", phrase: "Noch ein Stein." },
       { age: 17, pronouns: "er/ihm", knows: "Nachbarschaft", phrase: "Gestern ging es noch." },

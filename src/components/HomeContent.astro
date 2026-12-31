@@ -63,7 +63,11 @@ const lines: Record<string, string[]> = {
       <div class="world-card" data-card={id} data-name={name} hidden>
         <h2>{name}</h2>
         <ul>{lines[id].map((line) => <li>{line}</li>)}</ul>
-        <a href={url(lang, path)}>{t.world.open} {name} →</a>
+        {id === "visitors" ? (
+          <button type="button" data-open-hall>{t.world.hallOpen} →</button>
+        ) : (
+          <a href={url(lang, path)}>{t.world.open} {name} →</a>
+        )}
       </div>
     ))}
     <button type="button" class="npc-tag" data-chat-open hidden><strong>Biscuit</strong> {t.biscuit.talk}</button>

@@ -6,6 +6,7 @@ import { FEET, loadShapes, makeFigure } from "../figure";
 import { START, swatches, valid, type Look } from "../../lib/figure-look";
 import { motionAllowed } from "../motion";
 import { bumpsInto, ELBOW_ROOM } from "./crowd";
+import { hallSheet, type HallWords } from "./hall";
 import { profileSheet, type Profile, type ProfileWords } from "./profile";
 
 const MOST = 24; // figures walking at once, to keep the town quick
@@ -40,7 +41,7 @@ export function visitors(api: string | undefined, town: {
   /** Lines said when two figures meet, in pairs: one says, the other answers. */
   chatter: string[];
   /** What a figure says when spoken to, and when walked into. */
-  speech: { replies: string[]; bump: string; profile: ProfileWords; neighbours: Pick<Entry, "age" | "pronouns" | "knows" | "phrase">[] };
+  speech: { replies: string[]; bump: string; profile: ProfileWords; hall: HallWords; neighbours: Pick<Entry, "age" | "pronouns" | "knows" | "phrase">[] };
   /** Whether the player is waving, so a neighbour can wave back. */
   waving: () => boolean;
   scale: number;
@@ -97,18 +98,34 @@ export function visitors(api: string | undefined, town: {
     return null;
   };
 
+  const residents: Entry[] = NEIGHBOURS.map((name, i) => ({ name, look: neighbour(), ...town.speech.neighbours[i] }));
+  const shapesReady = loadShapes(true).then((loaded) => (parts = loaded));
+  const openHall = hallSheet(town.holder, town.speech.hall, {
+    /** Everyone approved; the neighbours stand in while nobody has moved in. */
+    async residents() {
+      try {
+        const response = api ? await fetch(`${api}/visitors/all`) : null;
+        const everyone = response?.ok ? ((await response.json()) as Entry[]) : [];
+        if (everyone.length) return everyone.map((entry) => ({ ...entry, look: valid(entry.look) }));
+      } catch {} // the neighbours are always at home
+      return residents;
+    },
+    async shapes(look) {
+      await shapesReady;
+      await fetchFor(parts, look);
+      return parts;
+    },
+    show: (who) => openProfile(who, who.look),
+  });
+
   async function arrive() {
     let entries: Entry[] = [];
     try {
       const response = api ? await fetch(`${api}/visitors`) : null;
       if (response?.ok) entries = ((await response.json()) as Entry[]).sort(() => Math.random() - 0.5).slice(0, MOST);
     } catch {} // the neighbours come either way
-    if (entries.length < NEIGHBOURS.length)
-      entries = [
-        ...entries,
-        ...NEIGHBOURS.slice(entries.length).map((name) => ({ name, look: neighbour(), ...town.speech.neighbours[NEIGHBOURS.indexOf(name)] })),
-      ];
-    const shapes = (parts = await loadShapes(true));
+    if (entries.length < NEIGHBOURS.length) entries = [...entries, ...residents.slice(entries.length)];
+    const shapes = await shapesReady;
     for (const [i, entry] of entries.entries()) {
       // The first few wait by the visitors' house; everyone else turns up anywhere.
       const at = (i < 3 ? anywhere(town.home) : null) ?? anywhere();
@@ -263,6 +280,7 @@ export function visitors(api: string | undefined, town: {
 
   void arrive().catch(() => {}); // the town works without its guests
   return {
+    hall: () => void openHall(),
     update(dt: number) {
       chat(dt);
       folk.forEach((move) => move(dt));
