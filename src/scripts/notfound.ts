@@ -1,6 +1,7 @@
 // The 404 page: the number built from bricks, one piece short, with me looking for it. Put the
 // piece back and it is whole; knock it over and it builds itself again. Without 3D the plain number stays.
 import * as THREE from "three";
+import { idle } from "./idle";
 import { play } from "./brick-sound";
 import { FEET, loadShapes, makeFigure } from "./figure";
 import { motionAllowed } from "./motion";
@@ -23,7 +24,7 @@ interface Piece {
 
 async function start(stage: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight("#ffffff", "#8d897c", 1.8));
@@ -178,7 +179,9 @@ async function start(stage: HTMLElement) {
   }).observe(stage);
 
   const clock = new THREE.Clock();
-  renderer.setAnimationLoop(() => {
+  const still = idle(30);
+  renderer.setAnimationLoop((time) => {
+    if (still(time)) return;
     const dt = Math.min(clock.getDelta(), 0.05);
     world.rotation.y += (turn * 0.35 - world.rotation.y) * Math.min(1, dt * 5);
     figure.look[0].rotation.y += (turn * 0.9 - figure.look[0].rotation.y) * Math.min(1, dt * 5);

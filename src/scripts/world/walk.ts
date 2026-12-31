@@ -51,7 +51,7 @@ export async function start(hero: HTMLElement) {
   const { places, loose, things } = island(scene, world.title, seed);
   const canvas = renderer.domElement;
 
-  const me = makeFigure(shapes, await fetchFor(shapes, savedLook()));
+  const me = makeFigure(shapes, await fetchFor(shapes, savedLook()), true);
   me.root.rotation.x = Math.PI;
   me.root.scale.setScalar(1 / 20);
   me.root.position.y = FEET / 20;

@@ -21,6 +21,8 @@ function lettering() {
     g.font = "900 34px system-ui, sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
+    // The corners lie outside a stud's round top; its side takes its colour from one.
+    if (shade) for (const [x, y] of [[0, 0], [116, 0], [0, 116], [116, 116]]) (g.fillStyle = "#fff"), g.fillRect(x, y, 12, 12);
     if (shade) (g.fillStyle = shade), g.fillText("JERRY", 66, 68);
     g.fillStyle = ink;
     g.fillText("JERRY", 64, 65);
@@ -64,11 +66,11 @@ export function hollow(w: number, h: number, d: number) {
   if (w > 1 && d > 1) {
     const ring = [[TUBE.inner, 0], [TUBE.outer, 0], [TUBE.outer, tall], [TUBE.inner, tall], [TUBE.inner, 0]].map(([x, y]) => new THREE.Vector2(x, y));
     for (let i = 1; i < w; i++)
-      for (let j = 1; j < d; j++) parts.push(new THREE.LatheGeometry(ring, 20).translate(i - w / 2, -h / 2, j - d / 2));
+      for (let j = 1; j < d; j++) parts.push(new THREE.LatheGeometry(ring, 10).translate(i - w / 2, -h / 2, j - d / 2));
   } else
     for (let i = 1; i < Math.max(w, d); i++) {
       const along = i - Math.max(w, d) / 2;
-      parts.push(new THREE.CylinderGeometry(PIN, PIN, tall, 14).translate(w > 1 ? along : 0, low, w > 1 ? 0 : along));
+      parts.push(new THREE.CylinderGeometry(PIN, PIN, tall, 8).translate(w > 1 ? along : 0, low, w > 1 ? 0 : along));
     }
   // The lathe and the boxes shade differently, so each face keeps its own corners.
   return mergeGeometries(parts.map((part) => part.toNonIndexed()));

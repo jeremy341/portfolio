@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { play } from "../brick-sound";
 import { motionAllowed } from "../motion";
 import { PLATE } from "./layout";
+import { flatten } from "./flatten";
 import { brickMesh, H, plastic } from "./town";
 
 export type PartId = "gpu" | "ram" | "fan";
@@ -162,6 +163,11 @@ export function pc(scene: THREE.Scene) {
   const lidHome = new THREE.Vector3(0, PLATE + H * 6, 0);
   const lidAside = new THREE.Vector3(-3.6, 0, 3.2);
   lid.position.copy(lidAside);
+  // The desk and the case stand still, so each is one shape; the lid and what glows do not.
+  lid.userData.moves = tower.userData.moves = true;
+  for (const child of tower.children) if (child instanceof THREE.Mesh && child.material === glow) child.userData.moves = true;
+  flatten(tower, true);
+  flatten(desk, true);
 
   const spins: THREE.Object3D[] = [];
   const glint = () => new THREE.Mesh(new THREE.OctahedronGeometry(0.45), new THREE.MeshBasicMaterial({ color: "#ffffff" }));

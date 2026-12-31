@@ -3,13 +3,14 @@
 import * as THREE from "three";
 import { fetchFor } from "../codes";
 import { FEET, loadShapes, makeFigure } from "../figure";
+import { flatten } from "./flatten";
 import { START, swatches, valid, type Look } from "../../lib/figure-look";
 import { motionAllowed } from "../motion";
 import { bumpsInto, ELBOW_ROOM } from "./crowd";
 import { hallSheet, type HallWords } from "./hall";
 import { profileSheet, type Profile, type ProfileWords } from "./profile";
 
-const MOST = 24; // figures walking at once, to keep the town quick
+const MOST = 12; // figures walking at once, to keep the town quick
 const POSE = 1 / 12;
 const SPEED = 3.5;
 
@@ -132,12 +133,14 @@ export function visitors(api: string | undefined, town: {
       if (!at) continue;
       try {
         const look = await fetchFor(shapes, valid(entry.look));
-        add(makeFigure(shapes, look), { ...entry, look: look ?? START }, at);
+        add(makeFigure(shapes, look, true), { ...entry, look: look ?? START }, at);
       } catch {} // a figure whose parts can't be fetched stays away
     }
   }
 
   function add(figure: ReturnType<typeof makeFigure>, entry: Entry, at: THREE.Vector3) {
+    flatten(figure.root);
+    const size = { w: 0, h: 0 }; // of the name tag
     figure.root.rotation.x = Math.PI;
     figure.root.scale.setScalar(1 / 20);
     figure.root.position.y = FEET / 20;
@@ -257,10 +260,12 @@ export function visitors(api: string | undefined, town: {
       spot.copy(walker.position).setY(walker.position.y + 6).project(town.camera);
       const away = town.camera.position.distanceTo(walker.position);
       tag.hidden = spot.z > 1 || Math.abs(spot.x) > 1.05 || Math.abs(spot.y) > 1.05 || away < 4;
-      // Kept on screen and clear of the top bar.
-      const half = tag.offsetWidth / 2 + 8;
+      // Kept on screen and clear of the top bar. Its size is only read when it changes, as asking
+      // the page on every frame makes it lay itself out again and again.
+      if (!size.w && !tag.hidden) size.w = tag.offsetWidth, (size.h = tag.offsetHeight);
+      const half = size.w / 2 + 8;
       tag.style.left = `${THREE.MathUtils.clamp(((spot.x + 1) / 2) * town.holder.clientWidth, half, town.holder.clientWidth - half)}px`;
-      tag.style.top = `${Math.max(((1 - spot.y) / 2) * town.holder.clientHeight, tag.offsetHeight + 84)}px`;
+      tag.style.top = `${Math.max(((1 - spot.y) / 2) * town.holder.clientHeight, size.h + 84)}px`;
       const words = heard > 0 ? said : me.line;
       if (words !== shown) {
         shown = words;
@@ -269,6 +274,7 @@ export function visitors(api: string | undefined, town: {
         unsaid.textContent = words;
         note.hidden = !words;
         tag.classList.toggle("is-talking", !!words);
+        size.w = 0;
       }
       if (spoken < words.length || (words && !typed.textContent)) {
         spoken = Math.min(words.length, spoken + dt * 40);

@@ -1,7 +1,8 @@
 // The brick town, drawn: an island with a house for each section, shared by the walkable world
 // and the diorama. Where the bricks go is in layout.ts.
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { hollow, studded, STUD } from "../bricks";
 import { H, PLATE, SIZE, layout, studCells, type Brick } from "./layout";
 import type { Thing } from "./smash";
@@ -34,19 +35,58 @@ function slopeShape(w: number, h: number, kind: NonNullable<Brick["slope"]>) {
   return geometry;
 }
 
+/** A brick's body with its edges taken off flat: 44 triangles, where rounding them took 300. */
+function chamfered(w: number, h: number, d: number, e: number) {
+  const corners: THREE.Vector3[] = [];
+  for (const x of [-1, 1])
+    for (const y of [-1, 1])
+      for (const z of [-1, 1]) {
+        const [a, b, c] = [(x * w) / 2, (y * h) / 2, (z * d) / 2];
+        corners.push(new THREE.Vector3(a, b - y * e, c - z * e), new THREE.Vector3(a - x * e, b, c - z * e), new THREE.Vector3(a - x * e, b - y * e, c));
+      }
+  return new ConvexGeometry(corners);
+}
+
 const boxes = new Map<string, THREE.BufferGeometry>();
 const shape = (b: Brick, edge: number) => {
   const key = `${b.w},${b.h},${b.d},${b.slope},${edge}`;
   let g = boxes.get(key);
-  if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.slope.endsWith("x") || b.slope === "ridge-z" ? b.d : b.w, b.h, b.slope) : new RoundedBoxGeometry(b.w, b.h, b.d, 2, edge)));
+  if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.slope.endsWith("x") || b.slope === "ridge-z" ? b.d : b.w, b.h, b.slope) : chamfered(b.w, b.h, b.d, edge)));
   return g;
 };
-// Ten sides are round enough at this size, and the underside is never seen.
-const stud = new THREE.CylinderGeometry(STUD.radius, STUD.radius, STUD.height, 10);
-stud.groups.pop();
-stud.setIndex(Array.from(stud.index!.array.slice(0, stud.groups.reduce((n, g) => n + g.count, 0))));
-const CHUNK = 48; // studs are drawn a patch at a time, so those out of view are skipped
+// Eight sides are round enough up close and six from further off. The underside is never seen.
+function peg(sides: number) {
+  const g = new THREE.CylinderGeometry(STUD.radius, STUD.radius, STUD.height, sides);
+  g.index = new THREE.BufferAttribute(Uint16Array.from(g.index!.array.slice(0, g.groups[0].count + g.groups[1].count)), 1);
+  // Top and side are one draw: the side takes its colour from a plain corner of the stamp.
+  const uv = g.getAttribute("uv");
+  for (let i = 0; i < (sides + 1) * 2; i++) uv.setXY(i, 0.03, 0.03);
+  g.clearGroups();
+  return g;
+}
+const stud = peg(8);
+const distant = peg(6);
+const CHUNK = 24; // studs are drawn a patch at a time, so those out of view are skipped
+const NEAR = 45; // closer than this to a patch of ground, its studs are the rounder ones
 
+const painted = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 });
+/** A brick's body where it stands, its colour in its corners, ready to be joined to others. */
+function baked(b: Brick, edge: number) {
+  const whole = shape(b, edge);
+  const source = whole.index ? whole.toNonIndexed() : whole;
+  const made = new THREE.BufferGeometry();
+  made.setAttribute("position", source.getAttribute("position").clone());
+  made.setAttribute("normal", source.getAttribute("normal").clone());
+  made.translate(b.x + b.w / 2, b.y + b.h / 2, b.z + b.d / 2);
+  const { r, g, b: blue } = new THREE.Color(C[b.c] ?? b.c);
+  const count = made.getAttribute("position").count;
+  const colours = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) colours.set([r, g, blue], i * 3);
+  made.setAttribute("color", new THREE.BufferAttribute(colours, 3));
+  return made;
+}
+
+type Spot = { at: THREE.Vector3; of?: string; c: string };
 type Ref = { mesh: THREE.InstancedMesh; index: number; matrix: THREE.Matrix4 };
 
 /** One brick of the town as a mesh of its own, where it stands. */
@@ -57,7 +97,7 @@ function pieceOf(b: Brick, edge: number) {
   piece.castShadow = piece.receiveShadow = true;
   const cells = studCells(b);
   if (cells.length) {
-    const tops = new THREE.InstancedMesh(stud, studded(material), cells.length);
+    const tops = new THREE.InstancedMesh(stud, studded(material)[1], cells.length);
     const at = new THREE.Matrix4();
     cells.forEach(([x, z], i) => tops.setMatrixAt(i, at.makeTranslation(x + 0.5 - piece.position.x, b.h / 2 + STUD.height / 2, z + 0.5 - piece.position.z)));
     tops.castShadow = true;
@@ -76,32 +116,59 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<str
   for (const b of [...list, ...cover])
     for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) taken.add(`${b.x + i},${b.y.toFixed(1)},${b.z + j}`);
   const kinds = new Map<string, Brick[]>();
-  const studs = new Map<string, { at: THREE.Vector3; of?: string }[]>();
+  const studs = new Map<string, Spot[]>();
   const push = <T,>(map: Map<string, T[]>, key: string, value: T) => (map.get(key) ?? map.set(key, []).get(key)!).push(value);
+  // What can never come apart is one shape per patch; only what can is drawn brick by brick.
+  const fixed = new Map<string, THREE.BufferGeometry[]>();
   for (const b of list) {
-    push(kinds, `${b.w},${b.h},${b.d},${b.slope},${b.c}`, b);
+    if (b.of && refs) push(kinds, `${b.w},${b.h},${b.d},${b.slope}`, b);
+    else push(fixed, `${Math.floor(b.x / 48)},${Math.floor(b.z / 48)}`, baked(b, edge));
     for (const [x, z] of studCells(b)) {
       if (taken.has(`${x},${(b.y + b.h).toFixed(1)},${z}`)) continue;
-      push(studs, `${b.c}|${Math.floor(x / CHUNK)},${Math.floor(z / CHUNK)}`, { at: new THREE.Vector3(x + 0.5, b.y + b.h + STUD.height / 2, z + 0.5), of: b.of });
+      push(studs, `${Math.floor(x / CHUNK)},${Math.floor(z / CHUNK)}`, { at: new THREE.Vector3(x + 0.5, b.y + b.h + STUD.height / 2, z + 0.5), of: b.of, c: b.c });
     }
   }
   const matrix = new THREE.Matrix4();
-  const instanced = (geometry: THREE.BufferGeometry, c: string, list: { at: THREE.Vector3; of?: string }[]) => {
-    const material = plastic(c) as THREE.MeshStandardMaterial;
-    const m = new THREE.InstancedMesh(geometry, geometry === stud ? studded(material) : material, list.length);
-    list.forEach(({ at, of }, i) => {
-      m.setMatrixAt(i, matrix.makeTranslation(at.x, at.y, at.z));
+  const colour = new THREE.Color();
+  // One white plastic for them all; each copy carries its own colour.
+  const white = plastic("#ffffff") as THREE.MeshStandardMaterial;
+  const instanced = (geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], list: Spot[], origin?: THREE.Vector3) => {
+    const m = new THREE.InstancedMesh(geometry, material, list.length);
+    list.forEach(({ at, of, c }, i) => {
+      matrix.makeTranslation(at.x - (origin?.x ?? 0), at.y - (origin?.y ?? 0), at.z - (origin?.z ?? 0));
+      m.setMatrixAt(i, matrix);
+      m.setColorAt(i, colour.set(C[c] ?? c));
       if (of && refs) push(refs, of, { mesh: m, index: i, matrix: matrix.clone() });
     });
-    m.castShadow = !cover.length; // the ground's studs cast nothing worth its price
     m.receiveShadow = true;
-    group.add(m);
+    return m;
   };
   for (const [, same] of kinds) {
     const b = same[0];
-    instanced(shape(b, edge), b.c, same.map((k) => ({ at: new THREE.Vector3(k.x + k.w / 2, k.y + k.h / 2, k.z + k.d / 2), of: k.of })));
+    const m = instanced(shape(b, edge), white, same.map((k) => ({ at: new THREE.Vector3(k.x + k.w / 2, k.y + k.h / 2, k.z + k.d / 2), of: k.of, c: k.c })));
+    m.castShadow = true;
+    group.add(m);
   }
-  for (const [key, at] of studs) instanced(stud, key.split("|")[0], at);
+  for (const [, shapes] of fixed) {
+    const m = new THREE.Mesh(mergeGeometries(shapes), painted);
+    m.castShadow = m.receiveShadow = true;
+    group.add(m);
+    for (const shape of shapes) shape.dispose();
+  }
+  // Studs cast no shadows: at this size they are barely seen, and there are thousands.
+  for (const [, at] of studs) {
+    if (!cover.length) {
+      group.add(instanced(stud, studded(white)[1], at));
+      continue;
+    }
+    // The ground changes to the plainer stud further off.
+    const centre = at.reduce((sum, s) => sum.add(s.at), new THREE.Vector3()).divideScalar(at.length);
+    const patch = new THREE.LOD();
+    patch.position.copy(centre);
+    patch.addLevel(instanced(stud, studded(white)[1], at, centre), 0);
+    patch.addLevel(instanced(distant, studded(white)[1], at, centre), NEAR);
+    group.add(patch);
+  }
   return group;
 }
 
@@ -148,10 +215,11 @@ export function brickMesh(parent: THREE.Object3D, w: number, d: number, c: strin
   const material = plastic(c) as THREE.MeshStandardMaterial;
   const shell = new THREE.Mesh(hollow(w, h, d), material);
   shell.position.y = h / 2;
-  const tops = new THREE.InstancedMesh(stud, studded(material), w * d);
+  const tops = new THREE.InstancedMesh(stud, studded(material)[1], w * d);
   const at = new THREE.Matrix4();
   for (let i = 0; i < w * d; i++) tops.setMatrixAt(i, at.makeTranslation((i % w) + 0.5 - w / 2, h + STUD.height / 2, Math.floor(i / w) + 0.5 - d / 2));
-  for (const mesh of [shell, tops]) (mesh.castShadow = mesh.receiveShadow = true), group.add(mesh);
+  for (const mesh of [shell, tops]) (mesh.receiveShadow = true), group.add(mesh);
+  shell.castShadow = true;
   return group;
 }
 
@@ -224,7 +292,7 @@ export function stage(scene: THREE.Scene, holder: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NeutralToneMapping;
   holder.prepend(renderer.domElement);
   renderer.domElement.setAttribute("aria-hidden", "true");

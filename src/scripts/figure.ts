@@ -84,7 +84,7 @@ function glasses(material: THREE.Material) {
   const onHead = (x: number, y: number, radius = 14.1) => new THREE.Vector3(x, y + 1.1, -Math.sqrt(radius * radius - x * x));
   const tube = (points: THREE.Vector3[], thickness: number, closed = false) => {
     const curve = new THREE.CatmullRomCurve3(points, closed, "catmullrom", 0.2);
-    const piece = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, thickness, 10, closed), material);
+    const piece = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, thickness, 6, closed), material);
     piece.castShadow = true;
     made.add(piece);
   };
@@ -123,9 +123,11 @@ export const PRINT: Record<string, string> = { "0": "#141416", "6": "#583927", "
 
 /** The figure, with the groups that can be moved: me, or with a look a visitor's own.
  *  The caller turns it upright and scales it. */
-export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom: Look | null = null) {
-  const plastic = (color: string) =>
-    new THREE.MeshPhysicalMaterial({ color, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
+export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom: Look | null = null, simple = false) {
+  // Small on screen, as in the town, a figure does without the second, glossy coat.
+  const coat = (made: THREE.MeshStandardMaterialParameters, gloss: number, rough = 0.2): THREE.MeshStandardMaterial =>
+    simple ? new THREE.MeshStandardMaterial(made) : new THREE.MeshPhysicalMaterial({ ...made, clearcoat: gloss, clearcoatRoughness: rough });
+  const plastic = (color: string) => coat({ color, roughness: 0.3, side: THREE.DoubleSide }, 0.5);
   const skin = plastic(custom?.skin ?? "#aa7d55");
   // LEGO's own colours, as LDraw lists them.
   const black = plastic("#141416");
@@ -133,7 +135,7 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
   const jeans = plastic(custom?.legs ?? "#141416");
   const white = plastic("#f4f4f4");
   const frames = plastic("#0b0b0c");
-  const hairPlastic = new THREE.MeshPhysicalMaterial({ color: custom?.hairColour ?? "#141211", roughness: 0.55, clearcoat: 0.15, side: THREE.DoubleSide });
+  const hairPlastic = coat({ color: custom?.hairColour ?? "#141211", roughness: 0.55, side: THREE.DoubleSide }, 0.15, 0);
 
   const group = (parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
     const made = new THREE.Group();
@@ -157,7 +159,7 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
     return made;
   };
   const decal = (texture: THREE.Texture) =>
-    new THREE.MeshPhysicalMaterial({ map: texture, transparent: true, roughness: 0.3, clearcoat: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
+    coat({ map: texture, transparent: true, roughness: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }, 0.5, 0);
   const torso = part(0, 0, 0, 0, -18, 0);
   const chest = custom?.print && shapes[custom.print] ? custom.print : "973";
   mesh(torso, shapes[chest], jacket);
@@ -179,7 +181,7 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
     // Cloth is less shiny than the rest, which keeps the black from reading as blue.
     const cloth = black.clone();
     cloth.roughness = 0.6;
-    cloth.clearcoat = 0.1;
+    if (cloth instanceof THREE.MeshPhysicalMaterial) cloth.clearcoat = 0.1;
     cloth.envMapIntensity = 0.5;
     mesh(torso, shapes["15428"], cloth);
   }
