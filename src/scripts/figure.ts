@@ -202,13 +202,19 @@ export function makeFigure(shapes: Record<string, THREE.BufferGeometry>, custom:
     printed(hair, custom.hair);
   }
 
+  // The hand's wrist peg is longer than our thin-walled arm is deep, and would poke out at the
+  // elbow, so it is cut short inside the sleeve.
+  const stub = shapes["3820"].clone();
+  const points = stub.getAttribute("position");
+  for (let i = 0; i < points.count; i++) points.setZ(i, Math.min(points.getZ(i), 5));
+
   const arms: THREE.Group[] = [];
   const hands: THREE.Mesh[] = [];
   for (const side of [-1, 1]) {
     const swing = group(part(side * 15.55, 8, 0, side * 30, -18, 0));
     arms.push(swing);
     mesh(swing, shapes[side < 0 ? "3818" : "3819"], jacket).rotation.z = side < 0 ? 0.172 : -0.172;
-    const hand = mesh(swing, shapes["3820"], skin);
+    const hand = mesh(swing, stub, skin);
     const k = side < 0 ? 1 : -1;
     hand.quaternion.setFromRotationMatrix(
       new THREE.Matrix4().set(0.985, 0.123 * k, -0.12 * k, 0, -0.17 * k, 0.71, -0.696, 0, 0, 0.707, 0.707, 0, 0, 0, 0, 1),

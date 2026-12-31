@@ -16,7 +16,6 @@ import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
 import { biscuit } from "./biscuit";
-import { bursts } from "./bursts";
 
 const POSE = 1 / 15; // seconds each pose is held, as in a brick film
 const SWING = 0.82; // how far a leg swings, in radians
@@ -452,6 +451,22 @@ export async function start(hero: HTMLElement) {
   const cheer = () => {
     if (!jumps && !apart) wave = 18;
   };
+  // How far below its joint each piece reaches when turned (the figure's y points down).
+  const corners = me.parts.map(({ group }) => {
+    group.updateWorldMatrix(true, true);
+    const back = group.matrixWorld.clone().invert();
+    const box = new THREE.Box3();
+    group.traverse((node) => {
+      const { geometry } = node as THREE.Mesh;
+      if (!geometry) return;
+      geometry.computeBoundingBox();
+      box.union(geometry.boundingBox!.clone().applyMatrix4(back.clone().multiply(node.matrixWorld)));
+    });
+    if (box.isEmpty()) return [];
+    return [box.min.x, box.max.x].flatMap((x) => [box.min.y, box.max.y].map((y) => ({ x, y })));
+  });
+  const reach = (i: number, spin: number) => Math.max(0, ...corners[i].map((c) => c.x * Math.sin(spin) + c.y * Math.cos(spin)));
+  const lie: number[] = [];
   // Falls into its parts, the way a figure does, and clicks back together.
   const breakApart = () => {
     if (apart || jumps || first) return;
@@ -459,15 +474,17 @@ export async function start(hero: HTMLElement) {
     if (carried) return; // nowhere to set the brick down
     apart = APART;
     sitting = false;
-    for (const part of me.parts)
-      part.out.set(part.home.x + (Math.random() - 0.5) * 110, FEET - 6, part.home.z + (Math.random() - 0.5) * 110);
+    // Each piece ends up lying where its own lowest point just touches the ground.
+    me.parts.forEach((part, i) => {
+      const spin = i % 2 ? Math.PI / 2 : -Math.PI / 2;
+      lie[i] = spin;
+      part.out.set(part.home.x + (Math.random() - 0.5) * 110, FEET - reach(i, spin), part.home.z + (Math.random() - 0.5) * 110);
+    });
     play("break", 0.9);
-    if (motionAllowed()) spray.pop(walker.position, 14);
   };
   world.ui.querySelector("[data-world-jump]")!.addEventListener("click", jump);
   world.ui.querySelector("[data-world-grab]")!.addEventListener("click", grab);
 
-  const spray = bursts(scene);
   const marker = new THREE.Mesh(new THREE.TorusGeometry(1, 0.18, 8, 32), new THREE.MeshBasicMaterial({ color: "#f7ce33" }));
   marker.rotation.x = Math.PI / 2;
   scene.add(marker);
@@ -494,10 +511,9 @@ export async function start(hero: HTMLElement) {
   let landing = 0; // poses left of taking a landing
   const pose = () => {
     const calm = !motionAllowed();
-    spray.step(POSE);
     // A figure that has come apart tumbles as it lies, turned a notch at a time.
     me.parts.forEach(({ group }, i) => {
-      const spin = apart > APART * 0.35 && !calm ? (i % 2 ? 1 : -1) * Math.min(1.4, (APART - apart) * 5) : 0;
+      const spin = apart > APART * 0.35 ? (calm ? lie[i] : Math.sign(lie[i]) * Math.min(Math.abs(lie[i]), (APART - apart) * 6)) : 0;
       group.rotation.z = spin;
     });
     const stride = walking && !jumps && !sitting;
@@ -617,7 +633,6 @@ export async function start(hero: HTMLElement) {
         rise = jumps = flip = 0;
         landing = motionAllowed() ? 2 : 0;
         play("step1", 0.7, 0, 0.8);
-        if (motionAllowed()) spray.pop(walker.position, 5);
       }
     } else if (!stand) walker.position.y = under;
     // Standing still on studs, the feet click onto them, the way a real figure stands.
@@ -638,8 +653,12 @@ export async function start(hero: HTMLElement) {
     if (apart) {
       apart = Math.max(0, apart - dt);
       const broken = apart > APART * 0.35;
-      for (const part of me.parts) part.group.position.lerp(broken ? part.out : part.home, 1 - Math.exp(-dt * (broken ? 9 : 14)));
-      if (!apart) for (const part of me.parts) part.group.position.copy(part.home);
+      me.parts.forEach((part, i) => {
+        part.group.position.lerp(broken ? part.out : part.home, 1 - Math.exp(-dt * (broken ? 9 : 14)));
+        // Never through the ground, however far a piece has turned on the way.
+        if (broken) part.group.position.y = Math.min(part.group.position.y, FEET - reach(i, part.group.rotation.z));
+      });
+      if (!apart) for (const part of me.parts) part.group.position.copy(part.home), (part.group.rotation.z = 0);
     }
     held += dt;
     if (held >= POSE) {
