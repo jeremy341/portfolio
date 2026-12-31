@@ -49,7 +49,7 @@ export async function start(hero: HTMLElement) {
   const { renderer, camera, resize } = stage(scene, holder);
   // Every visit shuffles the town: the houses swap places, always facing inwards.
   const seed = Math.floor(Math.random() * 1e9);
-  const { places, loose, things, studsWithin } = island(scene, world.title, seed);
+  const { places, loose, things, studsFor } = island(scene, world.title, seed);
   const canvas = renderer.domElement;
 
   const me = makeFigure(shapes, await fetchFor(shapes, savedLook()));
@@ -1001,9 +1001,9 @@ export async function start(hero: HTMLElement) {
   // Shadows follow the held poses rather than every frame, and quality steps down if need be.
   renderer.shadowMap.autoUpdate = false;
   const sun = scene.children.find((c): c is THREE.DirectionalLight => c instanceof THREE.DirectionalLight && c.castShadow)!;
+  let studScale = 0;
   const sharpness = (level: number) => {
-    const { ratio, shadows, near } = LEVELS[level];
-    studsWithin(near);
+    const { ratio, shadows } = LEVELS[level];
     renderer.setPixelRatio(Math.min(devicePixelRatio, ratio));
     sun.shadow.mapSize.set(shadows, shadows);
     resize();
@@ -1242,6 +1242,8 @@ export async function start(hero: HTMLElement) {
     }
     const fov = THREE.MathUtils.lerp(orbitFov, FOV_FIRST, mix);
     if (camera.fov !== fov) (camera.fov = fov), camera.updateProjectionMatrix();
+    const scale = canvas.height / Math.tan(THREE.MathUtils.degToRad(fov) / 2);
+    if (scale !== studScale) studsFor((studScale = scale));
     walker.visible = mix < 0.7;
     guests.update(dt);
     dino.update(dt);

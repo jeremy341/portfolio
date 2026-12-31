@@ -1,10 +1,10 @@
 // Keeps the town smooth on slower machines: when frames come too slowly for a while, it gives
 // up a little sharpness. It never goes below one dot a pixel or drops the shadows, and only
-// ever steps down, so it never flickers. `near`: how close ground studs have the finest circle.
+// ever steps down, so it never flickers.
 export const LEVELS = [
-  { ratio: 2, shadows: 3072, near: 60 },
-  { ratio: 1.5, shadows: 3072, near: 40 },
-  { ratio: 1, shadows: 2048, near: 30 },
+  { ratio: 2, shadows: 3072 },
+  { ratio: 1.5, shadows: 3072 },
+  { ratio: 1, shadows: 2048 },
 ];
 const SLOW = 1 / 30; // seconds a frame
 const WINDOW = 3; // seconds judged at a time

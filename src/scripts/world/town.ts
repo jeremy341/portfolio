@@ -5,7 +5,7 @@ import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { hollow, studded, STUD } from "../bricks";
 import { H, PLATE, SIZE, layout, studCells, type Brick } from "./layout";
-import { LEVELS } from "./quality";
+import { fromDistances, SIDES } from "./stud-detail";
 import { buried, sealedStuds, studKey, type Side } from "./hidden";
 import type { Thing } from "./smash";
 
@@ -81,8 +81,7 @@ function peg(sides: number) {
   return g;
 }
 const stud = peg(24);
-const closest = peg(32); // on the ground right by the camera
-const distant = peg(14);
+const rounds = SIDES.map(peg); // for the ground, where the roundness follows the size on screen
 const CHUNK = 24; // studs are drawn a patch at a time, so those out of view are skipped
 
 const painted = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 });
@@ -202,10 +201,10 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<str
     const centre = at.reduce((sum, s) => sum.add(s.at), new THREE.Vector3()).divideScalar(at.length);
     const patch = new THREE.LOD();
     patch.position.copy(centre);
-    for (const [geometry, from] of [[closest, 0], [distant, LEVELS[0].near]] as const) {
+    for (const geometry of rounds) {
       const studsThere = instanced(geometry, studded(white)[1], at);
       studsThere.position.copy(centre).negate();
-      patch.addLevel(studsThere, from, 0.05);
+      patch.addLevel(studsThere, 0, 0.05); // how far off is set once the screen is known
     }
     patches.push(patch);
     group.add(patch);
@@ -272,9 +271,14 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
   const baseplate: Brick = { x: -SIZE.x, y: -PLATE, z: -SIZE.z, w: SIZE.x * 2, h: PLATE, d: SIZE.z * 2, c: ground[0].c, studs: true };
   const patches: THREE.LOD[] = [];
   const sealed = sealedStuds(bricks);
-  draw(scene, [baseplate], EDGE, undefined, bricks.filter((b) => !b.of && b.y === 0 && !b.fit), patches);
-  /** How close to the camera the ground's studs have their finest circle. */
-  const studsWithin = (near: number) => patches.forEach((patch) => (patch.levels[1].distance = near));
+  const floor = draw(scene, [baseplate], EDGE, undefined, bricks.filter((b) => !b.of && b.y === 0 && !b.fit), patches);
+  // Drawn after what stands on it, so the graphics chip needn't colour the ground that's covered.
+  for (const child of floor.children) if (child instanceof THREE.Mesh && !(child instanceof THREE.InstancedMesh)) child.renderOrder = 1;
+  /** Gives the ground's studs the roundness that a screen of this scale can show. */
+  const studsFor = (scale: number) => {
+    const from = fromDistances(scale);
+    for (const patch of patches) patch.levels.forEach((level, i) => (level.distance = from[i]));
+  };
   // Each house gets its own group, so that pointing at it can be told apart.
   const places: Place[] = [];
   const refs = new Map<string, Ref[]>();
@@ -339,7 +343,7 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
     group.position.set(x + w / 2, 0, z + d / 2);
     return { group, x, y: 0, z, w, d };
   });
-  return { places, loose, things, studsWithin };
+  return { places, loose, things, studsFor };
 }
 
 export function stage(scene: THREE.Scene, holder: HTMLElement) {
