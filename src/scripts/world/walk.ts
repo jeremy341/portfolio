@@ -496,6 +496,7 @@ export async function start(hero: HTMLElement) {
     if (carried) put();
     if (carried) return; // nowhere to set the brick down
     apart = APART;
+    play("break");
     sitting = false;
     // Thrown all around: each piece its own way, five to ten studs out, and it ends up lying
     // with its lowest point on whatever is there. A wall or a tree stops it short.
@@ -681,10 +682,7 @@ export async function start(hero: HTMLElement) {
     }
     flip = Math.max(0, flip - dt);
     if (apart) {
-      const was = APART - apart;
       apart = Math.max(0, apart - dt);
-      if (was < FLIGHT && APART - apart >= FLIGHT) play("rummage", 0.5);
-      if (was < APART - BACK && APART - apart >= APART - BACK) play("snap", 0.8, BACK * 0.7);
       if (!apart) for (const part of me.parts) part.group.position.copy(part.home), (part.group.rotation.z = 0);
     }
     held += dt;

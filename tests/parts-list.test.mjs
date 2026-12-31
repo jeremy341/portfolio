@@ -14,3 +14,8 @@ test("the parts list names every piece and only exports checked numbers", () => 
   assert.ok(csv.includes("3815,1,1"), "hips in blue");
   assert.ok(!csv.some((line) => line.startsWith("973,") || line.startsWith("3626bp0d,")));
 });
+
+test("falling apart still plays the breaking sound", async () => {
+  const walk = await (await import("node:fs/promises")).readFile(new URL("../src/scripts/world/walk.ts", import.meta.url), "utf8");
+  assert.match(walk.slice(walk.indexOf("const breakApart")), /play\("break"\)/);
+});

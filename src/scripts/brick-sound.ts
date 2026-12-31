@@ -1,12 +1,12 @@
 // Brick noises: short clips cut from recordings of real bricks (public/sfx).
-export type Noise = "break" | "step1" | "step2" | "snap" | "click" | "pick" | "rummage";
+export type Noise = "break" | "step1" | "step2" | "snap" | "click" | "pick";
 
 let sound = true;
 try {
   sound = localStorage.getItem("brick-sound") !== "off";
 } catch {}
 
-const NAMES: Noise[] = ["break", "step1", "step2", "snap", "click", "pick", "rummage"];
+const NAMES: Noise[] = ["break", "step1", "step2", "snap", "click", "pick"];
 let audio: AudioContext | undefined;
 const clips = new Map<Noise, Promise<AudioBuffer | null>>();
 function load(name: Noise) {
@@ -32,7 +32,8 @@ export function play(name: Noise, loud = 1, delay = 0, rate = 1) {
     if (!buffer || !audio) return;
     const source = audio.createBufferSource();
     source.buffer = buffer;
-    source.playbackRate.value = rate * (0.96 + Math.random() * 0.08);
+    // The crash is played exactly as recorded; the little clicks vary.
+    source.playbackRate.value = name === "break" ? rate : rate * (0.96 + Math.random() * 0.08);
     const gain = audio.createGain();
     gain.gain.value = loud;
     source.connect(gain).connect(audio.destination);
