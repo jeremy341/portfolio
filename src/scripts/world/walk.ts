@@ -362,7 +362,7 @@ export async function start(hero: HTMLElement) {
   /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
   const floorAt = (x: number, z: number) =>
     loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), stash.top(x, z), rig400.top(x, z)));
-  const smasher = smashing(scene, things, (x, z) => land.surface(x, z));
+  const smasher = smashing(scene, things, (x, z) => land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0));
   const land = terrain(seed, smasher.gone);
   /** A brick too high to step onto, where a figure standing here would be in it. */
   const inBrick = (x: number, z: number, feet: number) =>
@@ -664,7 +664,7 @@ export async function start(hero: HTMLElement) {
     heading = Math.atan2((thing.x0 + thing.x1) / 2 - walker.position.x, (thing.z0 + thing.z1) / 2 - walker.position.z);
     proud = 1.2;
     smasher.smash(id);
-    pending = { thing, wait: 1.8 };
+    pending = { thing, wait: 2.4 };
   };
   const rebuild = (dt: number) => {
     if (!pending) return;
