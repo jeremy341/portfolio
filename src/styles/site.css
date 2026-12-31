@@ -3851,3 +3851,13 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
   justify-content: flex-start;
   text-align: left;
 }
+
+/* Never part of a stud: the brand takes its set width like the others, and "round" keeps the
+   count whole even where a layout squeezes a brick. */
+.brand {
+  display: inline-block;
+}
+
+:is(#studs, [data-studs])::before {
+  background-repeat: round no-repeat;
+}
