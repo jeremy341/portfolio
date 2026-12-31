@@ -16,7 +16,8 @@ import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
 import { REBUILD, smashing, type Thing } from "./smash";
-import { flights } from "./flight";
+import { hands } from "./master";
+import { LEVELS, governor } from "./quality";
 import { builder } from "./build";
 import { pc } from "./pc";
 import { secret } from "./secret";
@@ -44,7 +45,7 @@ export async function start(hero: HTMLElement) {
   const world = open(hero);
   const holder = hero.querySelector<HTMLElement>("[data-ground]")!;
   const scene = new THREE.Scene();
-  const { renderer, camera } = stage(scene, holder);
+  const { renderer, camera, resize } = stage(scene, holder);
   // Every visit shuffles the town: the houses swap places, always facing inwards.
   const seed = Math.floor(Math.random() * 1e9);
   const { places, loose, things } = island(scene, world.title, seed);
@@ -104,14 +105,12 @@ export async function start(hero: HTMLElement) {
   const middle = walker.position.clone().setY(walker.position.y + 4);
   const snap = () => Object.assign(now, want);
   let peek = 0;
-  let building3: THREE.Vector3 | null = null; // what is being master-built
   const follow = (dt: number) => {
     const ease = motionAllowed() ? 1 - Math.exp(-dt * 10) : 1;
     now.yaw += Math.atan2(Math.sin(want.yaw - now.yaw), Math.cos(want.yaw - now.yaw)) * ease;
     now.pitch += (want.pitch - now.pitch) * ease;
     now.distance += (want.distance - now.distance) * ease;
-    // Watching a build, the camera holds on what is being built rather than chasing the builder.
-    middle.lerp(building3 ? from.copy(building3) : from.copy(walker.position).setY(walker.position.y + 4), ease);
+    middle.lerp(from.copy(walker.position).setY(walker.position.y + 4), ease);
     // Behind the name wall it looks from higher up, over the top of it.
     peek += ((walker.position.z < NAME_Z && Math.abs(walker.position.x) < 50 ? 1 : 0) - peek) * ease * 0.5;
     const pitch = now.pitch + Math.max(0, 1.2 - now.pitch) * peek;
@@ -218,7 +217,7 @@ export async function start(hero: HTMLElement) {
     if (event.target instanceof HTMLElement && event.target.matches("input, textarea, [role=combobox]")) return;
     if (document.querySelector("dialog[open]")) return;
     const k = event.key.toLowerCase();
-    if (flight.on) return;
+    if (master.on) return;
     // Space and letters belong to a focused button or link, not to the figure.
     const onControl = event.target instanceof HTMLElement && event.target.matches("button, a");
     if (moves[k]) {
@@ -448,7 +447,7 @@ export async function start(hero: HTMLElement) {
   };
   const grab = () => {
     if (apart) return;
-    if (flight.on) return;
+    if (master.on) return;
     if (riding) return void (jumps || dismount());
     if (yard.on) return void yard.place();
     if (carried) return put();
@@ -648,12 +647,11 @@ export async function start(hero: HTMLElement) {
     five = 14;
     play("snap", 0.9, 0.25, 1.2);
   };
-  // Smashes what is faced. By the pieces, the figure builds it back: zipping round it while
-  // the bricks whirl into place. The bush hides the skateboard, and only this gets it out.
-  const flight = flights(scene);
+  // Smashes what is faced. By the pieces, the figure builds it back by hand. The bush hides the skateboard, and only this gets it out.
+  const master = hands(scene);
   let pending: { thing: Thing; wait: number } | null = null;
   const smash = () => {
-    if (apart || riding || flight.on) return;
+    if (apart || riding || master.on) return;
     if (stash.near(walker.position)) {
       if (carried) put();
       return unlock();
@@ -672,32 +670,34 @@ export async function start(hero: HTMLElement) {
     pending.wait -= dt;
     if (pending.wait > 0 || apart || riding || jumps) return;
     const { x, z } = walker.position;
-    const thing = smasher.rebuild(x, z);
+    const heap = smasher.rebuild(x, z);
     pending = null;
-    if (!thing || !motionAllowed()) return;
-    setFirst(false);
+    if (!heap || !motionAllowed()) return;
+    const { thing, colours } = heap;
     if (carried) put();
     goal = null;
     wanted = undefined;
     dancing = sitting = false;
     keys.clear();
-    const centre = new THREE.Vector3((thing.x0 + thing.x1) / 2, walker.position.y, (thing.z0 + thing.z1) / 2);
-    const radius = Math.max(thing.x1 - thing.x0, thing.z1 - thing.z0) / 2 + 3.5;
-    flight.start(centre, radius, 7, walker.position, REBUILD);
+    heading = Math.atan2((thing.x0 + thing.x1) / 2 - x, (thing.z0 + thing.z1) / 2 - z);
+    // The blur is in the colours of the arms and of what is being built.
+    const own: THREE.Color[] = [];
+    for (const arm of me.arms) arm.traverse((part) => part instanceof THREE.Mesh && !Array.isArray(part.material) && own.push((part.material as THREE.MeshStandardMaterial).color));
+    master.start(REBUILD, colours.flatMap((c, i) => (own.length ? [c, own[i % own.length]] : [c])));
   };
-  /** The figure in the air: stretched out, arms ahead, legs trailing. */
-  const fly = (dt: number) => {
-    const now = flight.update(dt);
-    building3 = now && !now.done ? now.centre.clone().setY(now.centre.y + 4) : null;
-    if (!now) return;
-    walker.position.copy(now.at);
-    heading = turning = now.heading;
-    walker.rotation.y = turning;
-    const stretched = now.done ? 0 : 1;
-    flipper.rotation.x = stretched * (1.15 - now.dive);
-    me.arms.forEach((arm, i) => (arm.rotation.x = stretched * (i ? -2.9 : -2.5)));
-    me.legs.forEach((leg, i) => (leg.rotation.x = stretched * (i ? 0.35 : 0.05)));
-    if (now.done) (landing = 2), (proud = 1.5), play("step1", 0.8, 0, 0.8);
+  /** Over the figure's usual pose: hands flying, hips bobbing, and a hop when it is done. */
+  const work = (dt: number) => {
+    if (!master.on) return;
+    const now = master.update(dt, walker.position, heading, me.arms);
+    if (now) {
+      body.position.y = -MIDDLE + now.bob;
+      body.rotation.set(now.lean, now.twist, 0);
+    } else {
+      body.rotation.set(0, 0, 0);
+      proud = 1.5;
+      if (!apart && jumps === 0) (rise = 13), (jumps = 1);
+      play("snap", 0.9, 0, 1.25);
+    }
   };
   // --- building ----------------------------------------------------------------
   const yard = builder(scene, camera, { loose, restingY, taken: land.taken, topmost, who: () => walker.position, someone: (x, z) => guests.blocks(x, z) });
@@ -706,7 +706,7 @@ export async function start(hero: HTMLElement) {
   const pressed = (attr: string, value: string) =>
     bar.querySelectorAll(`[${attr}]`).forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute(attr) === value)));
   const building = (on: boolean) => {
-    if (on && (riding || apart || flight.on)) return;
+    if (on && (riding || apart || master.on)) return;
     if (on && carried) put();
     bar.hidden = !on;
     hero.classList.toggle("is-building", on);
@@ -784,7 +784,7 @@ export async function start(hero: HTMLElement) {
     });
 
   const jump = () => {
-    if (apart || flight.on) return;
+    if (apart || master.on) return;
     if (sitting) return void (sitting = false);
     if (riding) {
       // An ollie; asked again in the air, a kickflip.
@@ -996,6 +996,20 @@ export async function start(hero: HTMLElement) {
     }
   };
 
+  // Shadows follow the held poses rather than every frame, and quality steps down if need be.
+  renderer.shadowMap.autoUpdate = false;
+  const sun = scene.children.find((c): c is THREE.DirectionalLight => c instanceof THREE.DirectionalLight && c.castShadow)!;
+  const sharpness = (level: number) => {
+    const { ratio, shadows } = LEVELS[level];
+    renderer.setPixelRatio(Math.min(devicePixelRatio, ratio));
+    sun.castShadow = shadows > 0;
+    if (shadows && sun.shadow.mapSize.x !== shadows) sun.shadow.mapSize.set(shadows, shadows), sun.shadow.map?.dispose(), (sun.shadow.map = null);
+    resize();
+  };
+  const watch = governor();
+  sharpness(0);
+  let drawn = 0; // when the last frame was
+  let shaded = 0; // seconds since the shadows were redone
   const clock = new THREE.Clock();
   const direction = new THREE.Vector3();
   const before = new THREE.Vector3();
@@ -1004,8 +1018,14 @@ export async function start(hero: HTMLElement) {
   const gaze3 = new THREE.Vector3();
   let blend = 0; // 0 outside, 1 behind the figure's eyes
   const pace = new THREE.Vector3();
-  renderer.setAnimationLoop(() => {
-    const dt = Math.min(clock.getDelta(), 0.05);
+  renderer.setAnimationLoop((time) => {
+    // A 120 Hz screen needs no more than 60, and nothing moves behind an open window.
+    if (time - drawn < 1000 / 66 || document.querySelector("dialog[open]")) return;
+    drawn = time;
+    const since = clock.getDelta();
+    const slower = watch(since);
+    if (slower !== null) sharpness(slower);
+    const dt = Math.min(since, 0.05);
     let x = 0;
     let z = 0;
     for (const k of keys) if (moves[k]) (x += moves[k][0]), (z += moves[k][1]);
@@ -1035,7 +1055,7 @@ export async function start(hero: HTMLElement) {
     if (dancing && direction.lengthSq() > 0) (dancing = false), guests.dance(false);
     smasher.update(dt, walker.position);
     rebuild(dt);
-    if (flight.on) (goal = null), keys.clear(), pace.set(0, 0, 0), (rise = jumps = 0);
+    if (master.on) (goal = null), keys.clear(), pace.set(0, 0, 0), (rise = jumps = 0);
     if (yard.on && first && document.pointerLockElement) yard.aim(0, 0);
     let moved = false;
     before.copy(walker.position);
@@ -1124,7 +1144,7 @@ export async function start(hero: HTMLElement) {
     if (moved) walked += Math.hypot(walker.position.x - before.x, walker.position.z - before.z);
     // Gravity, and landing on whatever is below.
     const under = floorAt(walker.position.x, walker.position.z);
-    if (flight.on) {
+    if (master.on) {
       stand = null;
     } else if (sitting && seat) {
       const glide = motionAllowed() ? 1 - Math.exp(-dt * 16) : 1;
@@ -1144,7 +1164,7 @@ export async function start(hero: HTMLElement) {
       }
     } else if (!stand) walker.position.y = under;
     // Standing still on studs, the feet click onto them, the way a real figure stands.
-    still = flight.on || moved || goal || keys.size || jumps || sitting || apart || first || carried || riding ? 0 : still + dt;
+    still = master.on || moved || goal || keys.size || jumps || sitting || apart || first || carried || riding ? 0 : still + dt;
     if (!still) stand = null;
     else if (still > 0.25 && !stand) {
       const spot = seatNear(surfaceAt, blocked, at0.copy(walker.position).setY(walker.position.y - 0.2), heading, 0);
@@ -1175,7 +1195,7 @@ export async function start(hero: HTMLElement) {
       held %= POSE;
       pose();
     }
-    fly(dt);
+    work(dt);
     marker.visible = !!goal;
     if (goal) marker.position.set(goal.x, 0.45, goal.z);
 
@@ -1211,6 +1231,8 @@ export async function start(hero: HTMLElement) {
     walker.visible = mix < 0.7;
     guests.update(dt);
     dino.update(dt);
+    shaded += dt;
+    if (shaded >= 1 / 30) (shaded = 0), (renderer.shadowMap.needsUpdate = true);
     renderer.render(scene, camera);
   });
 }

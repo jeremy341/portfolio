@@ -131,7 +131,10 @@ export function pc(scene: THREE.Scene) {
   desk.add(face);
   // The keyboard, key by key, and the mouse.
   brick(desk, 6, 2, "dark", -3, top, 1.6);
-  for (let i = 0; i < 11; i++) for (let j = 0; j < 3; j++) box(desk, 0.4, 0.2, 0.4, plastic("white"), -5.5 + i * 0.5, top + PLATE + 0.1, 1.1 + j * 0.5);
+  const keycaps = new THREE.InstancedMesh(new THREE.BoxGeometry(0.4, 0.2, 0.4), plastic("white"), 33);
+  const cap = new THREE.Matrix4();
+  for (let i = 0; i < 33; i++) keycaps.setMatrixAt(i, cap.makeTranslation(-5.5 + (i % 11) * 0.5, top + PLATE + 0.1, 1.1 + Math.floor(i / 11) * 0.5));
+  desk.add(keycaps);
   brick(desk, 1, 2, "black", 1, top, 1.6);
   // A red mug, so that somebody sits here.
   brick(desk, 1, 1, "red", -7, top, 1.5, H);
