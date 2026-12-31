@@ -2,7 +2,7 @@
 // the start, and answers questions from a fixed list (no server, no AI).
 import * as THREE from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
-import { clack } from "../brick-sound";
+import { play } from "../brick-sound";
 import { motionAllowed } from "../motion";
 
 const HOME = { x: 9, z: 17 };
@@ -63,7 +63,7 @@ export function biscuit(town: {
   const reply = (topic: number) => {
     const button = panel.querySelectorAll<HTMLElement>("[data-topic]")[topic];
     say("me", topics[topic]?.answer ?? log.dataset.unknown!, button?.parentElement?.querySelector<HTMLElement>(`[data-link="${topic}"]`)?.querySelector("a"));
-    clack(900, 0.15);
+    play("click", 0.3, 0, 1.4);
   };
   const open = () => {
     if (!ready) return false;

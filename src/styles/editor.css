@@ -543,33 +543,26 @@ body:has(.editor) .site-footer {
   --ink: #1b2a34;
 }
 
-/* A plate seen from above: each stud is lit from the top left and casts to the bottom right. */
+/* The side panels are smooth white tiles, so only the page itself is a studded plate. */
 .editor .ed-panel {
-  --plate: #cdd2d6;
   border: 0;
   border-radius: 6px;
-  background:
-    radial-gradient(circle at 12px 12px, var(--plate) 0 6px, transparent 6.5px),
-    radial-gradient(circle at 11px 11px, rgb(255 255 255 / 0.9) 0 6.5px, transparent 7px),
-    radial-gradient(circle at 13.5px 14px, rgb(0 0 0 / 0.2) 0 7px, transparent 8px),
-    var(--plate);
-  background-size: 24px 24px;
+  background: #fff;
   box-shadow: var(--lip);
 }
 
-/* Headings and notes sit on smooth white tiles, so they stay easy to read. */
-.editor .ed-left h1,
-.editor .ed-head,
-.editor .ed-sign header,
-.editor .ed-sign form,
-.editor .ed-panel .ed-small,
-.editor .ed-colours,
-.editor .ed-town {
-  padding: 8px 12px;
-  border-radius: 4px;
-  background: #fff;
+.editor .ed-left h1 {
+  padding: 8px 12px 12px;
+  border-radius: 3px;
   box-shadow: var(--lip);
-  padding-bottom: 12px;
+}
+
+.editor .ed-town {
+  margin-top: 4px;
+}
+
+.editor .ed-left .ed-small {
+  margin-top: auto;
 }
 
 .editor .ed-left h1 {
@@ -617,9 +610,10 @@ body:has(.editor) .site-footer {
   box-shadow: var(--pressed);
 }
 
+/* Four bricks of one size, one above the other, each with room for its studs. */
 .editor .ed-slots {
-  gap: 12px;
-  padding: 8px 3px 5px;
+  gap: 18px;
+  padding: 12px 3px 6px;
 }
 
 /* One colour of brick for each part of the figure. */
@@ -654,9 +648,8 @@ body:has(.editor) .site-footer {
   border-radius: 4px;
 }
 
-/* The chosen one stands proud of the others. */
+/* The chosen one is ringed. */
 .editor .ed-slots button[aria-pressed="true"] {
-  translate: 8px 0;
   outline: 3px solid var(--ink);
 }
 
@@ -687,7 +680,7 @@ body:has(.editor) .site-footer {
 }
 
 .editor .ed-grid button {
-  border: 3px solid transparent;
+  border: 3px solid #e4e7e9;
   border-radius: 4px;
   background-color: #fff;
   box-shadow: var(--lip);
@@ -762,4 +755,77 @@ body:has(.editor) .site-footer {
 
 .editor .ed-sign .ed-bar button {
   --brick: #cdd2d6;
+}
+
+/* Three whole studs on each section's brick. */
+:is(#studs, .editor .ed-slots button)::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 9px;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent 20%, var(--brick) 20% 74%, color-mix(in srgb, var(--brick), #000 14%) 74% 80%, transparent 80%);
+  background-size: 64px 100%;
+  background-repeat: round no-repeat;
+  box-shadow: none;
+}
+
+/* On a white panel the filter words need a tone of their own. */
+.editor .ed-quick button:not([aria-pressed="true"]) {
+  --brick: #e4e7e9;
+}
+
+/* The parts list: a plain sheet to read off while sorting bricks. */
+.ed-parts {
+  width: min(560px, 92vw);
+  padding: 20px;
+  border: 2px solid #1b2a34;
+  border-radius: 4px;
+}
+.ed-parts::backdrop {
+  background: rgb(27 42 52 / 0.5);
+}
+.ed-parts table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.ed-parts th,
+.ed-parts td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #e4e7e9;
+  text-align: left;
+}
+.ed-parts i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 1px solid #1b2a34;
+  border-radius: 50%;
+}
+.ed-parts p {
+  font-size: 0.75rem;
+}
+.ed-parts-actions {
+  display: flex;
+  gap: 10px;
+}
+.ed-parts-actions button {
+  padding: 8px 14px;
+  border: 2px solid #1b2a34;
+  border-radius: 3px;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ed-parts[open] {
+  margin: auto;
+}
+.editor .ed-bar button {
+  padding-inline: 12px;
 }

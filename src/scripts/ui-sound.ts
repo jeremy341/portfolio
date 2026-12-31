@@ -1,5 +1,5 @@
 // A brick clicks when you press something: one for a button, two for going to another page.
-import { clack, soundSwitch } from "./brick-sound";
+import { play, soundSwitch } from "./brick-sound";
 
 document.querySelectorAll<HTMLButtonElement>("[data-sound]").forEach(soundSwitch);
 
@@ -9,9 +9,9 @@ function press(target: EventTarget | null) {
   const pressed = (target as Element | null)?.closest?.("a[href], button, summary");
   if (!pressed || pressed.closest(QUIET)) return;
   if (pressed.matches("a")) {
-    clack(420, 0.35);
-    clack(620, 0.3, 0.07);
-  } else clack(560, 0.35);
+    play("click", 0.6);
+    play("snap", 0.6, 0.08);
+  } else play("click", 0.6);
 }
 // Played on the way down, so it is heard before the next page takes over. A finger only counts
 // once it lifts, or scrolling would click too.

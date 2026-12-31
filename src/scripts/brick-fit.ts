@@ -2,7 +2,7 @@
 // place 20 wide, and a stud 12 wide and 4 tall; a brick is always a whole number of studs long.
 // So the button's height sets the unit, and its width is rounded up to whole studs.
 const BRICKS =
-  ".brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .buttons a, .town-tag button, .world-bar button, .brick-actions button, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type='submit']";
+  ".brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .buttons a, .town-tag button, .world-bar button, .brick-actions button, .ed-bar button, .ed-movein, .ed-sign [type='submit']";
 
 function fit(element: HTMLElement) {
   element.style.width = "";

@@ -5,7 +5,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { FEET, loadShapes, makeFigure } from "./figure";
 import { coloursOf, ensure, fetchFor, find, partName } from "./codes";
-import { clack, soundSwitch } from "./brick-sound";
+import { partsList, toCsv } from "../lib/parts-list";
+import { studded } from "./bricks";
+import { play, soundSwitch } from "./brick-sound";
 import { moveIn } from "./move-in";
 import { motionAllowed } from "./motion";
 import { START, savedLook, saveLook, swatches, valid, type Look } from "../lib/figure-look";
@@ -80,8 +82,8 @@ export async function start(editor: HTMLElement) {
   floor.rotation.x = Math.PI;
   floor.scale.setScalar(SCALE);
   figure.mesh(floor, new THREE.BoxGeometry(160, 8, 160), plate).position.y = 4;
-  const stud = new THREE.CylinderGeometry(6, 6, 4, 24);
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) figure.mesh(floor, stud, plate).position.set(-70 + i * 20, -2, -70 + j * 20);
+  const stud = new THREE.CylinderGeometry(6, 6, 4, 24).rotateX(Math.PI);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) figure.mesh(floor, stud, studded(plate)).position.set(-70 + i * 20, -2, -70 + j * 20);
   const ground = FEET * SCALE + 0.02;
   const stand = () => {
     figure.root.rotation.x = Math.PI;
@@ -210,12 +212,15 @@ export async function start(editor: HTMLElement) {
       side.position.set(0, ground - side.userData.y * SCALE * (1 - SMALL), 0).addScaledVector(right, side.userData.by * wide * 0.76);
     }
     // Labels sit left of the figure, level with their part.
+    let below = -Infinity;
     for (const tag of tags) {
       point.set(0, height(tag.dataset.slot as Slot), 0).addScaledVector(right, -1.55).project(camera);
       const [x, y] = [((point.x + 1) / 2) * stage.clientWidth, ((1 - point.y) / 2) * stage.clientHeight];
       tag.hidden = y < 16 || y > stage.clientHeight - 16;
       tag.style.left = `${Math.max(x, tag.offsetWidth + 26)}px`;
-      tag.style.top = `${y}px`;
+      // The figure is small, so neighbouring labels are spread to stay clear of each other.
+      below = Math.max(y, below + 44);
+      tag.style.top = `${below}px`;
     }
     for (const arrow of arrows) {
       point.set(0, height(slot), 0).addScaledVector(right, Number(arrow.dataset.step) * wide * 0.5).project(camera);
@@ -378,8 +383,7 @@ export async function start(editor: HTMLElement) {
     saveLook(look);
     rebuild();
     show();
-    clack(520, 0.35);
-    clack(700, 0.3, 0.06);
+    play("snap", 0.7);
   };
   let run = 0;
   /** Puts changes on, first fetching any part that isn't here yet. */
@@ -422,7 +426,7 @@ export async function start(editor: HTMLElement) {
     show();
     // Keep the side of the figure the visitor is looking at.
     if (zoom) aim(slot, behind() ? Math.PI : 0);
-    clack(600, 0.25);
+    play("click", 0.5);
   }
   const mark = () => $("[data-quick]").querySelectorAll("button").forEach((chip) =>
     chip.setAttribute("aria-pressed", String(chip.textContent!.toLowerCase() === input.value.toLowerCase())));
@@ -488,6 +492,35 @@ export async function start(editor: HTMLElement) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     });
+  });
+  const partsDialog = document.querySelector<HTMLDialogElement>("[data-parts-dialog]")!;
+  $("[data-parts]").addEventListener("click", () => {
+    const body = partsDialog.querySelector("[data-parts-rows]")!;
+    body.replaceChildren(
+      ...partsList(look).map((row) => {
+        const line = document.createElement("tr");
+        const cell = (text: string) => line.appendChild(Object.assign(document.createElement("td"), { textContent: text }));
+        cell(t.parts.names[row.slot]);
+        if (!row.part) cell(t.parts.notReal);
+        else if (row.checked) {
+          const link = Object.assign(document.createElement("a"), { textContent: row.part, href: `https://rebrickable.com/parts/${row.part}/`, target: "_blank", rel: "noopener" });
+          cell("").append(link);
+        } else cell(`${row.part} *`);
+        const colour = cell(row.colour);
+        const chip = document.createElement("i");
+        chip.style.background = row.hex;
+        colour.prepend(chip);
+        cell(String(row.quantity));
+        return line;
+      }),
+    );
+    partsDialog.showModal();
+  });
+  partsDialog.querySelector("[data-parts-download]")!.addEventListener("click", () => {
+    const blob = new Blob([toCsv(partsList(look))], { type: "text/csv" });
+    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "my-figure-parts.csv" });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
   $("[data-share]").addEventListener("click", async () => {
     const link = `${location.origin}${location.pathname}#me=${btoa(JSON.stringify(look))}`;

@@ -1,4 +1,5 @@
 // The figure on the About page, which can be turned, taken apart and made to wave.
+import { studded } from "./bricks";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -42,8 +43,8 @@ export async function build(figure: HTMLElement) {
   // A small studded baseplate, at the real stud spacing.
   const floor = upright(0);
   mesh(floor, new THREE.BoxGeometry(120, 8, 80), plate).position.y = 4;
-  const stud = new THREE.CylinderGeometry(6, 6, 4, 24);
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) mesh(floor, stud, plate).position.set(-50 + i * 20, -2, -30 + j * 20);
+  const stud = new THREE.CylinderGeometry(6, 6, 4, 24).rotateX(Math.PI);
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) mesh(floor, stud, studded(plate)).position.set(-50 + i * 20, -2, -30 + j * 20);
 
   me.rotation.x = Math.PI;
   me.scale.setScalar(SCALE);

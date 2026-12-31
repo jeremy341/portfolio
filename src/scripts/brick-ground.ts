@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { builds, letters, type Grid } from "./brick-builds";
-import { clack, soundSwitch } from "./brick-sound";
+import { play, soundSwitch } from "./brick-sound";
 
 const colors: Record<string, string> = {
   K: "#27333a", D: "#646e72", G: "#a6abae", W: "#f6f5f0", R: "#cf2a1b",
@@ -380,7 +380,7 @@ export async function start(hero: HTMLElement) {
     if (!held.moved) {
       if (Math.hypot(event.clientX - held.px, event.clientY - held.py) < 6) return;
       held.moved = true;
-      clack(520, 0.25);
+      play("pick", 0.6);
       canvas.style.cursor = "grabbing";
     }
     const to = ray.ray.intersectPlane(held.plane, new THREE.Vector3());
@@ -411,8 +411,8 @@ export async function start(hero: HTMLElement) {
     const level = under.length ? Math.max(...under.map((o) => o.y + o.h)) : 0;
     const lift = level - base.y;
     for (const item of stack) put(item, item.x, item.y + lift);
-    clack(level ? 820 : 640, 0.6);
-    if (level) clack(980, 0.35, 0.045);
+    play("snap", 1, 0, level ? 1.15 : 1);
+    if (level) play("click", 0.5, 0.045);
     draw();
   };
   canvas.addEventListener("pointerup", drop);
@@ -426,8 +426,8 @@ export async function start(hero: HTMLElement) {
   hero.querySelector("[data-tidy]")?.addEventListener("click", () => {
     for (const item of items) put(item, item.home.x, 0, item.home.z);
     draw();
-    clack(640, 0.5);
-    clack(820, 0.4, 0.07);
+    play("click", 0.7);
+    play("snap", 0.7, 0.07);
   });
 
   // Lets a preview page try other viewing angles.
