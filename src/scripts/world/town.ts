@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { hollow, studded, STUD } from "../bricks";
+import { hollow, roundCap, roundStud, STUD } from "../bricks";
 import { H, PLATE, SIZE, layout, studCells, type Brick } from "./layout";
 import type { Thing } from "./smash";
 
@@ -54,20 +54,8 @@ const shape = (b: Brick, edge: number) => {
   if (!g) boxes.set(key, (g = b.slope ? slopeShape(b.slope.endsWith("x") || b.slope === "ridge-z" ? b.d : b.w, b.h, b.slope) : chamfered(b.w, b.h, b.d, edge)));
   return g;
 };
-// Eight sides are round enough up close and six from further off. The underside is never seen.
-function peg(sides: number) {
-  const g = new THREE.CylinderGeometry(STUD.radius, STUD.radius, STUD.height, sides);
-  g.index = new THREE.BufferAttribute(Uint16Array.from(g.index!.array.slice(0, g.groups[0].count + g.groups[1].count)), 1);
-  // Top and side are one draw: the side takes its colour from a plain corner of the stamp.
-  const uv = g.getAttribute("uv");
-  for (let i = 0; i < (sides + 1) * 2; i++) uv.setXY(i, 0.03, 0.03);
-  g.clearGroups();
-  return g;
-}
-const stud = peg(8);
-const distant = peg(6);
+const stud = roundStud();
 const CHUNK = 24; // studs are drawn a patch at a time, so those out of view are skipped
-const NEAR = 45; // closer than this to a patch of ground, its studs are the rounder ones
 
 const painted = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 });
 /** A brick's body where it stands, its colour in its corners, ready to be joined to others. */
@@ -97,7 +85,7 @@ function pieceOf(b: Brick, edge: number) {
   piece.castShadow = piece.receiveShadow = true;
   const cells = studCells(b);
   if (cells.length) {
-    const tops = new THREE.InstancedMesh(stud, studded(material)[1], cells.length);
+    const tops = new THREE.InstancedMesh(stud, roundCap(material), cells.length);
     const at = new THREE.Matrix4();
     cells.forEach(([x, z], i) => tops.setMatrixAt(i, at.makeTranslation(x + 0.5 - piece.position.x, b.h / 2 + STUD.height / 2, z + 0.5 - piece.position.z)));
     tops.castShadow = true;
@@ -132,10 +120,10 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<str
   const colour = new THREE.Color();
   // One white plastic for them all; each copy carries its own colour.
   const white = plastic("#ffffff") as THREE.MeshStandardMaterial;
-  const instanced = (geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], list: Spot[], origin?: THREE.Vector3) => {
+  const instanced = (geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], list: Spot[]) => {
     const m = new THREE.InstancedMesh(geometry, material, list.length);
     list.forEach(({ at, of, c }, i) => {
-      matrix.makeTranslation(at.x - (origin?.x ?? 0), at.y - (origin?.y ?? 0), at.z - (origin?.z ?? 0));
+      matrix.makeTranslation(at.x, at.y, at.z);
       m.setMatrixAt(i, matrix);
       m.setColorAt(i, colour.set(C[c] ?? c));
       if (of && refs) push(refs, of, { mesh: m, index: i, matrix: matrix.clone() });
@@ -157,17 +145,7 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<str
   }
   // Studs cast no shadows: at this size they are barely seen, and there are thousands.
   for (const [, at] of studs) {
-    if (!cover.length) {
-      group.add(instanced(stud, studded(white)[1], at));
-      continue;
-    }
-    // The ground changes to the plainer stud further off.
-    const centre = at.reduce((sum, s) => sum.add(s.at), new THREE.Vector3()).divideScalar(at.length);
-    const patch = new THREE.LOD();
-    patch.position.copy(centre);
-    patch.addLevel(instanced(stud, studded(white)[1], at, centre), 0);
-    patch.addLevel(instanced(distant, studded(white)[1], at, centre), NEAR);
-    group.add(patch);
+    group.add(instanced(stud, roundCap(white), at));
   }
   return group;
 }
@@ -215,7 +193,7 @@ export function brickMesh(parent: THREE.Object3D, w: number, d: number, c: strin
   const material = plastic(c) as THREE.MeshStandardMaterial;
   const shell = new THREE.Mesh(hollow(w, h, d), material);
   shell.position.y = h / 2;
-  const tops = new THREE.InstancedMesh(stud, studded(material)[1], w * d);
+  const tops = new THREE.InstancedMesh(stud, roundCap(material), w * d);
   const at = new THREE.Matrix4();
   for (let i = 0; i < w * d; i++) tops.setMatrixAt(i, at.makeTranslation((i % w) + 0.5 - w / 2, h + STUD.height / 2, Math.floor(i / w) + 0.5 - d / 2));
   for (const mesh of [shell, tops]) (mesh.receiveShadow = true), group.add(mesh);
@@ -225,8 +203,10 @@ export function brickMesh(parent: THREE.Object3D, w: number, d: number, c: strin
 
 export function island(scene: THREE.Scene, titles: Title, seed?: number) {
   const { ground, bricks, houses, loose: lying } = layout(seed);
-  // Ground studs under paths and floors are never seen.
-  draw(scene, ground, EDGE, undefined, bricks.filter((b) => !b.of && b.y === 0 && !b.fit));
+  // The ground is drawn as one baseplate, with no joins. Its studs under paths and floors are
+  // never seen. (The plates in `ground` are what the layout's checks build on.)
+  const baseplate: Brick = { x: -SIZE.x, y: -PLATE, z: -SIZE.z, w: SIZE.x * 2, h: PLATE, d: SIZE.z * 2, c: ground[0].c, studs: true };
+  draw(scene, [baseplate], EDGE, undefined, bricks.filter((b) => !b.of && b.y === 0 && !b.fit));
   // Each house gets its own group, so that pointing at it can be told apart.
   const places: Place[] = [];
   const refs = new Map<string, Ref[]>();

@@ -21,8 +21,6 @@ function lettering() {
     g.font = "900 34px system-ui, sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    // The corners lie outside a stud's round top; its side takes its colour from one.
-    if (shade) for (const [x, y] of [[0, 0], [116, 0], [0, 116], [116, 116]]) (g.fillStyle = "#fff"), g.fillRect(x, y, 12, 12);
     if (shade) (g.fillStyle = shade), g.fillText("JERRY", 66, 68);
     g.fillStyle = ink;
     g.fillText("JERRY", 64, 65);
@@ -48,6 +46,42 @@ export function studded(plastic: THREE.MeshStandardMaterial) {
     caps.set(plastic, (cap = made));
   }
   return [plastic, cap, plastic];
+}
+
+/** A stud that is round however close: its top is a square cut to a circle, its wall eight flat
+ *  sides tucked under it. 18 triangles. Goes with `roundCap`. */
+export function roundStud() {
+  const wall = new THREE.CylinderGeometry(STUD.radius, STUD.radius, STUD.height, 8, 1, true);
+  // The wall takes its colour from a plain spot of the stamp, inside the circle.
+  const uv = wall.getAttribute("uv");
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.2, 0.2);
+  const top = new THREE.PlaneGeometry(STUD.radius * 2, STUD.radius * 2).rotateX(-Math.PI / 2).translate(0, STUD.height / 2, 0);
+  return mergeGeometries([wall, top]);
+}
+
+let disc: THREE.Texture | undefined;
+const rounded = new WeakMap<THREE.Material, THREE.Material>();
+export function roundCap(plastic: THREE.MeshStandardMaterial) {
+  let made = rounded.get(plastic);
+  if (!made) {
+    if (!disc) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 128;
+      const g = canvas.getContext("2d")!;
+      g.fillStyle = "#000";
+      g.fillRect(0, 0, 128, 128);
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.arc(64, 64, 63.5, 0, Math.PI * 2);
+      g.fill();
+      disc = new THREE.CanvasTexture(canvas);
+      disc.anisotropy = 8;
+    }
+    const cap = (studded(plastic)[1] as THREE.MeshStandardMaterial).clone();
+    Object.assign(cap, { alphaMap: disc, alphaTest: 0.5, alphaToCoverage: true });
+    rounded.set(plastic, (made = cap));
+  }
+  return made;
 }
 
 /** A hollow brick, centred on its middle: roof, four walls and the tubes that grip the studs
