@@ -994,6 +994,7 @@ export async function start(hero: HTMLElement) {
       if (!gap) continue;
       if (p.hinge.rotation.y === 0) play("pick", 0.45, 0, 0.75);
       p.hinge.rotation.y = calm || Math.abs(gap) < 0.4 ? to : p.hinge.rotation.y + Math.sign(gap) * 0.4;
+      p.inside.visible = p.hinge.rotation.y !== 0;
     }
   };
 

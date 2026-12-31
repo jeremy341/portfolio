@@ -6,6 +6,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { hollow, studded, STUD } from "../bricks";
 import { H, PLATE, SIZE, layout, studCells, type Brick } from "./layout";
 import { LEVELS } from "./quality";
+import { buried, sealedStuds, studKey, type Side } from "./hidden";
 import type { Thing } from "./smash";
 
 export { H, SIZE, NAME_Z } from "./layout";
@@ -69,7 +70,10 @@ const shape = (b: Brick, edge: number) => {
 // few pixels across. The underside is never seen.
 function peg(sides: number) {
   const g = new THREE.CylinderGeometry(STUD.radius, STUD.radius, STUD.height, sides);
-  g.index = new THREE.BufferAttribute(Uint16Array.from(g.index!.array.slice(0, g.groups[0].count + g.groups[1].count)), 1);
+  // The wall as it is, and the top as a fan from one edge: two triangles fewer, same circle.
+  const rim = (sides + 1) * 2 + sides; // where the top's outline starts, after the wall and centres
+  const top = Array.from({ length: sides - 2 }, (_, i) => [rim, rim + i + 1, rim + i + 2]).flat();
+  g.index = new THREE.BufferAttribute(Uint16Array.from([...g.index!.array.slice(0, g.groups[0].count), ...top]), 1);
   // Top and side are one draw: the side takes its colour from a plain corner of the stamp.
   const uv = g.getAttribute("uv");
   for (let i = 0; i < (sides + 1) * 2; i++) uv.setXY(i, 0.03, 0.03);
@@ -83,12 +87,23 @@ const CHUNK = 24; // studs are drawn a patch at a time, so those out of view are
 
 const painted = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42 });
 /** A brick's body where it stands, its colour in its corners, ready to be joined to others. */
-function baked(b: Brick, edge: number) {
+function baked(b: Brick, edge: number, hidden: Side[]) {
   const whole = shape(b, edge);
   const source = whole.index ? whole.toNonIndexed() : whole;
   const made = new THREE.BufferGeometry();
-  made.setAttribute("position", source.getAttribute("position").clone());
-  made.setAttribute("normal", source.getAttribute("normal").clone());
+  const position = source.getAttribute("position");
+  const normal = source.getAttribute("normal");
+  // A face pressed against a neighbour is left out: the triangles that lie flat in its plane.
+  const half = [b.w / 2, b.h / 2, b.d / 2];
+  const keep: number[] = [];
+  for (let i = 0; i < position.count; i += 3) {
+    const gone = hidden.some(({ axis, way }) => [0, 1, 2].every((k) => Math.abs(position.getComponent(i + k, axis) - way * half[axis]) < 1e-4));
+    if (!gone) keep.push(i, i + 1, i + 2);
+  }
+  const taken = (from: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) =>
+    new THREE.Float32BufferAttribute(keep.flatMap((i) => [from.getX(i), from.getY(i), from.getZ(i)]), 3);
+  made.setAttribute("position", taken(position));
+  made.setAttribute("normal", taken(normal));
   made.translate(b.x + b.w / 2, b.y + b.h / 2, b.z + b.d / 2);
   const { r, g, b: blue } = new THREE.Color(C[b.c] ?? b.c);
   const count = made.getAttribute("position").count;
@@ -120,7 +135,7 @@ function pieceOf(b: Brick, edge: number) {
 
 /** Draws each colour and shape once, and leaves out studs that something sits on. `refs` notes
  *  which drawn copies belong to what, so that one thing can be taken out again. */
-function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<string, Ref[]>, cover: Brick[] = [], patches?: THREE.LOD[]) {
+function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<string, Ref[]>, cover: Brick[] = [], patches?: THREE.LOD[], sealed?: Set<string>, within?: THREE.Object3D) {
   const group = new THREE.Group();
   parent.add(group);
   const taken = new Set<string>();
@@ -129,14 +144,20 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<str
     for (let i = 0; i < b.w; i++) for (let j = 0; j < b.d; j++) taken.add(`${b.x + i},${b.y.toFixed(1)},${b.z + j}`);
   const kinds = new Map<string, Brick[]>();
   const studs = new Map<string, Spot[]>();
+  const shut: Spot[] = [];
   const push = <T,>(map: Map<string, T[]>, key: string, value: T) => (map.get(key) ?? map.set(key, []).get(key)!).push(value);
   // What can never come apart is one shape per patch; only what can is drawn brick by brick.
   const fixed = new Map<string, THREE.BufferGeometry[]>();
   for (const b of list) {
     if (b.of && refs) push(kinds, `${b.w},${b.h},${b.d},${b.slope}`, b);
-    else push(fixed, `${Math.floor(b.x / 48)},${Math.floor(b.z / 48)}`, baked(b, edge));
+    else push(fixed, `${Math.floor(b.x / 48)},${Math.floor(b.z / 48)}`, baked(b, edge, buried(b, list)));
     for (const [x, z] of studCells(b)) {
       if (taken.has(`${x},${(b.y + b.h).toFixed(1)},${z}`)) continue;
+      // Shut in while the door is: drawn apart, and only shown when it opens.
+      if (!b.of && sealed?.has(studKey(x, b.y + b.h, z))) {
+        shut.push({ at: new THREE.Vector3(x + 0.5, b.y + b.h + STUD.height / 2, z + 0.5), c: b.c });
+        continue;
+      }
       push(studs, `${Math.floor(x / CHUNK)},${Math.floor(z / CHUNK)}`, { at: new THREE.Vector3(x + 0.5, b.y + b.h + STUD.height / 2, z + 0.5), of: b.of, c: b.c });
     }
   }
@@ -189,6 +210,7 @@ function draw(parent: THREE.Object3D, list: Brick[], edge = EDGE, refs?: Map<str
     patches.push(patch);
     group.add(patch);
   }
+  if (shut.length) (within ?? group).add(instanced(stud, studded(white)[1], shut));
   return group;
 }
 
@@ -221,7 +243,7 @@ function sign(text: string, w: number) {
   return m;
 }
 
-export type Place = { id: string; box: THREE.Box3; group: THREE.Group; door: THREE.Vector3; hinge: THREE.Group };
+export type Place = { id: string; box: THREE.Box3; group: THREE.Group; door: THREE.Vector3; hinge: THREE.Group; inside: THREE.Group };
 export type Title = (id: string) => string;
 /** A brick that can be carried about. x and z are its back left corner, y its bottom. */
 export type Loose = { group: THREE.Group; x: number; y: number; z: number; w: number; d: number };
@@ -249,6 +271,7 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
   // never seen. (The plates in `ground` are what the layout's checks build on.)
   const baseplate: Brick = { x: -SIZE.x, y: -PLATE, z: -SIZE.z, w: SIZE.x * 2, h: PLATE, d: SIZE.z * 2, c: ground[0].c, studs: true };
   const patches: THREE.LOD[] = [];
+  const sealed = sealedStuds(bricks);
   draw(scene, [baseplate], EDGE, undefined, bricks.filter((b) => !b.of && b.y === 0 && !b.fit), patches);
   /** How close to the camera the ground's studs have their finest circle. */
   const studsWithin = (near: number) => patches.forEach((patch) => (patch.levels[1].distance = near));
@@ -261,7 +284,10 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
     for (const b of own) rest.delete(b);
     const group = new THREE.Group();
     scene.add(group);
-    draw(group, own.filter((b) => !b.door), HOUSE_EDGE, refs);
+    const inside = new THREE.Group();
+    inside.visible = false;
+    group.add(inside);
+    draw(group, own.filter((b) => !b.door), HOUSE_EDGE, refs, [], undefined, sealed, inside);
     // The door swings about its left edge, as seen from outside.
     const leaf = own.filter((b) => b.door);
     const hinge = new THREE.Group();
@@ -280,7 +306,7 @@ export function island(scene: THREE.Scene, titles: Title, seed?: number) {
     board.rotation.y = Math.atan2(ox, oz);
     group.add(board);
     const door = front.clone().add(new THREE.Vector3(ox * 2.5, 0, oz * 2.5));
-    places.push({ id, group, door, hinge, box: new THREE.Box3(new THREE.Vector3(x - 0.5, 0, z - 0.5), new THREE.Vector3(x + w + 0.5, top, z + d + 0.5)) });
+    places.push({ id, group, door, hinge, inside, box: new THREE.Box3(new THREE.Vector3(x - 0.5, 0, z - 0.5), new THREE.Vector3(x + w + 0.5, top, z + d + 0.5)) });
   }
   draw(scene, [...rest], EDGE, refs);
 
