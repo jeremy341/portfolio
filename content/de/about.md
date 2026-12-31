@@ -4,13 +4,15 @@ Jeremy Darko | Computer Engineering & ML-Systeme
 
 ## Kurzprofil
 
-Hey, ich bin Jeremy! Ich bin Schüler aus NRW und will wissen, wie Dinge funktionieren.
+Hi, ich bin Jeremy, für meine Freunde Jerry. Willkommen auf meiner Website!
 
 ## Biografie
 
-Meinen PC habe ich für 400 € aus gebrauchten Teilen selbst gebaut, und ich benutze ihn immer noch.
+Ich mache vor allem Software, aber Hardware liebe ich genauso.
 
-Ich bin bei [Hack Club](https://hackclub.com/) unterwegs und mag Spiele, Minecraft und Pixel Art.
+Ich bin Teil von [Hack Club](https://hackclub.com/) und hoffe, dort 2027 mein eigenes YSWS zu veranstalten.
+
+Meine ewigen Hobbys: mit LEGO spielen, Dinge bauen und einfach kreativ sein.
 
 [Sag Hallo](/contact/) oder schau, was ich [gerade](/now/) mache.
 

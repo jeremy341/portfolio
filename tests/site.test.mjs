@@ -67,9 +67,9 @@ test("the site is a home page, project pages and articles", () => {
 test("About and Contact are their own pages with the approved email and profiles only", () => {
   const about = page("about/index.html");
   assert.match(about, /<h1[^>]*>About<\/h1>/);
-  assert.ok(about.includes("from used parts"));
+  assert.ok(about.includes("love hardware"));
   const aboutDe = page("de/about/index.html");
-  assert.ok(aboutDe.includes("aus gebrauchten Teilen"));
+  assert.ok(aboutDe.includes("Hardware liebe ich"));
   assert.ok(about.includes('href="/contact/"'));
   assert.ok(about.includes('href="/now/"'));
   assert.ok(!about.includes("Fun facts"));
@@ -269,7 +269,7 @@ test("the German pages carry German text and link only to German pages", () => {
   const projectsPage = page("de/work/index.html");
   assert.ok(projectsPage.includes("6 Projekte"));
   const about = page("de/about/index.html");
-  assert.ok(about.includes("aus gebrauchten Teilen"));
+  assert.ok(about.includes("Hardware liebe ich"));
   assert.ok(about.includes('href="/de/contact/"'));
   assert.ok(about.includes('href="/de/now/"'));
   assert.equal(jsonLd(page("de/blog/index.html"))[0]["@graph"].find((node) => node["@type"] === "Blog").blogPost.length, posts.length);
