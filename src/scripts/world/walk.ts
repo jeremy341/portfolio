@@ -409,6 +409,7 @@ export async function start(hero: HTMLElement) {
   const grab = () => {
     if (apart) return;
     if (carried) return put();
+    if (guests.talk()) return play("click", 0.4, 0, 1.3);
     falling = null;
     const found = reachable();
     if (found) take(found);
@@ -526,7 +527,7 @@ export async function start(hero: HTMLElement) {
 
   // Neighbours and, if the site has a guest book, the figures visitors moved in.
   const gathering = places.find((p) => p.id === "visitors")!.door;
-  const guests = visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, home: gathering, chatter: JSON.parse(hero.dataset.chatter ?? "[]"), waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
+  const guests = visitors(hero.dataset.visitors, { scene, holder, camera, player: walker.position, scale: SCALE, home: gathering, chatter: JSON.parse(hero.dataset.chatter ?? "[]"), speech: JSON.parse(hero.dataset.speech ?? '{"replies":[],"bump":""}'), waving: () => wave > 0, free: (x, z) => !blocked(x, z) && floorAt(x, z) <= 0.6, floor: floorAt });
 
   // Biscuit is parked: its code stays in biscuit.ts, and the switch brings it back.
   const BISCUIT = false;
@@ -633,7 +634,7 @@ export async function start(hero: HTMLElement) {
     if (pace.lengthSq() > 0.02) {
       const at = walker.position;
       // A brick higher than a small step has to be jumped onto.
-      const free = (x: number, z: number) => !blocked(x, z) && floorAt(x, z) <= at.y + 0.6;
+      const free = (x: number, z: number) => !blocked(x, z) && floorAt(x, z) <= at.y + 0.6 && !guests.blocks(x, z);
       if (free(at.x + direction.x, at.z)) (at.x += direction.x), (moved ||= Math.abs(direction.x) > 0.01);
       if (free(at.x, at.z + direction.z)) (at.z += direction.z), (moved ||= Math.abs(direction.z) > 0.01);
       if (!moved) goal = null;
@@ -723,7 +724,7 @@ export async function start(hero: HTMLElement) {
     const fov = THREE.MathUtils.lerp(orbitFov, FOV_FIRST, mix);
     if (camera.fov !== fov) (camera.fov = fov), camera.updateProjectionMatrix();
     walker.visible = mix < 0.7;
-    guests(dt);
+    guests.update(dt);
     dino.update(dt);
     renderer.render(scene, camera);
   });

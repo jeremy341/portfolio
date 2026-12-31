@@ -30,7 +30,7 @@ const lines: Record<string, string[]> = {
 };
 ---
 
-<div class="hero" data-hero data-scene={scene} data-chatter={JSON.stringify(t.chatter)} data-visitors={import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "")}>
+<div class="hero" data-hero data-scene={scene} data-chatter={JSON.stringify(t.chatter)} data-speech={JSON.stringify(t.speech)} data-visitors={import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "")}>
   <div class="ground" data-ground></div>
   <div class="hero-text">
     <p class="hero-hi">{t.heroHi}</p>
