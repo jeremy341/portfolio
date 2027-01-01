@@ -18,6 +18,10 @@ const t = ui[Astro.props.lang].brick;
       <button type="button" class="chip" data-brick-turn>{t.turn}</button>
       <button type="button" class="chip" data-brick-apart aria-pressed="false">{t.apart}</button>
       <button type="button" class="chip" data-brick-wave>{t.wave}</button>
+      <span class="brick-zoom">
+        <button type="button" class="chip" data-brick-in aria-label={t.zoomIn} title={t.zoomIn}>+</button>
+        <button type="button" class="chip" data-brick-out aria-label={t.zoomOut} title={t.zoomOut} disabled>−</button>
+      </span>
       <a class="chip" href={url(Astro.props.lang, "/creator/")}>{t.build} →</a>
     </div>
     <p class="brick-credit">

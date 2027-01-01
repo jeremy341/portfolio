@@ -42,7 +42,6 @@ const schema = [
       <section class="about-card prose" aria-label={t.aboutTitle}>
         <p class="about-hello">{about.profile}</p>
         <Fragment set:html={renderMarkdown(about.biography, lang)} />
-        <p><a href={url(lang, "/about/story/")}>{t.aboutStoryLink}</a></p>
       </section>
 
       <section class="hello" id="contact" aria-labelledby="hello-title">
@@ -59,22 +58,23 @@ const schema = [
         </ul>
       </section>
 
-      <div class="belt-88">
-        <span>{t.coolPeople}</span>
-        <div class="belt-window">
-          <ul data-belt>
-            {buttons.map((button) => (
-              <li>
-                <a href={button.href}><img src={button.image} width="88" height="31" alt={button.name} referrerpolicy="no-referrer" /></a>
-              </li>
-            ))}
-          </ul>
+      <div class="belt-row">
+        <div class="belt-88">
+          <span>{t.coolPeople}</span>
+          <div class="belt-window">
+            <ul data-belt>
+              {buttons.map((button) => (
+                <li>
+                  <a href={button.href}><img src={button.image} width="88" height="31" alt={button.name} referrerpolicy="no-referrer" /></a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </div>
 
-      <p class="copy-88">
-        <button type="button" data-copy={snippet} data-copied={t.buttonCopied}>{t.copyButton}</button>
-      </p>
+        <button type="button" class="copy-88" data-copy={snippet} data-copied={t.buttonCopied} aria-label={t.copyButton} title={t.copyButton}></button>
+        <span class="sr-only" role="status" data-copy-said></span>
+      </div>
     </div>
 
     <BrickJerry lang={lang} />
@@ -84,7 +84,8 @@ const schema = [
 <script>
   // Copies the code for my button straight to the clipboard.
   const copy = document.querySelector<HTMLButtonElement>("[data-copy]");
-  const label = copy?.textContent ?? "";
+  const said = document.querySelector("[data-copy-said]")!;
+  const label = copy?.title ?? "";
   let restore = 0;
   copy?.addEventListener("click", async () => {
     const text = copy.dataset.copy!;
@@ -102,9 +103,15 @@ const schema = [
       copy.focus();
     }
     if (!done) return;
-    copy.textContent = copy.dataset.copied!;
+    // The icon turns into a tick, and screen readers are told.
+    const show = (copied: boolean) => {
+      copy.classList.toggle("is-copied", copied);
+      copy.title = copied ? copy.dataset.copied! : label;
+      said.textContent = copied ? copy.dataset.copied! : "";
+    };
+    show(true);
     clearTimeout(restore);
-    restore = window.setTimeout(() => (copy.textContent = label), 2000);
+    restore = window.setTimeout(() => show(false), 2000);
   });
 
   // The buttons drift by, fading in on one side and out on the other. A second copy follows the

@@ -8,7 +8,7 @@ function fit(element: HTMLElement) {
   element.style.width = "";
   delete element.dataset.studs;
   // On printed pages a back link is a plain link.
-  if (element.matches(".doc .back-link, .paper .back-link")) return;
+  if (element.matches(".paper .back-link")) return;
   const { offsetWidth: width, offsetHeight: height } = element;
   if (!height) return;
   // The square contact bricks are the 1 x 2 x 2: twice as tall as a plain brick.

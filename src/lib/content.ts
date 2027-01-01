@@ -336,11 +336,6 @@ function loadAbout(lang: Lang) {
   };
 }
 
-/** The longer biography for the professional edition. */
-export function aboutStory(lang: Lang): string {
-  return file(lang, "about-story.md").replace(/^# .+\n/, "").trim();
-}
-
 function loadContact(lang: Lang) {
   const n = names[lang].contact;
   const source = file(lang, "contact.md");

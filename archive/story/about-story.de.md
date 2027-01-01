@@ -36,8 +36,6 @@ Und anders als der Rest dieser Seite vielleicht vermuten lässt, mache ich geleg
 
 Gelegentlich.
 
-Unter [Aktuell](/now/) steht, woran ich gerade arbeite.
-
 ## Was ich weiter erkunde
 
 - Computer Engineering und Systeme auf niedriger Ebene

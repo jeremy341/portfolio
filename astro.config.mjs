@@ -71,6 +71,10 @@ const redirects = {
   "/de/jerrys-world/": "/de/",
   "/contact/": "/about/#contact",
   "/de/contact/": "/de/about/#contact",
+  "/about/story/": "/about/",
+  "/de/about/story/": "/de/about/",
+  "/now/": "/about/",
+  "/de/now/": "/de/about/",
   "/start/": "/",
   "/de/start/": "/de/",
   "/blog/am-i-a-vibe-coder/": "/blog/the-vibe-coding-dilemma/",
@@ -88,7 +92,7 @@ function sitemap() {
         if (!site) return;
         const paths = new Set(
           pages.map((page) => `/${page.pathname}`.replace(/\/+$/, "/")).filter((path) =>
-            path !== "/404/" && !(path in redirects) && !path.includes("/about/story/"),
+            path !== "/404/" && !(path in redirects),
           ),
         );
         const english = (path) => path.replace(/^\/de(?=\/)/, "") || "/";

@@ -281,7 +281,8 @@ const en = {
   },
   brick: {
     label: "A 3D brick figure of Jeremy with glasses, short faded hair, a puffer jacket over a black hoodie, and jeans",
-    hint: "That's me. Drag to turn me around.",
+    hint: "That's me. Drag to turn me around, scroll or pinch to come closer.",
+    zoomIn: "Zoom in",
     turn: "Turn around",
     apart: "Take me apart",
     wave: "Wave",
@@ -317,15 +318,10 @@ const en = {
     trademark: "LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site.",
   },
   aboutTitle: "About",
-  aboutStoryTitle: "The longer story",
-  aboutStoryLink: "Read the longer story →",
   coolPeople: "Cool people",
   copyButton: "Copy my button",
   buttonCopied: "Copied!",
   aboutDescription: (name: string) => `About ${name}: ${summary.en}`,
-  notes: {
-    now: { title: "Now", description: "Dated notes on what Jeremy Darko is working on and writing about." },
-  },
   backHome: "Back to home",
 
   contactTitle: "Contact",
@@ -603,7 +599,8 @@ const de: Strings = {
   },
   brick: {
     label: "Eine 3D-Klemmbausteinfigur von Jeremy mit Brille, kurzen Haaren mit Fade, Steppjacke über schwarzem Hoodie und Jeans",
-    hint: "Das bin ich. Zieh mit der Maus oder dem Finger, um mich zu drehen.",
+    hint: "Das bin ich. Zieh, um mich zu drehen. Scrollen oder zwei Finger holen mich näher.",
+    zoomIn: "Heranzoomen",
     turn: "Umdrehen",
     apart: "Auseinandernehmen",
     wave: "Winken",
@@ -639,15 +636,10 @@ const de: Strings = {
     trademark: "LEGO® ist eine Marke der LEGO Gruppe, die diese Website weder sponsert noch autorisiert oder unterstützt.",
   },
   aboutTitle: "Über mich",
-  aboutStoryTitle: "Die ganze Geschichte",
-  aboutStoryLink: "Die ganze Geschichte lesen →",
   coolPeople: "Coole Leute",
   copyButton: "Meinen Button kopieren",
   buttonCopied: "Kopiert!",
   aboutDescription: (name) => `Über ${name}: ${summary.de}`,
-  notes: {
-    now: { title: "Aktuell", description: "Notizen dazu, woran Jeremy Darko gerade arbeitet und worüber er schreibt." },
-  },
   backHome: "Zur Startseite",
 
   contactTitle: "Kontakt",

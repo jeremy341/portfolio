@@ -46,7 +46,6 @@ test("the site is a home page, project pages and articles", () => {
     "index.html",
     "work/index.html",
     "about/index.html",
-    "now/index.html",
     "certificates/index.html",
     "cv/index.html",
     "blog/index.html",
@@ -70,7 +69,6 @@ test("About holds the approved email and profiles only, and Contact forwards to 
   const aboutDe = page("de/about/index.html");
   assert.ok(aboutDe.includes("Hardware liebe ich"));
   assert.ok(about.includes('href="#contact"'));
-  assert.ok(about.includes('href="/now/"'));
   assert.ok(!about.includes("Fun facts"));
   assert.ok(page("contact/index.html").includes("/about/#contact"), "old links still arrive");
   const contact = about;
@@ -217,24 +215,13 @@ test("old Jerry's World addresses redirect to the main site", () => {
   assert.match(page("404.html"), /location\.replace/, "deeper old addresses are sent on by the 404 page");
 });
 
-test("the extended biography is linked only from the professional About pages", () => {
-  const sitemap = page("sitemap.xml");
-  for (const [locale, excerpt] of [
-    ["", "The pieces are just more expensive now."],
-    ["de/", "Gelegentlich."],
-  ]) {
-    const about = "/" + locale + "about/";
-    const story = about + "story/";
-    const dom = new JSDOM(page(locale + "about/story/index.html"));
-    const doc = dom.window.document;
-    assert.ok(doc.querySelector("main").textContent.includes(excerpt));
-    assert.ok(doc.querySelector(`a[href="${about}"]`));
-    assert.ok(doc.querySelector(`main a[href="/${locale}about/#contact"]`));
-    assert.equal(doc.querySelector('meta[name="robots"]')?.content, "noindex");
-    assert.equal(doc.querySelector('meta[http-equiv="refresh"]'), null);
-    assert.ok(page(locale + "about/index.html").includes(`href="${story}"`));
-    assert.ok(!sitemap.includes(story));
-    dom.window.close();
+test("the longer story is archived, and its old address goes to About", () => {
+  for (const prefix of ["", "de/"]) {
+    const old = page(`${prefix}about/story/index.html`);
+    assert.ok(old.includes('http-equiv="refresh"'), "the old address should redirect");
+    assert.ok(old.includes(`url=/${prefix}about/`), "the redirect keeps the language");
+    assert.ok(!page(`${prefix}about/index.html`).includes(`href="/${prefix}about/story/"`), "About no longer links to it");
+    assert.ok(!page("sitemap.xml").includes(`/${prefix}about/story/`), "the old address stays out of the sitemap");
   }
 });
 
@@ -270,7 +257,6 @@ test("the German pages carry German text and link only to German pages", () => {
   const about = page("de/about/index.html");
   assert.ok(about.includes("Hardware liebe ich"));
   assert.ok(about.includes('href="#contact"'));
-  assert.ok(about.includes('href="/de/now/"'));
   assert.equal(jsonLd(page("de/blog/index.html"))[0]["@graph"].find((node) => node["@type"] === "Blog").blogPost.length, posts.length);
   for (const file of htmlFiles(join(dist, "de"))) {
     // The switch itself points at the English twin, so it is left out.
@@ -495,41 +481,13 @@ test("each English page declares x-default for the language choice", () => {
   }
 });
 
-test("Now is localized, linked from About and indexed in the sitemap", () => {
-  const origin = (process.env.PUBLIC_SITE_URL ?? "https://jeremydarko.me").replace(/\/$/, "");
-  const sitemap = page("sitemap.xml");
-  for (const [slug, titles] of [["now", { en: "Now", de: "Aktuell" }]]) {
-    const languages = { en: `/${slug}/`, de: `/de/${slug}/` };
-    const descriptions = {};
-    for (const [lang, path] of Object.entries(languages)) {
-      const base = lang === "de" ? "de/" : "";
-      const html = page(`${base}${slug}/index.html`);
-      const title = titles[lang];
-      assert.ok(html.includes(`<html lang="${lang}">`));
-      assert.ok(html.includes(`<title>${title} | Jeremy Darko</title>`));
-      assert.ok(html.includes(`<link rel="canonical" href="${origin}${path}">`));
-      assert.ok(html.includes(`<meta property="og:image" content="${origin}/og/${lang}/${slug}.png">`));
-      assert.ok(page(`${base}about/index.html`).includes(`href="${path}"`));
-      const homeLabel = lang === "de" ? "Zur Startseite" : "Back to home";
-      assert.match(html, new RegExp(`<a href="/${base}"[^>]*>${homeLabel}</a>`));
-      const graph = jsonLd(html)[0]["@graph"];
-      const webPage = graph.find((node) => node["@type"] === "WebPage");
-      assert.equal(webPage.name, title);
-      assert.equal(webPage.url, `${origin}${path}`);
-      assert.equal(webPage.inLanguage, lang);
-      assert.ok(webPage.description);
-      descriptions[lang] = webPage.description;
-      assert.ok(existsSync(join(root, "public", "og", lang, `${slug}.png`)), `${path} is missing its source share card`);
-      const trail = graph.find((node) => node["@type"] === "BreadcrumbList").itemListElement;
-      assert.deepEqual(trail.map((item) => item.item), [`${origin}/${base}`, `${origin}${path}`]);
-      const sitemapEntry = sitemap.split("</url>").find((entry) => entry.includes(`<loc>${origin}${path}</loc>`));
-      assert.ok(sitemapEntry, `${path} is missing from the sitemap`);
-      for (const [alternate, twin] of Object.entries({ ...languages, "x-default": languages.en })) {
-        assert.ok(html.includes(`hreflang="${alternate}" href="${origin}${twin}"`));
-        assert.ok(sitemapEntry.includes(`hreflang="${alternate}" href="${origin}${twin}"`));
-      }
-    }
-    assert.notEqual(descriptions.en, descriptions.de);
+test("the former Now page redirects to About", () => {
+  for (const prefix of ["", "de/"]) {
+    const old = page(`${prefix}now/index.html`);
+    assert.ok(old.includes('http-equiv="refresh"'), "the old address should redirect");
+    assert.ok(old.includes(`url=/${prefix}about/`), "the redirect keeps the language");
+    assert.ok(!page(`${prefix}about/index.html`).includes(`href="/${prefix}now/"`), "About no longer links to it");
+    assert.ok(!page("sitemap.xml").includes(`/${prefix}now/`), "the old address stays out of the sitemap");
   }
 });
 
@@ -569,7 +527,7 @@ test("llms.txt and llms-full.txt say who the person is, list every page, and kee
   for (const slug of Object.keys(projects)) assert.ok(index.includes(`/work/${slug}/`), `llms.txt lacks ${slug}`);
   for (const slug of posts) assert.ok(index.includes(`/blog/${slug}/`), `llms.txt lacks ${slug}`);
   const pages = index.match(/^## Pages\n([\s\S]*?)(?=\n## )/m)?.[1] ?? "";
-  assert.match(pages, /^- \[Now\]\([^)]*\/now\/\): /m);
+  assert.doesNotMatch(pages, /\/now\/\)/, "llms.txt does not list the removed Now page");
   for (const href of ["https://github.com/jeremy341", "https://huggingface.co/Jeremy341", "https://www.linkedin.com/in/jeremy-darko/"]) {
     assert.ok(index.includes(href), `llms.txt lacks ${href}`);
   }
