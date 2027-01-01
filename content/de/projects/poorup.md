@@ -121,8 +121,8 @@ Andererseits: Wenn ich schon Leute ihre Freunde online in den Bankrott treiben l
 
 ## Abbildungen
 
-- ![Poorups Social Card: der Pixel-Art-Titel, die Zeile Roll. Buy. Trade. Bankrupt your friends. und eine schräge Ansicht des Spielbretts.](poorup/social-card.png) Die Social Card.
-- ![Ein Poorup-Raum auf dem Standard-40-Brett. Links steht die Spielerliste, in der Mitte die Würfel und der Knopf Roll Dice, rechts die Tabs Holdings, Deals und Activity.](poorup/board.png) Ein Testtisch auf dem Brett mit 40 Feldern.
+- ![Poorups Startbildschirm: der Pixel-Art-Titel, ein Feld für den Namen und der Knopf Play Now über einer Stadt bei Nacht.](poorup/home.png) Der Startbildschirm.
+- ![Eine laufende Poorup-Partie: das Brett mit den Figuren, links die Spieler, rechts die eigenen Grundstücke und in der Mitte die Würfel.](poorup/game.png) Das gemeinsame Brett; den Spielstand entscheidet der Server.
 - ![Poorups Startbildschirm im Wintermotiv: ein Pixel-Art-Dorf unter einem Mond, mit den Knöpfen Play, Create Room und Join Room.](poorup/theme-winter.png) Der Startbildschirm im Wintermotiv.
 - ![Eine Poorup-Profilseite auf dem Tab History, oben mit Spielen, Siegen und Siegquote und darunter eine Liste abgeschlossener Runden, eine davon aufgeklappt.](poorup/profile-history.png) Ein Profil mit Spielverlauf.
 

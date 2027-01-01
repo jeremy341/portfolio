@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { ui, type Lang } from "../lib/i18n";
 
@@ -17,12 +17,15 @@ interface Props {
 
 const { src, light, alt, caption, number, lang, eager = false } = Astro.props;
 const t = ui[lang];
+const picture = light ?? src;
+// What opens full size: the picture at its own width as WebP, which weighs far less than the original.
+const full = await getImage({ src: picture, format: "webp", quality: 90 });
 ---
 
 <figure class="fig">
-  <a class="fig-img" href={(light ?? src).src} target="_blank" rel="noopener" data-figure aria-label={`${t.figureOpen}: ${alt}`}>
+  <a class="fig-img" href={full.src} target="_blank" rel="noopener" data-figure aria-label={`${t.figureOpen}: ${alt}`}>
     <Image
-      src={light ?? src}
+      src={picture}
       alt={alt}
       widths={[640, 1000, 1400, 1920]}
       sizes="(min-width: 960px) 800px, 100vw"

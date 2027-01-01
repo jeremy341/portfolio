@@ -10,6 +10,7 @@
     "dev": "astro dev --port 5173",
     "build": "astro build",
     "preview": "astro preview",
+    "admin:build": "node tools/admin-build.mjs",
     "check": "astro check",
     "test": "astro build && node --test \"tests/*.test.mjs\""
   },
@@ -29,6 +30,7 @@
     "@astrojs/check": "^0.9.10",
     "@types/js-yaml": "^4.0.9",
     "@types/markdown-it": "^14.2.0",
+    "@types/node": "^22.20.8",
     "@types/three": "^0.170.0",
     "axe-core": "^4.14.1",
     "jsdom": "^31.0.1",

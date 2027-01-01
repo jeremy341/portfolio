@@ -1,6 +1,6 @@
 ---
-title: "Hinter den Downloadzahlen: Was MIRAs 8.300 Downloads bedeuten"
-description: "Was MIRAs 8.300 Downloads auf Hugging Face tatsächlich erfassen, was die Zahl für mich bedeutet und wie es mit dem Projekt weitergeht."
+title: "MIRA hat 8.300 Downloads"
+description: "Das sind nicht 8.300 Nutzer. Was Hugging Face wirklich zählt und wie es mit MIRA weitergeht."
 slug: beyond-the-download-count
 publishedAt: 2026-10-29
 tags: [mira, hugging-face]

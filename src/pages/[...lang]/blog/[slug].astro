@@ -1,6 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import { getContent, type Post } from "../../../lib/content";
+import { getContent, postTone, type Post } from "../../../lib/content";
 import { langOf, langs, ui, url, type Lang } from "../../../lib/i18n";
 import { breadcrumbs, personRef } from "../../../lib/seo";
 import { canonical, formatDate, isoDate } from "../../../lib/site";
@@ -10,7 +10,7 @@ export function getStaticPaths() {
     const { posts } = getContent(code);
     return posts.map((post, i) => ({
       params: { lang: code === "en" ? undefined : code, slug: post.slug },
-      props: { post, newer: posts[i - 1], older: posts[i + 1] },
+      props: { post, newer: posts[i - 1], older: posts[i + 1], tone: postTone(i, posts.length) },
     }));
   });
 }
@@ -19,11 +19,12 @@ interface Props {
   post: Post;
   newer?: Post;
   older?: Post;
+  tone: string;
 }
 
 const lang: Lang = langOf(Astro.params.lang);
 const t = ui[lang];
-const { post, newer, older } = Astro.props;
+const { post, newer, older, tone } = Astro.props;
 const schema = [
   {
     "@type": "BlogPosting",
@@ -56,18 +57,19 @@ const schema = [
   schema={schema}
   lang={lang}
 >
-  <article class="blog-article paper">
-    <header>
-      <a class="back-link" href={url(lang, "/blog/")}><span aria-hidden="true">←</span> {t.backTo(t.writingTitle)}</a>
-      <h1 class="page-title">{post.title}</h1>
-      <p class="page-lead">{post.description}</p>
-      <p class="article-meta">
+  <article class="blog-article">
+    <a class="back-link" href={url(lang, "/blog/")}><span aria-hidden="true">←</span> {t.backTo(t.writingTitle)}</a>
+    <header class={`post-brick tone-${tone}`}>
+      <h1>{post.title}</h1>
+      <p class="post-text">{post.description}</p>
+      <p class="post-meta">
         <time datetime={isoDate(post.publishedAt)}>{formatDate(post.publishedAt, lang)}</time>
-        {post.updatedAt && <span>, {t.updated} <time datetime={isoDate(post.updatedAt)}>{formatDate(post.updatedAt, lang)}</time></span>}
-        <span>, {t.minRead(post.minutes)}</span>
+        {post.updatedAt && <span> · {t.updated} <time datetime={isoDate(post.updatedAt)}>{formatDate(post.updatedAt, lang)}</time></span>}
+        <span> · {t.minRead(post.minutes)}</span>
       </p>
     </header>
 
+    <div class="article-sheet">
     <div class="prose article-body" set:html={post.html} />
 
     <footer class="article-foot">
@@ -78,5 +80,6 @@ const schema = [
       </nav>
       <p class="back-foot"><a class="back-link" href={url(lang, "/blog/")}><span aria-hidden="true">←</span> {t.backTo(t.writingTitle)}</a></p>
     </footer>
+    </div>
   </article>
 </Base>

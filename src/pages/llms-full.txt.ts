@@ -45,7 +45,7 @@ export const GET: APIRoute = () => {
     about.topics.trim(),
     `## ${cv.title}`,
     `Source page: ${canonical("/cv/") ?? "/cv/"}`,
-    `${site.fullName}. ${cv.tagline}`,
+    `${site.name}. ${cv.tagline}`,
     prose(cv.body),
     `## Certificates`,
     `Source page: ${canonical("/certificates/") ?? "/certificates/"}`,

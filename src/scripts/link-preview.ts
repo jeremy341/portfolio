@@ -60,7 +60,7 @@ if (window.matchMedia("(hover: hover)").matches && Object.keys(previews).length 
   function hide() {
     window.clearTimeout(timer);
     link = undefined;
-    card.hidden = true;
+    if (!card.hidden) card.hidden = true; // this runs on every scroll
   }
 
   document.addEventListener("pointerover", (event) => {

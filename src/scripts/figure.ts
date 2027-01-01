@@ -61,14 +61,13 @@ const drawJacket: Draw = (g) => {
 
 /** My own 88x31 button, for the back of the jacket. */
 function button() {
-  const texture = canvasTexture(88, 31, () => {});
-  texture.magFilter = THREE.NearestFilter; // pixel art stays crisp
+  const texture = canvasTexture(264, 93, () => {}); // the file is three times the button's size
   const art = new Image();
   art.onload = () => {
-    (texture.image as HTMLCanvasElement).getContext("2d")!.drawImage(art, 0, 0);
+    (texture.image as HTMLCanvasElement).getContext("2d")!.drawImage(art, 0, 0, 264, 93);
     texture.needsUpdate = true;
   };
-  art.src = "/buttons/yoshi-jeremy.gif";
+  art.src = "/buttons/jerry.gif";
   return texture;
 }
 

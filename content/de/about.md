@@ -14,7 +14,7 @@ Ich bin Teil von [Hack Club](https://hackclub.com/) und hoffe, dort 2027 mein ei
 
 Meine ewigen Hobbys: mit LEGO spielen, Dinge bauen und einfach kreativ sein.
 
-[Sag Hallo](#contact) oder schau, was ich [gerade](/now/) mache.
+[Sag Hallo](#contact).
 
 ## Was ich weiter erkunde
 

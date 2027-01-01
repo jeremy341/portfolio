@@ -1,5 +1,5 @@
-// The project page: the outline on the left marks the section on screen, and a click on it
-// glides there. Without this file the outline is plain anchor links.
+// The project page: the list of sections marks the one on screen, and a click on it glides there
+// and folds the list away again. Without this file it is plain anchor links.
 import { motionAllowed } from "./motion";
 
 const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-spy]")];
@@ -44,11 +44,20 @@ addEventListener(
 mark(current);
 update();
 
+const outline = document.querySelector<HTMLDetailsElement>("details.outline");
+addEventListener("click", (event) => {
+  if (outline && !outline.contains(event.target as Node)) outline.open = false;
+});
+addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && outline) outline.open = false;
+});
+
 for (const link of links) {
   link.addEventListener("click", (event) => {
     const target = document.getElementById(link.dataset.spy!);
     if (!target) return;
     event.preventDefault();
+    if (outline) outline.open = false;
     target.scrollIntoView({ behavior: motionAllowed() ? "smooth" : "auto", block: "start" });
     history.replaceState(null, "", `#${target.id}`);
     locked = true;

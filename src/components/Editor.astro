@@ -6,16 +6,18 @@ import { ui, url, type Lang } from "../lib/i18n";
 
 interface Props {
   lang: Lang;
+  /** For putting right someone else's figure: only what changes the figure is shown. */
+  plain?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, plain = false } = Astro.props;
 const t = ui[lang].editor;
 const slots = ["hair", "face", "top", "legs"] as const;
 // The guest book's address (server/README.md). Without one, moving into town isn't offered.
 const api = import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "");
 ---
 
-<div class="editor" data-editor data-strings={JSON.stringify(t)} data-visitors={api}>
+<div class="editor" data-editor data-plain={plain ? "" : undefined} data-strings={JSON.stringify(t)} data-visitors={api}>
   <section class="ed-panel ed-left">
     <h1>{t.title}</h1>
     <ul class="ed-slots">
@@ -31,29 +33,32 @@ const api = import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "");
     </ul>
     {api && <button type="button" class="ed-movein" data-movein-open>{t.moveIn.next} →</button>}
     <a class="ed-town" href={url(lang, "/")}>{t.town} →</a>
-    <p class="ed-small">{t.keys}</p>
   </section>
 
   <section class="ed-stage" aria-label={t.title}>
-    <div class="ed-bar">
-      <button type="button" data-random>{t.random}</button>
-      <button type="button" data-reset>{t.reset}</button>
-      <button type="button" class="ed-push" data-share>{t.share}</button>
-      <button type="button" data-parts>{t.parts.button}</button>
-      <button type="button" class="ed-main" data-photo>{t.photo}</button>
-    </div>
     <div class="ed-canvas" data-stage>
-      {slots.map((slot) => <button type="button" class="ed-tag" data-slot={slot}>{t.sections[slot]}</button>)}
       <button type="button" class="ed-arrow" data-step="-1" aria-label={t.previous}>‹</button>
       <button type="button" class="ed-arrow" data-step="1" aria-label={t.next}>›</button>
+      <button type="button" class="ed-whole" data-whole>⤢ {t.whole}</button>
     </div>
     <p class="ed-name" data-name aria-live="polite">&nbsp;</p>
-    <p class="ed-status" data-status role="status">{t.saved}</p>
+    <p class="ed-status" data-status role="status"></p>
+    <!-- What is used while building stays in reach; the rest is behind one button. -->
     <div class="ed-bar">
-      <button type="button" data-undo>↶ {t.undo}</button>
-      <button type="button" data-redo>↷ {t.redo}</button>
-      <button type="button" class="ed-push" data-whole>{t.whole}</button>
+      <button type="button" data-undo aria-label={t.undo} title={t.undo}>↶</button>
+      <button type="button" data-redo aria-label={t.redo} title={t.redo}>↷</button>
+      <button type="button" data-random>{t.random}</button>
       <button type="button" class="ed-turn" data-turn aria-pressed="false">⟳ {t.turn}</button>
+      <div class="ed-more ed-push">
+        <button type="button" data-more aria-expanded="false" aria-controls="ed-menu">{t.menu}</button>
+        <div id="ed-menu" class="ed-menu" data-menu hidden>
+          <button type="button" data-share>{t.share}</button>
+          <button type="button" data-parts>{t.parts.button}</button>
+          <button type="button" data-reset>{t.reset}</button>
+          <p class="ed-small">{t.keys}</p>
+        </div>
+      </div>
+      <button type="button" class="ed-main" data-photo>{t.photo}</button>
     </div>
   </section>
 
@@ -120,5 +125,7 @@ const api = import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "");
 </dialog>
 
 <script>
-  import("../scripts/editor").then(({ start }) => start(document.querySelector<HTMLElement>("[data-editor]")!));
+  // A page built from the same script may have no editor on it (the guest book's list).
+  const editor = document.querySelector<HTMLElement>("[data-editor]");
+  if (editor) void import("../scripts/editor").then(({ start }) => start(editor));
 </script>

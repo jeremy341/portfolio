@@ -8,9 +8,10 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Only the two runtime sprite atlas files are included; raw art stays local.
-tools/smw-source/
-public/jerrys-world/smw/*
-!public/jerrys-world/smw/atlas.json
-!public/jerrys-world/smw/atlas.png
+# Archived Super Mario World sprites: Nintendo's art, so they stay on this computer.
+archive/local/
 server/data/
+
+# The admin pages, built from the site by tools/admin-build.mjs.
+server/web/
+.admin-build/

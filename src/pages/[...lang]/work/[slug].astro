@@ -84,20 +84,24 @@ const schema = [
 ---
 
 <Base title={project.name} description={t.projectDescription(project.name, project.summary, project.status)} schema={schema} lang={lang}>
-  <div class="project">
-    <nav class="outline" aria-label={t.onThisPage}>
-      <p class="outline-title">{t.onThisPage}</p>
-      <ol>
-        {outline.map((entry) => (
-          <li><a href={`#${entry.id}`} data-spy={entry.id}>{entry.title}</a></li>
-        ))}
-      </ol>
-    </nav>
-
-    <div class="project-body">
-      <a class="back-link" href={url(lang, "/work/")}><span aria-hidden="true">←</span> {t.backTo(t.workTitle)}</a>
-      <h1 class="page-title">{project.name}</h1>
-      <p class="page-lead">{project.summary}{project.slug === "mira" && <MiraDownloads {lang} />}</p>
+  <article class="project">
+    <a class="back-link" href={url(lang, "/work/")}><span aria-hidden="true">←</span> {t.backTo(t.workTitle)}</a>
+    <header class={`post-brick project-head tint-${project.slug}`}>
+      <div class="project-head-top">
+        <p class="project-status">{project.status}</p>
+        <details class="outline">
+          <summary>{t.onThisPage}</summary>
+          <nav aria-label={t.onThisPage}>
+            <ol>
+              {outline.map((entry) => (
+                <li><a href={`#${entry.id}`} data-spy={entry.id}>{entry.title}</a></li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      </div>
+      <h1>{project.name}</h1>
+      <p class="post-text">{project.summary}{project.slug === "mira" && <MiraDownloads {lang} />}</p>
 
       {findIt.length > 0 && (
         <ul class="linkbar" aria-label={t.linksAria}>
@@ -111,10 +115,12 @@ const schema = [
           ))}
         </ul>
       )}
+    </header>
 
+    <div class="article-sheet project-sheet">
       {project.story && hero && (
         <div class="project-hero">
-          <Figure src={hero.src} light={hero.light} alt={hero.alt} caption={hero.caption} number={1} lang={lang} eager />
+          <Figure src={hero.src} light={hero.light} alt={hero.alt} caption={hero.caption} lang={lang} eager />
         </div>
       )}
 
@@ -130,8 +136,7 @@ const schema = [
                   light={project.figures[part.index].light}
                   alt={project.figures[part.index].alt}
                   caption={project.figures[part.index].caption}
-                  number={part.index + 1}
-                  lang={lang}
+                                    lang={lang}
                 />
               ))}
             </div>
@@ -149,8 +154,7 @@ const schema = [
                     light={project.figures[part.index].light}
                     alt={project.figures[part.index].alt}
                     caption={project.figures[part.index].caption}
-                    number={part.index + 1}
-                    lang={lang}
+                                        lang={lang}
                   />
                 ))}
               </div>
@@ -184,7 +188,7 @@ const schema = [
         </div>
       ) : (
         <>
-      {hero && <Figure src={hero.src} light={hero.light} alt={hero.alt} caption={hero.caption} number={1} lang={lang} eager />}
+      {hero && <Figure src={hero.src} light={hero.light} alt={hero.alt} caption={hero.caption} lang={lang} eager />}
 
       {[sections[0], sections[1]].map((section) => (
         <section class="block" id={section.id} aria-labelledby={`${section.id}-title`}>
@@ -215,7 +219,7 @@ const schema = [
           <h2 id="figures-title">{t.figures}</h2>
           <div class="figs">
             {more.map((figure, i) => (
-              <Figure src={figure.src} light={figure.light} alt={figure.alt} caption={figure.caption} number={i + 2} lang={lang} />
+              <Figure src={figure.src} light={figure.light} alt={figure.alt} caption={figure.caption} lang={lang} />
             ))}
           </div>
         </section>
@@ -258,7 +262,7 @@ const schema = [
       </nav>
       <p class="back-foot"><a class="back-link" href={url(lang, "/work/")}><span aria-hidden="true">←</span> {t.backTo(t.workTitle)}</a></p>
     </div>
-  </div>
+  </article>
 </Base>
 
 <script>

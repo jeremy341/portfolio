@@ -44,6 +44,9 @@ export async function start(editor: HTMLElement) {
   const $ = <T extends Element = HTMLElement>(selector: string) => editor.querySelector<T & HTMLElement>(selector)!;
   const status = $("[data-status]");
   const say = (text: string) => (status.textContent = text);
+  // Plain: someone else's figure being put right (/figure/). The whole figure stays in view, so there
+  // are no neighbouring parts or arrows, and nothing is "saved in this browser".
+  const plain = editor.hasAttribute("data-plain");
 
   const [shapes, index] = await Promise.all([
     loadShapes(true),
@@ -113,7 +116,7 @@ export async function start(editor: HTMLElement) {
   controls.target.set(0, height("all"), 0);
   camera.position.set(2.5, height("all") + 3, FRAME.all.distance);
   let framed: Slot | "all" = "all";
-  // The whole figure shows a label on every part; a close-up shows the arrows and neighbours.
+  // A close-up shows the arrows, the neighbouring parts and the way back to the whole figure.
   editor.classList.add("is-whole");
   const aim = (frame: Slot | "all", azimuth: number | null = null) => {
     framed = frame;
@@ -203,7 +206,6 @@ export async function start(editor: HTMLElement) {
   const right = new THREE.Vector3();
   const point = new THREE.Vector3();
   const arrows = [...editor.querySelectorAll<HTMLElement>("[data-step]")];
-  const tags = [...editor.querySelectorAll<HTMLElement>(".ed-tag")];
   function place() {
     right.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
     // Half the width of the picture at the figure, in world units.
@@ -211,17 +213,6 @@ export async function start(editor: HTMLElement) {
     shelf.visible = framed !== "all";
     for (const side of shelf.children) {
       side.position.set(0, ground - side.userData.y * SCALE * (1 - SMALL), 0).addScaledVector(right, side.userData.by * wide * 0.76);
-    }
-    // Labels sit left of the figure, level with their part.
-    let below = -Infinity;
-    for (const tag of tags) {
-      point.set(0, height(tag.dataset.slot as Slot), 0).addScaledVector(right, -1.55).project(camera);
-      const [x, y] = [((point.x + 1) / 2) * stage.clientWidth, ((1 - point.y) / 2) * stage.clientHeight];
-      tag.hidden = y < 16 || y > stage.clientHeight - 16;
-      tag.style.left = `${Math.max(x, tag.offsetWidth + 26)}px`;
-      // The figure is small, so neighbouring labels are spread to stay clear of each other.
-      below = Math.max(y, below + 44);
-      tag.style.top = `${below}px`;
     }
     for (const arrow of arrows) {
       point.set(0, height(slot), 0).addScaledVector(right, Number(arrow.dataset.step) * wide * 0.5).project(camera);
@@ -382,6 +373,7 @@ export async function start(editor: HTMLElement) {
       at = history.length - 1;
     }
     saveLook(look);
+    editor.dispatchEvent(new CustomEvent("look", { detail: look }));
     rebuild();
     show();
     play("snap", 0.7);
@@ -402,7 +394,7 @@ export async function start(editor: HTMLElement) {
       if (mine !== run) return;
       if (real.length && !real.includes(next.hairColour)) next.hairColour = real[0];
     }
-    say(t.saved);
+    say(plain ? "" : t.saved);
     apply(next);
   }
   const put = (value: string) => wear(changeFor(value));
@@ -426,7 +418,7 @@ export async function start(editor: HTMLElement) {
     fill();
     show();
     // Keep the side of the figure the visitor is looking at.
-    if (zoom) aim(slot, behind() ? Math.PI : 0);
+    if (zoom && !plain) aim(slot, behind() ? Math.PI : 0);
     play("click", 0.5);
   }
   const mark = () => $("[data-quick]").querySelectorAll("button").forEach((chip) =>
@@ -469,6 +461,23 @@ export async function start(editor: HTMLElement) {
     at += by;
     apply(history[at], false);
   };
+  const menu = $("[data-menu]");
+  const opener = $<HTMLButtonElement>("[data-more]");
+  const openMenu = (open: boolean) => {
+    menu.hidden = !open;
+    opener.setAttribute("aria-expanded", String(open));
+  };
+  opener.addEventListener("click", () => openMenu(Boolean(menu.hidden)));
+  menu.addEventListener("click", (event) => (event.target as Element).closest("button") && openMenu(false));
+  addEventListener("pointerdown", (event) => {
+    if (!(event.target as Element).closest(".ed-more")) openMenu(false);
+  });
+  addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || menu.hidden) return;
+    event.stopImmediatePropagation(); // not also "back to the whole figure"
+    openMenu(false);
+    opener.focus();
+  });
   $("[data-undo]").addEventListener("click", () => travel(-1));
   $("[data-redo]").addEventListener("click", () => travel(1));
   $("[data-reset]").addEventListener("click", () => void wear({ ...START }));
@@ -575,7 +584,6 @@ export async function start(editor: HTMLElement) {
       piece.material = material;
     }
     lit = [];
-    tags.forEach((tag) => tag.classList.toggle("is-hover", tag.dataset.slot === of));
     if (!of) return;
     figure.root.traverse((node) => {
       const piece = node as THREE.Mesh;

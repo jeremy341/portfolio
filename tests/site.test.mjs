@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { inflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { JSDOM } from "jsdom";
 import { renderMarkdown } from "../src/lib/markdown.ts";
@@ -15,7 +16,7 @@ const projects = {
   mira: { name: "MIRA", legacy: "mira", status: "Experiment" },
   torchvk: { name: "TorchVK", legacy: "torch", status: "Early research" },
   poorup: { name: "Poorup", legacy: "poorup", status: "Playable project" },
-  "mobilenet-on-fpga": { name: "MobileNet on FPGA", legacy: "fpga", status: "Work in progress" },
+  "mobilenet-on-fpga": { name: "MobileNet on FPGA", legacy: "fpga", status: "Completed" },
   fluidicstudio: { name: "FluidicStudio", legacy: "fluid", status: "Experimental tooling" },
   abivault: { name: "AbiVault", legacy: "abi", status: "Personal project" },
 };
@@ -25,7 +26,7 @@ const germanStatus = {
   mira: "Experiment",
   torchvk: "Frühe Forschung",
   poorup: "Spielbares Projekt",
-  "mobilenet-on-fpga": "In Arbeit",
+  "mobilenet-on-fpga": "Abgeschlossen",
   fluidicstudio: "Experimentelle Werkzeuge",
   abivault: "Privates Projekt",
 };
@@ -41,12 +42,33 @@ function htmlFiles(dir) {
   });
 }
 
+// A PDF as it is, plus its page text, which is packed (zlib, then ASCII85 on top).
+function pdfText(file) {
+  const raw = readFileSync(file, "latin1");
+  const streams = [...raw.matchAll(/stream\r?\n([\s\S]*?)~>\s*endstream/g)].map(([, packed]) => {
+    const bytes = [];
+    let group = [];
+    const flush = (length) => {
+      const value = [...group, ...Array(5 - group.length).fill(84)].reduce((sum, digit) => sum * 85 + digit, 0);
+      bytes.push(...[24, 16, 8, 0].slice(0, length).map((shift) => Math.floor(value / 2 ** shift) % 256));
+      group = [];
+    };
+    for (const char of packed.replace(/\s/g, "")) {
+      if (char === "z") bytes.push(0, 0, 0, 0);
+      else if (group.push(char.charCodeAt(0) - 33) === 5) flush(4);
+    }
+    if (group.length) flush(group.length - 1);
+    return inflateSync(Buffer.from(bytes)).toString("latin1");
+  });
+  assert.ok(streams.some((stream) => stream.includes("Jeremy")), `${file}: its page text could not be read`);
+  return [raw, ...streams].join("\n");
+}
+
 test("the site is a home page, project pages and articles", () => {
   const expected = [
     "index.html",
     "work/index.html",
     "about/index.html",
-    "now/index.html",
     "certificates/index.html",
     "cv/index.html",
     "blog/index.html",
@@ -70,7 +92,6 @@ test("About holds the approved email and profiles only, and Contact forwards to 
   const aboutDe = page("de/about/index.html");
   assert.ok(aboutDe.includes("Hardware liebe ich"));
   assert.ok(about.includes('href="#contact"'));
-  assert.ok(about.includes('href="/now/"'));
   assert.ok(!about.includes("Fun facts"));
   assert.ok(page("contact/index.html").includes("/about/#contact"), "old links still arrive");
   const contact = about;
@@ -137,9 +158,7 @@ test("Certificates lists each certificate with its issuer, and shows the interns
   assert.ok(en.includes("A9J6R5") && en.includes('href="https://stardance.space/certificate"'), "the Stardance code can be checked");
   assert.equal(en.match(/<img /g)?.length, 3, "three certificate images: Stardance, the redacted internship page and NASA");
   assert.match(en, /covered by a black bar/, "the internship image says what is covered");
-  const opens = [...en.matchAll(/class="cert-open"><a href="#([\w-]+)"/g)].map((match) => match[1]);
-  assert.equal(opens.length, 3, "each certificate picture is opened by its own link");
-  for (const target of opens) assert.ok(en.includes(`id="${target}"`), `${target} is on the page`);
+  assert.equal(en.match(/<a class="fig-img"[^>]*data-figure/g)?.length, 3, "each certificate picture is shown and opens full size");
   const de = page("de/certificates/index.html");
   assert.match(de, /<h1[^>]*>Zertifikate<\/h1>/);
   assert.ok(de.includes("Praktikumszeugnis") && de.includes("Ausgestellt von"));
@@ -163,11 +182,11 @@ test("projects with a public repository are marked as source code", () => {
 test("project pages say where to find the project and show their figures with descriptions", () => {
   const expected = {
     poorup: { hosts: ["github.com/jeremy341/Poorup", "poorup.tech"], images: 4 },
-    mira: { hosts: ["github.com/jeremy341/MIRA-AI", "mira-vision.vercel.app", "huggingface.co/Jeremy341/MIRA-AI", "pypi.org/project/mira-ai/"], images: 3 },
+    mira: { hosts: ["github.com/jeremy341/MIRA-AI", "mira-vision.vercel.app", "huggingface.co/Jeremy341/MIRA-AI", "pypi.org/project/mira-ai/"], images: 4 },
     "mobilenet-on-fpga": { hosts: [], images: 2 },
     torchvk: { hosts: ["github.com/jeremy341/TorchVK"], images: 0 },
-    fluidicstudio: { hosts: ["github.com/jeremy341/microdroplets-ui"], images: 0 },
-    abivault: { hosts: ["github.com/jeremy341/abi-vault", "abi-vault-demo.vercel.app"], images: 2 },
+    fluidicstudio: { hosts: ["github.com/jeremy341/microdroplets-ui"], images: 3 },
+    abivault: { hosts: ["github.com/jeremy341/abi-vault", "abi-vault-demo.vercel.app"], images: 1 },
   };
   for (const prefix of ["", "de/"]) {
     for (const [slug, want] of Object.entries(expected)) {
@@ -217,24 +236,13 @@ test("old Jerry's World addresses redirect to the main site", () => {
   assert.match(page("404.html"), /location\.replace/, "deeper old addresses are sent on by the 404 page");
 });
 
-test("the extended biography is linked only from the professional About pages", () => {
-  const sitemap = page("sitemap.xml");
-  for (const [locale, excerpt] of [
-    ["", "The pieces are just more expensive now."],
-    ["de/", "Gelegentlich."],
-  ]) {
-    const about = "/" + locale + "about/";
-    const story = about + "story/";
-    const dom = new JSDOM(page(locale + "about/story/index.html"));
-    const doc = dom.window.document;
-    assert.ok(doc.querySelector("main").textContent.includes(excerpt));
-    assert.ok(doc.querySelector(`a[href="${about}"]`));
-    assert.ok(doc.querySelector(`main a[href="/${locale}about/#contact"]`));
-    assert.equal(doc.querySelector('meta[name="robots"]')?.content, "noindex");
-    assert.equal(doc.querySelector('meta[http-equiv="refresh"]'), null);
-    assert.ok(page(locale + "about/index.html").includes(`href="${story}"`));
-    assert.ok(!sitemap.includes(story));
-    dom.window.close();
+test("the longer story is archived, and its old address goes to About", () => {
+  for (const prefix of ["", "de/"]) {
+    const old = page(`${prefix}about/story/index.html`);
+    assert.ok(old.includes('http-equiv="refresh"'), "the old address should redirect");
+    assert.ok(old.includes(`url=/${prefix}about/`), "the redirect keeps the language");
+    assert.ok(!page(`${prefix}about/index.html`).includes(`href="/${prefix}about/story/"`), "About no longer links to it");
+    assert.ok(!page("sitemap.xml").includes(`/${prefix}about/story/`), "the old address stays out of the sitemap");
   }
 });
 
@@ -266,11 +274,10 @@ test("all translated pages link to their twin", () => {
 
 test("the German pages carry German text and link only to German pages", () => {
   const projectsPage = page("de/work/index.html");
-  assert.ok(projectsPage.includes("6 Projekte"));
+  assert.ok(projectsPage.includes("Die Bauten"));
   const about = page("de/about/index.html");
   assert.ok(about.includes("Hardware liebe ich"));
   assert.ok(about.includes('href="#contact"'));
-  assert.ok(about.includes('href="/de/now/"'));
   assert.equal(jsonLd(page("de/blog/index.html"))[0]["@graph"].find((node) => node["@type"] === "Blog").blogPost.length, posts.length);
   for (const file of htmlFiles(join(dist, "de"))) {
     // The switch itself points at the English twin, so it is left out.
@@ -319,14 +326,14 @@ test("Work lists all six projects and Writing lists every article", () => {
 test("About shows the 88x31 buttons in both languages and ships its own", () => {
   for (const prefix of ["", "de/"]) {
     const html = page(prefix + "about/index.html");
-    for (const href of ["https://stelle.codes/", "https://3kh0.net/"]) assert.ok(html.includes(`href="${href}"`), href);
-    assert.ok(html.includes('src="/buttons/yoshi-jeremy.gif"'), "the jeremy button is shown");
+    assert.ok(html.includes('href="https://3kh0.net/"'), "3kh0.net");
+    assert.ok(html.includes('src="/buttons/jerry.gif"'), "my button is shown");
     assert.ok(!html.includes("yoshi-jerry"), "the jerry button is gone");
-    for (const name of ["jeremy"]) {
-      // GIF header: width and height are little-endian 16-bit numbers right after the signature.
-      const gif = readFileSync(`${dist}/buttons/yoshi-${name}.gif`);
-      assert.deepEqual([gif.readUInt16LE(6), gif.readUInt16LE(8)], [88, 31]);
-    }
+    // GIF header: width and height are little-endian 16-bit numbers right after the signature.
+    // Mine is drawn at three times 88x31, and shown, and copied, at 88x31.
+    const gif = readFileSync(`${dist}/buttons/jerry.gif`);
+    assert.deepEqual([gif.readUInt16LE(6), gif.readUInt16LE(8)], [264, 93]);
+    assert.match(html, /data-copy="[^"]*buttons\/jerry\.gif[^"]*width=[^"]*88[^"]*height=[^"]*31/, "the copied code sets the size");
   }
 });
 
@@ -470,7 +477,12 @@ test("structured data parses on every page, and the person is described once, wi
     "sameAs lists the approved profiles and nothing else",
   );
   assert.equal(people[0].name, "Jeremy Darko");
-  assert.equal(people[0].alternateName, "Jeremy Yeboah Darko");
+  assert.equal(people[0].alternateName, undefined, "one name only");
+  assert.equal(people[0].email, undefined, "the address stays on the pages, not in the data about them");
+  for (const file of [...htmlFiles(dist), `${dist}/llms.txt`, `${dist}/llms-full.txt`, `${dist}/cv-jeremy-darko.pdf`, `${dist}/lebenslauf-jeremy-darko.pdf`]) {
+    const text = file.endsWith(".pdf") ? pdfText(file) : readFileSync(file, "latin1");
+    assert.doesNotMatch(text, /Yeboah Darko/, `${file} spells out the middle name`);
+  }
   assert.equal(people[0].address.streetAddress, undefined, "no street address");
   assert.equal(people[0].telephone, undefined, "no phone number");
   assert.ok(people[0].knowsAbout.length >= 5, "the topics the person works on are listed");
@@ -495,41 +507,13 @@ test("each English page declares x-default for the language choice", () => {
   }
 });
 
-test("Now is localized, linked from About and indexed in the sitemap", () => {
-  const origin = (process.env.PUBLIC_SITE_URL ?? "https://jeremydarko.me").replace(/\/$/, "");
-  const sitemap = page("sitemap.xml");
-  for (const [slug, titles] of [["now", { en: "Now", de: "Aktuell" }]]) {
-    const languages = { en: `/${slug}/`, de: `/de/${slug}/` };
-    const descriptions = {};
-    for (const [lang, path] of Object.entries(languages)) {
-      const base = lang === "de" ? "de/" : "";
-      const html = page(`${base}${slug}/index.html`);
-      const title = titles[lang];
-      assert.ok(html.includes(`<html lang="${lang}">`));
-      assert.ok(html.includes(`<title>${title} | Jeremy Darko</title>`));
-      assert.ok(html.includes(`<link rel="canonical" href="${origin}${path}">`));
-      assert.ok(html.includes(`<meta property="og:image" content="${origin}/og/${lang}/${slug}.png">`));
-      assert.ok(page(`${base}about/index.html`).includes(`href="${path}"`));
-      const homeLabel = lang === "de" ? "Zur Startseite" : "Back to home";
-      assert.match(html, new RegExp(`<a href="/${base}"[^>]*>${homeLabel}</a>`));
-      const graph = jsonLd(html)[0]["@graph"];
-      const webPage = graph.find((node) => node["@type"] === "WebPage");
-      assert.equal(webPage.name, title);
-      assert.equal(webPage.url, `${origin}${path}`);
-      assert.equal(webPage.inLanguage, lang);
-      assert.ok(webPage.description);
-      descriptions[lang] = webPage.description;
-      assert.ok(existsSync(join(root, "public", "og", lang, `${slug}.png`)), `${path} is missing its source share card`);
-      const trail = graph.find((node) => node["@type"] === "BreadcrumbList").itemListElement;
-      assert.deepEqual(trail.map((item) => item.item), [`${origin}/${base}`, `${origin}${path}`]);
-      const sitemapEntry = sitemap.split("</url>").find((entry) => entry.includes(`<loc>${origin}${path}</loc>`));
-      assert.ok(sitemapEntry, `${path} is missing from the sitemap`);
-      for (const [alternate, twin] of Object.entries({ ...languages, "x-default": languages.en })) {
-        assert.ok(html.includes(`hreflang="${alternate}" href="${origin}${twin}"`));
-        assert.ok(sitemapEntry.includes(`hreflang="${alternate}" href="${origin}${twin}"`));
-      }
-    }
-    assert.notEqual(descriptions.en, descriptions.de);
+test("the former Now page redirects to About", () => {
+  for (const prefix of ["", "de/"]) {
+    const old = page(`${prefix}now/index.html`);
+    assert.ok(old.includes('http-equiv="refresh"'), "the old address should redirect");
+    assert.ok(old.includes(`url=/${prefix}about/`), "the redirect keeps the language");
+    assert.ok(!page(`${prefix}about/index.html`).includes(`href="/${prefix}now/"`), "About no longer links to it");
+    assert.ok(!page("sitemap.xml").includes(`/${prefix}now/`), "the old address stays out of the sitemap");
   }
 });
 
@@ -569,7 +553,7 @@ test("llms.txt and llms-full.txt say who the person is, list every page, and kee
   for (const slug of Object.keys(projects)) assert.ok(index.includes(`/work/${slug}/`), `llms.txt lacks ${slug}`);
   for (const slug of posts) assert.ok(index.includes(`/blog/${slug}/`), `llms.txt lacks ${slug}`);
   const pages = index.match(/^## Pages\n([\s\S]*?)(?=\n## )/m)?.[1] ?? "";
-  assert.match(pages, /^- \[Now\]\([^)]*\/now\/\): /m);
+  assert.doesNotMatch(pages, /\/now\/\)/, "llms.txt does not list the removed Now page");
   for (const href of ["https://github.com/jeremy341", "https://huggingface.co/Jeremy341", "https://www.linkedin.com/in/jeremy-darko/"]) {
     assert.ok(index.includes(href), `llms.txt lacks ${href}`);
   }
@@ -712,6 +696,7 @@ test("mobile header offers an accessible menu on both languages", () => {
     assert.match(html, /<nav class="mobile-panel" aria-label=/);
     assert.match(html, /class="mobile-settings"/);
     assert.match(html, /class="site-footer frame"/);
+    assert.match(html, /class="footer-commit"[^>]*>\s*<a href="https:\/\/github\.com\/jeremy341\/portfolio\/commit\/[0-9a-f]{40}"/);
     for (const label of labels) assert.ok(html.includes(label), "missing mobile navigation: " + label);
   }
 });
@@ -793,7 +778,7 @@ test("both CVs identify MIRA’s metric and split in the printable copy", () => 
 
 
 test("work stories place all existing figures inline, not in an end gallery", () => {
-  const counts = { mira: 3, poorup: 4, "mobilenet-on-fpga": 2, abivault: 2, torchvk: 0, fluidicstudio: 0 };
+  const counts = { mira: 4, poorup: 4, "mobilenet-on-fpga": 2, abivault: 1, torchvk: 0, fluidicstudio: 3 };
   for (const [slug, count] of Object.entries(counts)) {
     const html = page("work/" + slug + "/index.html");
     const storyStart = html.indexOf('class="work-story"');
@@ -821,7 +806,7 @@ test("blog articles retain their distinctive content after editorial updates", (
   const first = readFileSync(join(root, "content/posts/first-blog.md"), "utf8");
   const second = readFileSync(join(root, "content/posts/beyond-the-download-count.md"), "utf8");
   assert.match(first, /To all future employers: please hire me on the spot/);
-  assert.match(second, /Beyond the Download Count/);
+  assert.match(second, /MIRA got 8\.3k downloads/);
   assert.match(second, /8\.3k downloads aren't the same as 8\.3k users/);
   assert.match(second, /EXP-019/);
 });

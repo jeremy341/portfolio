@@ -1,5 +1,5 @@
 ---
-// The project cards on the home page and on Work: one soft colour each, with the project's
+// The project cards on the home page: one soft colour each, with the project's
 // own screenshot or chart. A project without a picture shows its tools instead.
 import { Image } from "astro:assets";
 import { getContent } from "../lib/content";
@@ -9,16 +9,14 @@ interface Props {
   lang: Lang;
   /** The heading level of the project names, which depends on what is above the list. */
   heading?: "h2" | "h3";
-  /** How many projects are already shown elsewhere on the page. */
-  skip?: number;
 }
 
-const { lang, heading: Heading = "h2", skip = 0 } = Astro.props;
+const { lang, heading: Heading = "h2" } = Astro.props;
 const { projects } = getContent(lang);
 ---
 
 <ul class="cards" data-cards>
-  {projects.slice(skip).map((project) => {
+  {projects.map((project) => {
     const picture = project.figures[0];
     return (
       <li data-cat={project.category}>

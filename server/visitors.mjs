@@ -29,6 +29,12 @@ function linkOf(text) {
   }
 }
 
+/** Optional; anything that isn't a plain age is left out. */
+function ageOf(text) {
+  const years = Number(text);
+  return Number.isInteger(years) && years >= 5 && years <= 120 ? years : undefined;
+}
+
 /** Only what is needed to build the figure is kept. */
 function lookOf(look) {
   if (!look || typeof look !== "object") return null;
@@ -65,9 +71,12 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
     renameSync(`${file}.tmp`, file);
   };
   const recent = new Map(); // address -> times of recent entries; kept in memory only
+  const wrong = new Map(); // address -> times of wrong passwords, likewise
   const shown = ({ id, number, name, age, pronouns, knows, phrase, link, look }) => ({ id, number, name, age, pronouns, knows: knows || undefined, phrase, link: link || undefined, look });
   const isOwner = (request) =>
-    token.length >= 16 && timingSafeEqual(hash(request.headers.authorization ?? ""), hash(`Bearer ${token}`));
+    token.length >= 8 && timingSafeEqual(hash(request.headers.authorization ?? ""), hash(`Bearer ${token}`));
+  const addressOf = (request) =>
+    (trustProxy ? String(request.headers["x-forwarded-for"] ?? "").split(",").at(-1).trim() : "") || request.socket.remoteAddress;
 
   const body = (request) => new Promise((resolve) => {
     let text = "";
@@ -108,16 +117,13 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
       if (!origins.includes(origin)) return reply(403, { problem: "origin" });
       const sent = await body(request);
       const [name, pronouns, phrase, look] = [tidy(sent.name, 20), tidy(sent.pronouns, 20), tidy(sent.phrase, 140), lookOf(sent.look)];
-      // Optional; anything that isn't a plain age is left out.
-      const years = Number(sent.age);
-      const age = Number.isInteger(years) && years >= 5 && years <= 120 ? years : undefined;
+      const age = ageOf(sent.age);
       const knows = tidy(sent.knows, 40);
       if (!name || !look || sent.website) return reply(400, { problem: "invalid" });
       if ([name, pronouns, knows, phrase].some((text) => LINK.test(text))) return reply(400, { problem: "link" });
       const link = linkOf(sent.link);
       if (link === null) return reply(400, { problem: "web" });
-      const forwarded = trustProxy ? String(request.headers["x-forwarded-for"] ?? "").split(",").at(-1).trim() : "";
-      const address = forwarded || request.socket.remoteAddress;
+      const address = addressOf(request);
       const times = (recent.get(address) ?? []).filter((time) => time > Date.now() - 3600_000);
       if (times.length >= perHour || all.filter((v) => !v.approved).length >= mostWaiting) return reply(429, { problem: "busy" });
       recent.set(address, [...times, Date.now()]);
@@ -143,22 +149,32 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
       return reply(200, {});
     }
 
-    if (request.method === "GET" && pathname === "/admin") {
-      response.writeHead(200, {
-        "content-type": "text/html; charset=utf-8",
-        "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'",
-      });
-      return response.end(readFileSync(new URL("admin.html", import.meta.url)));
-    }
     if (pathname.startsWith("/admin/")) {
-      if (!isOwner(request)) return reply(401, { problem: "token" });
+      // Guessing is slow: ten wrong passwords shut that address out for a quarter of an hour.
+      const address = addressOf(request);
+      const misses = (wrong.get(address) ?? []).filter((time) => time > Date.now() - 900_000);
+      if (misses.length >= 10) return reply(429, { problem: "locked" });
+      if (!isOwner(request)) {
+        if (request.headers.authorization) wrong.set(address, [...misses, Date.now()]);
+        return reply(401, { problem: "token" });
+      }
       if (request.method === "GET" && pathname === "/admin/list")
         return reply(200, all.map((v) => ({ ...shown(v), approved: v.approved, at: v.at })));
-      const act = /^\/admin\/([\w-]+)\/(approve|remove)$/.exec(pathname);
+      const act = /^\/admin\/([\w-]+)\/(approve|hide|edit|remove)$/.exec(pathname);
       const entry = act && all.find((v) => v.id === act[1]);
       if (request.method === "POST" && entry) {
         if (act[2] === "approve") entry.approved = true;
-        else all = all.filter((v) => v !== entry);
+        else if (act[2] === "hide") entry.approved = false; // back among the waiting
+        else if (act[2] === "remove") all = all.filter((v) => v !== entry);
+        else {
+          // The owner's own changes: kept to the same shape as a visitor's, and no stricter.
+          const sent = await body(request);
+          const [name, pronouns, knows, phrase] = [tidy(sent.name, 20), tidy(sent.pronouns, 20), tidy(sent.knows, 40), tidy(sent.phrase, 140)];
+          const [look, link] = [lookOf(sent.look), linkOf(sent.link)];
+          if (!name || !look) return reply(400, { problem: "invalid" });
+          if (link === null) return reply(400, { problem: "web" });
+          Object.assign(entry, { name, age: ageOf(sent.age), pronouns, knows, phrase, link, look });
+        }
         save();
         return reply(200, {});
       }
@@ -170,11 +186,11 @@ export function guestbook({ file, token = "", origins = ["https://jeremydarko.me
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const env = process.env;
   const port = Number(env.PORT ?? 8787);
-  if ((env.ADMIN_TOKEN ?? "").length < 16) console.warn("ADMIN_TOKEN is unset or shorter than 16 characters: nothing can be approved.");
+  if ((env.ADMIN_TOKEN ?? "").length < 8) console.warn("ADMIN_TOKEN is unset or shorter than 8 characters: nothing can be approved.");
   guestbook({
     file: env.DATA_FILE ?? fileURLToPath(new URL("data/visitors.json", import.meta.url)),
     token: env.ADMIN_TOKEN,
     origins: env.ALLOW_ORIGIN?.split(",") ?? undefined,
     trustProxy: env.TRUST_PROXY === "1",
-  }).listen(port, () => console.log(`Guest book on port ${port}`));
+  }).listen(port, env.HOST, () => console.log(`Guest book on ${env.HOST ?? "every address"}, port ${port}`));
 }

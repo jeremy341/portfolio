@@ -2,6 +2,6 @@
 
 Published English articles live in this directory. German translations live in `content/de/posts/`.
 
-- [The Vibe Coding Dilemma: Balancing Productivity, Understanding and Learning](the-vibe-coding-dilemma.md): reflecting on AI-assisted programming and project reviews.
-- [Beyond the Download Count: Understanding MIRA's 8.3k Downloads](beyond-the-download-count.md): what MIRA's 8.3k download milestone meant at the time.
-- [What I built with Hack Club: Poorup and LOADOUT](first-blog.md): a look back at two early projects.
+- [So, am I a vibe coder?](the-vibe-coding-dilemma.md): reflecting on AI-assisted programming and project reviews.
+- [MIRA got 8.3k downloads](beyond-the-download-count.md): what MIRA's 8.3k download milestone meant at the time.
+- [My first blog: Poorup and LOADOUT](first-blog.md): a look back at two early projects.

@@ -5,7 +5,7 @@ These six records preserve the previous portfolio's project information. Status 
 - [TorchVK](torchvk.md): Systems & compute; Early research.
 - [MIRA](mira.md): Machine learning; Experiment.
 - [Poorup](poorup.md): Games & software; Playable project.
-- [MobileNet on FPGA](mobilenet-on-fpga.md): Hardware & embedded; Work in progress.
+- [MobileNet on FPGA](mobilenet-on-fpga.md): Hardware & embedded; Completed.
 - [FluidicStudio](fluidicstudio.md): Hardware & embedded; Experimental tooling.
 - [AbiVault](abivault.md): Games & software; Personal project.
 

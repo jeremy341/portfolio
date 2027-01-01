@@ -1,6 +1,6 @@
 ---
-// The big projects, one at a time, each as a set box on a baseplate. Without the script they
-// simply follow one another.
+// The projects with something to look at in one slideshow, each as a set box on a baseplate, and
+// the rest as small boxes under it. Without the script the big ones simply follow one another.
 import { Image } from "astro:assets";
 import type { Project } from "../lib/content";
 import { ui, url, type Lang } from "../lib/i18n";
@@ -12,6 +12,10 @@ interface Props {
 
 const { lang, projects } = Astro.props;
 const t = ui[lang];
+// no screen to show yet: one is a study with charts, the other has no code
+const SMALL = new Set(["mobilenet-on-fpga", "torchvk"]);
+const big = projects.filter((project) => !SMALL.has(project.slug));
+const small = projects.filter((project) => SMALL.has(project.slug));
 ---
 
 <section class="show" data-show aria-labelledby="show-title">
@@ -19,20 +23,16 @@ const t = ui[lang];
   <div class="show-row">
     <button type="button" class="show-arrow" data-show-step="-1" aria-label={t.previous} hidden>‹</button>
     <ul class="show-boxes">
-      {projects.map((project, i) => {
+      {big.map((project, i) => {
         const picture = project.figures[0];
         const page = url(lang, `/work/${project.slug}/`);
         return (
           <li class={`show-box tint-${project.slug}`} data-show-box data-name={project.name}>
             <a class="show-art" href={page} tabindex="-1" aria-hidden="true">
-              {picture ? (
-                <Image src={picture.light ?? picture.src} alt="" widths={[640, 1000, 1400]} sizes="(min-width: 900px) 640px, 100vw" format="webp" loading={i ? "lazy" : "eager"} decoding="async" />
-              ) : (
-                <span class="show-chips">{project.tech.map((tech) => <span>{tech}</span>)}</span>
-              )}
+              {picture && <Image src={picture.light ?? picture.src} alt="" widths={[640, 1000, 1440]} sizes="(min-width: 900px) 720px, 100vw" format="webp" quality={86} loading={i ? "lazy" : "eager"} decoding="async" />}
             </a>
             <div class="show-info">
-              <p class="show-status">{project.status}</p>
+              <p class="project-status">{project.status}</p>
               <h3>{project.name}</h3>
               <p>{project.summary}</p>
               <p class="buttons show-buttons">
@@ -47,4 +47,21 @@ const t = ui[lang];
     <button type="button" class="show-arrow" data-show-step="1" aria-label={t.next} hidden>›</button>
   </div>
   <div class="show-studs" data-show-studs></div>
+</section>
+
+<section class="minis" aria-labelledby="minis-title">
+  <h2 class="minis-title" id="minis-title">{t.showSmall}</h2>
+  <ul>
+    {small.map((project) => (
+      <li class={`mini-box tint-${project.slug}`}>
+        <p class="project-status">{project.status}</p>
+        <h3>{project.name}</h3>
+        <p>{project.summary}</p>
+        <p class="buttons show-buttons">
+          <a class="show-open" href={url(lang, `/work/${project.slug}/`)} aria-label={`${t.showOpen}: ${project.name}`}>{t.showOpen}</a>
+          {project.links.slice(0, 1).map((link) => <a href={link.href} rel="noreferrer">{link.label} <span aria-hidden="true">↗</span></a>)}
+        </p>
+      </li>
+    ))}
+  </ul>
 </section>

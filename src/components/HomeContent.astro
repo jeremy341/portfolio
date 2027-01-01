@@ -1,8 +1,10 @@
 ---
+import PostList from "./PostList.astro";
+import LastCommit from "./LastCommit.astro";
 import ProjectCards from "./ProjectCards.astro";
 import { getContent } from "../lib/content";
 import { ui, url, type Lang } from "../lib/i18n";
-import { formatDate, isoDate, site } from "../lib/site";
+import { site } from "../lib/site";
 
 interface Props {
   lang: Lang;
@@ -11,7 +13,6 @@ interface Props {
 const { lang } = Astro.props;
 const t = ui[lang];
 const { posts, projects, certificates } = getContent(lang);
-const [latest, ...older] = posts;
 const [first, ...last] = site.name.split(" ");
 const projectFor = { mira: "mira", torchvk: "torchvk", poorup: "poorup", fluidic: "fluidicstudio" };
 const pieces = [
@@ -99,7 +100,6 @@ const lines: Record<string, string[]> = {
     <p class="world-keys"><span class="for-mouse">{t.world.firstHint}</span><span class="for-touch">{t.world.touchHint}</span></p>
     <div class="world-stick" data-world-stick aria-hidden="true"><i></i></div>
     <div class="world-bar">
-      <p>{t.world.hint}</p>
       <button type="button" class="touch-only" data-world-jump>{t.world.jump}</button>
       <button type="button" class="touch-only" data-world-grab>{t.world.grab}</button>
       <button type="button" class="touch-only" data-world-first aria-pressed="false">{t.world.first}</button>
@@ -107,7 +107,7 @@ const lines: Record<string, string[]> = {
       <button type="button" data-act="build">{t.world.actions.build}</button>
       <button type="button" data-world-auto aria-pressed="true">{t.world.auto}</button>
       <button type="button" data-world-free aria-pressed="false">{t.world.free}</button>
-      <button type="button" data-world-sound aria-pressed="true" aria-label={t.pileSound} title={t.pileSound}></button>
+      <ul class="key-list">{t.world.keys.map(([key, does]) => <li><kbd>{key}</kbd> {does}</li>)}</ul>
     </div>
     <div class="world-build" data-build-bar hidden>
       <p>{t.world.build.hint}</p>
@@ -127,9 +127,7 @@ const lines: Record<string, string[]> = {
       <button type="button" data-act="shoot">{t.world.actions.shoot}</button>
       <button type="button" data-act="done">{t.world.actions.done}</button>
     </div>
-    <p class="world-credit">
-      {t.brick.shapes} <a href="https://www.ldraw.org/">LDraw.org</a> (<a href="/lego/NOTICE.txt">CC BY 4.0</a>). {t.brick.trademark}
-    </p>
+    <LastCommit lang={lang} class="world-commit" />
   </div>
 </div>
 
@@ -141,7 +139,12 @@ const lines: Record<string, string[]> = {
     diorama: () => import("../scripts/world/diorama"),
     baseplate: () => import("../scripts/brick-ground"),
   };
-  if (hero) void scenes[hero.dataset.scene as keyof typeof scenes]().then(({ start }) => start(hero));
+  // Uncovered once the scene has drawn, or at once if it can't start.
+  const uncover = () => {
+    document.documentElement.style.setProperty("--loaded", "1");
+    requestAnimationFrame(() => requestAnimationFrame(() => delete document.documentElement.dataset.loading));
+  };
+  if (hero) void scenes[hero.dataset.scene as keyof typeof scenes]().then(({ start }) => start(hero)).finally(uncover);
 </script>
 
 <section class="section" aria-labelledby="home-work">
@@ -157,16 +160,7 @@ const lines: Record<string, string[]> = {
     <h2 id="home-writing">{t.writingTitle}</h2>
     <a href={url(lang, "/blog/")}>{t.homeAllWriting}</a>
   </div>
-  <ol class="entries">
-    {older.slice(0, 3).map((post) => (
-      <li>
-        <a class="entry" href={url(lang, `/blog/${post.slug}/`)}>
-          <span class="entry-name">{post.title}</span>
-          <time class="entry-aside" datetime={isoDate(post.publishedAt)}>{formatDate(post.publishedAt, lang)}</time>
-        </a>
-      </li>
-    ))}
-  </ol>
+  <PostList lang={lang} posts={posts.slice(0, 3)} brief />
 </section>
 
 <section class="section" aria-label={t.sections}>

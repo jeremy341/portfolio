@@ -263,7 +263,8 @@ body:has(.editor) .site-footer {
   mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
 }
 
-.ed-bar button,
+.ed-bar > button,
+.ed-more > button,
 .ed-quick button {
   padding: 7px 14px;
   border: 2px solid var(--rule);
@@ -274,7 +275,8 @@ body:has(.editor) .site-footer {
   cursor: pointer;
 }
 
-.ed-bar button:hover,
+.ed-bar > button:hover,
+.ed-more > button:hover,
 .ed-quick button:hover {
   border-color: var(--pick);
 }
@@ -302,62 +304,25 @@ body:has(.editor) .site-footer {
   color: #fff;
 }
 
-/* A label on each part that isn't being edited: the obvious place to click. */
-.ed-tag {
+.editor.is-whole .ed-arrow,
+.editor.is-whole .ed-whole {
+  display: none;
+}
+
+/* The way back from a close-up, in the corner of the picture. */
+.editor .ed-whole {
   position: absolute;
+  top: 0;
+  right: 0;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px 5px 6px;
-  border: 2px solid var(--pick);
-  border-radius: 999px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 4px;
   background: #fff;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.14);
   font-size: 0.8rem;
   font-weight: 700;
-  white-space: nowrap;
-  translate: calc(-100% - 22px) -50%;
   cursor: pointer;
-}
-
-.ed-tag::before {
-  content: "+";
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--pick);
-  color: #fff;
-  line-height: 1;
-}
-
-/* The line from the label to its part. */
-.ed-tag::after {
-  content: "";
-  position: absolute;
-  left: 100%;
-  width: 22px;
-  height: 2px;
-  background: var(--pick);
-}
-
-.ed-tag:hover,
-.ed-tag.is-hover {
-  background: var(--pick);
-  color: #fff !important;
-}
-
-.ed-tag:hover::before,
-.ed-tag.is-hover::before {
-  background: #fff;
-  color: var(--pick);
-}
-
-.editor:not(.is-whole) .ed-tag[aria-pressed="true"],
-.editor .ed-tag[hidden],
-.editor.is-whole .ed-arrow {
-  display: none;
 }
 
 .editor .ed-arrow {
@@ -501,8 +466,7 @@ body:has(.editor) .site-footer {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ed-tag,
-  .ed-left .ed-small {
+  .ed-menu .ed-small {
     display: none;
   }
 
@@ -557,13 +521,6 @@ body:has(.editor) .site-footer {
   box-shadow: var(--lip);
 }
 
-.editor .ed-town {
-  margin-top: 4px;
-}
-
-.editor .ed-left .ed-small {
-  margin-top: auto;
-}
 
 .editor .ed-left h1 {
   background-color: #c91a09;
@@ -575,7 +532,7 @@ body:has(.editor) .site-footer {
 }
 
 /* Every button is a brick with two studs, which sinks when pressed. */
-.editor :is(.ed-slots button, .ed-bar button, .ed-quick button, .ed-movein, .ed-sign [type="submit"]) {
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-quick button, .ed-movein, .ed-sign [type="submit"]) {
   --brick: #fff;
   position: relative;
   border: 0;
@@ -585,8 +542,8 @@ body:has(.editor) .site-footer {
   padding-bottom: 12px;
 }
 
-.editor :is(.ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::before,
-.editor :is(.ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::after {
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-movein, .ed-sign [type="submit"])::before,
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-movein, .ed-sign [type="submit"])::after {
   content: "";
   position: absolute;
   bottom: 100%;
@@ -597,15 +554,15 @@ body:has(.editor) .site-footer {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset -3px 0 0 rgb(0 0 0 / 0.14);
 }
 
-.editor :is(.ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::before {
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-movein, .ed-sign [type="submit"])::before {
   left: calc(28% - 8px);
 }
 
-.editor :is(.ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::after {
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-movein, .ed-sign [type="submit"])::after {
   right: calc(28% - 8px);
 }
 
-.editor :is(.ed-slots button, .ed-bar button, .ed-quick button, .ed-movein, .ed-sign [type="submit"]):active:not(:disabled) {
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-quick button, .ed-movein, .ed-sign [type="submit"]):active:not(:disabled) {
   translate: 0 2px;
   box-shadow: var(--pressed);
 }
@@ -718,16 +675,6 @@ body:has(.editor) .site-footer {
   background: #fff;
 }
 
-.editor .ed-tag {
-  border-radius: 4px;
-  border-color: var(--ink);
-}
-
-.editor .ed-tag::after,
-.editor .ed-tag::before {
-  background: var(--ink);
-}
-
 .editor .ed-arrow {
   border-radius: 6px;
   background: #c91a09;
@@ -828,4 +775,56 @@ body:has(.editor) .site-footer {
 }
 .editor .ed-bar button {
   padding-inline: 12px;
+}
+
+/* Nothing to say yet, nothing to show. */
+.editor .ed-status:empty {
+  display: none;
+}
+
+.ed-bar {
+  align-items: flex-end;
+}
+
+.ed-more {
+  position: relative;
+}
+
+/* The seldom used actions, as a short list above their button. */
+.ed-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: 230px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(27 42 52 / 0.25);
+}
+
+.ed-menu[hidden] {
+  display: none;
+}
+
+.editor .ed-menu button {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.editor .ed-menu button:hover {
+  background: #e4e7e9;
+}
+
+.editor .ed-menu .ed-small {
+  padding: 6px 10px 2px;
+  border-top: 1px solid #e4e7e9;
 }

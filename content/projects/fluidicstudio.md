@@ -11,6 +11,8 @@ A Python desktop application I built during my UDE microfluidics internship to b
 
 ## Story
 
+{{figure:0}}
+
 I went into my internship at the University of Duisburg-Essen knowing very little about microfluidics. The equipment could control tiny amounts of liquid, measure flow and record droplets moving through channels. My job was to bring those different pieces into one usable desktop application.
 
 That sounded like a software project. And technically, it was. But after working with the hardware, I realized that drawing a button labeled "Start pump" was the easy part.
@@ -45,6 +47,8 @@ And once several parts of the app were sending commands, even knowing what `P1ON
 ### One board, many controllers
 
 The application eventually needed manual pump controls, waveforms, sensor plots, camera preview and a two-panel workspace. Those features can't behave like isolated scripts if they share the same hardware.
+
+{{figure:1}}
 
 Suppose a waveform is running on one channel while the manual controls try to change that same pump. Which one is allowed to write the next command? If they both do, the UI can say one thing while the board receives another.
 
@@ -86,6 +90,8 @@ That doesn't prove every physical pump always stops safely. If the connection fa
 
 With control and shutdown better defined, the next challenge was making the different measurements agree.
 
+{{figure:2}}
+
 A shared sensor backend feeds the live graphs and CSV logging so that values aren't interpreted differently in different pages. For example, raw liquid-flow readings have to be converted to microlitres per minute consistently; converting once in the data pipeline is far safer than letting every widget invent its own conversion.
 
 The camera introduces another trade-off. A responsive live preview and recording every frame aren't the same task. If processing falls behind, a buffer can turn what looks like "live" video into a delayed view of the experiment.
@@ -126,6 +132,12 @@ A Disconnect button is easy to draw. Making it mean something trustworthy is the
 - Camera modes documented in project: 1280×1024 at 10 or 20 FPS; 640×480 up to 30 FPS
 - Pump software limits: 10–250 Vpp and 50–800 Hz for the Highdriver4, not measured performance
 - Verified lab measurement accuracy: not established in the public record
+
+## Figures
+
+- ![The Droplet Bench waveform page: the settings of a triangle wave on the left and a preview of its amplitude over time on the right.](fluidicstudio/wave.png) Droplet Bench, the app's later rewrite: the waveform page, with a simulated board.
+- ![The Droplet Bench pumps page with six channels, each with frequency, amplitude and a switch; channel 1 is on.](fluidicstudio/pumps.png) The six pump channels in the rewrite, with a simulated board.
+- ![The Droplet Bench workspace: pump control on the left and a chart for live sensor data on the right.](fluidicstudio/workspace.png) Pump control beside sensor data in the rewrite, with a simulated board.
 
 ## Links
 

@@ -18,18 +18,15 @@ export function personRef(lang: Lang) {
 
 /** The person in full. The About page carries it; the other pages refer to it by name. */
 export function personNode(lang: Lang) {
-  const { about, contact } = getContent(lang);
+  const { about } = getContent(lang);
   const t = ui[lang];
-  const email = contact.direct.find((row) => row.href.startsWith("mailto:"));
   return {
     "@type": "Person",
     "@id": canonical("/#person"),
     name: site.name,
-    alternateName: site.fullName,
     jobTitle: t.jobTitle,
     description: t.personDescription(site.name),
     url: canonical(url(lang, "/about/")),
-    email: email?.href.slice("mailto:".length),
     address: { "@type": "PostalAddress", addressRegion: t.region, addressCountry: "DE" },
     knowsAbout: about.topics
       .split("\n")
@@ -74,7 +71,7 @@ export function faqEntries(): { question: string; answer: string }[] {
   const downloads = projects.find((p) => p.slug === "mira")?.facts.find((f) => f.label === "Downloads")?.value;
   const summaryOf = (slug: string) => projects.find((p: Project) => p.slug === slug)?.summary ?? "";
   const qa: [string, string][] = [
-    ["Who is Jeremy Darko?", `${site.fullName} is a student from North Rhine-Westphalia, Germany, who builds computer engineering and machine learning projects. Projects, articles and certificates are on this site.`],
+    ["Who is Jeremy Darko?", `${site.name} is a student from North Rhine-Westphalia, Germany, who builds computer engineering and machine learning projects. Projects, articles and certificates are on this site.`],
     ["What is MIRA?", `MIRA (Machine Intelligence for Recycling Automation) is a computer vision project that tries to tell kinds of waste apart with a camera and a small model. It is an experiment, not a finished sorting robot.${downloads ? ` Its public number is ${plainText(downloads)}.` : ""}`],
     ["Is MIRA finished?", "No. EXP-020.01 scored 86.34% image-level material-presence micro-F1 on a fixed 805-image replay, not an actual sorting line. The sorting robot is unfinished, and there is no measured Raspberry Pi deployment result for the final detector."],
     ["What is Poorup?", summaryOf("poorup")],

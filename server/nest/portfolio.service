@@ -1,0 +1,19 @@
+[Unit]
+Description=jeremydarko.me: the site and the town's guest book
+After=network.target
+
+[Service]
+User=portfolio
+EnvironmentFile=/etc/portfolio.env
+Environment=DIST=/srv/portfolio/current/dist
+Environment=DATA_FILE=/srv/portfolio/data/visitors.json
+ExecStart=/opt/node24/bin/node /srv/portfolio/current/server/site.mjs
+Restart=on-failure
+MemoryMax=256M
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

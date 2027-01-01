@@ -1,4 +1,4 @@
-// The figure on the About page, which can be turned, taken apart and made to wave.
+// The figure on the About page, which can be turned, zoomed, taken apart and made to wave.
 import { studded } from "./bricks";
 import * as THREE from "three";
 import { idle } from "./idle";
@@ -8,6 +8,8 @@ import { FEET, loadShapes, makeFigure } from "./figure";
 import { motionAllowed } from "./motion";
 
 const SCALE = 1 / 24;
+const CLOSEST = 3; // how far the figure can be zoomed
+const HEAD = 3.8;
 
 export async function build(figure: HTMLElement) {
   const stage = figure.querySelector<HTMLElement>(".brick-stage")!;
@@ -52,7 +54,8 @@ export async function build(figure: HTMLElement) {
   me.position.y = FEET * SCALE + 0.02;
   scene.add(me);
 
-  // Dragging turns the figure. The wheel and vertical swipes stay with the page.
+  // Dragging turns the figure and vertical swipes stay with the page. Zooming is done below, not by
+  // the controls, which would swallow the wheel even when there is nothing left to zoom.
   const controls = new OrbitControls(camera, renderer.domElement);
   Object.assign(controls, { enableDamping: true, enablePan: false, enableZoom: false, minPolarAngle: 0.9, maxPolarAngle: 1.5, autoRotateSpeed: 1 });
   renderer.domElement.style.touchAction = "pan-y";
@@ -64,6 +67,8 @@ export async function build(figure: HTMLElement) {
   let waving = 0;
   let turnTo: number | null = null;
   let pointer = 0;
+  let zoom = 1;
+  let focus = HEAD; // the height looked at when fully close
   controls.target.set(0, height, 0);
   camera.position.set(0, height + 2.4, distance);
   controls.addEventListener("start", () => {
@@ -77,6 +82,53 @@ export async function build(figure: HTMLElement) {
   stage.addEventListener("pointerleave", () => (pointer = 0));
 
   const button = (name: string) => figure.querySelector<HTMLButtonElement>(`[data-brick-${name}]`)!;
+  /** Zooms towards the height `at`. Says whether anything changed. */
+  const zoomTo = (to: number, at?: number) => {
+    const next = THREE.MathUtils.clamp(to, 1, CLOSEST);
+    if (next === zoom) return false;
+    if (at !== undefined && next > zoom) focus = at;
+    zoom = next;
+    controls.autoRotate = false;
+    button("in").disabled = zoom === CLOSEST;
+    button("out").disabled = zoom === 1;
+    return true;
+  };
+  /** The height on the figure under a place on the screen. */
+  const heightAt = (clientY: number) => {
+    const box = stage.getBoundingClientRect();
+    const up = 1 - (2 * (clientY - box.top)) / box.height;
+    const reach = camera.position.distanceTo(controls.target) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    return THREE.MathUtils.clamp(controls.target.y + up * reach, 0.5, HEAD);
+  };
+  button("in").addEventListener("click", () => zoomTo(zoom * 1.5, HEAD));
+  button("out").addEventListener("click", () => zoomTo(zoom / 1.5));
+  stage.addEventListener(
+    "wheel",
+    (event) => {
+      // Zoomed all the way out, scrolling down moves the page as usual.
+      const changed = zoomTo(zoom * Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0015)), heightAt(event.clientY));
+      if (!changed && event.deltaY > 0) return;
+      event.preventDefault();
+      event.stopPropagation(); // or the site's smooth scrolling moves the page as well
+    },
+    { passive: false },
+  );
+  // Two fingers moving apart or together.
+  const gap = ([a, b]: TouchList) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  let spread = 0;
+  stage.addEventListener("touchstart", (event) => (spread = event.touches.length === 2 ? gap(event.touches) : 0), { passive: true });
+  stage.addEventListener(
+    "touchmove",
+    (event) => {
+      if (event.touches.length !== 2 || !spread) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const now = gap(event.touches);
+      zoomTo((zoom * now) / spread, heightAt((event.touches[0].clientY + event.touches[1].clientY) / 2));
+      spread = now;
+    },
+    { passive: false },
+  );
   button("turn").addEventListener("click", () => {
     controls.autoRotate = false;
     turnTo = (turnTo ?? controls.getAzimuthalAngle()) + Math.PI;
@@ -92,6 +144,9 @@ export async function build(figure: HTMLElement) {
 
   new ResizeObserver(() => {
     const { clientWidth, clientHeight } = stage;
+    // Enlarged by the stylesheet on a big screen, it is drawn with that many more pixels.
+    const zoom = (stage as { currentCSSZoom?: number }).currentCSSZoom ?? 1;
+    renderer.setPixelRatio(Math.min(devicePixelRatio * zoom, 3));
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     camera.updateProjectionMatrix();
@@ -113,9 +168,11 @@ export async function build(figure: HTMLElement) {
     const look = apart || !motionAllowed() ? 0 : pointer * 0.7;
     for (const turned of heads) turned.rotation.y += (look - turned.rotation.y) * ease;
 
-    controls.target.y += (height - controls.target.y) * ease;
+    // Closer up, the view also moves to what was zoomed towards.
+    const toward = Math.min(1, (1 - 1 / zoom) * 1.5);
+    controls.target.y += (height + (focus - height) * toward - controls.target.y) * ease;
     spot.setFromVector3(offset.copy(camera.position).sub(controls.target));
-    spot.radius += (distance - spot.radius) * ease;
+    spot.radius += (distance / zoom - spot.radius) * ease;
     if (turnTo !== null) {
       const left = turnTo - spot.theta;
       // The shortest way round, since the angle wraps at half a turn.

@@ -1,6 +1,6 @@
 ---
-title: "Beyond the Download Count: Understanding MIRA's 8.3k Downloads"
-description: "What MIRA's 8.3k Hugging Face downloads actually measure, what the milestone means to me, and what comes next."
+title: "MIRA got 8.3k downloads"
+description: "That isn't 8.3k users. What Hugging Face actually counts, and what's next for MIRA."
 slug: beyond-the-download-count
 publishedAt: 2026-10-29
 tags: [mira, hugging-face]

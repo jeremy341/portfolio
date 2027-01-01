@@ -2,7 +2,6 @@ import { sections, ui, url, type Lang } from "./i18n";
 
 export const site = {
   name: "Jeremy Darko",
-  fullName: "Jeremy Yeboah Darko",
 };
 
 /** The sections, in the language of the page. */

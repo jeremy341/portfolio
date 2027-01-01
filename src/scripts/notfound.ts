@@ -169,6 +169,9 @@ async function start(stage: HTMLElement) {
 
   new ResizeObserver(() => {
     const { clientWidth: width, clientHeight: height } = stage;
+    // Enlarged by the stylesheet on a big screen, it is drawn with that many more pixels.
+    const zoom = (stage as { currentCSSZoom?: number }).currentCSSZoom ?? 1;
+    renderer.setPixelRatio(Math.min(devicePixelRatio * zoom, 3));
     renderer.setSize(width, height);
     camera.aspect = width / height;
     // Far enough for the whole plate, however narrow the page is.

@@ -336,11 +336,6 @@ function loadAbout(lang: Lang) {
   };
 }
 
-/** The longer biography for the professional edition. */
-export function aboutStory(lang: Lang): string {
-  return file(lang, "about-story.md").replace(/^# .+\n/, "").trim();
-}
-
 function loadContact(lang: Lang) {
   const n = names[lang].contact;
   const source = file(lang, "contact.md");
@@ -451,3 +446,6 @@ export function getContent(lang: Lang): Content {
 }
 
 export { renderInline, renderMarkdown };
+
+// A post keeps its brick colour when a newer one is published: counted from the oldest.
+export const postTone = (index: number, total: number) => (["blue", "yellow", "red"] as const)[(total - 1 - index) % 3];

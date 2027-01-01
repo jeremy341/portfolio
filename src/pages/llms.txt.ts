@@ -11,7 +11,6 @@ export const GET: APIRoute = () => {
   const { contact, posts, projects } = getContent("en");
   const t = ui.en;
   const link = (path: string) => canonical(url("en", path)) ?? url("en", path);
-  const email = contact.direct.find((row) => row.href.startsWith("mailto:"))?.href.slice("mailto:".length);
   const downloads = projects.find((p) => p.slug === "mira")?.facts.find((f) => f.label === "Downloads")?.value;
   const source = (project: Project) => project.links.find((link) => link.kind === "source")?.href;
   const lines = [
@@ -22,10 +21,8 @@ export const GET: APIRoute = () => {
     `Cite as: ${site.name}, ${link("/")}`,
     "",
     "## Facts",
-    `- Full name: ${site.fullName}, published as ${site.name}`,
     `- Role: ${t.jobTitle}`,
     `- Based in: ${t.region}, Germany`,
-    `- Email: ${email}`,
     ...(downloads ? [`- MIRA: ${plainText(downloads)}`] : []),
     "- University of Duisburg-Essen: a voluntary four-week internship from 3 to 28 August 2026 with the Chair of Electronic Components and Circuits (EBS), working on FluidicStudio. It was project work at the chair, not a university role.",
     "- Languages: English at the root of the site, German under /de/ with the same paths.",

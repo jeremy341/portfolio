@@ -1,16 +1,20 @@
+import { getImage } from "astro:assets";
+import { asset } from "./cdn";
 import { getContent } from "./content";
 import { outsidePreviews } from "./glossary";
 import { ui, url, type Lang } from "./i18n";
 import { site } from "./site";
 
 /** Shared preview content for both portfolio editions. */
-export function linkPreviews(lang: Lang) {
+export async function linkPreviews(lang: Lang) {
   const { projects } = getContent(lang);
+  // Poorup shows its own first figure, cut to the size of a preview card.
+  const poorup = projects.find((p) => p.slug === "poorup")?.figures[0]?.src;
   const projectImages: Record<string, string | undefined> = {
-    poorup: projects.find((p) => p.slug === "poorup")?.figures[0]?.src.src,
-    abivault: "/previews/abivault-dashboard-1920.jpg",
-    mira: "/previews/mira-dashboard.png",
-    fluidicstudio: "/previews/fluidicstudio.png",
+    poorup: poorup && (await getImage({ src: poorup, width: 720, format: "webp" })).src,
+    abivault: "/previews/abivault-dashboard-1920.webp",
+    mira: "/previews/mira-dashboard.webp",
+    fluidicstudio: "/previews/fluidicstudio.webp",
   };
   const entries = projects.flatMap((p) => {
     const path = `/work/${p.slug}/`;
@@ -18,5 +22,6 @@ export function linkPreviews(lang: Lang) {
     return [[url(lang, path), preview]];
   });
   const cv = { title: ui[lang].cvTitle, text: ui[lang].cvDescription(site.name) };
-  return { ...Object.fromEntries(entries), [url(lang, "/cv/")]: cv, ...outsidePreviews(lang) };
+  const all: Record<string, { title: string; text: string; image?: string }> = { ...Object.fromEntries(entries), [url(lang, "/cv/")]: cv, ...outsidePreviews(lang) };
+  return Object.fromEntries(Object.entries(all).map(([href, preview]) => [href, preview.image ? { ...preview, image: asset(preview.image) } : preview]));
 }
