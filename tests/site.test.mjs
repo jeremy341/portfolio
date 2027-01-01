@@ -305,7 +305,7 @@ test("Work lists all six projects and Writing lists every article", () => {
 test("About shows the 88x31 buttons in both languages and ships its own", () => {
   for (const prefix of ["", "de/"]) {
     const html = page(prefix + "about/index.html");
-    for (const href of ["https://stelle.codes/", "https://3kh0.net/"]) assert.ok(html.includes(`href="${href}"`), href);
+    assert.ok(html.includes('href="https://3kh0.net/"'), "3kh0.net");
     assert.ok(html.includes('src="/buttons/jerry.gif"'), "my button is shown");
     assert.ok(!html.includes("yoshi-jerry"), "the jerry button is gone");
     // GIF header: width and height are little-endian 16-bit numbers right after the signature.

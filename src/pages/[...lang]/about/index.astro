@@ -17,9 +17,8 @@ const hello = [...contact.direct, ...contact.profiles].map((row) => ({
   icon: row.href.startsWith("mailto:") ? "email" : (icons[row.host.replace(/^www\./, "")] ?? "cv"),
 }));
 
-// 88x31 buttons: two cool people and mine. Theirs load from their own sites, so they stay up to date.
+// 88x31 buttons: a cool person's and mine. Theirs loads from their own site, so it stays up to date.
 const buttons = [
-  { name: "stelle.codes", href: "https://stelle.codes/", image: "https://stelle.codes/button.png" },
   { name: "3kh0.net", href: "https://3kh0.net/", image: "https://3kh0.net/button.png" },
   { name: site.name, href: "/buttons/jerry.gif", image: "/buttons/jerry.gif" },
 ];
@@ -114,18 +113,22 @@ const schema = [
     restore = window.setTimeout(() => show(false), 2000);
   });
 
-  // The buttons drift by, fading in on one side and out on the other. A second copy follows the
-  // first so the loop has no seam; it stops under the pointer or keyboard, and for reduced motion.
+  // The buttons drift by, fading in on one side and out on the other. Copies follow the first set
+  // so the loop has no seam; it stops under the pointer or keyboard, and for reduced motion.
   const belt = document.querySelector<HTMLElement>("[data-belt]");
   if (belt && belt.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const width = belt.scrollWidth + parseFloat(getComputedStyle(belt).columnGap);
-    for (const item of [...belt.children]) {
-      const copy = item.cloneNode(true) as HTMLElement;
-      copy.setAttribute("aria-hidden", "true");
-      copy.querySelector("a")!.tabIndex = -1;
-      belt.append(copy);
-    }
+    // The class first: it sets the spacing the buttons drift with, which is what a loop is measured by.
     belt.parentElement!.classList.add("is-moving");
+    const width = belt.scrollWidth + parseFloat(getComputedStyle(belt).columnGap);
+    const originals = [...belt.children];
+    for (let n = Math.ceil(belt.parentElement!.clientWidth / width); n > 0; n--) {
+      for (const item of originals) {
+        const copy = item.cloneNode(true) as HTMLElement;
+        copy.setAttribute("aria-hidden", "true");
+        copy.querySelector("a")!.tabIndex = -1;
+        belt.append(copy);
+      }
+    }
     const drift = belt.animate(
       { transform: ["translateX(0)", `translateX(${-width}px)`] },
       { duration: width * 35, iterations: Infinity },
