@@ -274,6 +274,16 @@ export async function start(hero: HTMLElement) {
   addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
   addEventListener("blur", () => keys.clear());
 
+  // Thumbs or keys: a touch brings up the buttons, typing puts them away. A page cannot ask
+  // whether a keyboard is connected, so it goes by whatever was last used.
+  const touchMode = (on: boolean) => hero.classList.toggle("is-touch", on);
+  touchMode(matchMedia("(pointer: coarse)").matches);
+  addEventListener("keydown", (event) => {
+    if (event.target instanceof HTMLElement && event.target.matches("input, textarea, [role=combobox]")) return;
+    if (moves[event.key.toLowerCase()] || event.key.length === 1) touchMode(false);
+  });
+  addEventListener("pointerdown", (event) => event.pointerType === "touch" && touchMode(true), true);
+
   // A click or tap walks there; a drag is the camera's. In first person a drag looks around.
   const ray = new THREE.Raycaster();
   const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3);
@@ -285,6 +295,29 @@ export async function start(hero: HTMLElement) {
     const [a, b] = [...fingers.values()];
     return Math.hypot(a.x - b.x, a.y - b.y);
   };
+  // The thumb stick on screen.
+  const pad = world.ui.querySelector<HTMLElement>("[data-world-stick]")!;
+  const knob = pad.firstElementChild as HTMLElement;
+  const push = (event: PointerEvent) => {
+    const { left, top, width, height } = pad.getBoundingClientRect();
+    const dx = (event.clientX - left - width / 2) / 45;
+    const dy = (event.clientY - top - height / 2) / 45;
+    const far = Math.max(1, Math.hypot(dx, dy)); // kept within the ring
+    stick = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: dx / far, dy: dy / far };
+    knob.style.translate = `${(dx / far) * 40}px ${(dy / far) * 40}px`;
+  };
+  pad.addEventListener("pointerdown", (event) => {
+    pad.setPointerCapture(event.pointerId);
+    goal = null;
+    wanted = undefined;
+    sitting = false;
+    hero.classList.add("has-moved");
+    push(event);
+  });
+  pad.addEventListener("pointermove", (event) => event.pointerId === stick?.id && push(event));
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"] as const)
+    pad.addEventListener(type, () => ((stick = undefined), (knob.style.translate = "")));
+
   const spot = new THREE.Vector3();
   canvas.addEventListener("pointerdown", (event) => {
     if (first) {
@@ -1018,8 +1051,8 @@ export async function start(hero: HTMLElement) {
     let x = 0;
     let z = 0;
     for (const k of keys) if (moves[k]) (x += moves[k][0]), (z += moves[k][1]);
+    if (stick) (x += stick.dx), (z -= stick.dy);
     if (first) {
-      if (stick) (x += stick.dx), (z -= stick.dy);
       const turn = (keys.has("arrowright") ? 1 : 0) - (keys.has("arrowleft") ? 1 : 0);
       yaw -= turn * 2.2 * dt;
       x -= turn;
@@ -1029,7 +1062,7 @@ export async function start(hero: HTMLElement) {
     const forward = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
     direction.set(forward.x * z - forward.z * x, 0, forward.z * z + forward.x * x);
     if (riding && !first) direction.set(0, 0, 0); // the board is steered below, its own way
-    if (!keys.size && goal) {
+    if (!keys.size && !stick && goal) {
       direction.set(goal.x - walker.position.x, 0, goal.z - walker.position.z);
       if (direction.length() < (wanted ? 3.2 : riding ? 3 : 0.3)) {
         if (wanted && topmost(wanted) && !carried) {
@@ -1053,7 +1086,7 @@ export async function start(hero: HTMLElement) {
       // The keys steer the board itself; a clicked spot is steered to.
       let push = z > 0;
       let steer = -x;
-      if (!keys.size && goal) {
+      if (!keys.size && !stick && goal) {
         const off = Math.atan2(goal.x - walker.position.x, goal.z - walker.position.z) - ride.heading;
         push = true;
         steer = THREE.MathUtils.clamp(Math.atan2(Math.sin(off), Math.cos(off)) * 2, -1, 1);
