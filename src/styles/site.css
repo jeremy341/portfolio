@@ -4529,3 +4529,14 @@ html.is-photo .site-header {
     left: var(--pad);
   }
 }
+
+@media (max-width: 759px) {
+  /* The auto camera's switch sits above the free camera's. */
+  .world-bar button[data-world-auto]:not(#_) {
+    right: auto;
+    bottom: 136px;
+    left: var(--pad);
+    min-height: 36px;
+    font-size: 0.75rem;
+  }
+}

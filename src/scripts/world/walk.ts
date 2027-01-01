@@ -15,7 +15,7 @@ import { terrain } from "./ground";
 import { open } from "./ui";
 import { seatNear, UNDER, type Seat } from "./seat";
 import { visitors } from "./visitors";
-import { REBUILD, smashing, type Thing, VISION } from "./smash";
+import { REBUILD, smashing, VISION } from "./smash";
 import { hands } from "./master";
 import { LEVELS, governor } from "./quality";
 import { cachedShadows } from "./shadows";
@@ -38,6 +38,8 @@ const EYE = 4.4;
 const FOV_FIRST = 60; // vertical: about 90 degrees across on a wide screen
 const HOME = { distance: 92, elevation: 42 };
 const CLOSEST = 22; // scrolling closer than this goes first person
+/** Where the automatic camera settles behind a walking figure. */
+const CHASE = { distance: 44, pitch: 0.46 };
 const FARTHEST = 150;
 
 export async function start(hero: HTMLElement) {
@@ -101,6 +103,12 @@ export async function start(hero: HTMLElement) {
     void controls.setLookAt(eye.x, eye.y, eye.z, target.x, target.y, target.z, ease);
   // The camera that follows: where it is asked to be, and where it has got to.
   let free = false;
+  // The camera follows by itself from behind, unless switched off.
+  let auto = true;
+  try {
+    auto = localStorage.getItem("world-auto-camera") !== "off";
+  } catch {}
+  let zoomed = false; // the visitor has chosen a distance, which is then theirs
   const want = { yaw: 0, pitch: THREE.MathUtils.degToRad(HOME.elevation), distance: HOME.distance };
   const now = { ...want };
   const middle = walker.position.clone().setY(walker.position.y + 4);
@@ -132,6 +140,7 @@ export async function start(hero: HTMLElement) {
   };
   const home = () => {
     setFree(false);
+    zoomed = false;
     Object.assign(want, { yaw: 0, pitch: THREE.MathUtils.degToRad(HOME.elevation), distance: HOME.distance });
     if (!motionAllowed()) snap();
   };
@@ -190,8 +199,20 @@ export async function start(hero: HTMLElement) {
     setFree(!free);
   });
 
+  const autoButton = world.ui.querySelector<HTMLButtonElement>("[data-world-auto]")!;
+  autoButton.setAttribute("aria-pressed", String(auto));
+  autoButton.addEventListener("click", () => {
+    auto = !auto;
+    zoomed = false;
+    autoButton.setAttribute("aria-pressed", String(auto));
+    try {
+      localStorage.setItem("world-auto-camera", auto ? "on" : "off");
+    } catch {}
+  });
+
   // The wheel, or a pinch, comes closer. All the way in is first person, and back out leaves it.
   const zoom = (by: number) => {
+    zoomed = true;
     want.distance = Math.min(FARTHEST, want.distance * by);
     hero.classList.add("has-moved");
     if (want.distance < CLOSEST) setFirst(true);
@@ -1145,13 +1166,23 @@ export async function start(hero: HTMLElement) {
       if (manual && !wheelie) call("Manual");
       wheelie = manual;
       // The camera swings in behind, unless it is being looked around with.
-      looked += dt;
-      if (!free && looked > 2 && ride.speed > 3) {
+      if (auto && !free && looked > 2 && ride.speed > 3) {
         const behind = ride.heading + Math.PI - want.yaw;
         want.yaw += Math.atan2(Math.sin(behind), Math.cos(behind)) * ease(1.6);
       }
     }
     walking = moved;
+    looked += dt;
+    // Third person: swing round behind the way the figure walks. Walking towards the camera
+    // leaves it be, or it would spin right round.
+    if (auto && moved && !riding && !free && !first && looked > 1.2) {
+      const behind = heading + Math.PI - want.yaw;
+      const turn = Math.atan2(Math.sin(behind), Math.cos(behind));
+      const ease = 1 - Math.exp(-dt * 1.8);
+      if (Math.abs(turn) < 2.5) want.yaw += turn * ease;
+      want.pitch += (CHASE.pitch - want.pitch) * ease;
+      if (!zoomed) want.distance += (CHASE.distance - want.distance) * ease;
+    }
     if (moved) walked += Math.hypot(walker.position.x - before.x, walker.position.z - before.z);
     // Gravity, and landing on whatever is below.
     const under = floorAt(walker.position.x, walker.position.z);
