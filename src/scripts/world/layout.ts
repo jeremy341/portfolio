@@ -212,7 +212,7 @@ export function layout(seed = 1) {
 
   const houses: House[] = [];
   /** The ground that is spoken for: x from, x to, z from, z to. */
-  const used: [number, number, number, number][] = [[-48, 48, NAME_Z - 1, NAME_Z + 3], [-12, 12, -SIZE.z, NAME_Z - 1]]; // the name, and the desk behind it
+  const used: [number, number, number, number][] = [[-48, 48, NAME_Z - 1, NAME_Z + 3]]; // the name
   const free = (x0: number, x1: number, z0: number, z1: number) =>
     used.every(([a, b, c, d]) => x1 <= a || x0 >= b || z1 <= c || z0 >= d);
 

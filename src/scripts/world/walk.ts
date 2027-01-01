@@ -20,7 +20,6 @@ import { hands } from "./master";
 import { LEVELS, governor } from "./quality";
 import { cachedShadows } from "./shadows";
 import { builder } from "./build";
-import { pc } from "./pc";
 import { secret } from "./secret";
 import { showcase } from "./showcase";
 import { skateboard, stance as onBoard, DECK, type Trick } from "./skate";
@@ -382,7 +381,7 @@ export async function start(hero: HTMLElement) {
     x > b.x - margin && x < b.x + b.w + margin && z > b.z - margin && z < b.z + b.d + margin;
   /** How high the soles are while walking over a point: on top of the studs, or flat on tiles. */
   const floorAt = (x: number, z: number) =>
-    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), stash.top(x, z), rig400.top(x, z)));
+    loose.reduce((top, b) => (b !== carried && over(b, x, z) ? Math.max(top, b.y + H + 0.2) : top), Math.max(land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), stash.top(x, z)));
   const smasher = smashing(scene, things, (x, z) => land.surface(x, z) + (land.studded(x, z) ? 0.2 : 0), (x, z) => land.blocked(x, z));
   let hooray = 0; // poses left with both arms up
   const land = terrain(seed, smasher.gone);
@@ -390,7 +389,6 @@ export async function start(hero: HTMLElement) {
   const inBrick = (x: number, z: number, feet: number) =>
     loose.some((b) => b !== carried && over(b, x, z, 0.9) && b.y + H > feet + 0.6 && b.y < feet + 5);
   const stash = secret(scene);
-  const rig400 = pc(scene);
   /** The top of a plate, tile or loose brick at a point, without its studs. */
   const surfaceAt = (x: number, z: number) => {
     let top = land.surface(x, z);
@@ -475,7 +473,6 @@ export async function start(hero: HTMLElement) {
     if (yard.on) return void yard.place();
     if (carried) return put();
     if (stash.opening) return;
-    if (computer()) return;
     if (holding) return mount();
     if (boardNear()) return pickUp();
     if (guests.talk()) return play("click", 0.4, 0, 1.3);
@@ -589,7 +586,6 @@ export async function start(hero: HTMLElement) {
   };
   // Finding it: the celebration plays, and the board ends up in your hands.
   const banner = world.ui.querySelector<HTMLElement>("[data-secret]")!;
-  const hunt = JSON.parse(banner.dataset.hunt ?? "{}");
   let closing = 0;
   let close = () => {};
   const announce = (kind: string, name: string, model: THREE.Object3D) => {
@@ -600,45 +596,6 @@ export async function start(hero: HTMLElement) {
     banner.hidden = false;
     close = showcase(banner.querySelector<HTMLElement>("[data-diorama]")!, model);
     closing = window.setTimeout(() => ((banner.hidden = true), close(), (close = () => {})), 5500);
-  };
-  // The €400 PC: its desk behind the name, its three parts behind houses.
-  const hidePC = () => {
-    const clear = (x: number, z: number, r: number, taken: THREE.Vector3[]) =>
-      taken.every((t) => Math.hypot(t.x - x, t.z - z) > 10) &&
-      [-r, 0, r].every((dx) => [-r, 0, r].every((dz) => !blocked(x + dx, z + dz) && floorAt(x + dx, z + dz) <= 0.6));
-    const near = (from: THREE.Vector3, r: number, taken: THREE.Vector3[]) => {
-      for (let ring = 0; ring < 40; ring++)
-        for (let turn = 0; turn < 12; turn++) {
-          const x = Math.round(from.x + Math.sin((turn / 12) * Math.PI * 2) * ring);
-          const z = Math.round(from.z + Math.cos((turn / 12) * Math.PI * 2) * ring);
-          if (clear(x, z, r, taken)) return new THREE.Vector3(x, floorAt(x, z), z);
-        }
-      return new THREE.Vector3(from.x, 0, from.z);
-    };
-    const taken = [board.group.position.clone(), new THREE.Vector3(0, 0, 16)];
-    // Its desk stands behind the name wall, out of sight from the start.
-    const desk = new THREE.Vector3(0, floorAt(0, -51), -51);
-    taken.push(desk);
-    const hides = [1, 3, 5].map((step) => {
-      const house = places[(seed + step) % places.length];
-      const box = new THREE.Box3().setFromObject(house.group);
-      const middle = box.getCenter(new THREE.Vector3());
-      const away = middle.clone().sub(house.door).setY(0).normalize();
-      const at = near(middle.clone().addScaledVector(away, 12), 3, taken);
-      taken.push(at);
-      return at;
-    });
-    rig400.place(desk, hides);
-  };
-  const told = new Set<string>();
-  const computer = () => {
-    const found = rig400.act(walker.position);
-    if (!found) return false;
-    if (found.kind === "part") announce(`${hunt.part} ${found.count}/3`, hunt[found.id], found.model);
-    else if (found.kind === "built") (proud = 3), announce(banner.dataset.secretFound!, hunt.pc, found.model);
-    else if (found.kind === "missing") call(`${hunt.missing} ${found.count}/3`);
-    else call(hunt.booted);
-    return true;
   };
   const unlock = () => {
     goal = null;
@@ -915,7 +872,6 @@ export async function start(hero: HTMLElement) {
   world.ui.querySelector("[data-world-jump]")!.addEventListener("click", jump);
   world.ui.querySelector("[data-world-grab]")!.addEventListener("click", grab);
   hide();
-  hidePC();
 
   const marker = new THREE.Mesh(new THREE.TorusGeometry(1, 0.18, 8, 32), new THREE.MeshBasicMaterial({ color: "#f7ce33" }));
   marker.rotation.x = Math.PI / 2;
@@ -1225,9 +1181,6 @@ export async function start(hero: HTMLElement) {
     // Coming across the board for the first time.
     if (!found && stash.near(walker.position)) (found = true), call(shout.dataset.found!);
     stash.update(dt, walker.position);
-    rig400.update(dt);
-    const beside = rig400.near(walker.position);
-    if (beside && !told.has(beside)) told.add(beside), call(hunt[beside === "part" ? "hint" : "desk"]);
     if (apart) {
       apart = Math.max(0, apart - dt);
       if (!apart) for (const part of me.parts) part.group.position.copy(part.home), (part.group.rotation.z = 0);

@@ -57,7 +57,6 @@ const en = {
     boardFound: "Something is hiding in this bush… Smash it (Q).",
     secret: "Secret found",
     secretName: "Skateboard",
-    hunt: { part: "Part found", gpu: "Graphics card", ram: "Memory", fan: "Fan", pc: "The €400 PC", hint: "A PC part! Press E to take it.", desk: "My €400 PC is missing its insides. Find three parts.", missing: "Parts found so far:", booted: "It boots. Built from used parts for €400." },
     boardHeld: "Got it. Press E to hop on.",
     build: {
       hint: "Click to place a brick, right-click to take one away. R turns it, Q smashes what you face.",
@@ -373,7 +372,6 @@ const de: Strings = {
     boardFound: "In diesem Busch steckt etwas … Zerschlag ihn (Q).",
     secret: "Geheimnis gefunden",
     secretName: "Skateboard",
-    hunt: { part: "Teil gefunden", gpu: "Grafikkarte", ram: "Arbeitsspeicher", fan: "Lüfter", pc: "Der 400-€-PC", hint: "Ein PC-Teil! Mit E mitnehmen.", desk: "Meinem 400-€-PC fehlt das Innenleben. Finde drei Teile.", missing: "Bisher gefundene Teile:", booted: "Er startet. Aus gebrauchten Teilen für 400 €." },
     boardHeld: "Eingepackt. Mit E aufsteigen.",
     build: {
       hint: "Klick setzt einen Stein, Rechtsklick nimmt ihn weg. R dreht, Q zerschlägt, was vor dir steht.",
