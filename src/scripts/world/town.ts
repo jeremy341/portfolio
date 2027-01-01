@@ -251,17 +251,46 @@ export type Loose = { group: THREE.Group; x: number; y: number; z: number; w: nu
 /** A brick that can be moved about: hollow underneath, as a real one is, with stamped studs.
  *  Its origin is the middle of its bottom face. */
 /** One brick on its own, or with a height of PLATE a plate. */
+const moulded = new Map<string, THREE.BufferGeometry>();
+/** Shell and studs as one shape, so a loose brick is one draw. The shell takes its colour from
+ *  the same plain corner of the stamp as the sides of the studs. */
+function looseShape(w: number, d: number, h: number) {
+  const key = `${w},${d},${h}`;
+  let made = moulded.get(key);
+  if (!made) {
+    const shell = hollow(w, h, d).translate(0, h / 2, 0);
+    const uv = shell.getAttribute("uv");
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.03, 0.03);
+    // That corner is a light grey, not white: the walls are brightened by as much, to match.
+    const lift = 1 / new THREE.Color("#ececec").r;
+    shell.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(uv.count * 3).fill(lift), 3));
+    const tops = Array.from({ length: w * d }, (_, i) =>
+      stud.toNonIndexed().translate((i % w) + 0.5 - w / 2, h + STUD.height / 2, Math.floor(i / w) + 0.5 - d / 2));
+    for (const top of tops) top.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(top.getAttribute("position").count * 3).fill(1), 3));
+    moulded.set(key, (made = mergeGeometries([shell, ...tops])));
+    shell.dispose();
+    for (const top of tops) top.dispose();
+  }
+  return made;
+}
+
+const looses = new Map<string, THREE.Material>();
+function looseMaterial(c: string) {
+  let made = looses.get(c);
+  if (!made) {
+    made = studded(plastic(c) as THREE.MeshStandardMaterial)[1].clone();
+    (made as THREE.MeshStandardMaterial).vertexColors = true;
+    looses.set(c, made);
+  }
+  return made;
+}
+
 export function brickMesh(parent: THREE.Object3D, w: number, d: number, c: string, h = H) {
   const group = new THREE.Group();
   parent.add(group);
-  const material = plastic(c) as THREE.MeshStandardMaterial;
-  const shell = new THREE.Mesh(hollow(w, h, d), material);
-  shell.position.y = h / 2;
-  const tops = new THREE.InstancedMesh(stud, studded(material)[1], w * d);
-  const at = new THREE.Matrix4();
-  for (let i = 0; i < w * d; i++) tops.setMatrixAt(i, at.makeTranslation((i % w) + 0.5 - w / 2, h + STUD.height / 2, Math.floor(i / w) + 0.5 - d / 2));
-  for (const mesh of [shell, tops]) (mesh.receiveShadow = true), group.add(mesh);
-  shell.castShadow = true;
+  const brick = new THREE.Mesh(looseShape(w, d, h), looseMaterial(c));
+  brick.castShadow = brick.receiveShadow = true;
+  group.add(brick);
   return group;
 }
 

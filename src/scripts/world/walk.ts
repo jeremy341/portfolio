@@ -9,6 +9,7 @@ import { savedLook } from "../../lib/figure-look";
 import { fetchFor } from "../codes";
 import { play, soundSwitch } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
+import { flatten } from "./flatten";
 import { motionAllowed } from "../motion";
 import { H, NAME_Z, SIZE, island, stage, type Loose } from "./town";
 import { terrain } from "./ground";
@@ -57,6 +58,8 @@ export async function start(hero: HTMLElement) {
   me.root.rotation.x = Math.PI;
   me.root.scale.setScalar(1 / 20);
   me.root.position.y = FEET / 20;
+  for (const hand of me.hands) hand.userData.moves = true; // measured when a brick is carried
+  flatten(me.root, false, true);
   const body = new THREE.Group();
   body.add(me.root);
   body.scale.setScalar(SCALE);
@@ -691,7 +694,7 @@ export async function start(hero: HTMLElement) {
     heading = Math.atan2((thing.x0 + thing.x1) / 2 - x, (thing.z0 + thing.z1) / 2 - z);
     // The blur is in the colours of the arms and of what is being built.
     const own: THREE.Color[] = [];
-    for (const arm of me.arms) arm.traverse((part) => part instanceof THREE.Mesh && !Array.isArray(part.material) && own.push((part.material as THREE.MeshStandardMaterial).color));
+    for (const arm of me.arms) arm.traverse((part) => part instanceof THREE.Mesh && !Array.isArray(part.material) && own.push(...(part.userData.colours ?? [(part.material as THREE.MeshStandardMaterial).color])));
     master.start(REBUILD + VISION / 2, colours.flatMap((c, i) => (own.length ? [c, own[i % own.length]] : [c])), VISION / 2);
   };
   /** Over the figure's usual pose: hands flying, hips bobbing, and a hop when it is done. */
@@ -1262,7 +1265,7 @@ export async function start(hero: HTMLElement) {
     guests.update(dt);
     dino.update(dt);
     shaded += dt;
-    if (shaded >= 1 / 30 || !sun.shadow.map) (shaded = 0), castShadows();
+    if (shaded >= 1 / 30 || !sun.shadow.map) (shaded = 0), castShadows(camera);
     renderer.render(scene, camera);
   });
 }
