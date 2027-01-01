@@ -21,8 +21,12 @@ const hello = [...contact.direct, ...contact.profiles].map((row) => ({
 const buttons = [
   { name: "stelle.codes", href: "https://stelle.codes/", image: "https://stelle.codes/button.png" },
   { name: "3kh0.net", href: "https://3kh0.net/", image: "https://3kh0.net/button.png" },
-  { name: site.name, href: "/buttons/yoshi-jeremy.gif", image: "/buttons/yoshi-jeremy.gif" },
+  { name: site.name, href: "/buttons/jerry.gif", image: "/buttons/jerry.gif" },
 ];
+
+// What someone pastes to show my button. The file is larger than 88x31, so the size has to travel with it.
+const home = canonical("/") ?? "/";
+const snippet = `<a href="${home}"><img src="${home}buttons/jerry.gif" width="88" height="31" alt="${site.name}"></a>`;
 
 const schema = [
   { "@type": "ProfilePage", name: t.aboutTitle, url: canonical(url(lang, "/about/")), inLanguage: t.htmlLang, mainEntity: personNode(lang) },
@@ -67,6 +71,10 @@ const schema = [
           </ul>
         </div>
       </div>
+
+      <p class="copy-88">
+        <button type="button" data-copy={snippet} data-copied={t.buttonCopied}>{t.copyButton}</button>
+      </p>
     </div>
 
     <BrickJerry lang={lang} />
@@ -74,6 +82,31 @@ const schema = [
 </Base>
 
 <script>
+  // Copies the code for my button straight to the clipboard.
+  const copy = document.querySelector<HTMLButtonElement>("[data-copy]");
+  const label = copy?.textContent ?? "";
+  let restore = 0;
+  copy?.addEventListener("click", async () => {
+    const text = copy.dataset.copy!;
+    let done = true;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Without https, or where the clipboard is shut to scripts, the old way still works.
+      const area = Object.assign(document.createElement("textarea"), { value: text });
+      area.style.cssText = "position: fixed; opacity: 0";
+      document.body.append(area);
+      area.select();
+      done = document.execCommand("copy");
+      area.remove();
+      copy.focus();
+    }
+    if (!done) return;
+    copy.textContent = copy.dataset.copied!;
+    clearTimeout(restore);
+    restore = window.setTimeout(() => (copy.textContent = label), 2000);
+  });
+
   // The buttons drift by, fading in on one side and out on the other. A second copy follows the
   // first so the loop has no seam; it stops under the pointer or keyboard, and for reduced motion.
   const belt = document.querySelector<HTMLElement>("[data-belt]");

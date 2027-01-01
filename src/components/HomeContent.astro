@@ -107,7 +107,6 @@ const lines: Record<string, string[]> = {
       <button type="button" data-act="build">{t.world.actions.build}</button>
       <button type="button" data-world-auto aria-pressed="true">{t.world.auto}</button>
       <button type="button" data-world-free aria-pressed="false">{t.world.free}</button>
-      <button type="button" data-world-sound aria-pressed="true" aria-label={t.pileSound} title={t.pileSound}></button>
     </div>
     <div class="world-build" data-build-bar hidden>
       <p>{t.world.build.hint}</p>
@@ -141,7 +140,12 @@ const lines: Record<string, string[]> = {
     diorama: () => import("../scripts/world/diorama"),
     baseplate: () => import("../scripts/brick-ground"),
   };
-  if (hero) void scenes[hero.dataset.scene as keyof typeof scenes]().then(({ start }) => start(hero));
+  // Uncovered once the scene has drawn, or at once if it can't start.
+  const uncover = () => {
+    document.documentElement.style.setProperty("--loaded", "1");
+    requestAnimationFrame(() => requestAnimationFrame(() => delete document.documentElement.dataset.loading));
+  };
+  if (hero) void scenes[hero.dataset.scene as keyof typeof scenes]().then(({ start }) => start(hero)).finally(uncover);
 </script>
 
 <section class="section" aria-labelledby="home-work">

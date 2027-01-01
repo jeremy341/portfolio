@@ -95,6 +95,8 @@ const speculation = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" type="application/manifest+json" />
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    {home && <link rel="preload" href="/previews/loading.webp" as="image" media="(orientation: landscape)" />}
+    {home && <link rel="preload" href="/previews/loading-tall.webp" as="image" media="(orientation: portrait)" />}
     {nodes.length > 0 && (
       <script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": nodes }).replace(/</g, "\\u003c")} />
     )}
@@ -102,10 +104,37 @@ const speculation = {
       // Marks that scripts run here, before the first paint.
       document.documentElement.dataset.js = "";
     </script>
+    {home && (
+      <script is:inline>
+        // The town takes a moment to load. A loading screen covers the plain page meanwhile, which
+        // is only for browsers that can't draw the town. It gives up if the town never arrives.
+        if ("WebGL2RenderingContext" in window) {
+          document.documentElement.dataset.loading = "";
+          setTimeout(() => delete document.documentElement.dataset.loading, 15000);
+        }
+      </script>
+    )}
     <script type="speculationrules" set:html={JSON.stringify(speculation)} />
     <script type="application/json" id="link-previews" set:html={JSON.stringify(previews).replace(/</g, "\\u003c")} />
   </head>
   <body data-home={home ? "" : undefined}>
+    {home && (
+      <div class="loader" aria-hidden="true">
+        <div class="loader-foot">
+          <p class="for-mouse" data-tips={JSON.stringify(t.loadingTips)}></p>
+          <p class="for-touch">{t.world.touchHint}</p>
+          <div class="loader-bar"><i></i></div>
+        </div>
+      </div>
+    )}
+    {home && (
+      <script is:inline>
+        // A different tip each time.
+        const tip = document.querySelector("[data-tips]");
+        const tips = JSON.parse(tip.dataset.tips);
+        tip.textContent = tips[Math.floor(Math.random() * tips.length)];
+      </script>
+    )}
     <a class="skip-link" href="#main">{t.skip}</a>
     <Header home={home} lang={lang} />
     <main id="main" class="frame" tabindex="-1">

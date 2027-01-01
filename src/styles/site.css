@@ -169,14 +169,22 @@ main:focus {
   clip-path: inset(50%);
 }
 
+/* The top bar, the page and the footer share one column, so their edges line up. */
 .frame {
-  width: min(1120px, 100% - 2 * var(--pad));
+  width: min(1440px, 100% - 2 * var(--pad));
   margin-inline: auto;
 }
 
 main.frame {
   flex: 1;
   padding-bottom: 72px;
+}
+
+/* A page too short to fill the window sits midway between the top bar and the footer. The town and
+   the figure builder lay themselves out. */
+main.frame:not(:has(.hero, .editor)) {
+  align-content: safe center;
+  padding-block: 32px;
 }
 
 /* Top bar: a row of bricks -------------------------------------------------- */
@@ -313,6 +321,12 @@ main.frame {
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+
+  .mobile-controls .find-btn {
+    justify-content: center;
+    height: 44px;
+    margin: 0;
   }
 
   .mobile-toggle {
@@ -797,6 +811,15 @@ main.frame {
   max-width: 62ch;
   color: var(--muted);
   font-size: 1.15rem;
+}
+
+/* A list with nothing but its hidden heading above it starts right at the top. */
+.frame > .sr-only + .index {
+  margin-top: 0;
+}
+
+.certs + .page-lead {
+  margin-top: 32px;
 }
 
 /* White sheets: everything that is read for a while sits on one -------------- */
@@ -1780,7 +1803,9 @@ pre.shiki {
     display: none !important;
   }
 
-  .index > .prose {
+  .index > .prose,
+  .doc {
+    max-width: none;
     padding: 0;
     border: 0;
     box-shadow: none;
@@ -1862,6 +1887,89 @@ pre.shiki {
 
 .card-art img {
   border-radius: 4px 4px 0 0;
+}
+
+/* While the town loads: a picture of it over the whole screen and a thin bar along the
+   bottom, the way LEGO's games do it. */
+:root[data-loading] {
+  overflow: hidden;
+}
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #c0e3f6 center / cover no-repeat;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.4s ease, visibility 0s 0.4s;
+}
+
+:root[data-loading] .loader {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+
+/* My figure in front of the town, drawn by tools/loading-art.mjs. */
+:root[data-js] .loader {
+  background-image: url("/previews/loading.webp");
+}
+
+@media (orientation: portrait) {
+  :root[data-js] .loader {
+    background-image: url("/previews/loading-tall.webp");
+  }
+}
+
+.loader-foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px var(--pad) 28px;
+  background: linear-gradient(transparent, rgb(10 18 24 / 0.72));
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+}
+
+.loader-foot .for-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .loader-foot .for-mouse {
+    display: none;
+  }
+
+  .loader-foot .for-touch {
+    display: block;
+  }
+}
+
+.loader-bar {
+  width: min(460px, 100%);
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.28);
+}
+
+.loader-bar i {
+  display: block;
+  height: 100%;
+  background: #f7c921;
+  transform: scaleX(var(--loaded, 0.12));
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loader-bar i {
+    transition: transform 0.8s ease-out;
+  }
 }
 
 /* The 3D ground: it takes the whole width, and the HTML hero steps aside for it. */
@@ -1949,6 +2057,12 @@ pre.shiki {
 
 .page-title {
   border-radius: 4px 4px 0 0;
+}
+
+/* In the town and the figure builder there is no column to line up with: both fill the window, so
+   the top bar goes to its edges too. */
+body:has(.hero.is-world, .editor) .site-header {
+  width: calc(100% - 2 * var(--pad));
 }
 
 /* With the 3D ground, the homepage is only the ground. On a wide screen it fills the window and
@@ -2163,19 +2277,14 @@ pre.shiki {
     right: calc(var(--pad) + 86px);
   }
 
-  .world-bar [data-world-first],
-  .world-bar [data-world-sound] {
+  .world-bar [data-world-first] {
     top: 76px;
     min-height: 36px;
     font-size: 0.75rem;
   }
 
-  .world-bar [data-world-sound] {
-    right: var(--pad);
-  }
-
   .world-bar [data-world-first] {
-    right: calc(var(--pad) + 68px);
+    right: var(--pad);
   }
 
   .world-credit {
@@ -2386,11 +2495,6 @@ pre.shiki {
   }
 }
 
-
-/* The town has its own sound button. */
-body:has(.hero.is-world) .site-header .sound-btn {
-  display: none;
-}
 
 /* A narrow desktop window: tighten the header so the name brick keeps its shape. */
 .brand {
@@ -2933,11 +3037,11 @@ body:not(:has(.hero.is-world)) {
 }
 
 /* Bricks. */
-:where(.page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, .town-tag button) {
+:where(.back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, .town-tag button) {
   --brick: var(--sheet);
 }
 
-:is(.page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .project > .page-title, .town-tag button, .world-bar button, .brick-actions button) {
+:is(.back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .project > .page-title, .town-tag button, .world-bar button, .brick-actions button) {
   position: relative;
   border: 0;
   border-radius: 5px;
@@ -2945,7 +3049,7 @@ body:not(:has(.hero.is-world)) {
   box-shadow: var(--lip);
 }
 
-:is(.page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button)::before {
+:is(.back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button)::before {
   content: "";
   position: absolute;
   bottom: 100%;
@@ -2957,21 +3061,6 @@ body:not(:has(.hero.is-world)) {
   background: var(--brick);
   /* A second stud, one stud's room along. */
   box-shadow: 27px 0 0 var(--brick), inset -3px 0 0 rgb(0 0 0 / 0.14);
-}
-
-.page-title.page-title {
-  --brick: #c91a09;
-  width: fit-content;
-  margin-top: 16px;
-  padding: 4px 24px 14px;
-  color: #fff;
-}
-
-.page-title.page-title::before {
-  left: 24px;
-  width: 30px;
-  height: 10px;
-  box-shadow: 46px 0 0 var(--brick);
 }
 
 .back-link {
@@ -3108,15 +3197,6 @@ a.entry:hover,
 }
 
 /* Work: one big set box at a time -------------------------------------------- */
-.show-title {
-  width: fit-content;
-  margin: 24px 0 18px;
-  padding: 4px 14px 10px;
-  border-radius: 4px;
-  background: var(--sheet);
-  box-shadow: var(--lip);
-  font-size: 1.15rem;
-}
 
 .show-row {
   display: flex;
@@ -3146,17 +3226,28 @@ a.entry:hover,
   box-shadow: var(--lip);
 }
 
-.show-box[hidden] {
-  display: none;
+/* As a slideshow the boxes lie on top of each other, so all are as tall as the tallest and
+   nothing below moves when they change. */
+.show.is-viewer .show-box {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  touch-action: pan-y pinch-zoom; /* a sideways swipe is for the slideshow */
 }
 
-/* The studs along the top of the box. */
+.show.is-viewer .show-box.is-on {
+  visibility: visible;
+}
+
+/* Studs as on the buttons' bricks: 3/5 of their place wide and 1/5 high, a whole number of them
+   over the whole top, with the same gap at both ends. */
 .show-box::before {
   content: "";
   position: absolute;
-  inset: auto 24px 100%;
-  height: 9px;
-  background: repeating-linear-gradient(90deg, var(--brick) 0 30px, transparent 30px 48px);
+  inset: auto 0 100%;
+  height: 10px;
+  background: linear-gradient(90deg, transparent 20%, var(--brick) 20% 74%, color-mix(in srgb, var(--brick), #000 14%) 74% 80%, transparent 80%);
+  background-size: 48px 100%;
+  background-repeat: round no-repeat;
 }
 
 .show-art {
@@ -3276,10 +3367,6 @@ a.entry:hover,
   background: #c91a09;
 }
 
-.more-work {
-  margin-top: 28px;
-}
-
 @media (max-width: 759.98px) {
   .show-box {
     grid-template-columns: minmax(0, 1fr);
@@ -3304,10 +3391,6 @@ a.entry:hover,
   clip-path: inset(50%);
 }
 
-.show {
-  margin-top: 22px;
-}
-
 .show-buttons.show-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -3323,11 +3406,6 @@ a.entry:hover,
   font-weight: 700;
   font-size: 0.9rem;
   white-space: nowrap;
-}
-
-/* The small cards carry on from the big boxes' numbers. */
-.more-work [data-cards] {
-  counter-reset: set 3;
 }
 
 /* A project page is one narrow column, with the list of its sections quietly beside it. */
@@ -3476,7 +3554,6 @@ body:not(:has(.hero.is-world)):not(:has(.editor)) .site-header::before {
     var(--plate);
   background-size: 24px 24px;
   background-attachment: fixed;
-  box-shadow: 0 4px 0 rgb(0 0 0 / 0.1);
 }
 
 .project-body.project-body {
@@ -3502,12 +3579,12 @@ body:not(:has(.hero.is-world)):not(:has(.editor)) .site-header::before {
 }
 
 /* Sound is a speaker, crossed out when it is off. */
-:is([data-sound], [data-world-sound]) {
+[data-sound] {
   min-width: 46px;
   min-height: 38px;
 }
 
-:is([data-sound], [data-world-sound])::after {
+[data-sound]::after {
   content: "";
   display: block;
   width: 20px;
@@ -3518,7 +3595,7 @@ body:not(:has(.hero.is-world)):not(:has(.editor)) .site-header::before {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-:is([data-sound], [data-world-sound])[aria-pressed="false"]::after {
+[data-sound][aria-pressed="false"]::after {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M16 9l6 6M22 9l-6 6'/%3E%3C/g%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-5v16l-5-5H3z'/%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M16 9l6 6M22 9l-6 6'/%3E%3C/g%3E%3C/svg%3E");
 }
@@ -3764,6 +3841,26 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
   image-rendering: pixelated;
 }
 
+/* Mine is drawn larger than it is shown, so it is smoothed on the way down. */
+.belt-window img[src="/buttons/jerry.gif"] {
+  image-rendering: auto;
+}
+
+.copy-88 {
+  margin: -16px 0 0; /* close under the buttons it belongs to */
+}
+
+.copy-88 button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.16), 0 2px 0 rgb(0 0 0 / 0.1);
+  color: inherit;
+  font: 600 0.82rem var(--font-body);
+  cursor: pointer;
+}
+
 @media (min-width: 900px) {
   .about {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -3800,7 +3897,7 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
 /* Studs as on a real brick: evenly spaced over its whole top, the same gap at both ends. Each
    stud takes 3/5 of its place, and "round" fits a whole number of places into any width.
    (#studs matches nothing; it only lifts these rules above each brick's own.) */
-:is(#studs, .brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::before {
+:is(#studs, .brand, .site-nav > a, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::before {
   content: "";
   position: absolute;
   bottom: 100%;
@@ -3815,12 +3912,12 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
   box-shadow: none;
 }
 
-:is(#studs, .brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::after {
+:is(#studs, .brand, .site-nav > a, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"])::after {
   content: none;
 }
 
 /* Sharp edges and a thin shaded foot, not a rounded pillow. */
-:is(#studs, .brand, .site-nav > a, .page-title, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"]) {
+:is(#studs, .brand, .site-nav > a, .back-link, .chips .chip, .linkbar a, .button-wall a, .buttons a, .entry, [data-cards] .card, .site-footer, .town-tag button, .world-bar button, .brick-actions button, .hello a, .ed-slots button, .ed-bar button, .ed-movein, .ed-sign [type="submit"]) {
   border-radius: 2px;
   box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.4), 0 2px 0 rgb(0 0 0 / 0.1);
 }
@@ -3829,6 +3926,144 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
 :is(#studs, .hello a)::before {
   height: 10px;
   background-size: 48px 100%;
+}
+
+/* The newspaper and the sheets of writing are print: their stories and back links are no bricks. */
+:is(.paper, .doc) :is(#studs, .entry, .back-link) {
+  box-shadow: none;
+}
+
+:is(.paper, .doc) :is(#studs, .entry, .back-link)::before {
+  content: none;
+}
+
+/* A sheet on a sheet casts no edge of its own: it shows as a stray grey line. */
+.doc .cv-actions.cv-actions,
+.doc .prose.prose,
+.notfound .page-lead.page-lead {
+  box-shadow: none;
+}
+
+/* A page of writing (CV, Now, my story): one sheet in the middle, with its title on it. */
+.doc {
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
+  padding: clamp(22px, 5vw, 56px);
+  border-radius: 4px;
+  background: var(--sheet);
+  box-shadow: var(--lip);
+}
+
+.doc h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 5vw, 3rem);
+}
+
+.doc > .back-link {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 0;
+  background: none;
+}
+
+.doc-lead {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.doc .cv-actions {
+  gap: 10px;
+  margin-top: 20px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.doc .cv-actions a {
+  padding: 7px 14px 10px;
+  border-radius: 3px;
+  background: #e4e7e9;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.16);
+  color: #1b2a34;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.doc .cv-actions a[download] {
+  background: var(--blue);
+  color: #fff;
+}
+
+.doc .prose {
+  max-width: none;
+  margin-top: 32px;
+}
+
+.doc .prose > h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2em;
+  font-size: 1.45rem;
+}
+
+.doc .prose > h2:first-child {
+  margin-top: 0;
+}
+
+.doc .prose h3 {
+  font-size: 1.15rem;
+}
+
+/* A two-stud plate marks each part, in the four LEGO colours in turn. */
+.doc .prose > h2::before {
+  content: "";
+  flex: none;
+  width: 28px;
+  height: 12px;
+  background:
+    linear-gradient(90deg, transparent 20%, var(--chip) 20% 80%, transparent 80%) top left / 14px 3px repeat-x,
+    linear-gradient(var(--chip), var(--chip)) bottom / 100% 9px no-repeat;
+}
+
+.doc .prose > h2:nth-of-type(4n + 1) {
+  --chip: var(--red);
+}
+
+.doc .prose > h2:nth-of-type(4n + 2) {
+  --chip: var(--blue);
+}
+
+.doc .prose > h2:nth-of-type(4n + 3) {
+  --chip: var(--yellow);
+}
+
+.doc .prose > h2:nth-of-type(4n + 4) {
+  --chip: var(--green);
+}
+
+/* Now: the date beside what happened, where there is room for both. */
+@media (min-width: 700px) {
+  .doc.log .prose {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: start;
+    gap: 28px 24px;
+  }
+
+  .doc.log .prose > * {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .doc.log .prose > h2 {
+    grid-column: 1;
+    font-size: 1rem;
+    line-height: 1.85;
+  }
 }
 
 /* Buttons are a whole number of studs long, with a real brick's large studs
@@ -3866,19 +4101,6 @@ a[data-peek]:is(.prose a, .story-copy a, .work-story-intro a, .block p a, .block
   margin: 0;
   font-size: 0.72rem;
 }
-.world-bar button[data-world-sound][aria-pressed] {
-  --brick: #e4e7e9;
-  border-color: transparent;
-  background-color: var(--brick);
-  color: #1b2a34;
-}
-
-
-/* The studs' rule above clears every ::after with the weight of an id; the speaker needs its own back. */
-:is(#studs, .world-bar button[data-world-sound])::after {
-  content: "";
-}
-
 /* Walk up to someone and their card opens: name, age and pronouns, favourite phrase. */
 
 /* The abilities sit behind one button, so the bar stays short. */
@@ -4612,10 +4834,9 @@ html.is-photo .site-header {
   right: 0;
   left: auto;
 }
-.hero.is-touch .world-bar:not(#_) > [data-world-sound] { top: 84px; right: var(--pad); }
-.hero.is-touch .world-bar:not(#_) > [data-world-first] { top: 138px; right: var(--pad); }
-.hero.is-touch .world-bar:not(#_) > [data-world-auto] { top: 192px; right: var(--pad); }
-.hero.is-touch .world-bar:not(#_) > [data-world-free] { top: 246px; right: var(--pad); }
+.hero.is-touch .world-bar:not(#_) > [data-world-first] { top: 84px; right: var(--pad); }
+.hero.is-touch .world-bar:not(#_) > [data-world-auto] { top: 138px; right: var(--pad); }
+.hero.is-touch .world-bar:not(#_) > [data-world-free] { top: 192px; right: var(--pad); }
 .hero.is-touch .world-card:not(#_) {
   right: auto;
   left: var(--pad);

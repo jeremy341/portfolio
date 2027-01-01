@@ -22,41 +22,20 @@ const schema = [
 ---
 
 <Base {title} {description} {schema} {lang}>
-  <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
-  <h1 class="page-title">{title}</h1>
-  <div class="index note-content">
+  <article class="doc log">
+    <h1>{title}</h1>
     <div class="prose">
       <Fragment set:html={renderMarkdown(markdown[lang], lang)} />
       <p class="note-return"><a href={url(lang, "/")}>{t.backHome}</a></p>
     </div>
-  </div>
+  </article>
 </Base>
 
 <style>
-  .note-content {
-    margin-top: clamp(32px, 5vw, 56px);
-  }
-
-  .note-content :global(h2) {
-    text-wrap: balance;
-  }
-
-  .note-content :global(h2:not(:first-child)) {
-    margin-top: 1.6em;
-  }
-
-  .note-content :global(h2 + p) {
-    margin-top: 0.7em;
-  }
-
-  .note-content :global(.prose a) {
+  .doc :global(.prose a) {
     background: none;
     text-decoration: underline;
     text-decoration-color: var(--muted);
     text-underline-offset: 0.22em;
-  }
-
-  .note-return {
-    margin-top: 2rem;
   }
 </style>

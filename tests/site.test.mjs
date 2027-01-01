@@ -266,7 +266,7 @@ test("all translated pages link to their twin", () => {
 
 test("the German pages carry German text and link only to German pages", () => {
   const projectsPage = page("de/work/index.html");
-  assert.ok(projectsPage.includes("6 Projekte"));
+  assert.ok(projectsPage.includes("Die Bauten"));
   const about = page("de/about/index.html");
   assert.ok(about.includes("Hardware liebe ich"));
   assert.ok(about.includes('href="#contact"'));
@@ -320,13 +320,13 @@ test("About shows the 88x31 buttons in both languages and ships its own", () => 
   for (const prefix of ["", "de/"]) {
     const html = page(prefix + "about/index.html");
     for (const href of ["https://stelle.codes/", "https://3kh0.net/"]) assert.ok(html.includes(`href="${href}"`), href);
-    assert.ok(html.includes('src="/buttons/yoshi-jeremy.gif"'), "the jeremy button is shown");
+    assert.ok(html.includes('src="/buttons/jerry.gif"'), "my button is shown");
     assert.ok(!html.includes("yoshi-jerry"), "the jerry button is gone");
-    for (const name of ["jeremy"]) {
-      // GIF header: width and height are little-endian 16-bit numbers right after the signature.
-      const gif = readFileSync(`${dist}/buttons/yoshi-${name}.gif`);
-      assert.deepEqual([gif.readUInt16LE(6), gif.readUInt16LE(8)], [88, 31]);
-    }
+    // GIF header: width and height are little-endian 16-bit numbers right after the signature.
+    // Mine is drawn at three times 88x31, and shown, and copied, at 88x31.
+    const gif = readFileSync(`${dist}/buttons/jerry.gif`);
+    assert.deepEqual([gif.readUInt16LE(6), gif.readUInt16LE(8)], [264, 93]);
+    assert.match(html, /data-copy="[^"]*buttons\/jerry\.gif[^"]*width=[^"]*88[^"]*height=[^"]*31/, "the copied code sets the size");
   }
 });
 

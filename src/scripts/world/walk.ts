@@ -7,7 +7,7 @@ import * as THREE from "three";
 import CameraControls from "camera-controls";
 import { savedLook } from "../../lib/figure-look";
 import { fetchFor } from "../codes";
-import { play, soundSwitch } from "../brick-sound";
+import { play } from "../brick-sound";
 import { LEG, FEET, loadShapes, makeFigure } from "../figure";
 import { flatten } from "./flatten";
 import { motionAllowed } from "../motion";
@@ -45,6 +45,9 @@ const FARTHEST = 150;
 export async function start(hero: HTMLElement) {
   if (!document.createElement("canvas").getContext("webgl2")) return;
   const [shapes] = await Promise.all([loadShapes(savedLook() !== null), document.fonts.load('800 32px "Figtree Variable"').catch(() => [])]);
+  // How far the loading screen's bar has got.
+  const loaded = (part: number) => document.documentElement.style.setProperty("--loaded", String(part));
+  loaded(0.55);
   const world = open(hero);
   const holder = hero.querySelector<HTMLElement>("[data-ground]")!;
   const scene = new THREE.Scene();
@@ -52,6 +55,7 @@ export async function start(hero: HTMLElement) {
   // Every visit shuffles the town: the houses swap places, always facing inwards.
   const seed = Math.floor(Math.random() * 1e9);
   const { places, loose, things, studsFor } = island(scene, world.title, seed);
+  loaded(0.85);
   const canvas = renderer.domElement;
 
   const me = makeFigure(shapes, await fetchFor(shapes, savedLook()));
@@ -194,7 +198,6 @@ export async function start(hero: HTMLElement) {
     if (first && document.pointerLockElement === canvas) lookBy(event.movementX, event.movementY, 0.0022);
   });
   firstButton.addEventListener("click", () => setFirst(!first));
-  soundSwitch(world.ui.querySelector<HTMLButtonElement>("[data-world-sound]"));
 
   freeButton.addEventListener("click", () => {
     setFirst(false);
@@ -566,7 +569,7 @@ export async function start(hero: HTMLElement) {
     call(shout.dataset.held!);
   };
   const mount = () => {
-    if (first || jumps) return;
+    if (jumps) return;
     holding = false;
     riding = true;
     goal = null;
@@ -803,7 +806,7 @@ export async function start(hero: HTMLElement) {
       if (jumps === 0) (rise = 14), (jumps = 1), play("click", 0.5, 0, 0.7), call("Ollie");
       else trick("flip");
     } else if (jumps === 0) (rise = 15), (jumps = 1), play("click", 0.35, 0, 0.8);
-    else if (jumps === 1 && !first) (rise = 11), (jumps = 2), (flip = motionAllowed() ? FLIP : 0), play("click", 0.4, 0, 1.2);
+    else if (jumps === 1) (rise = 11), (jumps = 2), (flip = motionAllowed() ? FLIP : 0), play("click", 0.4, 0, 1.2);
     hero.classList.add("has-moved");
   };
   // Sitting clicks the leg holes onto studs, so the figure shuffles to the nearest place that fits.
@@ -877,7 +880,7 @@ export async function start(hero: HTMLElement) {
   };
   // Falls into its parts, the way a figure does, and clicks back together.
   const breakApart = () => {
-    if (apart || jumps || first) return;
+    if (apart || jumps) return;
     if (riding) settle(), park(walker.position.x, walker.position.z, heading);
     else if (holding) drop();
     dancing = false;
@@ -1055,16 +1058,16 @@ export async function start(hero: HTMLElement) {
     let z = 0;
     for (const k of keys) if (moves[k]) (x += moves[k][0]), (z += moves[k][1]);
     if (stick) (x += stick.dx), (z -= stick.dy);
-    if (first) {
+    if (first && !riding) {
       const turn = (keys.has("arrowright") ? 1 : 0) - (keys.has("arrowleft") ? 1 : 0);
       yaw -= turn * 2.2 * dt;
       x -= turn;
-    } else {
+    } else if (!first) {
       yaw = free ? controls.azimuthAngle : now.yaw;
     }
     const forward = { x: -Math.sin(yaw), z: -Math.cos(yaw) };
     direction.set(forward.x * z - forward.z * x, 0, forward.z * z + forward.x * x);
-    if (riding && !first) direction.set(0, 0, 0); // the board is steered below, its own way
+    if (riding) direction.set(0, 0, 0); // the board is steered below, its own way
     if (!keys.size && !stick && goal) {
       direction.set(goal.x - walker.position.x, 0, goal.z - walker.position.z);
       if (direction.length() < (wanted ? 3.2 : riding ? 3 : 0.3)) {
@@ -1085,7 +1088,7 @@ export async function start(hero: HTMLElement) {
     before.copy(walker.position);
     if (direction.lengthSq() > 1) direction.normalize();
     else if (!first) direction.normalize();
-    if (riding && !first) {
+    if (riding) {
       // The keys steer the board itself; a clicked spot is steered to.
       let push = z > 0;
       let steer = -x;
@@ -1094,8 +1097,10 @@ export async function start(hero: HTMLElement) {
         push = true;
         steer = THREE.MathUtils.clamp(Math.atan2(Math.sin(off), Math.cos(off)) * 2, -1, 1);
       }
+      const was = ride.heading;
       drive(ride, { push, brake: z < 0, steer }, dt);
       heading = ride.heading;
+      if (first) yaw += Math.atan2(Math.sin(heading - was), Math.cos(heading - was));
       direction.set(Math.sin(heading), 0, Math.cos(heading)).multiplyScalar(dt * ride.speed);
       const at = walker.position;
       if (ride.speed > 0.05) {
@@ -1122,7 +1127,7 @@ export async function start(hero: HTMLElement) {
     }
     // A short run-up and stop, so steps don't start and end with a jerk.
     pace.lerp(direction, 1 - Math.exp(-dt * 12));
-    if (riding && !first) pace.set(0, 0, 0);
+    if (riding) pace.set(0, 0, 0);
     direction.copy(pace).multiplyScalar(dt * SPEED * (keys.has("shift") ? 1.7 : 1));
     if (pace.lengthSq() > 0.02) {
       const at = walker.position;
@@ -1138,7 +1143,7 @@ export async function start(hero: HTMLElement) {
     } else {
       pace.set(0, 0, 0);
     }
-    if (first && !sitting) heading = yaw + Math.PI;
+    if (first && !sitting && !riding && !apart) heading = yaw + Math.PI;
     // Only the limbs are held in poses; turning is smooth, so steering feels direct.
     const off = Math.atan2(Math.sin(heading - turning), Math.cos(heading - turning));
     turning += off * (1 - Math.exp(-dt * 16));
@@ -1252,16 +1257,19 @@ export async function start(hero: HTMLElement) {
     blend = motionAllowed() ? THREE.MathUtils.clamp(blend + (first ? dt : -dt) / 0.4, 0, 1) : first ? 1 : 0;
     const mix = blend * blend * (3 - 2 * blend);
     if (mix > 0) {
-      eye.set(at.x, at.y - 0.3 + EYE, at.z);
+      eye.set(at.x, at.y - 0.3 + EYE + (riding ? DECK : 0), at.z);
       gaze3.set(at.x + forward.x * Math.cos(pitch) * 10, eye.y + Math.sin(pitch) * 10, at.z + forward.z * Math.cos(pitch) * 10);
       camera.position.lerp(eye, mix);
       camera.lookAt(aim.copy(middle).lerp(gaze3, mix));
+      // A flip takes the view over with it, once round, head first.
+      if (first && flip > 0) camera.rotateX(-(1 - flip / FLIP) * Math.PI * 2);
     }
     const fov = THREE.MathUtils.lerp(orbitFov, FOV_FIRST, mix);
     if (camera.fov !== fov) (camera.fov = fov), camera.updateProjectionMatrix();
     const scale = canvas.height / Math.tan(THREE.MathUtils.degToRad(fov) / 2);
     if (scale !== studScale) studsFor((studScale = scale));
-    walker.visible = mix < 0.7;
+    // Through its own eyes the figure is left out, but not the board, or its pieces once apart.
+    flipper.visible = mix < 0.7 || apart > 0;
     guests.update(dt);
     dino.update(dt);
     shaded += dt;

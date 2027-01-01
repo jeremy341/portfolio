@@ -20,19 +20,18 @@ const schema = [
 ---
 
 <Base title={cv.title} description={t.cvDescription(site.name)} schema={schema} lang={lang}>
-  <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
-  <h1 class="page-title">{cv.title}</h1>
-  <p class="page-lead">{site.fullName}. {cv.tagline}</p>
-
-  <p class="cv-actions">
-    <a href={lang === "de" ? "/lebenslauf-jeremy-darko.pdf" : "/cv-jeremy-darko.pdf"} download>{t.cvPdf}</a>
-    {email && <a href={email.href}>{email.host}</a>}
-    {github && <a href={github.href} rel="noreferrer">{github.href.replace(/^https?:[/][/]/, "")}</a>}
-  </p>
-
-  <section class="index" aria-label={cv.title}>
+  <article class="doc">
+    <header>
+      <h1>{cv.title}</h1>
+      <p class="doc-lead">{site.fullName}. {cv.tagline}</p>
+      <p class="cv-actions">
+        <a href={lang === "de" ? "/lebenslauf-jeremy-darko.pdf" : "/cv-jeremy-darko.pdf"} download>{t.cvPdf}</a>
+        {email && <a href={email.href}>{email.host}</a>}
+        {github && <a href={github.href} rel="noreferrer">{github.href.replace(/^https?:[/][/]/, "")}</a>}
+      </p>
+    </header>
     <div class="prose cv">
       <Fragment set:html={renderMarkdown(cv.body, lang)} />
     </div>
-  </section>
+  </article>
 </Base>
