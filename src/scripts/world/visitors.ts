@@ -1,10 +1,10 @@
-// The other figures in town: visitors from the guest book, each with a name tag and a few words, and
-// a few neighbours while there are not many of those. Two that meet stop for a chat.
+// The other figures in town: visitors from the guest book, each with a name tag and a few words.
+// Two that meet stop for a chat.
 import * as THREE from "three";
 import { fetchFor } from "../codes";
 import { FEET, loadShapes, makeFigure } from "../figure";
 import { flatten } from "./flatten";
-import { START, swatches, valid, type Look } from "../../lib/figure-look";
+import { START, valid, type Look } from "../../lib/figure-look";
 import { motionAllowed } from "../motion";
 import { bumpsInto, ELBOW_ROOM } from "./crowd";
 import { hallSheet, type HallWords } from "./hall";
@@ -18,17 +18,8 @@ interface Entry extends Profile {
   look: Look;
 }
 
-// Who lives here anyway. Their clothes are picked afresh on every visit.
-const NEIGHBOURS = ["Ada", "Ben", "Cleo"];
 const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
-const neighbour = (): Look =>
-  valid({
-    ...START,
-    skin: any(swatches.skin)[1],
-    torso: any(swatches.torso)[1],
-    legs: any(swatches.legs)[1],
-    hair: any(["3901", "87995", "62810", "92081"]),
-  });
+
 
 export function visitors(api: string | undefined, town: {
   scene: THREE.Scene;
@@ -42,7 +33,7 @@ export function visitors(api: string | undefined, town: {
   /** Lines said when two figures meet, in pairs: one says, the other answers. */
   chatter: string[];
   /** What a figure says when spoken to, and when walked into. */
-  speech: { replies: string[]; bump: string; profile: ProfileWords; hall: HallWords; neighbours: Pick<Entry, "age" | "pronouns" | "knows" | "phrase">[] };
+  speech: { replies: string[]; bump: string; profile: ProfileWords; hall: HallWords };
   /** Whether the player is waving, so a neighbour can wave back. */
   waving: () => boolean;
   scale: number;
@@ -111,17 +102,17 @@ export function visitors(api: string | undefined, town: {
     return best;
   };
 
-  const residents: Entry[] = NEIGHBOURS.map((name, i) => ({ name, look: neighbour(), ...town.speech.neighbours[i] }));
   const shapesReady = loadShapes(true).then((loaded) => (parts = loaded));
   const openHall = hallSheet(town.holder, town.speech.hall, {
-    /** Everyone approved; the neighbours stand in while nobody has moved in. */
+    /** Everyone approved, so far. */
     async residents() {
       try {
         const response = api ? await fetch(`${api}/visitors/all`) : null;
         const everyone = response?.ok ? ((await response.json()) as Entry[]) : [];
-        if (everyone.length) return everyone.map((entry) => ({ ...entry, look: valid(entry.look) }));
-      } catch {} // the neighbours are always at home
-      return residents;
+        return everyone.map((entry) => ({ ...entry, look: valid(entry.look) }));
+      } catch {
+        return [];
+      }
     },
     async shapes(look) {
       await shapesReady;
@@ -136,8 +127,7 @@ export function visitors(api: string | undefined, town: {
     try {
       const response = api ? await fetch(`${api}/visitors`) : null;
       if (response?.ok) entries = ((await response.json()) as Entry[]).sort(() => Math.random() - 0.5).slice(0, MOST);
-    } catch {} // the neighbours come either way
-    if (entries.length < NEIGHBOURS.length) entries = [...entries, ...residents.slice(entries.length)];
+    } catch {} // with no guest book, the town is simply empty
     const shapes = await shapesReady;
     for (const [i, entry] of entries.entries()) {
       // One waits by the visitors' house; everyone else is spread over the island.
