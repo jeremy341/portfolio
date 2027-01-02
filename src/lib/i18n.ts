@@ -97,11 +97,6 @@ const en = {
     replies: ["Hey! Nice to meet you.", "Have you been inside the houses yet?", "Try pressing B. It tickles.", "Jerry built all of this.", "Pick up a brick, I dare you."],
     profile: { close: "Close", knows: "To Jerry", age: "Age", turn: "Turn around", drag: "Drag to turn" },
     hall: { title: "Visitors", search: "Search a name or number", close: "Close", none: "Nobody by that name or number.", neighbour: "Neighbour" },
-    neighbours: [
-      { age: 16, pronouns: "she/her", knows: "Neighbour", phrase: "One more brick." },
-      { age: 17, pronouns: "he/him", knows: "Neighbour", phrase: "It worked yesterday." },
-      { age: 18, pronouns: "they/them", knows: "Neighbour", phrase: "Read the instructions later." },
-    ],
     bump: "Hey, watch it!",
   },
   chatter: ["Have you seen the name wall?", "Every brick of it!", "The houses moved again.", "They do that.", "Nice outfit.", "Thanks, I got it at the Wardrobe.", "Going to the Blog?", "If there's something new.", "Mind the loose bricks.", "I always do."],
@@ -416,11 +411,6 @@ const de: Strings = {
     replies: ["Hey! Schön, dich zu sehen.", "Warst du schon in den Häusern?", "Drück mal B. Das kitzelt.", "Jerry hat das alles gebaut.", "Heb ruhig einen Stein auf."],
     profile: { close: "Schließen", knows: "Für Jerry", age: "Alter", turn: "Umdrehen", drag: "Zum Drehen ziehen" },
     hall: { title: "Besucher", search: "Name oder Nummer suchen", close: "Schließen", none: "Niemand mit diesem Namen oder dieser Nummer.", neighbour: "Nachbarschaft" },
-    neighbours: [
-      { age: 16, pronouns: "sie/ihr", knows: "Nachbarschaft", phrase: "Noch ein Stein." },
-      { age: 17, pronouns: "er/ihm", knows: "Nachbarschaft", phrase: "Gestern ging es noch." },
-      { age: 18, pronouns: "they/them", knows: "Nachbarschaft", phrase: "Anleitung lese ich später." },
-    ],
     bump: "He, pass auf!",
   },
   chatter: ["Hast du die Namenswand gesehen?", "Jeden einzelnen Stein!", "Die Häuser stehen schon wieder anders.", "Machen sie immer.", "Schickes Outfit.", "Danke, aus dem Kleiderschrank.", "Gehst du zum Blog?", "Wenn es was Neues gibt.", "Pass auf die losen Steine auf.", "Immer."],
