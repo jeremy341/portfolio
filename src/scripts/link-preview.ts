@@ -28,6 +28,8 @@ if (window.matchMedia("(hover: hover)").matches && Object.keys(previews).length 
   const summary = document.createElement("p");
   card.append(image, heading, summary);
   document.body.append(card);
+  // Mark the links that have a card, so they can be told apart before hovering.
+  for (const anchor of document.querySelectorAll<HTMLAnchorElement>("main a[href]")) if (previewFor(anchor)) anchor.dataset.peek = "";
 
   let link: HTMLAnchorElement | undefined;
   let timer = 0;
@@ -58,7 +60,7 @@ if (window.matchMedia("(hover: hover)").matches && Object.keys(previews).length 
   function hide() {
     window.clearTimeout(timer);
     link = undefined;
-    card.hidden = true;
+    if (!card.hidden) card.hidden = true; // this runs on every scroll
   }
 
   document.addEventListener("pointerover", (event) => {

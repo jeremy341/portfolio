@@ -1,0 +1,38 @@
+---
+// The project cards on the home page: one soft colour each, with the project's
+// own screenshot or chart. A project without a picture shows its tools instead.
+import { Image } from "astro:assets";
+import { getContent } from "../lib/content";
+import { url, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang: Lang;
+  /** The heading level of the project names, which depends on what is above the list. */
+  heading?: "h2" | "h3";
+}
+
+const { lang, heading: Heading = "h2" } = Astro.props;
+const { projects } = getContent(lang);
+---
+
+<ul class="cards" data-cards>
+  {projects.map((project) => {
+    const picture = project.figures[0];
+    return (
+      <li data-cat={project.category}>
+        <a class={`card tint-${project.slug}`} href={url(lang, `/work/${project.slug}/`)}>
+          <span class="card-status">{project.status}</span>
+          <Heading class="card-name">{project.name}</Heading>
+          <p class="card-text">{project.summary}</p>
+          <div class="card-art" aria-hidden="true">
+            {picture ? (
+              <Image src={picture.light ?? picture.src} alt="" widths={[480, 800, 1100]} sizes="(min-width: 900px) 60vw, 100vw" format="webp" loading="lazy" decoding="async" />
+            ) : (
+              <div class="card-chips">{project.tech.map((tech) => <span>{tech}</span>)}</div>
+            )}
+          </div>
+        </a>
+      </li>
+    );
+  })}
+</ul>

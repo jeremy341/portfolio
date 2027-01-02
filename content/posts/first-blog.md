@@ -1,6 +1,6 @@
 ---
-title: "What I built with Hack Club: Poorup and LOADOUT"
-description: "Jeremy Darko looks back at building Poorup through Hack Club's Stardance and beginning the planning for LOADOUT."
+title: "My first blog: Poorup and LOADOUT"
+description: "What I've been up to: building Poorup for Stardance, getting a free 3D printer and starting to plan LOADOUT."
 slug: first-blog
 publishedAt: 2026-10-26
 tags: [hack-club, stardance]

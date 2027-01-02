@@ -16,8 +16,6 @@ export function getStaticPaths() {
         project,
         prev: projects[(i - 1 + projects.length) % projects.length],
         next: projects[(i + 1) % projects.length],
-        number: i + 1,
-        total: projects.length,
       },
     }));
   });
@@ -27,13 +25,11 @@ interface Props {
   project: Project;
   prev: Project;
   next: Project;
-  number: number;
-  total: number;
 }
 
 const lang: Lang = langOf(Astro.params.lang);
 const t = ui[lang];
-const { project, prev, next, number, total } = Astro.props;
+const { project, prev, next } = Astro.props;
 const [hero, ...more] = project.figures;
 // The download count is headline text in the summary, so it stays out of the numbers list.
 const shownFacts = project.facts.filter((fact) => !(project.slug === "mira" && fact.label === "Downloads"));
@@ -88,38 +84,25 @@ const schema = [
 ---
 
 <Base title={project.name} description={t.projectDescription(project.name, project.summary, project.status)} schema={schema} lang={lang}>
-  <div class="project">
-    <h1 class="page-title">{project.name}</h1>
-    <p class="page-lead">{project.summary}{project.slug === "mira" && <MiraDownloads {lang} />}</p>
+  <article class="project">
+    <a class="back-link" href={url(lang, "/work/")}><span aria-hidden="true">←</span> {t.backTo(t.workTitle)}</a>
+    <header class={`post-brick project-head tint-${project.slug}`}>
+      <div class="project-head-top">
+        <p class="project-status">{project.status}</p>
+        <details class="outline">
+          <summary>{t.onThisPage}</summary>
+          <nav aria-label={t.onThisPage}>
+            <ol>
+              {outline.map((entry) => (
+                <li><a href={`#${entry.id}`} data-spy={entry.id}>{entry.title}</a></li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      </div>
+      <h1>{project.name}</h1>
+      <p class="post-text">{project.summary}{project.slug === "mira" && <MiraDownloads {lang} />}</p>
 
-    <aside class="rail" aria-label={t.projectRecord}>
-      <a class="back-link" href={url(lang, "/work/")}><span aria-hidden="true">←</span> {t.backTo(t.workTitle)}</a>
-      <p class="rail-n">{String(number).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
-      <dl class="record">
-        <div>
-          <dt>{t.status}</dt>
-          <dd>{project.status}</dd>
-        </div>
-        <div>
-          <dt>{t.category}</dt>
-          <dd>{project.categoryLabel}</dd>
-        </div>
-        <div>
-          <dt>{t.builtWith}</dt>
-          <dd class="record-tags">{project.tech.map((tech) => <span class="tag">{tech}</span>)}</dd>
-        </div>
-      </dl>
-      <nav class="outline" aria-label={t.onThisPage}>
-        <p class="outline-title">{t.onThisPage}</p>
-        <ol>
-          {outline.map((entry) => (
-            <li><a href={`#${entry.id}`} data-spy={entry.id}>{entry.title}</a></li>
-          ))}
-        </ol>
-      </nav>
-    </aside>
-
-    <div class="project-body">
       {findIt.length > 0 && (
         <ul class="linkbar" aria-label={t.linksAria}>
           {findIt.map((link) => (
@@ -132,12 +115,20 @@ const schema = [
           ))}
         </ul>
       )}
+    </header>
+
+    <div class="article-sheet project-sheet">
+      {project.story && hero && (
+        <div class="project-hero">
+          <Figure src={hero.src} light={hero.light} alt={hero.alt} caption={hero.caption} lang={lang} eager />
+        </div>
+      )}
 
       {project.story ? (
         <div class="work-story">
           {project.story.intro.length > 0 && (
             <div class="work-story-intro story-copy">
-              {project.story.intro.map((part) => part.kind === "text" ? (
+              {project.story.intro.filter((part) => part.kind === "text" || part.index > 0).map((part) => part.kind === "text" ? (
                 <Fragment set:html={part.html} />
               ) : (
                 <Figure
@@ -145,8 +136,7 @@ const schema = [
                   light={project.figures[part.index].light}
                   alt={project.figures[part.index].alt}
                   caption={project.figures[part.index].caption}
-                  number={part.index + 1}
-                  lang={lang}
+                                    lang={lang}
                 />
               ))}
             </div>
@@ -156,7 +146,7 @@ const schema = [
             <section class="work-chapter" id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
               <h2 id={`${chapter.id}-title`}>{chapter.title}</h2>
               <div class="work-chapter-body">
-                {chapter.parts.map((part) => part.kind === "text" ? (
+                {chapter.parts.filter((part) => part.kind === "text" || part.index > 0).map((part) => part.kind === "text" ? (
                   <div class="story-copy" set:html={part.html} />
                 ) : (
                   <Figure
@@ -164,13 +154,20 @@ const schema = [
                     light={project.figures[part.index].light}
                     alt={project.figures[part.index].alt}
                     caption={project.figures[part.index].caption}
-                    number={part.index + 1}
-                    lang={lang}
+                                        lang={lang}
                   />
                 ))}
               </div>
             </section>
           ))}
+
+          <section class="block spec" aria-label={t.projectRecord}>
+            <dl class="facts">
+              <div><dt>{t.status}</dt><dd>{project.status}</dd></div>
+              <div><dt>{t.category}</dt><dd>{project.categoryLabel}</dd></div>
+              <div><dt>{t.builtWith}</dt><dd class="record-tags">{project.tech.map((tech) => <span class="tag">{tech}</span>)}</dd></div>
+            </dl>
+          </section>
 
           {shownFacts.length > 0 && (
             <section class="block work-reference" id="numbers" aria-labelledby="numbers-title">
@@ -191,7 +188,7 @@ const schema = [
         </div>
       ) : (
         <>
-      {hero && <Figure src={hero.src} light={hero.light} alt={hero.alt} caption={hero.caption} number={1} lang={lang} eager />}
+      {hero && <Figure src={hero.src} light={hero.light} alt={hero.alt} caption={hero.caption} lang={lang} eager />}
 
       {[sections[0], sections[1]].map((section) => (
         <section class="block" id={section.id} aria-labelledby={`${section.id}-title`}>
@@ -222,7 +219,7 @@ const schema = [
           <h2 id="figures-title">{t.figures}</h2>
           <div class="figs">
             {more.map((figure, i) => (
-              <Figure src={figure.src} light={figure.light} alt={figure.alt} caption={figure.caption} number={i + 2} lang={lang} />
+              <Figure src={figure.src} light={figure.light} alt={figure.alt} caption={figure.caption} lang={lang} />
             ))}
           </div>
         </section>
@@ -265,7 +262,7 @@ const schema = [
       </nav>
       <p class="back-foot"><a class="back-link" href={url(lang, "/work/")}><span aria-hidden="true">←</span> {t.backTo(t.workTitle)}</a></p>
     </div>
-  </div>
+  </article>
 </Base>
 
 <script>

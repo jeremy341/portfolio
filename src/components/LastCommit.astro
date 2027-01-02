@@ -1,0 +1,19 @@
+---
+import { lastCommit } from "../lib/commit";
+import type { Lang } from "../lib/i18n";
+
+interface Props {
+  lang: Lang;
+  class: string;
+}
+
+const { lang, class: name } = Astro.props;
+---
+
+{lastCommit && (
+  <p class={name}>
+    <a href={lastCommit.url}>{lastCommit.short}</a>
+    <span lang="en" title={lastCommit.subject}>{lastCommit.subject}</span>
+    <time datetime={lastCommit.date} data-ago>{new Intl.DateTimeFormat(lang, { dateStyle: "medium" }).format(new Date(lastCommit.date))}</time>
+  </p>
+)}

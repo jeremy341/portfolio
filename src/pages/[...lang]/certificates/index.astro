@@ -33,37 +33,31 @@ const schema = [
 ---
 
 <Base title={t.certificatesTitle} description={t.certificatesDescription(site.name)} schema={schema} lang={lang}>
-  <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
-  <h1 class="page-title">{t.certificatesTitle}</h1>
-  <p class="page-lead">{certificatesIntro || t.certificatesLead(certificates.length)}</p>
+  <h1 class="sr-only">{t.certificatesTitle}</h1>
 
   <section class="index flush certs" aria-label={t.certificatesAria}>
     {certificates.map((cert) => (
       <article class="block cert" id={cert.id} aria-labelledby={`${cert.id}-title`}>
-        <h2 id={`${cert.id}-title`}>{cert.title}</h2>
-        <dl class="facts">
-          <div><dt>{f.issuer}</dt><dd set:html={renderInline(cert.issuer, lang)} /></div>
-          <div><dt>{f.kind}</dt><dd>{cert.kind}</dd></div>
-          <div><dt>{f.date}</dt><dd>{cert.date}</dd></div>
-          {cert.reference && <div><dt>{f.reference}</dt><dd>{cert.reference}</dd></div>}
-          {cert.verify && (
-            <div>
-              <dt>{f.verify}</dt>
-              <dd><a href={cert.verify.href} rel="noreferrer">{cert.verify.label}</a></dd>
-            </div>
-          )}
-        </dl>
-        <Fragment set:html={renderMarkdown(cert.text, lang)} />
-        {cert.image && (
-          <>
-            <p class="cert-open"><a href={`#${cert.id}-image`}>{t.inspectCertificate}</a></p>
-            <div class="cert-image" id={`${cert.id}-image`} tabindex="-1">
-              <Figure src={cert.image.src} alt={cert.image.alt} lang={lang} />
-              <p class="cert-close"><a href={`#${cert.id}`}>{t.hideCertificate}</a></p>
-            </div>
-          </>
-        )}
+        <div class="cert-text">
+          <h2 id={`${cert.id}-title`}>{cert.title}</h2>
+          <dl class="facts">
+            <div><dt>{f.issuer}</dt><dd set:html={renderInline(cert.issuer, lang)} /></div>
+            <div><dt>{f.kind}</dt><dd>{cert.kind}</dd></div>
+            <div><dt>{f.date}</dt><dd>{cert.date}</dd></div>
+            {cert.reference && <div><dt>{f.reference}</dt><dd>{cert.reference}</dd></div>}
+            {cert.verify && (
+              <div>
+                <dt>{f.verify}</dt>
+                <dd><a href={cert.verify.href} rel="noreferrer">{cert.verify.label}</a></dd>
+              </div>
+            )}
+          </dl>
+          <Fragment set:html={renderMarkdown(cert.text, lang)} />
+        </div>
+        {cert.image && <Figure src={cert.image.src} alt={cert.image.alt} lang={lang} />}
       </article>
     ))}
   </section>
+
+  <p class="page-lead">{certificatesIntro || t.certificatesLead(certificates.length)}</p>
 </Base>

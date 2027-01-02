@@ -11,6 +11,8 @@ I taught a camera to recognize waste, from a small classifier to YOLO detection.
 
 ## Story
 
+{{figure:0}}
+
 I remember seeing **90.6% mAP50** on MIRA's validation results and feeling genuinely excited. After all the training runs, dataset changes and failed ideas, there was finally a number that made the work look like it was paying off.
 
 At least, that's what I thought.
@@ -39,7 +41,7 @@ I tested different combinations, removed WaRP after it made the results worse, a
 
 That rebuild was followed by a dramatic jump in the recorded per-class validation scores:
 
-{{figure:1}}
+{{figure:2}}
 
 Looks like a huge improvement. And on the chosen validation set, it was. But there's a detail I didn't appreciate enough at first: those 415 validation images were comparatively clean and tabletop-like.
 
@@ -53,7 +55,7 @@ Same project, much higher number, repeatable result. You can probably see why I 
 
 Well, testing on less controlled images made that conclusion uncomfortable.
 
-{{figure:0}}
+{{figure:1}}
 
 In a *separate* 805-image field benchmark, EXP-014 achieved **85.8% image-level class-presence F1**, the strongest result among the 11 models evaluated there at the time. That might sound like an easy comparison with 90.6%, but it isn't. The two numbers don't measure the same thing, and **EXP-019 wasn't included in that field benchmark**.
 
@@ -77,7 +79,7 @@ MIRA now has a command-line tool for webcam and RTSP inference, optional ByteTra
 
 Exporting exposed a second trade-off. The original PyTorch weights are about **5.47 MB**, while a 320-pixel LiteRT/TFLite export is about **3.02 MB**. That's attractive if the eventual target is a small device. But the recorded validation score for that export was **86.2% mAP50**, not the full model's 90.6%, and smaller files don't automatically guarantee faster inference.
 
-{{figure:2}}
+{{figure:3}}
 
 I still don't have a measured deployment result for the final detector on a Raspberry Pi. That's another experiment, not an achievement I can quietly add to a project page.
 
@@ -110,6 +112,7 @@ I was thrilled by that 90.6%. I still think it's a nice result. I just learned t
 
 ## Figures
 
+- ![The MIRA website: Waste detection with MIRA, with the install command pip install mira-ai and two buttons.](mira/website.png) The project website.
 - ![Line chart of recorded validation mAP50 across EXP-013 through EXP-019, showing the large jump in the clean-data runs.](mira/detector-history.en.png) Validation mAP50 for the detector experiments; these are not field-test results.
 - ![Per-class validation mAP50 comparison before and after rebuilding the dataset: glass, metal, paper, plastic and trash.](mira/class-map.en.png) Per-class validation metrics before and after the dataset rebuild.
 - ![Comparison of model file sizes for PyTorch, ONNX and LiteRT exports.](mira/export-sizes.en.png) The same detector exported in several formats; smaller files can come with evaluation trade-offs.

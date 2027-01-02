@@ -1,0 +1,31 @@
+---
+import { getContent, postTone, type Post } from "../lib/content";
+import { ui, url, type Lang } from "../lib/i18n";
+import { formatDate, isoDate } from "../lib/site";
+
+interface Props {
+  lang: Lang;
+  posts: Post[];
+  /** Only the title and date, as on the home page. */
+  brief?: boolean;
+}
+
+const { lang, posts, brief } = Astro.props;
+const t = ui[lang];
+// The colour comes from the whole blog, so a short list matches the Blog page.
+const all = getContent(lang).posts.map((post) => post.slug);
+---
+
+<ol class:list={["posts", { brief }]}>
+  {posts.map((post) => (
+    <li>
+      <a class={`post-brick tone-${postTone(all.indexOf(post.slug), all.length)}`} href={url(lang, `/blog/${post.slug}/`)}>
+        <span class="post-title">{post.title}</span>
+        {!brief && <span class="post-text">{post.description}</span>}
+        <span class="post-meta">
+          <time datetime={isoDate(post.publishedAt)}>{formatDate(post.publishedAt, lang)}</time> · {t.minRead(post.minutes)}
+        </span>
+      </a>
+    </li>
+  ))}
+</ol>

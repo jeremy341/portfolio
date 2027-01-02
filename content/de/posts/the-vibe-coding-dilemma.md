@@ -1,5 +1,5 @@
 ---
-title: "Das Vibe-Coding-Dilemma: Zwischen Produktivität, Verständnis und Lernen"
+title: "Also, bin ich ein Vibe Coder?"
 description: "Bei Hack Club bewerte ich Projekte, die mit KI entstanden sind. Bei meinen eigenen nutze ich Claude und Codex. Und wo stehe ich damit?"
 slug: the-vibe-coding-dilemma
 publishedAt: 2026-11-16

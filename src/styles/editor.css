@@ -1,0 +1,830 @@
+/* A wide screen holds the whole editor without scrolling: only the part grid scrolls. */
+body:has(.editor) .site-footer {
+  display: none;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) minmax(360px, 32vw);
+  gap: 16px;
+  padding: 8px 16px 16px;
+  text-align: left;
+}
+
+@media (min-width: 960px) {
+  body:has(.editor) main {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .editor {
+    height: calc(100dvh - 96px);
+    min-height: 560px;
+  }
+}
+
+.editor {
+  --pick: #006cb7;
+  --pick-soft: #e3f1fb;
+  --rule: #d9dbde;
+}
+
+.editor button,
+.editor input {
+  font: inherit;
+  color: #141414;
+}
+
+.editor button:focus-visible,
+.editor a:focus-visible,
+.editor input:focus-visible {
+  outline: 3px solid var(--pick);
+  outline-offset: 2px;
+}
+
+.ed-panel,
+.ed-stage {
+  min-height: 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+
+.ed-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: #fff;
+  color: #141414;
+}
+
+.editor h1,
+.editor h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.editor p {
+  margin: 0;
+}
+
+.ed-small {
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #5b5f66;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* One row per section, showing what the figure wears there. */
+.ed-slots {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.ed-slots button {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ed-slots button:hover {
+  border-color: var(--pick);
+}
+
+.ed-slots i {
+  grid-row: 1 / 3;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background-color: #eceef0;
+  background-repeat: no-repeat;
+}
+
+.ed-slots span {
+  align-self: end;
+  font-weight: 700;
+}
+
+.ed-slots small {
+  align-self: start;
+  overflow: hidden;
+  color: #5b5f66;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ed-slots button[aria-pressed="true"] {
+  border-color: var(--pick);
+  background: var(--pick-soft);
+  box-shadow: inset 5px 0 0 var(--pick);
+}
+
+.editor .ed-movein {
+  margin-top: auto;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pick);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor .ed-movein + .ed-town {
+  margin-top: 0;
+}
+
+.editor [hidden].ed-panel {
+  display: none;
+}
+
+.ed-sign {
+  overflow-y: auto;
+}
+
+.ed-sign h2,
+.ed-sign p {
+  margin: 0;
+}
+
+.ed-step {
+  color: #5b5f66;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.ed-sign form {
+  display: grid;
+  gap: 12px;
+}
+
+.ed-sign label {
+  display: grid;
+  gap: 4px;
+  align-content: end;
+  font-weight: 700;
+}
+
+.ed-sign label small {
+  color: #5b5f66;
+  font-weight: 400;
+}
+
+.ed-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.editor .ed-sign input,
+.editor .ed-sign textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 2px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+  color: #141414;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.editor .ed-sign [data-movein-said] {
+  font-weight: 700;
+}
+
+.ed-town {
+  margin-top: auto;
+  color: var(--pick);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ed-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #ededee;
+  color: #141414;
+}
+
+.ed-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.ed-push {
+  margin-left: auto;
+}
+
+.ed-canvas {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 300px;
+  overflow: hidden;
+  cursor: grab;
+}
+
+.ed-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* The neighbouring parts fade out towards the edges. */
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+}
+
+.ed-bar > button,
+.ed-more > button,
+.ed-quick button {
+  padding: 7px 14px;
+  border: 2px solid var(--rule);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ed-bar > button:hover,
+.ed-more > button:hover,
+.ed-quick button:hover {
+  border-color: var(--pick);
+}
+
+.editor .ed-bar .ed-main {
+  border-color: var(--pick);
+  background: var(--pick);
+  color: #fff;
+}
+
+.editor .ed-turn {
+  border-color: var(--pick);
+  color: var(--pick);
+}
+
+.editor button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.editor [data-turn][aria-pressed="true"],
+.editor .ed-quick button[aria-pressed="true"] {
+  border-color: var(--pick);
+  background: var(--pick);
+  color: #fff;
+}
+
+.editor.is-whole .ed-arrow,
+.editor.is-whole .ed-whole {
+  display: none;
+}
+
+/* The way back from a close-up, in the corner of the picture. */
+.editor .ed-whole {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.14);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor .ed-arrow {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0 0 5px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--pick);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  translate: -50% -50%;
+  cursor: pointer;
+}
+
+.editor .ed-arrow:hover {
+  scale: 1.12;
+}
+
+.ed-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ed-status {
+  font-size: 0.75rem;
+  color: #5b5f66;
+}
+
+.ed-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.ed-right input {
+  width: 100%;
+  padding: 10px 16px;
+  border: 2px solid var(--rule);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.ed-quick,
+.ed-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.editor .ed-quick button {
+  padding: 3px 11px;
+  font-weight: 500;
+}
+
+.ed-colours:empty,
+.ed-quick:empty {
+  display: none;
+}
+
+.ed-colours b {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+}
+
+.ed-colours button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 0.35);
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.ed-colours button.ed-toggle {
+  width: auto;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: transparent;
+  font-size: 0.8rem;
+}
+
+.ed-colours [aria-pressed="true"] {
+  outline: 3px solid var(--fg);
+  outline-offset: 1px;
+}
+
+.ed-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  align-content: start;
+  gap: 8px;
+  min-height: 240px;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+.ed-grid button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background-color: #f1f2f3;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.ed-grid button:hover {
+  border-color: var(--pick);
+}
+
+.ed-grid button[aria-pressed="true"] {
+  border: 3px solid var(--pick);
+  background-color: var(--pick-soft);
+}
+
+.ed-grid .ed-plain {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ed-grid .ed-leg {
+  background: linear-gradient(90deg, var(--swatch) 47%, rgb(0 0 0 / 0.35) 47% 53%, var(--swatch) 53%) center / 56% 64% no-repeat #f1f2f3;
+}
+
+/* A phone is second best: the three columns simply stack. */
+@media (max-width: 959.98px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ed-menu .ed-small {
+    display: none;
+  }
+
+  .ed-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ed-canvas {
+    height: 48vh;
+    flex: none;
+  }
+
+  .ed-grid {
+    max-height: 60vh;
+  }
+}
+
+.editor .ed-sign [type="submit"] {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pick);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor .ed-sign [type="submit"]:disabled {
+  opacity: 0.55;
+}
+
+/* Built from bricks ------------------------------------------------------------
+   The same bricks as the top bar: a flat colour, a lip underneath and studs on top. The two side
+   panels are grey plates, and the figure stands on a green one under a blue sky. */
+.editor {
+  --lip: inset 0 -5px 0 rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.45), 0 3px 0 rgb(0 0 0 / 0.14);
+  --pressed: inset 0 -2px 0 rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.45);
+  --ink: #1b2a34;
+}
+
+/* The side panels are smooth white tiles, so only the page itself is a studded plate. */
+.editor .ed-panel {
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: var(--lip);
+}
+
+.editor .ed-left h1 {
+  padding: 8px 12px 12px;
+  border-radius: 3px;
+  box-shadow: var(--lip);
+}
+
+
+.editor .ed-left h1 {
+  background-color: #c91a09;
+  color: #fff;
+}
+
+.editor .ed-head h2 {
+  font-size: 1.15rem;
+}
+
+/* Every button is a brick with two studs, which sinks when pressed. */
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-quick button, .ed-movein, .ed-sign [type="submit"]) {
+  --brick: #fff;
+  position: relative;
+  border: 0;
+  border-radius: 4px;
+  background: var(--brick);
+  box-shadow: var(--lip);
+  padding-bottom: 12px;
+}
+
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-movein, .ed-sign [type="submit"])::before,
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-movein, .ed-sign [type="submit"])::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 15px;
+  height: 5px;
+  border-radius: 3px 3px 0 0;
+  background: var(--brick);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset -3px 0 0 rgb(0 0 0 / 0.14);
+}
+
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-movein, .ed-sign [type="submit"])::before {
+  left: calc(28% - 8px);
+}
+
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-movein, .ed-sign [type="submit"])::after {
+  right: calc(28% - 8px);
+}
+
+.editor :is(.ed-slots button, .ed-bar > button, .ed-more > button, .ed-quick button, .ed-movein, .ed-sign [type="submit"]):active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: var(--pressed);
+}
+
+/* Four bricks of one size, one above the other, each with room for its studs. */
+.editor .ed-slots {
+  gap: 18px;
+  padding: 12px 3px 6px;
+}
+
+/* One colour of brick for each part of the figure. */
+.editor .ed-slots button {
+  color: #fff;
+}
+
+.editor .ed-slots li:nth-child(1) button {
+  --brick: #c91a09;
+}
+
+.editor .ed-slots li:nth-child(2) button {
+  --brick: #f2cd37;
+  color: var(--ink);
+}
+
+.editor .ed-slots li:nth-child(3) button {
+  --brick: #0055bf;
+}
+
+.editor .ed-slots li:nth-child(4) button {
+  --brick: #237841;
+}
+
+.editor .ed-slots small {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.editor .ed-slots i {
+  background-color: #fff;
+  border-radius: 4px;
+}
+
+/* The chosen one is ringed. */
+.editor .ed-slots button[aria-pressed="true"] {
+  outline: 3px solid var(--ink);
+}
+
+.editor :is(.ed-main, .ed-movein, .ed-sign [type="submit"]),
+.editor .ed-bar .ed-main {
+  --brick: #c91a09;
+  color: #fff;
+}
+
+.editor .ed-bar .ed-turn {
+  --brick: #0055bf;
+  color: #fff;
+}
+
+.editor .ed-bar [data-turn][aria-pressed="true"],
+.editor .ed-quick button[aria-pressed="true"] {
+  --brick: #f2cd37;
+  color: var(--ink);
+}
+
+.editor .ed-bar {
+  padding-top: 5px;
+}
+
+/* The parts lie on the plate like tiles in a sorting tray. */
+.editor .ed-grid {
+  gap: 10px;
+}
+
+.editor .ed-grid button {
+  border: 3px solid #e4e7e9;
+  border-radius: 4px;
+  background-color: #fff;
+  box-shadow: var(--lip);
+}
+
+.editor .ed-grid button:hover {
+  border-color: #0055bf;
+  translate: 0 -2px;
+}
+
+.editor .ed-grid button[aria-pressed="true"] {
+  border-color: #c91a09;
+  background-color: #fff3c4;
+}
+
+.editor :is(.ed-right input, .ed-sign input, .ed-sign textarea) {
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+
+.editor .ed-colours button {
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.25), inset 0 2px 0 rgb(255 255 255 / 0.4);
+}
+
+.editor .ed-stage {
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(#9fd3f2, #d6eefb);
+  box-shadow: var(--lip);
+}
+
+.editor :is(.ed-name, .ed-status) {
+  padding: 2px 12px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.editor .ed-arrow {
+  border-radius: 6px;
+  background: #c91a09;
+  box-shadow: var(--lip);
+}
+
+.ed-sign header p:last-child {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.editor .ed-sign form {
+  gap: 8px;
+}
+
+/* Inside the form's own tile, the small print needs no tile of its own. */
+.editor .ed-sign form .ed-small {
+  padding: 0;
+  box-shadow: none;
+}
+
+.editor .ed-sign [data-movein-said]:empty {
+  display: none;
+}
+
+.editor .ed-sign .ed-bar button {
+  --brick: #cdd2d6;
+}
+
+/* Three whole studs on each section's brick. */
+:is(#studs, .editor .ed-slots button)::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 9px;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent 20%, var(--brick) 20% 74%, color-mix(in srgb, var(--brick), #000 14%) 74% 80%, transparent 80%);
+  background-size: 64px 100%;
+  background-repeat: round no-repeat;
+  box-shadow: none;
+}
+
+/* On a white panel the filter words need a tone of their own. */
+.editor .ed-quick button:not([aria-pressed="true"]) {
+  --brick: #e4e7e9;
+}
+
+/* The parts list: a plain sheet to read off while sorting bricks. */
+.ed-parts {
+  width: min(560px, 92vw);
+  padding: 20px;
+  border: 2px solid #1b2a34;
+  border-radius: 4px;
+}
+.ed-parts::backdrop {
+  background: rgb(27 42 52 / 0.5);
+}
+.ed-parts table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.ed-parts th,
+.ed-parts td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #e4e7e9;
+  text-align: left;
+}
+.ed-parts i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 1px solid #1b2a34;
+  border-radius: 50%;
+}
+.ed-parts p {
+  font-size: 0.75rem;
+}
+.ed-parts-actions {
+  display: flex;
+  gap: 10px;
+}
+.ed-parts-actions button {
+  padding: 8px 14px;
+  border: 2px solid #1b2a34;
+  border-radius: 3px;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ed-parts[open] {
+  margin: auto;
+}
+.editor .ed-bar button {
+  padding-inline: 12px;
+}
+
+/* Nothing to say yet, nothing to show. */
+.editor .ed-status:empty {
+  display: none;
+}
+
+.ed-bar {
+  align-items: flex-end;
+}
+
+.ed-more {
+  position: relative;
+}
+
+/* The seldom used actions, as a short list above their button. */
+.ed-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: 230px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(27 42 52 / 0.25);
+}
+
+.ed-menu[hidden] {
+  display: none;
+}
+
+.editor .ed-menu button {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  box-shadow: none;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.editor .ed-menu button:hover {
+  background: #e4e7e9;
+}
+
+.editor .ed-menu .ed-small {
+  padding: 6px 10px 2px;
+  border-top: 1px solid #e4e7e9;
+}

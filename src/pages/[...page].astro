@@ -1,0 +1,77 @@
+---
+// The guest book's owner's pages: /admin/ lists who has moved in or is waiting, /figure/ opens one
+// of their figures in the editor. Only an ADMIN_PAGE build has them (tools/admin-build.mjs), so the
+// public site doesn't.
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/bricolage-grotesque";
+import "../styles/site.css";
+import "../styles/book.css";
+import Editor from "../components/Editor.astro";
+
+export const getStaticPaths = () => (process.env.ADMIN_PAGE ? ["admin", "figure"].map((page) => ({ params: { page } })) : []);
+const figure = Astro.params.page === "figure";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{figure ? "Their figure" : "Guest book"} | Jeremy Darko</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="book">
+    <header class="site-header frame">
+      <a class="brand" href="https://jeremydarko.me/">Jerry</a>
+      <p class="book-title" data-who>{figure ? "Their figure" : "Town guest book"}</p>
+      <div class="brick-actions book-top">
+        {figure ? (
+          <>
+            <button type="button" class="grey" data-back>Back</button>
+            <button type="button" class="blue" data-save disabled>Save to guest book</button>
+          </>
+        ) : (
+          <button type="button" class="grey" data-out hidden>Sign out</button>
+        )}
+      </div>
+    </header>
+
+    {figure ? (
+      <main class="frame">
+        <p class="book-said" role="alert" data-said></p>
+        <Editor lang="en" plain />
+      </main>
+    ) : (
+      <main class="frame">
+        <section class="tile sign" data-sign hidden>
+          <h1>Town guest book</h1>
+          <p>Sign in with your admin token.</p>
+          <form>
+            <input type="text" autocomplete="username" value="admin" hidden />
+            <input type="password" name="token" aria-label="Admin token" placeholder="Admin token" autocomplete="current-password" required />
+            <div class="brick-actions"><button class="blue">Sign in</button></div>
+            <p class="book-said" role="alert" data-sign-said></p>
+          </form>
+        </section>
+        <section data-list hidden>
+          <div class="tools">
+            <div class="brick-actions">
+              <button type="button" class="white" data-tab="waiting">Waiting</button>
+              <button type="button" class="white" data-tab="town">In town</button>
+            </div>
+            <input type="search" aria-label="Search by name" placeholder="Search by name" data-search />
+          </div>
+          <p class="book-said" role="status" data-said></p>
+          <div class="people" data-people></div>
+        </section>
+      </main>
+    )}
+
+    <script>
+      import "../scripts/book";
+      import { brickFit } from "../scripts/brick-fit";
+      brickFit();
+    </script>
+  </body>
+</html>

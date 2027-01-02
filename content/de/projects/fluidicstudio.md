@@ -11,6 +11,8 @@ Meine Python-Desktop-App aus dem UDE-Praktikum vereint Pumpensteuerung, Durchflu
 
 ## Story
 
+{{figure:0}}
+
 Als ich mein Praktikum an der Universität Duisburg-Essen anfing, hatte ich von Mikrofluidik so gut wie keine Ahnung. Die Geräte konnten winzige Flüssigkeitsmengen steuern, den Durchfluss messen und Tröpfchen aufnehmen, die sich durch kleine Kanäle bewegen. Meine Aufgabe war es, die einzelnen Komponenten in einer benutzbaren Desktop-App zusammenzubringen.
 
 Klang nach einem Softwareprojekt. War es technisch gesehen auch. Nur habe ich bei der Arbeit mit der Hardware gemerkt, dass einen Button mit der Aufschrift „Start pump“ zu zeichnen der einfachste Teil war.
@@ -45,6 +47,8 @@ Und sobald mehrere Teile der App Befehle schickten, reichte es nicht mehr, zu wi
 ### Ein Board, viele Steuerungen
 
 Die App sollte manuelle Pumpensteuerung, Wellenformen, Sensordiagramme, Kameravorschau und einen Workspace mit zwei Ansichten bieten. Wenn alles dieselbe Hardware benutzt, können sich diese Funktionen nicht wie voneinander unabhängige Skripte verhalten.
+
+{{figure:1}}
 
 Angenommen, auf einem Kanal läuft gerade eine Wellenform, während über die manuelle Steuerung dieselbe Pumpe geändert werden soll. Wer darf den nächsten Befehl schreiben? Wenn es beide tun, kann die UI etwas anderes anzeigen als das, was beim Board ankommt.
 
@@ -86,6 +90,8 @@ Das beweist nicht, dass sich jede reale Pumpe immer sicher abschaltet. Fällt di
 
 Nachdem Steuerung und Abschaltung klarer definiert waren, mussten die Messwerte an verschiedenen Stellen der App übereinstimmen.
 
+{{figure:2}}
+
 Ein gemeinsames Sensor-Backend versorgt Live-Diagramme und CSV-Aufzeichnung, damit unterschiedliche Ansichten dieselben Werte nicht unterschiedlich interpretieren. Rohe Durchflussmesswerte müssen beispielsweise konsistent in Mikroliter pro Minute umgerechnet werden. Lieber mache ich das einmal im Datenpfad, als jedes Widget seine eigene Umrechnung erfinden zu lassen.
 
 Bei der Kamera kommt ein anderer Kompromiss dazu: eine flüssige Live-Vorschau und die Aufzeichnung jedes einzelnen Frames sind nicht dieselbe Aufgabe. Wenn die Verarbeitung nicht hinterherkommt, kann ein Puffer aus dem vermeintlichen Live-Bild eine zeitversetzte Ansicht des Experiments machen.
@@ -126,6 +132,12 @@ Einen Disconnect-Button zu zeichnen ist einfach. Dafür zu sorgen, dass man ihm 
 - Dokumentierte Kameramodi: 1280×1024 bei 10 oder 20 FPS; 640×480 bei bis zu 30 FPS
 - Softwaregrenzen der Pumpensteuerung: 10–250 Vpp und 50–800 Hz beim Highdriver4, keine gemessene Leistung
 - Verifizierte Genauigkeit der Labormessungen: öffentlich nicht nachgewiesen
+
+## Abbildungen
+
+- ![Die Wellenform-Seite von Droplet Bench: links die Einstellungen einer Dreieckswelle, rechts die Vorschau ihrer Amplitude über die Zeit.](fluidicstudio/wave.png) Droplet Bench, der spätere Neubau der App: die Wellenform-Seite, mit simuliertem Board.
+- ![Die Pumpen-Seite von Droplet Bench mit sechs Kanälen, jeweils mit Frequenz, Amplitude und Schalter; Kanal 1 ist eingeschaltet.](fluidicstudio/pumps.png) Die sechs Pumpenkanäle im Neubau, mit simuliertem Board.
+- ![Die Arbeitsfläche von Droplet Bench: links die Pumpensteuerung, rechts ein Diagramm für Live-Sensordaten.](fluidicstudio/workspace.png) Pumpensteuerung neben Sensordaten im Neubau, mit simuliertem Board.
 
 ## Links
 

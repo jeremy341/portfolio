@@ -2,7 +2,7 @@
 
 - Ursprüngliche Inhalts-ID: fpga
 - Kategorie: Hardware & Embedded
-- Status: In Arbeit
+- Status: Abgeschlossen
 - Technologien und Themen: MobileNet, Quantisierung, TFLite, FPGA
 
 ## Zusammenfassung
@@ -15,7 +15,7 @@ Ein neuronales Netz kleiner zu machen, klingt erst mal nach einer offensichtlich
 
 Wie viel Genauigkeit verliert also das Modell mit den zusätzlichen Bits?
 
-Das war die Ausgangsfrage meines MobileNet-Experiments im Rahmen der Projektarbeit am Lehrstuhl für Elektronische Bauelemente und Schaltungen der Universität Duisburg-Essen. Langfristig geht es um FPGAs: Dort kann man die Rechenlogik selbst entwerfen, statt sich auf eine universell einsetzbare GPU zu verlassen. Bevor ich über einen Beschleuniger nachdenken konnte, wollte ich allerdings wissen, welches Zahlenformat er überhaupt unterstützen müsste.
+Das war die Ausgangsfrage meines MobileNet-Experiments im Rahmen der Projektarbeit am Lehrstuhl für Elektronische Bauelemente und Schaltungen der Universität Duisburg-Essen. Der größere Zusammenhang waren FPGAs: Dort kann man die Rechenlogik selbst entwerfen, statt sich auf eine universell einsetzbare GPU zu verlassen. Bevor ich über einen Beschleuniger nachdenken konnte, wollte ich allerdings wissen, welches Zahlenformat er überhaupt unterstützen müsste.
 
 Die Ergebnisse waren etwas weniger vorhersehbar, als der Ausdruck „geringere Präzision“ vermuten lässt.
 
@@ -87,7 +87,7 @@ Was ich damit nicht weiß: wie viele DSP-Blöcke die Implementierung braucht, wi
 
 Das Experiment beantwortet eine Frage zur *Darstellung des Modells*. Nicht die nächste Frage zur *Ausführung auf Hardware*.
 
-### Was ich als Nächstes testen würde
+### Was ich anders machen würde
 
 Auch der Softwarevergleich selbst hat Grenzen. Ich habe mit **einem Trainings-Seed** gearbeitet und kenne deshalb die Streuung zwischen unabhängigen Läufen nicht. Bei der dokumentierten Auswahl der Kalibrierbilder überschnitten sich 25 Bilder mit dem Validierungssplit. Das würde ich korrigieren, indem ich ausschließlich aus dem Trainingssplit ziehe.
 
@@ -95,9 +95,9 @@ Bei der Auswertung der quantisierten Eingaben wurde außerdem abgeschnitten stat
 
 Das macht die Ergebnisse nicht wertlos. Es bedeutet, dass ich genau sagen muss, was sie zeigen.
 
-Als Nächstes würde ich mehrere Seeds verwenden, Kalibrierung und Eingabekonvertierung korrigieren und die komplette Inferenz auf einem konkreten Zielgerät messen. Erst dann kann ich über eine tatsächliche FPGA-Beschleunigung sprechen.
+Heute würde ich mehrere Seeds verwenden, Kalibrierung und Eingabekonvertierung korrigieren und die komplette Inferenz auf einem konkreten Zielgerät messen. Erst dann kann ich über eine tatsächliche FPGA-Beschleunigung sprechen.
 
-Angefangen habe ich mit der Sorge, dass INT8 ein kleines Modell zu ungenau machen könnte. In diesem Versuch war das nicht der Fall. Das ist ein guter Grund weiterzumachen, aber kein Freifahrtschein, um zu behaupten, ich hätte einen schnellen Beschleuniger gebaut.
+Angefangen habe ich mit der Sorge, dass INT8 ein kleines Modell zu ungenau machen könnte. In diesem Versuch war das nicht der Fall. Dabei belasse ich es: Das ist eine Antwort zum Zahlenformat, aber kein Freifahrtschein, um zu behaupten, ich hätte einen schnellen Beschleuniger gebaut.
 
 Und zu wissen, welche Frage ein Experiment tatsächlich beantwortet hat, ist bei einem Engineering-Projekt mindestens so wichtig wie eine beeindruckende Zahl.
 

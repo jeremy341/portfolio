@@ -1,0 +1,131 @@
+---
+// The figure editor: the figure's parts on the left, the figure in the middle, everything that
+// fits the chosen part on the right. All of it is drawn by scripts/editor.ts.
+import "../styles/editor.css";
+import { ui, url, type Lang } from "../lib/i18n";
+
+interface Props {
+  lang: Lang;
+  /** For putting right someone else's figure: only what changes the figure is shown. */
+  plain?: boolean;
+}
+
+const { lang, plain = false } = Astro.props;
+const t = ui[lang].editor;
+const slots = ["hair", "face", "top", "legs"] as const;
+// The guest book's address (server/README.md). Without one, moving into town isn't offered.
+const api = import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "");
+---
+
+<div class="editor" data-editor data-plain={plain ? "" : undefined} data-strings={JSON.stringify(t)} data-visitors={api}>
+  <section class="ed-panel ed-left">
+    <h1>{t.title}</h1>
+    <ul class="ed-slots">
+      {slots.map((slot) => (
+        <li>
+          <button type="button" data-slot={slot} aria-pressed="false">
+            <i data-thumb={slot}></i>
+            <span>{t.sections[slot]}</span>
+            <small data-worn={slot}>&nbsp;</small>
+          </button>
+        </li>
+      ))}
+    </ul>
+    {api && <button type="button" class="ed-movein" data-movein-open>{t.moveIn.next} →</button>}
+    <a class="ed-town" href={url(lang, "/")}>{t.town} →</a>
+  </section>
+
+  <section class="ed-stage" aria-label={t.title}>
+    <div class="ed-canvas" data-stage>
+      <button type="button" class="ed-arrow" data-step="-1" aria-label={t.previous}>‹</button>
+      <button type="button" class="ed-arrow" data-step="1" aria-label={t.next}>›</button>
+      <button type="button" class="ed-whole" data-whole>⤢ {t.whole}</button>
+    </div>
+    <p class="ed-name" data-name aria-live="polite">&nbsp;</p>
+    <p class="ed-status" data-status role="status"></p>
+    <!-- What is used while building stays in reach; the rest is behind one button. -->
+    <div class="ed-bar">
+      <button type="button" data-undo aria-label={t.undo} title={t.undo}>↶</button>
+      <button type="button" data-redo aria-label={t.redo} title={t.redo}>↷</button>
+      <button type="button" data-random>{t.random}</button>
+      <button type="button" class="ed-turn" data-turn aria-pressed="false">⟳ {t.turn}</button>
+      <div class="ed-more ed-push">
+        <button type="button" data-more aria-expanded="false" aria-controls="ed-menu">{t.menu}</button>
+        <div id="ed-menu" class="ed-menu" data-menu hidden>
+          <button type="button" data-share>{t.share}</button>
+          <button type="button" data-parts>{t.parts.button}</button>
+          <button type="button" data-reset>{t.reset}</button>
+          <p class="ed-small">{t.keys}</p>
+        </div>
+      </div>
+      <button type="button" class="ed-main" data-photo>{t.photo}</button>
+    </div>
+  </section>
+
+  <section class="ed-panel ed-right" aria-labelledby="ed-heading">
+    <div class="ed-head">
+      <h2 id="ed-heading" data-heading>{t.sections.hair}</h2>
+      <p><span data-count>0</span> <span data-unit>{t.found}</span></p>
+    </div>
+    <form data-search role="search">
+      <label class="sr-only" for="ed-q">{t.searchLabel}</label>
+      <input id="ed-q" type="search" autocomplete="off" spellcheck="false" maxlength="40" placeholder={t.search} />
+    </form>
+    <div class="ed-quick" data-quick></div>
+    <div class="ed-colours" data-colours></div>
+    <div class="ed-grid" data-grid></div>
+    <p class="ed-small">{t.note}</p>
+  </section>
+
+  {api && (
+    <section class="ed-panel ed-right ed-sign" data-movein aria-labelledby="movein-title" hidden>
+      <header>
+        <p class="ed-step">{t.moveIn.step}</p>
+        <h2 id="movein-title">{t.moveIn.title}</h2>
+        <p>{t.moveIn.intro}</p>
+      </header>
+      <form>
+        <label>{t.moveIn.name}<input name="name" required maxlength="20" autocomplete="off" /></label>
+        <div class="ed-pair">
+          <label><span>{t.moveIn.age} <small>{t.moveIn.optional}</small></span><input name="age" type="number" inputmode="numeric" min="5" max="120" /></label>
+          <label><span>{t.moveIn.pronouns} <small>{t.moveIn.optional}</small></span><input name="pronouns" maxlength="20" autocomplete="off" list="ed-pronouns" /></label>
+        </div>
+        <datalist id="ed-pronouns">{t.moveIn.pronounList.map((p) => <option value={p} />)}</datalist>
+        <label><span>{t.moveIn.knows} <small>{t.moveIn.optional}</small></span><input name="knows" maxlength="40" list="knows-jerry" autocomplete="off" /></label>
+        <datalist id="knows-jerry">{t.moveIn.knowsList.map((value) => <option value={value}></option>)}</datalist>
+        <label><span>{t.moveIn.phrase} <small>{t.moveIn.optional}</small></span><textarea name="phrase" maxlength="140" rows="2"></textarea></label>
+        <label><span>{t.moveIn.web} <small>{t.moveIn.optional}</small></span><input name="link" type="url" maxlength="120" placeholder="https://github.com/…" autocomplete="url" /></label>
+        <input class="sr-only" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="ed-small">{t.moveIn.privacy}</p>
+        <p data-movein-said role="status" data-sending={t.moveIn.sending} data-sent={t.moveIn.sent} data-busy={t.moveIn.busy}
+          data-link={t.moveIn.link} data-invalid={t.moveIn.invalid} data-offline={t.moveIn.offline} data-web={t.moveIn.web_bad} data-removed={t.moveIn.removed}></p>
+        <button type="submit" class="ed-main">{t.moveIn.send}</button>
+        <div class="ed-bar">
+          <button type="button" data-movein-close>← {t.moveIn.back}</button>
+          <button type="button" class="ed-push" data-movein-remove hidden>{t.moveIn.remove}</button>
+        </div>
+      </form>
+    </section>
+  )}
+
+  <noscript><p>{t.noScript}</p></noscript>
+</div>
+
+<dialog class="ed-parts" data-parts-dialog aria-labelledby="parts-title">
+  <h2 id="parts-title">{t.parts.title}</h2>
+  <table>
+    <thead><tr><th>{t.parts.piece}</th><th>{t.parts.number}</th><th>{t.parts.colour}</th><th>{t.parts.quantity}</th></tr></thead>
+    <tbody data-parts-rows></tbody>
+  </table>
+  <p>{t.parts.note}</p>
+  <div class="ed-parts-actions">
+    <button type="button" data-parts-download>{t.parts.download}</button>
+    <form method="dialog"><button>{t.parts.close}</button></form>
+  </div>
+</dialog>
+
+<script>
+  // A page built from the same script may have no editor on it (the guest book's list).
+  const editor = document.querySelector<HTMLElement>("[data-editor]");
+  if (editor) void import("../scripts/editor").then(({ start }) => start(editor));
+</script>

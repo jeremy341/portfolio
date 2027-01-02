@@ -2,7 +2,7 @@
 
 - Original content ID: fpga
 - Category: Hardware & embedded
-- Status: Work in progress
+- Status: Completed
 - Technologies and topics: MobileNet, Quantization, TFLite, FPGA
 
 ## Summary
@@ -15,7 +15,7 @@ Making a neural network smaller sounds like an obvious improvement when you want
 
 So how much of the model's accuracy disappears with those extra bits?
 
-That became the central question of my MobileNet experiment, part of project work connected to the Chair of Electronic Components and Circuits at the University of Duisburg-Essen. The long-term context is FPGA hardware, where you can design the arithmetic rather than simply rely on a general-purpose GPU. But before thinking about building an accelerator, I wanted to know what numerical format that accelerator would have to support.
+That became the central question of my MobileNet experiment, part of project work connected to the Chair of Electronic Components and Circuits at the University of Duisburg-Essen. The wider context was FPGA hardware, where you can design the arithmetic rather than simply rely on a general-purpose GPU. But before thinking about building an accelerator, I wanted to know what numerical format that accelerator would have to support.
 
 And the results were a little less predictable than the phrase "lower precision" might suggest.
 
@@ -87,7 +87,7 @@ What it doesn't tell me is how many DSP blocks an FPGA implementation would use,
 
 So the experiment answered one important question about the *model representation*. It didn't answer the next question about *execution on hardware*.
 
-### What I'd test next
+### What I'd do differently
 
 There are also limitations in the software comparison itself. I used **one training seed**, so I don't have a distribution of results across independent runs. The recorded calibration selection included 25 images overlapping the validation split, which I'd fix by sampling strictly from the training split.
 
@@ -97,7 +97,7 @@ Those aren't reasons to throw the results away. They're reasons to be specific a
 
 I'd repeat the experiments with multiple seeds, clean up calibration and input conversion, then measure end-to-end inference on a named hardware target. Only with those numbers could I start talking about actual FPGA acceleration.
 
-The experiment began with a simple worry: would INT8 make a small model too inaccurate to be useful? In this run it didn't. That gives me a reason to continue, not a license to claim I've built a fast accelerator.
+The experiment began with a simple worry: would INT8 make a small model too inaccurate to be useful? In this run it didn't. That's where I'm leaving it: an answer about the number format, not a license to claim I've built a fast accelerator.
 
 And for an engineering project, knowing exactly which question you've answered is at least as important as getting an impressive number.
 

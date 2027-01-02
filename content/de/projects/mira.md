@@ -11,6 +11,8 @@ Ich habe einer Kamera beigebracht, Müll zu erkennen – erst mit einem Klassifi
 
 ## Story
 
+{{figure:0}}
+
 Ich weiß noch, wie ich bei der Validierung von MIRA die **90,6 % mAP50** gesehen habe. Nach all den Trainingsläufen, Änderungen am Datensatz und Ideen, die nicht funktioniert hatten, stand da endlich eine Zahl, bei der sich die ganze Arbeit gelohnt zu haben schien.
 
 Dachte ich zumindest.
@@ -39,7 +41,7 @@ Ich habe verschiedene Kombinationen getestet, WaRP wieder entfernt, nachdem sich
 
 Danach machten die Validierungswerte der einzelnen Klassen einen ziemlich großen Sprung:
 
-{{figure:1}}
+{{figure:2}}
 
 Sieht nach einer enormen Verbesserung aus. Auf diesem Validierungssplit war es das auch. Nur hatte ich ein Detail zunächst unterschätzt: Die 415 Validierungsbilder waren vergleichsweise sauber, häufig sahen sie aus wie Aufnahmen auf einer Tischplatte.
 
@@ -53,7 +55,7 @@ Dasselbe Projekt, deutlich höherer Wert, reproduzierbares Ergebnis. Du kannst d
 
 Na ja. Auf weniger kontrollierten Bildern wurde mir diese Schlussfolgerung etwas unangenehm.
 
-{{figure:0}}
+{{figure:1}}
 
 In einem *separaten* Feld-Benchmark mit 805 Bildern erreichte EXP-014 **85,8 % F1 für die Anwesenheit von Klassen pro Bild**. Das war damals das beste Ergebnis unter elf dort getesteten Modellen. Klingt, als könnte man die 85,8 % einfach mit den 90,6 % vergleichen. Kann man aber nicht. Die Zahlen messen Unterschiedliches, und **EXP-019 war gar nicht Teil dieses Feld-Benchmarks**.
 
@@ -77,7 +79,7 @@ MIRA hat inzwischen ein Kommandozeilentool für Webcam- und RTSP-Inferenz, optio
 
 Beim Export kam der nächste Kompromiss dazu. Die ursprünglichen PyTorch-Gewichte sind etwa **5,47 MB** groß, der LiteRT/TFLite-Export für 320 Pixel etwa **3,02 MB**. Für ein kleines Zielgerät ist das attraktiv. Der dokumentierte Validierungswert des Exports lag aber bei **86,2 % mAP50**, nicht bei 90,6 %. Und eine kleinere Datei garantiert noch keine schnellere Inferenz.
 
-{{figure:2}}
+{{figure:3}}
 
 Für den finalen Detektor habe ich bisher keine Messwerte aus einem Deployment auf dem Raspberry Pi. Das ist ein weiteres Experiment, kein Erfolg, den ich schon mal vorsorglich auf die Projektseite schreiben kann.
 
@@ -110,6 +112,7 @@ Würde ich mich über einen höheren Wert freuen? Natürlich. Aber ich möchte, 
 
 ## Abbildungen
 
+- ![Die Startseite der MIRA-Website: Waste detection with MIRA, darunter der Installationsbefehl pip install mira-ai und zwei Knöpfe.](mira/website.png) Die Website des Projekts.
 - ![Liniendiagramm der Validierungs-mAP50 für die YOLO11n-Läufe EXP-013 bis EXP-019. Die ersten fünf Läufe liegen zwischen 55 und 61 Prozent, die letzten beiden bei 90,6 Prozent.](mira/detector-history.de.png) Validierungs-mAP50 über die YOLO11n-Läufe.
 - ![Balkendiagramm der mAP50 pro Klasse, früherer Datensatz gegen sauberen Datensatz: Glas 50,2 zu 90,8, Metall 71,3 zu 94,8, Papier 82,9 zu 88,7, Plastik 72,1 zu 81,1, Trash 26,9 zu 97,5.](mira/class-map.de.png) mAP50 pro Klasse, vor und nach dem Neubau der Daten.
 - ![Balkendiagramm der Dateigröße des endgültigen Modells: PyTorch 5,47 MB, ONNX 10,61 MB, LiteRT mit 320 Pixeln 3,02 MB und mit 640 Pixeln 3,04 MB.](mira/export-sizes.de.png) Dateigröße des Modells nach Exportformat.

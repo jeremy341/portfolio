@@ -1,5 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import WorkShowcase from "../../../components/WorkShowcase.astro";
 import { getContent } from "../../../lib/content";
 import { langOf, langParams, ui, url } from "../../../lib/i18n";
 import { breadcrumbs } from "../../../lib/seo";
@@ -9,8 +10,7 @@ export const getStaticPaths = langParams;
 
 const lang = langOf(Astro.params.lang);
 const t = ui[lang];
-const { categories, projects } = getContent(lang);
-const counts = categories.map((category) => ({ ...category, count: projects.filter((p) => p.category === category.id).length }));
+const { projects } = getContent(lang);
 const schema = [
   {
     "@type": "CollectionPage",
@@ -32,38 +32,9 @@ const schema = [
 ---
 
 <Base title={t.workTitle} description={t.workDescription(site.name)} schema={schema} lang={lang}>
-  <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
-  <h1 class="page-title">{t.workTitle}</h1>
-  <p class="page-lead">{t.workLead(projects.length)}</p>
+  <h1 class="sr-only">{t.workTitle}</h1>
 
-  <div class="filters" data-filters hidden>
-    <p class="filter-scroll-hint">{t.filterScroll}</p>
-    <div class="chips" role="group" aria-label={t.filterBy}>
-      <button type="button" class="chip" data-cat="all" aria-pressed="true">{t.all} <span>{projects.length}</span></button>
-      {counts.map((category) => (
-        <button type="button" class="chip" data-cat={category.id} aria-pressed="false">{category.label} <span>{category.count}</span></button>
-      ))}
-    </div>
-    <p class="filters-note" role="status" data-filter-note></p>
-  </div>
-
-  <section class="index flush" aria-label={t.projectsAria}>
-    <ol class="entries ruled">
-      {projects.map((project, i) => (
-        <li style={`--i:${i}`} data-cat={project.category}>
-          <a class="entry" href={url(lang, `/work/${project.slug}/`)}>
-            <span class="entry-name"><span class="hit">{project.name}</span></span>
-            <span class="entry-aside">
-              {project.status}
-              <span class="entry-sub">{project.categoryLabel}</span>
-            </span>
-            <span class="entry-text">{project.summary}</span>
-            <span class="entry-tags">{project.tech.map((tech) => <span class="tag">{tech}</span>)}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </section>
+  <WorkShowcase lang={lang} projects={projects} />
 </Base>
 
 <script>

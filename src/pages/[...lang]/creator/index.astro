@@ -1,0 +1,15 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Editor from "../../../components/Editor.astro";
+import { langOf, langParams, ui, url } from "../../../lib/i18n";
+import { breadcrumbs } from "../../../lib/seo";
+
+export const getStaticPaths = langParams;
+
+const lang = langOf(Astro.params.lang);
+const t = ui[lang].editor;
+---
+
+<Base title={t.title} description={t.description} schema={[breadcrumbs(lang, [{ name: t.title, path: url(lang, "/creator/") }])]} lang={lang}>
+  <Editor lang={lang} />
+</Base>

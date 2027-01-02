@@ -71,9 +71,7 @@ AbiVault supports receipt images and PDFs, review states, cash-register counts, 
 
 The interface is in German, because it's intended for German graduating committees, and it has layouts for desktop, tablet and mobile. Being able to check a transaction from a phone matters when the people managing the money aren't always sitting at a desk.
 
-{{figure:1}}
-
-That screenshot is the **demo dashboard**, with seeded example data. It demonstrates the interface and the way records are presented; it is not a screenshot of a real graduating class's finances.
+The screenshot at the top is the **demo dashboard**, with seeded example data. It demonstrates the interface and the way records are presented; it is not a screenshot of a real graduating class's finances.
 
 And that distinction matters, because a working-looking dashboard is not the same as a financial system that has been tested in a real organization.
 
@@ -105,7 +103,6 @@ If a graduating class can follow that trail without needing to take one person's
 
 ## Figures
 
-- ![AbiVault demo landing page introducing the class finance workspace.](abivault/home.jpg) The public demo landing page.
 - ![AbiVault light-theme dashboard with a sample balance, recent transactions and savings goals.](abivault/dashboard.jpg) Demo dashboard showing seeded example records, not real committee finances.
 
 ## Links

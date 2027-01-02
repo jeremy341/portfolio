@@ -1,0 +1,404 @@
+{
+ "skin": [
+  [
+   "Yellow",
+   "#f2cd37"
+  ],
+  [
+   "Light Nougat",
+   "#f6d7b3"
+  ],
+  [
+   "Nougat",
+   "#d09168"
+  ],
+  [
+   "Medium Nougat",
+   "#aa7d55"
+  ],
+  [
+   "Reddish Brown",
+   "#582a12"
+  ],
+  [
+   "Dark Brown",
+   "#352100"
+  ]
+ ],
+ "torso": [
+  [
+   "White",
+   "#ffffff"
+  ],
+  [
+   "Light Bluish Gray",
+   "#a0a5a9"
+  ],
+  [
+   "Dark Bluish Gray",
+   "#6c6e68"
+  ],
+  [
+   "Black",
+   "#05131d"
+  ],
+  [
+   "Red",
+   "#c91a09"
+  ],
+  [
+   "Dark Red",
+   "#720e0f"
+  ],
+  [
+   "Orange",
+   "#fe8a18"
+  ],
+  [
+   "Yellow",
+   "#f2cd37"
+  ],
+  [
+   "Lime",
+   "#bbe90b"
+  ],
+  [
+   "Green",
+   "#237841"
+  ],
+  [
+   "Dark Green",
+   "#184632"
+  ],
+  [
+   "Sand Green",
+   "#a0bcac"
+  ],
+  [
+   "Medium Azure",
+   "#36aebf"
+  ],
+  [
+   "Blue",
+   "#0055bf"
+  ],
+  [
+   "Dark Blue",
+   "#0a3463"
+  ],
+  [
+   "Sand Blue",
+   "#6074a1"
+  ],
+  [
+   "Medium Lavender",
+   "#ac78ba"
+  ],
+  [
+   "Dark Pink",
+   "#c870a0"
+  ],
+  [
+   "Tan",
+   "#e4cd9e"
+  ],
+  [
+   "Dark Tan",
+   "#958a73"
+  ],
+  [
+   "Reddish Brown",
+   "#582a12"
+  ],
+  [
+   "Dark Orange",
+   "#a95500"
+  ]
+ ],
+ "legs": [
+  [
+   "White",
+   "#ffffff"
+  ],
+  [
+   "Light Bluish Gray",
+   "#a0a5a9"
+  ],
+  [
+   "Dark Bluish Gray",
+   "#6c6e68"
+  ],
+  [
+   "Black",
+   "#05131d"
+  ],
+  [
+   "Red",
+   "#c91a09"
+  ],
+  [
+   "Dark Red",
+   "#720e0f"
+  ],
+  [
+   "Orange",
+   "#fe8a18"
+  ],
+  [
+   "Yellow",
+   "#f2cd37"
+  ],
+  [
+   "Lime",
+   "#bbe90b"
+  ],
+  [
+   "Green",
+   "#237841"
+  ],
+  [
+   "Dark Green",
+   "#184632"
+  ],
+  [
+   "Sand Green",
+   "#a0bcac"
+  ],
+  [
+   "Medium Azure",
+   "#36aebf"
+  ],
+  [
+   "Blue",
+   "#0055bf"
+  ],
+  [
+   "Dark Blue",
+   "#0a3463"
+  ],
+  [
+   "Sand Blue",
+   "#6074a1"
+  ],
+  [
+   "Medium Lavender",
+   "#ac78ba"
+  ],
+  [
+   "Dark Pink",
+   "#c870a0"
+  ],
+  [
+   "Tan",
+   "#e4cd9e"
+  ],
+  [
+   "Dark Tan",
+   "#958a73"
+  ],
+  [
+   "Reddish Brown",
+   "#582a12"
+  ],
+  [
+   "Dark Orange",
+   "#a95500"
+  ]
+ ],
+ "hair": {
+  "79688": [
+   [
+    "Black",
+    "#05131d"
+   ]
+  ],
+  "87995": [
+   [
+    "Black",
+    "#05131d"
+   ],
+   [
+    "Dark Brown",
+    "#352100"
+   ],
+   [
+    "Reddish Brown",
+    "#582a12"
+   ],
+   [
+    "Red",
+    "#c91a09"
+   ],
+   [
+    "Blue",
+    "#0055bf"
+   ],
+   [
+    "Green",
+    "#237841"
+   ],
+   [
+    "Dark Pink",
+    "#c870a0"
+   ]
+  ],
+  "3901": [
+   [
+    "Black",
+    "#05131d"
+   ],
+   [
+    "Dark Brown",
+    "#352100"
+   ],
+   [
+    "Reddish Brown",
+    "#582a12"
+   ],
+   [
+    "Medium Nougat",
+    "#aa7d55"
+   ],
+   [
+    "Dark Orange",
+    "#a95500"
+   ],
+   [
+    "Tan",
+    "#e4cd9e"
+   ],
+   [
+    "White",
+    "#ffffff"
+   ],
+   [
+    "Light Bluish Gray",
+    "#a0a5a9"
+   ]
+  ],
+  "62810": [
+   [
+    "Black",
+    "#05131d"
+   ],
+   [
+    "Dark Brown",
+    "#352100"
+   ],
+   [
+    "Reddish Brown",
+    "#582a12"
+   ],
+   [
+    "Medium Nougat",
+    "#aa7d55"
+   ],
+   [
+    "Dark Orange",
+    "#a95500"
+   ],
+   [
+    "Tan",
+    "#e4cd9e"
+   ],
+   [
+    "Light Bluish Gray",
+    "#a0a5a9"
+   ]
+  ],
+  "6093": [
+   [
+    "Black",
+    "#05131d"
+   ],
+   [
+    "Reddish Brown",
+    "#582a12"
+   ],
+   [
+    "Tan",
+    "#e4cd9e"
+   ],
+   [
+    "Light Bluish Gray",
+    "#a0a5a9"
+   ],
+   [
+    "Red",
+    "#c91a09"
+   ],
+   [
+    "Blue",
+    "#0055bf"
+   ]
+  ],
+  "62711": [
+   [
+    "Black",
+    "#05131d"
+   ],
+   [
+    "Dark Brown",
+    "#352100"
+   ],
+   [
+    "Dark Orange",
+    "#a95500"
+   ],
+   [
+    "Bright Light Yellow",
+    "#fff03a"
+   ],
+   [
+    "White",
+    "#ffffff"
+   ],
+   [
+    "Red",
+    "#c91a09"
+   ],
+   [
+    "Dark Azure",
+    "#078bc9"
+   ]
+  ],
+  "92081": [
+   [
+    "Black",
+    "#05131d"
+   ],
+   [
+    "Dark Brown",
+    "#352100"
+   ],
+   [
+    "Reddish Brown",
+    "#582a12"
+   ],
+   [
+    "Medium Nougat",
+    "#aa7d55"
+   ],
+   [
+    "Tan",
+    "#e4cd9e"
+   ],
+   [
+    "Bright Light Yellow",
+    "#fff03a"
+   ],
+   [
+    "White",
+    "#ffffff"
+   ],
+   [
+    "Light Bluish Gray",
+    "#a0a5a9"
+   ],
+   [
+    "Green",
+    "#237841"
+   ]
+  ]
+ }
+}

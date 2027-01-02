@@ -1,7 +1,10 @@
 ---
-import { homeDetail, homeKeys } from "../lib/home";
-import { ui, type Lang } from "../lib/i18n";
-import { navFor, site } from "../lib/site";
+import PostList from "./PostList.astro";
+import LastCommit from "./LastCommit.astro";
+import ProjectCards from "./ProjectCards.astro";
+import { getContent } from "../lib/content";
+import { ui, url, type Lang } from "../lib/i18n";
+import { site } from "../lib/site";
 
 interface Props {
   lang: Lang;
@@ -9,40 +12,160 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang];
-const detail = homeDetail(lang);
-const keys = homeKeys(lang);
-const chars = [...site.name];
+const { posts, projects, certificates } = getContent(lang);
+const [first, ...last] = site.name.split(" ");
+const projectFor = { mira: "mira", torchvk: "torchvk", poorup: "poorup", fluidic: "fluidicstudio" };
+const pieces = [
+  { id: "work", path: "/work/", name: t.nav.work },
+  { id: "blog", path: "/blog/", name: "Blog" },
+  { id: "about", path: "/about/", name: t.nav.about },
+];
+// Which 3D homepage is on. The other two are kept, switched off.
+const scene: "walk" | "diorama" | "baseplate" = "walk";
+const lines: Record<string, string[]> = {
+  work: projects.map((project) => project.name),
+  blog: posts.slice(0, 3).map((post) => post.title),
+  about: [t.world.aboutLine],
+  wardrobe: [t.world.wardrobeLine],
+  visitors: [t.world.visitorsLine],
+  certificates: [t.world.certificatesLine],
+  arcade: [t.world.arcadeLine],
+};
 ---
 
-<div class="dash">
-  <div class="dash-hero">
-    <h1 class="dash-name">
-      <span class="sr-only">{site.name}</span>
-      <span class="dash-cells" aria-hidden="true">{chars.map((ch, i) => (
-        <span
-          class:list={["c", "w", { first: i === 0, cur: i === chars.length - 1 }]}
-          data-l={ch === " " ? undefined : ""}
-          data-col={i + 1}
-        >{ch}</span>
-      ))}<span class="c end"> </span></span>
-    </h1>
-    <div class="dash-intro">
-      <p class="dash-focus"><span class="dash-focus-line">{t.homeFocus[0]}</span><span class="dash-focus-separator">, </span><span class="dash-focus-line">{t.homeFocus[1]}</span></p>
-    </div>
+<div class="hero" data-hero data-scene={scene} data-chatter={JSON.stringify(t.chatter)} data-speech={JSON.stringify(t.speech)} data-visitors={import.meta.env.PUBLIC_VISITORS_API?.replace(/\/$/, "")}>
+  <div class="ground" data-ground></div>
+  <div class="hero-text">
+    <p class="hero-hi">{t.heroHi}</p>
+    <h1><span>{first}</span> <span>{last.join(" ")}</span></h1>
+    <p class="hero-story">
+      {t.heroStory.map((part) => typeof part === "string"
+        ? part
+        : <a class={`mark mark-${part.to}`} href={url(lang, part.to === "writing" ? "/blog/" : `/work/${projectFor[part.to]}/`)}>{part.text}</a>)}
+    </p>
+    <p class="hero-tap">{t.world.tap}</p>
+    <p class="hero-focus"><span class="hero-focus-line">{t.homeFocus[0]}</span><span>, </span><span class="hero-focus-line">{t.homeFocus[1]}</span></p>
   </div>
-
-  <nav class="dash-rows" aria-label={t.sections}>
-    <ol>
-      {navFor(lang).map((item, i) => (
-        <li>
-          <a href={item.href}>
-            <span class="dash-n">{String(i + 1).padStart(2, "0")}</span>
-            <span class="dash-t"><span class="dash-l">{item.label[0]}</span>{item.label.slice(1)}</span>
-            <span class="dash-d">{detail[i]}</span>
-            <span class="dash-k">{keys[i]}</span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </nav>
+  <ul class="pile" data-pile>
+    {pieces.map(({ id, path, name }) => (
+      <li class={`piece piece-${id}`}>
+        <a href={url(lang, path)}>
+          <img src={`/previews/bricks/${id}.webp`} alt="" />
+          <span class="build-name">{name}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="pile-tools">
+    <span>{t.pileHint}</span>
+    <button type="button" data-tidy>{t.pileTidy}</button>
+    <button type="button" data-sound aria-pressed="true">{t.pileSound}</button>
+  </p>
+  <div class="world-ui" data-world-ui hidden>
+    {[...pieces, { id: "wardrobe", path: "/creator/", name: t.world.wardrobe }, { id: "visitors", path: "/creator/", name: t.world.visitors }, { id: "certificates", path: "/certificates/", name: t.nav.certificates }, { id: "arcade", path: "/work/poorup/", name: t.world.arcade }].map(({ id, path, name }) => (
+      <div class="world-card" data-card={id} data-name={name} hidden>
+        <h2>{name}</h2>
+        <ul>{lines[id].map((line) => <li>{line}</li>)}</ul>
+        {id === "visitors" ? (
+          <button type="button" data-open-hall>{t.world.hallOpen} →</button>
+        ) : (
+          <a href={url(lang, path)}>{t.world.open} {name} →</a>
+        )}
+      </div>
+    ))}
+    <button type="button" class="npc-tag" data-chat-open hidden><strong>Biscuit</strong> {t.biscuit.talk}</button>
+    <section class="npc-chat" data-chat aria-label="Biscuit" hidden>
+      <header><h2>Biscuit</h2><button type="button" data-chat-close>{t.biscuit.close}</button></header>
+      <div class="npc-log" data-chat-log role="log" data-hello={t.biscuit.hello} data-unknown={t.biscuit.unknown}></div>
+      <div class="npc-topics">
+        {t.biscuit.topics.map((topic, i) => (
+          <>
+            <button type="button" data-topic data-keys={topic.keys} data-answer={topic.a}>{topic.q}</button>
+            {topic.to && <span data-link={i} hidden><a href={url(lang, topic.to)}>{t.world.open} →</a></span>}
+          </>
+        ))}
+      </div>
+      <form>
+        <input type="text" maxlength="120" aria-label={t.biscuit.ask} placeholder={t.biscuit.ask} autocomplete="off" />
+        <button type="submit">{t.biscuit.send}</button>
+      </form>
+    </section>
+    <span class="world-aim" aria-hidden="true"></span>
+    <p class="skate-trick" data-skate-trick data-found={t.world.boardFound} data-held={t.world.boardHeld} hidden></p>
+    <div class="secret-banner" data-secret data-secret-found={t.world.secret} data-skateboard={t.world.secretName} role="status" hidden>
+      <div class="diorama" data-diorama aria-hidden="true"></div>
+      <p><small>{t.world.secret}</small><strong>{t.world.secretName}</strong></p>
+    </div>
+    <p class="skate-hint">{t.world.skateKeys}</p>
+    <p class="world-keys"><span class="for-mouse">{t.world.firstHint}</span><span class="for-touch">{t.world.touchHint}</span></p>
+    <div class="world-stick" data-world-stick aria-hidden="true"><i></i></div>
+    <div class="world-bar">
+      <button type="button" class="touch-only" data-world-jump>{t.world.jump}</button>
+      <button type="button" class="touch-only" data-world-grab>{t.world.grab}</button>
+      <button type="button" class="touch-only" data-world-first aria-pressed="false">{t.world.first}</button>
+      <button type="button" class="touch-only" data-act="smash">{t.world.actions.smash}</button>
+      <button type="button" data-act="build">{t.world.actions.build}</button>
+      <button type="button" data-world-auto aria-pressed="true">{t.world.auto}</button>
+      <button type="button" data-world-free aria-pressed="false">{t.world.free}</button>
+      <ul class="key-list">{t.world.keys.map(([key, does]) => <li><kbd>{key}</kbd> {does}</li>)}</ul>
+    </div>
+    <div class="world-build" data-build-bar hidden>
+      <p>{t.world.build.hint}</p>
+      <div role="group" aria-label={t.world.build.size}>
+        {["1×1", "1×2", "2×2", "2×4"].map((size, i) => <button type="button" data-build-shape={i} aria-pressed={i === 2 ? "true" : "false"}>{size}</button>)}
+      </div>
+      <div role="group" aria-label={t.world.build.colour}>
+        {(["red", "blue", "yellow", "green", "white", "black"] as const).map((c) => <button type="button" class={`swatch swatch-${c}`} data-build-colour={c} aria-label={t.world.build.colours[c]} aria-pressed={c === "red" ? "true" : "false"}></button>)}
+      </div>
+      <div>
+        <button type="button" data-build-turn>{t.world.build.turn}</button>
+        <button type="button" data-build-remove aria-pressed="false">{t.world.build.remove}</button>
+        <button type="button" data-build-done>{t.world.actions.done}</button>
+      </div>
+    </div>
+    <div class="world-photo">
+      <button type="button" data-act="shoot">{t.world.actions.shoot}</button>
+      <button type="button" data-act="done">{t.world.actions.done}</button>
+    </div>
+    <LastCommit lang={lang} class="world-commit" />
+  </div>
 </div>
+
+<script>
+  // The 3D scene, loaded after the page: the HTML above is what shows without it.
+  const hero = document.querySelector<HTMLElement>("[data-hero]");
+  const scenes = {
+    walk: () => import("../scripts/world/walk"),
+    diorama: () => import("../scripts/world/diorama"),
+    baseplate: () => import("../scripts/brick-ground"),
+  };
+  // Uncovered once the scene has drawn, or at once if it can't start.
+  const uncover = () => {
+    document.documentElement.style.setProperty("--loaded", "1");
+    requestAnimationFrame(() => requestAnimationFrame(() => delete document.documentElement.dataset.loading));
+  };
+  if (hero) void scenes[hero.dataset.scene as keyof typeof scenes]().then(({ start }) => start(hero)).finally(uncover);
+</script>
+
+<section class="section" aria-labelledby="home-work">
+  <div class="section-head">
+    <h2 id="home-work">{t.workTitle}</h2>
+    <a href={url(lang, "/work/")}>{t.homeAllWork}</a>
+  </div>
+  <ProjectCards lang={lang} heading="h3" />
+</section>
+
+<section class="section" aria-labelledby="home-writing">
+  <div class="section-head">
+    <h2 id="home-writing">{t.writingTitle}</h2>
+    <a href={url(lang, "/blog/")}>{t.homeAllWriting}</a>
+  </div>
+  <PostList lang={lang} posts={posts.slice(0, 3)} brief />
+</section>
+
+<section class="section" aria-label={t.sections}>
+  <ul class="more-links">
+    <li><a class="tint-torchvk" href={url(lang, "/about/")}><strong>{t.nav.about}</strong> {t.homeDetail(0, 0, 0)[3]}</a></li>
+    <li><a class="tint-mira" href={url(lang, "/certificates/")}><strong>{t.nav.certificates}</strong> {t.homeDetail(0, 0, certificates.length)[2]}</a></li>
+  </ul>
+</section>

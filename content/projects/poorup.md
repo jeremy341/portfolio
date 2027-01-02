@@ -119,8 +119,8 @@ Then again, if I'm going to let people bankrupt their friends online, I should p
 
 ## Figures
 
-- ![Poorup pixel-art social card with the game title, slogan and a view of the property board.](poorup/social-card.png) Poorup's visual identity.
-- ![Poorup multiplayer game screen with a property board, player list, dice actions and game tabs.](poorup/board.png) The shared property board; the server decides the game state.
+- ![Poorup start screen: the pixel-art title, a name field and a Play Now button above a city at night.](poorup/home.png) The start screen.
+- ![A Poorup game under way: the property board with player pieces, the players on the left, owned properties on the right and the dice in the middle.](poorup/game.png) The shared property board; the server decides the game state.
 - ![Poorup start screen in the winter pixel-art theme with buttons to play and join a room.](poorup/theme-winter.png) One of the available visual themes.
 - ![Poorup profile history screen showing match records, wins and recent game results.](poorup/profile-history.png) The profile and match-history view.
 

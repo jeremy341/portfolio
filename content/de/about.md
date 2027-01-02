@@ -4,11 +4,17 @@ Jeremy Darko | Computer Engineering & ML-Systeme
 
 ## Kurzprofil
 
-Ich bin Jeremy, Schüler aus NRW, und baue Projekte rund um Computer Engineering, Machine Learning, GPU-Computing und Hardware.
+Hi, ich bin Jeremy, für meine Freunde Jerry. Willkommen auf meiner Website!
 
 ## Biografie
 
-Zu meinen Projekten gehören [MIRA](/work/mira/), ein kamerabasiertes Modell, das Glas, Metall, Papier, Plastik und Restmüll erkennt; [TorchVK](/work/torchvk/), meine Forschung zum Training auf einer älteren AMD-GPU; und [Poorup](/work/poorup/), ein Browserspiel. Eine physische Sortieranlage für MIRA ist noch nicht umgesetzt. 2026 war ich vier Wochen an der Universität Duisburg-Essen und habe Steuerungssoftware für mikrofluidische Systeme entwickelt, daraus entstand auch [FluidicStudio](/work/fluidicstudio/). Ich programmiere in Python, C++, TypeScript und PyTorch und arbeite mit ESP32-Boards und GPU-Rechnen mit Vulkan. Ich suche ein Praktikum in den Osterferien 2027, und ich möchte Machine-Learning-Systeme bauen, die auf echter Hardware laufen und nicht nur im Notebook. Was ich gerade mache, halte ich auf [meiner Aktuell-Seite](/de/now/) fest.
+Ich mache vor allem Software, aber Hardware liebe ich genauso.
+
+Ich bin Teil von [Hack Club](https://hackclub.com/) und hoffe, dort 2027 mein eigenes YSWS zu veranstalten.
+
+Meine ewigen Hobbys: mit LEGO spielen, Dinge bauen und einfach kreativ sein.
+
+[Sag Hallo](#contact).
 
 ## Was ich weiter erkunde
 

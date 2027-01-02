@@ -1,0 +1,62 @@
+/* The guest book's owner's pages, on top of the site's own baseplate and bricks. */
+.book .frame { width: min(1120px, 100% - 32px); margin-inline: auto; }
+.book main.frame { padding-block: 28px 64px; }
+/* The header scrolls away with its page: its words would otherwise float over the tiles. */
+.book .site-header { position: static; flex-wrap: wrap; row-gap: 16px; }
+.book [hidden] { display: none !important; }
+.book-title { margin: 0; font: 700 1.25rem/1.2 var(--font-head); }
+.book-top { margin: 0 0 0 auto; }
+
+.book .brick-actions button { background: var(--brick); color: var(--ink, #1b2a34); white-space: nowrap; }
+.book .brick-actions button.blue { --brick: #0a5cb8; --ink: #fff; }
+.book .brick-actions button.green { --brick: #1f7a43; --ink: #fff; }
+.book .brick-actions button.red { --brick: #c4281c; --ink: #fff; }
+.book .brick-actions button.grey { --brick: #dfe3e6; }
+.book .brick-actions button.white { --brick: #fff; }
+.book .brick-actions button[aria-pressed="true"] { --brick: #1b2a34; --ink: #fff; }
+
+.tile { background: var(--sheet); border-radius: 4px; box-shadow: var(--lip); }
+.sign { max-width: 420px; margin: 8vh auto 0; padding: 28px; }
+.sign h1 { margin: 0; font-size: 1.9rem; }
+.sign > p { margin: 6px 0 14px; color: var(--muted); }
+.sign form { display: grid; gap: 14px; }
+.book-said { margin: 0 0 10px; color: var(--error); font-weight: 700; }
+.book-said:empty { display: none; }
+
+.book .tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 20px; }
+.book .tools .brick-actions { margin: 0; }
+.book input:not([type="checkbox"]), .book .fields textarea { width: 100%; padding: 8px 10px; border: 2px solid #dfe3e6; border-radius: 3px; background: #fff; font: inherit; }
+.book .tools input { flex: 1 1 200px; max-width: 320px; margin-left: auto; }
+
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 24px; align-items: start; }
+.person { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 16px; padding: 18px; overflow-wrap: anywhere; }
+.person img { width: 128px; height: 160px; }
+.person h2 { margin: 0; font-size: 1.4rem; }
+.person h2 small { margin-right: 6px; color: var(--muted); font: 700 0.85rem var(--font-body); }
+.person p { margin: 0; }
+.person .meta { color: var(--muted); font-size: 0.88rem; }
+.person blockquote { margin: 8px 0 0; padding: 6px 10px; border-left: 4px solid var(--butter); background: #fdf8e3; }
+.person a { display: inline-block; margin-top: 8px; color: var(--accent); font-weight: 600; }
+.person > .brick-actions { grid-column: 1 / -1; margin-top: 8px; }
+.empty { grid-column: 1 / -1; margin: 0; padding: 28px; text-align: center; color: var(--muted); }
+
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; align-content: start; grid-column: 2; }
+.fields label { display: grid; gap: 3px; font-size: 0.8rem; font-weight: 700; }
+.fields .wide { grid-column: 1 / -1; }
+.fields .brick-actions { grid-column: 1 / -1; margin-top: 12px; }
+
+/* The editor here only changes the figure: no title, town, menu, photo or lucky dip. */
+.book .editor[data-plain] :is(h1, .ed-town, .ed-more, [data-random], [data-photo]) { display: none; }
+.book .editor[data-plain] .ed-status:empty { display: none; }
+.book:has(.editor) main.frame { padding-block: 20px 16px; }
+@media (min-width: 960px) {
+  .book .editor { height: calc(100dvh - 128px); min-height: 520px; padding: 0; }
+}
+
+@media (max-width: 560px) {
+  .person { grid-template-columns: minmax(0, 1fr); }
+  .person > .stand { justify-self: center; }
+  .fields { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+  .book .tools input { max-width: none; margin-left: 0; }
+  .book-title { order: 3; width: 100%; }
+}

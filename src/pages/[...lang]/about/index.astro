@@ -1,5 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
+import BrickJerry from "../../../components/BrickJerry.astro";
 import { getContent, renderMarkdown } from "../../../lib/content";
 import { langOf, langParams, ui, url } from "../../../lib/i18n";
 import { breadcrumbs, personNode } from "../../../lib/seo";
@@ -9,15 +10,22 @@ export const getStaticPaths = langParams;
 
 const lang = langOf(Astro.params.lang);
 const t = ui[lang];
-const { about } = getContent(lang);
+const { about, contact } = getContent(lang);
+const icons: Record<string, string> = { "linkedin.com": "linkedin", "github.com": "github", "huggingface.co": "huggingface" };
+const hello = [...contact.direct, ...contact.profiles].map((row) => ({
+  ...row,
+  icon: row.href.startsWith("mailto:") ? "email" : (icons[row.host.replace(/^www\./, "")] ?? "cv"),
+}));
 
-// 88x31 buttons. Other people's are loaded from their own sites, so they stay up to date.
-const coolPeople = [
-  { name: "stelle.codes", href: "https://stelle.codes/", image: "https://stelle.codes/button.png" },
+// 88x31 buttons: a cool person's and mine. Theirs loads from their own site, so it stays up to date.
+const buttons = [
   { name: "3kh0.net", href: "https://3kh0.net/", image: "https://3kh0.net/button.png" },
+  { name: site.name, href: "/buttons/jerry.gif", image: "/buttons/jerry.gif" },
 ];
-// My button.
-const mine = "/buttons/yoshi-jeremy.gif";
+
+// What someone pastes to show my button. The file is larger than 88x31, so the size has to travel with it.
+const home = canonical("/") ?? "/";
+const snippet = `<a href="${home}"><img src="${home}buttons/jerry.gif" width="88" height="31" alt="${site.name}"></a>`;
 
 const schema = [
   { "@type": "ProfilePage", name: t.aboutTitle, url: canonical(url(lang, "/about/")), inLanguage: t.htmlLang, mainEntity: personNode(lang) },
@@ -26,37 +34,106 @@ const schema = [
 ---
 
 <Base title={t.aboutTitle} description={t.aboutDescription(site.name)} schema={schema} lang={lang}>
-  <a class="back-link back-top" href={url(lang, "/")}><span aria-hidden="true">←</span> {t.backHome}</a>
-  <h1 class="page-title">{t.aboutTitle}</h1>
-  <p class="page-lead">{about.profile}</p>
+  <div class="about">
+    <div class="about-me">
+      <h1 class="sr-only">{t.aboutTitle}</h1>
 
-  <section class="index" aria-label={t.aboutTitle}>
-    <div class="prose wide">
-      <Fragment set:html={renderMarkdown(about.biography, lang)} />
-      <p><a href={url(lang, "/about/story/")}>{t.aboutStoryLink}</a></p>
-    </div>
-  </section>
+      <section class="about-card prose" aria-label={t.aboutTitle}>
+        <p class="about-hello">{about.profile}</p>
+        <Fragment set:html={renderMarkdown(about.biography, lang)} />
+      </section>
 
-  <section class="index" aria-labelledby="buttons-title">
-    <div class="buttons block">
-      <h2 id="buttons-title">{t.coolPeopleTitle}</h2>
-      <ul class="button-wall">
-        {coolPeople.map((person) => (
-          <li>
-            <a href={person.href}>
-              <img src={person.image} width="88" height="31" alt={person.name} loading="lazy" referrerpolicy="no-referrer" />
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p>{t.addMine}</p>
-      <ul class="button-wall">
-        <li>
-          <a href={mine}>
-            <img src={mine} width="88" height="31" alt={site.name} />
-          </a>
-        </li>
-      </ul>
+      <section class="hello" id="contact" aria-labelledby="hello-title">
+        <h2 id="hello-title" class="sr-only">{t.sayHi}</h2>
+        <ul>
+          {hello.map((row) => (
+            <li>
+              <a class={`hello-${row.icon}`} href={row.href} rel={row.href.startsWith("http") ? "noreferrer" : undefined}>
+                <span class="hello-icon" aria-hidden="true">{row.icon === "linkedin" ? "in" : ""}</span>
+                <span>{row.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="belt-row">
+        <div class="belt-88">
+          <span>{t.coolPeople}</span>
+          <div class="belt-window">
+            <ul data-belt>
+              {buttons.map((button) => (
+                <li>
+                  <a href={button.href}><img src={button.image} width="88" height="31" alt={button.name} referrerpolicy="no-referrer" /></a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <button type="button" class="copy-88" data-copy={snippet} data-copied={t.buttonCopied} aria-label={t.copyButton} title={t.copyButton}></button>
+        <span class="sr-only" role="status" data-copy-said></span>
+      </div>
     </div>
-  </section>
+
+    <BrickJerry lang={lang} />
+  </div>
 </Base>
+
+<script>
+  // Copies the code for my button straight to the clipboard.
+  const copy = document.querySelector<HTMLButtonElement>("[data-copy]");
+  const said = document.querySelector("[data-copy-said]")!;
+  const label = copy?.title ?? "";
+  let restore = 0;
+  copy?.addEventListener("click", async () => {
+    const text = copy.dataset.copy!;
+    let done = true;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Without https, or where the clipboard is shut to scripts, the old way still works.
+      const area = Object.assign(document.createElement("textarea"), { value: text });
+      area.style.cssText = "position: fixed; opacity: 0";
+      document.body.append(area);
+      area.select();
+      done = document.execCommand("copy");
+      area.remove();
+      copy.focus();
+    }
+    if (!done) return;
+    // The icon turns into a tick, and screen readers are told.
+    const show = (copied: boolean) => {
+      copy.classList.toggle("is-copied", copied);
+      copy.title = copied ? copy.dataset.copied! : label;
+      said.textContent = copied ? copy.dataset.copied! : "";
+    };
+    show(true);
+    clearTimeout(restore);
+    restore = window.setTimeout(() => show(false), 2000);
+  });
+
+  // The buttons drift by, fading in on one side and out on the other. Copies follow the first set
+  // so the loop has no seam; it stops under the pointer or keyboard, and for reduced motion.
+  const belt = document.querySelector<HTMLElement>("[data-belt]");
+  if (belt && belt.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // The class first: it sets the spacing the buttons drift with, which is what a loop is measured by.
+    belt.parentElement!.classList.add("is-moving");
+    const width = belt.scrollWidth + parseFloat(getComputedStyle(belt).columnGap);
+    const originals = [...belt.children];
+    for (let n = Math.ceil(belt.parentElement!.clientWidth / width); n > 0; n--) {
+      for (const item of originals) {
+        const copy = item.cloneNode(true) as HTMLElement;
+        copy.setAttribute("aria-hidden", "true");
+        copy.querySelector("a")!.tabIndex = -1;
+        belt.append(copy);
+      }
+    }
+    const drift = belt.animate(
+      { transform: ["translateX(0)", `translateX(${-width}px)`] },
+      { duration: width * 35, iterations: Infinity },
+    );
+    for (const stop of ["pointerenter", "focusin"]) belt.addEventListener(stop, () => drift.pause());
+    for (const go of ["pointerleave", "focusout"]) belt.addEventListener(go, () => drift.play());
+  }
+</script>

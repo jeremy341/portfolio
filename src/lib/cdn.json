@@ -1,0 +1,58 @@
+{
+  "/previews/abivault-dashboard-1920.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-c737-704e-af96-70ab88335c5d/abivault-dashboard-1920.webp",
+    "sha256": "1f1b15e8f044b8077128dd15c697186c35905bbe0db1577bca0da69cb1983811"
+  },
+  "/previews/fluidicstudio.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-c8b1-723e-aeb4-46e71016411b/fluidicstudio.webp",
+    "sha256": "67fc525ca2471cc6acc056070af3ac5f6633e2eef72aeccddf1e140752d15878"
+  },
+  "/previews/loadout.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-c9d3-713d-b6da-8eadd12251a2/loadout.webp",
+    "sha256": "ba83580dbcb3032b2b126efab7dc47e6a55ee9a02140f359937e408bcd35f7f0"
+  },
+  "/previews/mira-dashboard.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-cb05-7c33-89e2-091c435251aa/mira-dashboard.webp",
+    "sha256": "c86e8a0d70198fd21e7491e6f1a1e54713987a0873e80f3f99ee8683fd7645de"
+  },
+  "/previews/mira-site.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-cc0e-7ead-add3-07975b74b04c/mira-site.webp",
+    "sha256": "8a668c214b15c9be293d150de117da2717c1299c8de6450fd920132cf6822d29"
+  },
+  "/previews/poorup-demo.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-cd5a-764d-9427-c79b740cb246/poorup-demo.webp",
+    "sha256": "3f5e2ac9386d6bff45a50b41dd5417d9e766fd2efb62e7aec0b30f79ae65ce4c"
+  },
+  "/previews/terms/mira-hf.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-ce57-7876-ac67-506d7c4b9fe2/mira-hf.webp",
+    "sha256": "1c563aa7faad20cd176439ddf637317a0e42d29f452280c4142ed924f0f2fbb7"
+  },
+  "/previews/terms/repo-abivault.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-cf81-7ef4-8a6b-643abbffdb5a/repo-abivault.webp",
+    "sha256": "bad8fc01ecba52579ea951a903cde698eb65af2e14340debcbc7cfa09aa22a45"
+  },
+  "/previews/terms/repo-esp32.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-d07d-7c8c-b684-cd30a16a976a/repo-esp32.webp",
+    "sha256": "860fe9cf7ac1b548a04ee665809e77cfbad87e2db2ac616650fce25564b42f3c"
+  },
+  "/previews/terms/repo-microdroplets.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-d18d-727f-b626-95a6040cb0c2/repo-microdroplets.webp",
+    "sha256": "d1483ab4c08286a324f3c4ddabdb24b3cf6316dfe1bf7e7662f13714cdd89c04"
+  },
+  "/previews/terms/repo-mira.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-d291-7b83-99ac-56c07815ccde/repo-mira.webp",
+    "sha256": "020753aa8eabbf807febbb136a1824b7194a1c7bd13a16bad9ef8592b653e3e1"
+  },
+  "/previews/terms/repo-mobilenet.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-d3ef-7f4e-9bc8-9df3b84edfb1/repo-mobilenet.webp",
+    "sha256": "e028ffad91a6c3537172b687a7e4075d1240f91a4b1ed3ee2017dd79b603fa78"
+  },
+  "/previews/terms/repo-poorup.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-d4eb-7e5a-b7c3-66979a74fa3c/repo-poorup.webp",
+    "sha256": "d52027a9602ee721bce27a27aa9ea6fb8124669d319a85d56c6060f936441b28"
+  },
+  "/previews/terms/repo-torchvk.webp": {
+    "url": "https://cdn.hackclub.com/01a2d33d-d61f-7899-b9aa-d4ddecd698ee/repo-torchvk.webp",
+    "sha256": "dbebce6d5c080c336ace83339a3ad33b6235f25613f5f57eb835a419d4f12e1a"
+  }
+}

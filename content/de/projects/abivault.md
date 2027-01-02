@@ -71,9 +71,7 @@ AbiVault unterstützt Fotos und PDFs von Belegen, Prüfstatus, Kassenbestände, 
 
 Die Oberfläche ist auf Deutsch, weil sie sich an deutsche Abikomitees richtet. Es gibt Layouts für Desktop, Tablet und Smartphone. Denn die Leute, die sich um das Geld kümmern, sitzen nicht immer vor einem Rechner.
 
-{{figure:1}}
-
-Auf dem Screenshot ist das **Demo-Dashboard** mit vorbereiteten Beispieldaten zu sehen. Es zeigt, wie die Oberfläche funktioniert und wie die Buchungen dargestellt werden. Das sind keine echten Finanzen eines Abschlussjahrgangs.
+Auf dem Screenshot ganz oben ist das **Demo-Dashboard** mit vorbereiteten Beispieldaten zu sehen. Es zeigt, wie die Oberfläche funktioniert und wie die Buchungen dargestellt werden. Das sind keine echten Finanzen eines Abschlussjahrgangs.
 
 Die Unterscheidung ist wichtig. Ein Dashboard, das aussieht, als würde es funktionieren, ist noch kein Finanzsystem, das sich im Alltag einer Organisation bewährt hat.
 
@@ -105,7 +103,6 @@ Wenn ein Abschlussjahrgang dieser Spur folgen kann, ohne sich allein auf die Aus
 
 ## Abbildungen
 
-- ![Die Startseite von AbiVault stellt ein Notizbuch für die Klassenfinanzen vor und verlinkt zur Demo.](abivault/home.jpg) Die Startseite der Open-Source-Demo.
 - ![Die Übersicht von AbiVault im hellen Design mit Beispielkontostand, letzten Buchungen, offenen Aufgaben und Sparzielen.](abivault/dashboard.jpg) Die lokal ausgeführte Open-Source-Demo mit Beispieldaten.
 
 ## Links

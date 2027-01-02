@@ -1,6 +1,6 @@
 ---
-title: "Was ich mit Hack Club gebaut habe: Poorup und LOADOUT"
-description: "Ein Rückblick auf Poorup, den 3D-Drucker aus Stardance und meine ersten Pläne für LOADOUT."
+title: "Mein erster Blog: Poorup und LOADOUT"
+description: "Was ich so gemacht habe: Poorup für Stardance gebaut, einen 3D-Drucker umsonst bekommen und angefangen, LOADOUT zu planen."
 slug: first-blog
 publishedAt: 2026-10-26
 tags: [hack-club, stardance]
